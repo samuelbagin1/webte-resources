@@ -1,21 +1,59 @@
-# Next.js template
+# WEBTE Interaktívne
 
-This is a Next.js template with shadcn/ui.
+Interaktívny študijný web k predmetu WEBTE: ku každej téme (HTML, CSS, DOM, JavaScript, grafika) ukazuje krok po kroku, čo robí kód a ako mení stránku. Je to statický web (Next.js, shadcn/ui na UI SDK, MDX), ktorý nepotrebuje server.
 
-## Adding components
+## Požiadavky
 
-To add components to your app, run the following command:
+- Node.js 22
+- npm
+
+## Príkazy
+
+| Príkaz | Čo robí |
+|---|---|
+| `npm install` | nainštaluje závislosti a skopíruje Tailwind pre náhľad do `public/vendor/` (`postinstall`) |
+| `npm run dev` | vývojový server na `http://localhost:3000`. Pred štartom sa spustí `npm run vendor`. |
+| `npm run build` | statický export do `out/`. Pred buildom sa spustí `npm run vendor`. |
+| `npm run test` | testy (Vitest) |
+| `npm run lint` | ESLint (hranice vrstiev, limity veľkosti, TSDoc pri exportoch) |
+| `npm run typecheck` | kontrola typov (`tsc --noEmit`) |
+| `npm run vendor` | skopíruje `@tailwindcss/browser` a zbalí runtime sandboxu (esbuild) do `public/vendor/` |
+
+Ak web nasadzuješ pod podadresár (napr. GitHub Pages), nastav `NEXT_PUBLIC_BASE_PATH`, napríklad `NEXT_PUBLIC_BASE_PATH=/webte npm run build`. Cesty k súborom vo `public/` idú cez `lib/asset.ts`.
+
+Príkaz `npm run format` (Prettier) nespúšťaj na celý repozitár, preformátoval by aj súbory, ktoré s tvojou zmenou nesúvisia.
+
+## Štruktúra
+
+| Cesta | Čo tam je |
+|---|---|
+| `app/` | stránky a rozloženie (App Router) |
+| `components/ui/` | komponenty shadcn nad UI SDK |
+| `components/learn/` | komponenty pre lekcie (panel s kódom, sandbox) |
+| `lib/content/` | objavovanie obsahu: scan, load, schema, tree |
+| `lib/sandbox/` | iframe sandbox: protokol, most, runtime |
+| `content/` | lekcie v MDX, kapitoly sú priečinky |
+| `scripts/` | skripty pre `npm run vendor` |
+| `tests/` | testy a fixtures |
+| `docs/` | dokumentácia a ADR |
+
+## Ako pridať lekciu
+
+Lekcia je súbor `.mdx` v priečinku kapitoly v `content/` (napr. `content/02-css/07-tabulka.mdx`). Poradie určuje číselná predpona, kapitola má `_meta.json`. V dev režime sa nový súbor objaví po obnovení stránky. Podrobný postup, frontmatter a typy scenárov popíše `docs/obsah.md` (pripravuje sa).
+
+## UI skilly pre AI
+
+Pri práci na vzhľade a pohybe sa používajú skilly z kolekcie `emilkowalski/skills`. Inštalácia:
 
 ```bash
-npx shadcn@latest add button
+npx skills@latest add emilkowalski/skills
 ```
 
-This will place the ui components in the `components` directory.
+Kedy ktorý použiť, popisuje [docs/postup-ui.md](docs/postup-ui.md).
 
-## Using components
+## Dokumentácia
 
-To use the components in your app, import them as follows:
-
-```tsx
-import { Button } from "@/components/ui/button";
-```
+- [PLAN.md](PLAN.md): plán projektu
+- [docs/dizajn.md](docs/dizajn.md): paleta loblolly a tokeny
+- [docs/postup-ui.md](docs/postup-ui.md): skilly a prompty pri tvorbe UI
+- [docs/rozhodnutia/](docs/rozhodnutia/README.md): ADR, prečo sme zvolili ktoré riešenie

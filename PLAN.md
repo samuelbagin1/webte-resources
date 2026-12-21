@@ -1384,8 +1384,8 @@ Každá fáza končí funkčným stavom. Fázy 2–6 sa dajú čiastočne parale
 
 - [x] Skilly `shadcn` a `ui-sdk` sú už nainštalované v `~/.agents/skills/` (overené 2026-12-21).
 - [x] UI skilly z `emilkowalski/skills` (`ui-research`, `pick-ui-library`, `animation-vocabulary`, `animate`, `apple-design`, `emil-design-eng`) sú nainštalované v `~/.agents/skills/` (overené 2026-12-21).
-- [ ] `/pick-ui-library`: overiť voľbu `motion`, `d3-hierarchy` a `shiki` voči alternatívam. Výsledok zapísať do ADR.
-- [ ] `docs/postup-ui.md` podľa §6.16.
+- [ ] `/pick-ui-library`: overiť voľbu `motion`, `d3-hierarchy` a `shiki` voči alternatívam. Výsledok zapísať do ADR. *(Čaká na používateľa: skill sa nedá spustiť agentom (`disable-model-invocation`), treba ho spustiť ručne cez `/pick-ui-library`. Predbežné hodnotenie je v ADR 0006.)*
+- [x] `docs/postup-ui.md` podľa §6.16.
 - [x] `npx shadcn@latest init --preset beEgoEQi --base ui-sdk --template next` v koreni repozitára.
 - [x] **Farby loblolly:** v `app/globals.css` zaregistrovať paletu (`@theme`) a prepísať tokeny `:root` a `.dark` podľa tabuľky v §6.12. `@layer ui-sdk;` musí zostať prvý riadok. Overiť svetlý aj tmavý režim a axe. *(Kontrasty overené výpočtom, build prešiel. Kontrola axe príde s nastavením Playwright a axe vo F1.)*
 - [x] `output: 'export'` a overenie, že `next build` prejde.
@@ -1394,7 +1394,7 @@ Každá fáza končí funkčným stavom. Fázy 2–6 sa dajú čiastočne parale
 - [x] **Spike iframe:** `srcdoc` a `@tailwindcss/browser` zo `public/vendor` funguje offline a s `basePath`. Rozdiel `getComputedStyle` pred `patch-css` a po ňom vráti správne hodnoty. *(Hotovo: runtime zbalený cez esbuild do `public/vendor/sandbox-runtime.js`, offline aj s `basePath`, panel ukázal šírku boxu 200 → 240 px. Demo `/spike/sandbox/`.)*
 - [x] **Spike Shiki** na klientovi (veľkosť balíka, lenivé načítanie). *(Hotovo: Shiki sa načíta až pri prvom zvýraznení, jadro ~40 KB gzip, jazyky po ~12 KB. Fira Code s latin-ext. Pozor na F8: domovská stránka má už teraz ~180 KB gzip JS.)*
 - [x] ESLint pravidlá z §6.14 (hranice vrstiev, limity) a `eslint-plugin-jsdoc`. *(Hotovo, overené skúšobnými súbormi. MDX ESLint nekontroluje, pravidlo pre `content/` platí iba pre `.ts`/`.tsx`.)*
-- [ ] Kostra dokumentácie: `README.md`, `docs/dizajn.md` a ADR 0001–0005 (MDX a steps, iframe, trace s overením, objavovanie obsahu podľa výsledku spiku, paleta loblolly).
+- [x] Kostra dokumentácie: `README.md`, `docs/dizajn.md` a ADR 0001–0005 (MDX a steps, iframe, trace s overením, objavovanie obsahu podľa výsledku spiku, paleta loblolly). *(Hotovo, pribudla aj ADR 0006 o knižniciach.)*
 - **Hotovo, keď:** prázdna lekcia z `content/` sa zobrazí v statickom builde, dev režim zachytí nový súbor a README popisuje, ako projekt spustiť.
 
 ### F1 · Engine a shell a vertikálny prierez *Tabuľka*

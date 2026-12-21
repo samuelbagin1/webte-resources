@@ -1,0 +1,48 @@
+# Rozhodnutia (ADR)
+
+Tu nájdeš zoznam architektonických rozhodnutí projektu a šablónu na ich písanie.
+
+## Zoznam
+
+| Číslo | Rozhodnutie | Stav |
+|---|---|---|
+| [0001](0001-mdx-a-steps.md) | Formát lekcie: MDX a `.steps.ts` | prijaté |
+| [0002](0002-iframe-sandbox.md) | Iframe sandbox a správy cez postMessage | prijaté |
+| [0003](0003-trace-s-overenim.md) | Scenáre ako trace overený spustením kódu | prijaté |
+| [0004](0004-objavovanie-obsahu.md) | Objavovanie obsahu zo súborového systému | prijaté |
+| [0005](0005-paleta-loblolly.md) | Paleta loblolly namiesto zinc | prijaté |
+| [0006](0006-kniznice-ui.md) | Knižnice nad rámec shadcn a UI SDK | prijaté |
+
+## Kedy napísať ADR
+
+Pri každom väčšom rozhodnutí (voľba knižnice, zmena architektúry, odchýlka od [PLAN.md](../../PLAN.md)). Súbor sa volá `NNNN-nazov.md`, číslo je o jedno vyššie ako posledné.
+
+## Šablóna
+
+```md
+# NNNN · Názov rozhodnutia
+
+Dátum: RRRR-MM-DD · Stav: prijaté | navrhnuté | nahradené ADR NNNN
+
+## Kontext
+
+Aký problém riešime a aké obmedzenia platia.
+
+## Zvážené možnosti
+
+- **A. …** výhody a nevýhody.
+- **B. …**
+
+## Rozhodnutie
+
+Čo sme vybrali a prečo.
+
+## Dôsledky
+
+Čo to prináša, čo to stojí a čo treba urobiť neskôr.
+```
+
+## Súvisiace
+
+- [PLAN.md, §3 Zvážené prístupy](../../PLAN.md)
+- [Dizajn systém](../dizajn.md)
