@@ -325,6 +325,24 @@ export const semantika = htmlScenario({
 
 Krok má polia `id`, `title`, `explain`, `html` a voliteľne `math` a `predict`.
 
+## Sieťová scéna a Tri vrstvy
+
+`networkScenario({ url, exchanges, steps })` zostaví statickú simuláciu HTTP. Každá výmena má `id`, `request`, čas odoslania `start`, čakanie `wait` a odpoveď s dĺžkou sťahovania `download`. Chybu spojenia zapíš ako `failure` bez HTTP odpovede. Závislosť `{ from, at, reason }` uvádza id zdrojovej požiadavky, čas objavenia a jeho dôvod. Časy sú v ms od začiatku ukážky.
+
+```ts
+// Krok z lekcie 0.1
+{
+  id: "get", title: "Požiadavka GET", at: 10,
+  packets: [{ exchange: "html", part: "request" }],
+  changes: [{ label: "Požiadavky", before: "0", after: "1 · čaká" }],
+  explain: "Prvý riadok uvádza metódu, cestu a verziu HTTP.",
+}
+```
+
+`<NetworkScene id="a" title="Cesta stránky" scenario={cesta} page={stranka} />` zobrazí správy a zvýrazní ich riadky. Voliteľné `focus` určí konkrétne riadky kódu. `view: "waterfall"` pridá časovú os a `view: "page"` aj náhľad. Builder pri importe overí časovanie, závislosti, kroky, predpovede a odkazy na správy, takže chyby zachytí aj `content:check`.
+
+`<WebLayers files={stranka} />` prijíma `{ html, css, js, document?, watch }`. `html` je obsah tela pre iframe. Voliteľný `document` je celý súbor do záložky kódu. `watch: { trigger: "#pridat", items: "#ulohy > li" }` určí tlačidlo a prvky, ktorých počet sa po kliknutí zmeria. `js` je zdrojový kód z repozitára. Prepnutie vrstvy obnoví náhľad.
+
 ## Stavebnica a atlas tagov
 
 | Komponent | Props | Význam |

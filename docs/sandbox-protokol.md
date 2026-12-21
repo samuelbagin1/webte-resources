@@ -32,6 +32,7 @@ Rodič zisťuje, či runtime už beží (iframe sa môže načítať skôr, než
 | `html` | `string` | áno |  |
 | `css` | `string` | áno | Vygenerované CSS (`utilities`). |
 | `tailwind` | `boolean` | áno |  |
+| `js` | `string` | nie | Dôveryhodný skript lekcie, vykoná sa v čerstvom iframe po vložení HTML a CSS. |
 
 ```json
 {
@@ -39,7 +40,8 @@ Rodič zisťuje, či runtime už beží (iframe sa môže načítať skôr, než
   "id": "r1",
   "html": "<p class=\"karta\">Ahoj</p>",
   "css": ".karta { width: 240px; }",
-  "tailwind": true
+  "tailwind": true,
+  "js": "…"
 }
 ```
 

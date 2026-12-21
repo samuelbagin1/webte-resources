@@ -35,6 +35,8 @@ Dva projekty: `desktop` (Desktop Chrome) a `mobile` (375 × 812, dotykové). Spu
 5. Žiadny odkaz na stránke nemá v adrese `{`, `}` ani `%7B` (nevyhodnotený výraz z MDX).
 6. Axe sken s pravidlami `wcag2a` a `wcag2aa` bez porušení vo svetlom aj tmavom režime (`expectNoAxeViolationsBothThemes` mení `prefers-color-scheme`).
 
+Sieťová scéna vykreslí iframe až v poslednom kroku. Jeho stav a samostatný náhľad s prepínačmi overuje špecifický test lekcie. Sieťový model sa overuje cez pevné časy a hranice stavov, lebo simulácia neposiela reálne požiadavky.
+
 ### Predpovede
 
 Krok s predpoveďou skrýva výsledok, kým používateľ neodpovie. Test preto pred čítaním panelu zmien klikne na „Preskočiť“, ak je viditeľné.
@@ -47,6 +49,7 @@ Na mobile je scéna v záložkách „Kód“ a „Výsledok“. Pomocníci `sho
 
 - `tabulka.spec.ts`: odkaz `#krok-a-6` otvorí šiesty krok, šípka doprava posunie o krok a po prepnutí na záložku Tailwind majú bunky v poslednom kroku rovnaké vypočítané štýly ako v CSS. Ďalej: po skoku, návrate a odkaze na krok ukazuje panel zmien tie isté riadky ako pri prechode po poradí, počas zacielenia neukazuje riadky predchádzajúceho kroku a klávesy `T` a `?` fungujú (dialóg prejde axe).
 - `html.spec.ts`: stavebnica klávesnicou, ťahaním a cez ponuku, filter a detail atlasu a zhoda štítkov `display` s Chromiom. Scéna s `data-scene="html"` iframe nemá, preto ho `lessons.spec.ts` pri nej nečaká.
+- `uvod.spec.ts`: zvýraznenie HTTP kódu a výber paketu, predpoveď, časová os, statické pakety pri obmedzenom pohybe, prepínače vrstiev, reakcia DOM v izolovanom iframe a odolnosť statického servera pri `//`.
 - `pages.spec.ts`: domov a stránka kapitoly sa načítajú bez chýb, prejdú axe v oboch režimoch a Ctrl+K otvorí vyhľadávanie.
 
 ## Reporty

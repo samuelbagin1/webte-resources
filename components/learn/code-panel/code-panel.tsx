@@ -25,11 +25,16 @@ import { CodeLine } from "./code-line"
 import { CopyButton } from "./copy-button"
 import { numberLine, ToggleRow, type CodeEditing } from "./editing"
 import { useCodeTab } from "./use-code-tab"
+import { useFollowLines } from "./use-follow-lines"
 import { useHighlightedLines } from "./use-highlighted-lines"
 
 /** Jedna záložka panelu: id a kód s históriou krokov. */
 export type CodePanelTab = {
   id: CodeTabId
+  /** Vlastný názov záložky, napríklad názov súboru. */
+  label?: string
+  /** Posúva vlastnú oblasť kódu na zvýraznený riadok. */
+  followFocus?: boolean
   code: CodeVersions
   /** Políčka a ťahateľné čísla v riadkoch. */
   edit?: CodeEditing
@@ -102,11 +107,11 @@ export function CodePanel({
         onValueChange={(v) => select(String(v))}
         className="gap-0"
       >
-        <div className="flex items-center justify-between gap-2 border-b p-2">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b p-2">
           <TabsList aria-label="Jazyk kódu">
             {tabs.map((t) => (
               <TabsTrigger key={t.id} value={t.id}>
-                {TAB_LABEL[t.id]}
+                {t.label ?? TAB_LABEL[t.id]}
               </TabsTrigger>
             ))}
           </TabsList>
@@ -184,6 +189,7 @@ function CodeTabBody(props: BodyProps) {
     canJump ? lineToStep(code.introducedAt, i, stepCount) : null
   )
   const { root, rovingLine, setRoving, onKeyDown } = useRovingLines(targets)
+  useFollowLines(root, tab.followFocus ? code.focusAt?.[step] : undefined)
 
   return (
     <div
@@ -192,7 +198,7 @@ function CodeTabBody(props: BodyProps) {
       // Bez riadkov s cieľom musí byť posuvná oblasť dostupná z klávesnice.
       tabIndex={rovingLine < 0 ? 0 : undefined}
       onMouseLeave={() => onLineHover?.(null)}
-      className={`overflow-x-auto py-3 font-mono text-sm leading-6 ${TOKEN_COLORS}`}
+      className={`relative overflow-x-auto py-3 font-mono text-sm leading-6 ${TOKEN_COLORS} ${tab.followFocus ? "max-h-[28rem]" : ""}`}
     >
       {lines.map((line, i) => {
         const jump = targets[i] !== null

@@ -78,6 +78,8 @@ export const requestSchema = z.discriminatedUnion("type", [
     html: z.string(),
     css: z.string(),
     tailwind: z.boolean(),
+    /** Dôveryhodný skript lekcie, vykoná sa v čerstvom iframe po vložení HTML a CSS. */
+    js: z.optional(z.string()),
   }),
   z.object({
     type: z.literal("patch-css"),

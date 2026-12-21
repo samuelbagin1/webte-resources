@@ -18,7 +18,7 @@ export type LoadModule = (path: string) => Promise<Record<string, unknown>>
 
 const CODE = /```[\s\S]*?```|`[^`\n]*`/g
 const RELATIVE_IMPORT = /from\s+["'](\.[^"']+)["']/g
-const SCENE_ID = /<Scene\b[^>]*?\bid="([^"]*)"/g
+const SCENE_ID = /<(?:Scene|HtmlScene|NetworkScene)\b[^>]*?\bid="([^"]*)"/g
 
 /** Skontroluje zdroj `.mdx`. */
 export function checkMdx(path: string): string[] {

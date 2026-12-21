@@ -119,7 +119,7 @@ Klávesy fungujú, keď je fokus v scéne alebo na `body`; na `body` patria napo
 
 | Prop | Typ | Význam |
 |---|---|---|
-| `tabs` | `{ id, code: CodeVersions }[]` | `id` je `html`, `css`, `tailwind`, `js` alebo `http` |
+| `tabs` | `{ id, code: CodeVersions, label?: string }[]` | `id` je `html`, `css`, `tailwind`, `js` alebo `http` |
 | `label` | `string` | prístupný názov |
 | `step` | `number` | aktuálny krok; predvolene zo `StepPlayer`, mimo neho stav „hotovo“ |
 | `onLineClick` | `(index) => void` | klik na riadok |
@@ -186,7 +186,7 @@ Prehrávanie krokov sa nemení, lebo ho spúšťa používateľ.
 
 | Metóda | Výsledok |
 |---|---|
-| `render(html, css, tailwind)` | úplný reset dokumentu |
+| `render(html, css, tailwind, js?)` | nahradí obsah a štýl lekcie; voliteľne v čerstvom iframe vykoná dôveryhodný skript po vložení HTML a CSS |
 | `patchCss(css, watch?)` | vymení štýl lekcie; s `watch` vráti zmeny, inak `[]` |
 | `setClasses(map, watch?)` | nahradí atribút `class` prvkov; s `watch` vráti zmeny |
 | `patchCss(css, watch, { from, attrs, fromAttrs })`, `setClasses(…)` | `watch` môže byť zoznam; `from` a `fromAttrs` určia stav, voči ktorému sa rátajú zmeny; `attrs` nastaví atribúty podľa cesty |
@@ -203,6 +203,12 @@ Požiadavka bez odpovede zlyhá po 3 s. Neplatný selektor odmietne volanie s ch
 `HtmlScene` (`components/learn/html-scene/`) používa ten istý `StepPlayer`, `CodePanel`, `ChangeLog`, `Predict` a `Explain` ako `Scene`, ale bez sandboxu. Kým predpoveď kroku nie je odhalená, nákres a orientačné body ostávajú v stave predchádzajúceho kroku.
 
 Stavebnica (`components/learn/builder/`) má vlastný primitive nad `createTransfer`: jeden zoznam na paletu, `body` a každý blok. Strom drží React a primitive hlási iba dokončený presun (`onMove`). `createTransfer` pri ukazovateli nad vnorenými zoznamami vyberie prvý prihlásený, preto ich `nested-lists.ts` po každej zmene prihlási od najhlbšieho.
+
+## Sieťová scéna a Tri vrstvy
+
+`NetworkScene` spája `StepPlayer`, `CodePanel`, `NetworkWire` a `WaterfallView`. Scenár určuje čas a správy každého kroku. Kód pozná interval riadkov každej správy, takže kliknutie na paket či riadok časovej osi zvýrazní správu a kliknutie na riadok kódu otvorí príslušný krok. Predpoveď ponechá posledný odhalený stav. Režim `page` pripojí náhľad zo zdrojov `page`.
+
+`WebLayers` používa `CodePanel` s názvami súborov a iframe `WebPreview`. Každá zmena prepínača vytvorí čerstvý dokument. Náhľad pošle existujúcu udalosť `click` a rodič pomocou `query` porovná počet prvkov zadaných cez `watch.items` pred kliknutím a po ňom.
 
 ## Súvisiace
 

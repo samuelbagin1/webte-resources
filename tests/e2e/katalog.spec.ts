@@ -25,6 +25,8 @@ const SECTIONS = [
   "HtmlBuilder",
   "TagAtlas",
   "ElementTree",
+  "NetworkWire",
+  "WaterfallView",
 ]
 
 test.describe("katalóg vizualizérov", () => {

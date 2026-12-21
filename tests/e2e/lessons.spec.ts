@@ -26,9 +26,9 @@ for (const { path, title } of lessons) {
         await scene.scrollIntoViewIfNeeded()
         // Na mobile má každá scéna vlastné záložky.
         await showResult(scene)
-        // HTML scéna kreslí nákres bez iframe.
+        // HTML scéna nemá iframe, sieťová ho pridá až pri vykreslení stránky.
         const sketch = await scene.locator("xpath=..").getAttribute("data-scene")
-        if (sketch !== "html") {
+        if (sketch !== "html" && sketch !== "network") {
           await waitSandboxReady(page)
           await expect(scene.locator("iframe")).toBeVisible()
         }

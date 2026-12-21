@@ -7,7 +7,8 @@ import type { CssScenarioOptions, CssStep, Predict } from "./types"
 /** Povolené id kroku: ide do URL, preto iba malé písmená, číslice a pomlčky. */
 export const STEP_ID = /^[a-z0-9]+(?:-[a-z0-9]+)*$/
 
-function checkPredict(predict: Predict, where: string): void {
+/** Overí otázku predpovede, možnosti a index správnej odpovede. */
+export function checkPredict(predict: Predict, where: string): void {
   const { options, answer } = predict
   if (predict.question.trim() === "") {
     throw new ScenarioError(`${where}: predict.question je prázdne.`)

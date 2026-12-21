@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
+import { stranka } from "@/content/00-uvod/01-ako-funguje-web.steps"
 import type { Reply } from "@/lib/sandbox/protocol"
 import { handleHighlight } from "@/lib/sandbox/runtime/handlers/highlight"
 import { handleMeasure } from "@/lib/sandbox/runtime/handlers/measure"
@@ -44,6 +45,25 @@ describe("render", () => {
     render("<b>b</b>", ".b{}")
     expect(document.body.innerHTML).toBe("<b>b</b>")
     expect(document.getElementById("lesson")!.textContent).toBe(".b{}")
+  })
+  it("spustí skript až po vložení dokumentu a reset zruší obsluhu tlačidla", () => {
+    const { html, css, js } = stranka
+    const click = () =>
+      document.querySelector<HTMLButtonElement>("#pridat")!.click()
+    const count = () => document.querySelectorAll("#ulohy > li").length
+    for (let i = 0; i < 2; i++) {
+      handleRender(
+        { type: "render", id: "script", html, css, tailwind: false, js },
+        send
+      )
+      expect(count()).toBe(1)
+      click()
+      expect(count()).toBe(2)
+      expect(document.head.querySelector("script")).toBeNull()
+    }
+    render(html, css)
+    click()
+    expect(count()).toBe(1)
   })
 })
 

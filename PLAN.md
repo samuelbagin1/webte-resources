@@ -1426,14 +1426,16 @@ Každá fáza končí funkčným stavom. Fázy 2–6 sa dajú čiastočne parale
 
 - [x] Drag and drop stavebnica (`createTransfer`, `createReorder`) s validáciou. *(Hotovo cez `createTransfer`, ADR 0009, ovládateľná aj klávesnicou a z menu. Dotykové ťahanie na skutočnom zariadení a čítačka obrazovky nie sú vyskúšané.)*
 - [x] Atlas tagov (dáta a karty). *(Hotovo: 74 tagov s ukážkou, filtrom a detailom, plus zastarané tagy.)*
-- [ ] `NetworkWire` a `WaterfallView` (zdieľané s F5).
+- [x] `NetworkWire` a `WaterfallView` (zdieľané s F5). *(Hotovo: `networkScenario`, model v `lib/network`, ADR 0010.)*
 - [x] Lekcie 1.1–1.3. *(Hotovo. Odchýlky: 1.1 má dve scény po 4 krokoch, 1.2 kreslí schému namiesto iframe.)*
-- [ ] Lekcia 0.1.
+- [x] Lekcia 0.1. *(Hotovo. Skript lekcie beží iba v izolovanom iframe.)*
 
 ### F4 · Kapitola Prehliadač a DOM
 
 - [ ] `domScenario` (krok N od nuly), `lib/diff/dom-diff.ts`, `DomTree` (Tree aj graf), `LayerStack` a `MutationObserver` most.
-- [ ] Lekcie 3.1–3.7.
+- [ ] Lekcie 3.2, 3.3, 3.5.
+- [ ] Lekcie 3.4, 3.6, 3.7.
+- [ ] Lekcia 3.1.
 
 ### F5 · Kapitola JavaScript a 3.8
 

@@ -19,7 +19,10 @@ const TYPES = {
 }
 
 async function fileFor(pathname) {
-  const clean = normalize(decodeURIComponent(pathname)).replace(/^(\.\.[/\\])+/, "")
+  const clean = normalize(decodeURIComponent(pathname)).replace(
+    /^(\.\.[/\\])+/,
+    ""
+  )
   let path = join(root, clean)
   if (!path.startsWith(root)) return null
   const info = await stat(path).catch(() => null)
@@ -28,8 +31,15 @@ async function fileFor(pathname) {
 }
 
 createServer(async (req, res) => {
-  const { pathname } = new URL(req.url ?? "/", "http://localhost")
-  const path = await fileFor(pathname)
+  let path
+  try {
+    const { pathname } = new URL(req.url ?? "/", "http://localhost")
+    path = await fileFor(pathname)
+  } catch (error) {
+    if (!(error instanceof TypeError || error instanceof URIError)) throw error
+    res.writeHead(400).end("Bad request")
+    return
+  }
   const notFound = join(root, "404.html")
   const target = path ?? notFound
   const body = await readFile(target).catch(() => null)

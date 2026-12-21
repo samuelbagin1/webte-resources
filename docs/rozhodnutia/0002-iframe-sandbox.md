@@ -16,7 +16,7 @@ Lekcie ukazujú výsledok kódu (HTML, CSS, Tailwind, DOM) a zároveň čo sa zm
 
 Variant A, **bez** `allow-same-origin`. Iframe má opaque origin, takže kód lekcie nemá prístup k aplikácii. Komunikácia ide cez typovaný protokol v `lib/sandbox/protocol.ts` (`zod/mini`), ktorý zdieľa rodič (`bridge.ts`, `client.ts`) aj iframe (`runtime/`). Správy rodič → iframe: `ping`, `render`, `patch-css`, `set-classes`, `highlight`, `query`, `measure`. Správy iframe → rodič: `ready`, `result` (s voliteľným `count`, `paths`, `boxes`), `changes`, `error`, `click`, `size`. Rodič používa typované volania z `lib/sandbox/client.ts` (`render`, `patchCss`, `setClasses`, `highlight`, `query`, `measure`) a odber `on` pre `click` a `size`.
 
-Skripty do iframe sa nevkladajú inline. `lib/sandbox/srcdoc.ts` skladá dokument, ktorý načíta `/vendor/sandbox-runtime.js` a voliteľne `/vendor/tailwind-browser.js`. Runtime sa zabalí esbuildom (`scripts/build-runtime.mjs`) do jedného IIFE súboru v `public/vendor/`. Tailwind v prehliadači (`@tailwindcss/browser`) sa kopíruje tam istým skriptom (`scripts/copy-vendor.mjs`).
+Vstupné skripty sandboxu sa do iframe nevkladajú inline. Výnimku pre dôveryhodný skript lekcie v správe `render` popisuje [ADR 0010](0010-siet-a-skript-v-nahlade.md). `lib/sandbox/srcdoc.ts` skladá dokument, ktorý načíta `/vendor/sandbox-runtime.js` a voliteľne `/vendor/tailwind-browser.js`. Runtime sa zabalí esbuildom (`scripts/build-runtime.mjs`) do jedného IIFE súboru v `public/vendor/`. Tailwind v prehliadači (`@tailwindcss/browser`) sa kopíruje tam istým skriptom (`scripts/copy-vendor.mjs`).
 
 Prečo takto:
 

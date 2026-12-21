@@ -22,6 +22,19 @@ describe("protocol", () => {
       }).success
     ).toBe(true)
   })
+  it("rozlišuje voliteľný zdroj skriptu od chybnej hodnoty", () => {
+    const render = {
+      type: "render",
+      id: "1",
+      html: "",
+      css: "",
+      tailwind: false,
+    }
+    expect(requestSchema.safeParse({ ...render, js: "void 0" }).success).toBe(
+      true
+    )
+    expect(requestSchema.safeParse({ ...render, js: true }).success).toBe(false)
+  })
   it("odmietne správu bez id alebo s neznámym typom", () => {
     expect(
       requestSchema.safeParse({

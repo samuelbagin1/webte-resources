@@ -22,7 +22,12 @@ export type ApplyOptions<T> = {
 /** Typované volania nad mostom: každá metóda vráti presne to, čo daná správa odpovedá. */
 export type SandboxClient = {
   /** Úplný reset dokumentu. */
-  render(html: string, css: string, tailwind: boolean): Promise<void>
+  render(
+    html: string,
+    css: string,
+    tailwind: boolean,
+    js?: string
+  ): Promise<void>
   /** Výmena `<style id="lesson">`; so `watch` vráti zmeny, inak prázdne pole. */
   patchCss(
     css: string,
@@ -58,8 +63,8 @@ function resultOf(r: Response) {
 /** Obalí most typovanými pomocníkmi (`render`, `patchCss`, `setClasses`, `highlight`, `query`, `measure`). */
 export function createClient(bridge: Bridge): SandboxClient {
   return {
-    async render(html, css, tailwind) {
-      await bridge.request({ type: "render", html, css, tailwind })
+    async render(html, css, tailwind, js) {
+      await bridge.request({ type: "render", html, css, tailwind, js })
     },
     async patchCss(css, watch, options) {
       return changesOf(

@@ -1,0 +1,45 @@
+---
+title: Ako funguje web
+description: Od zadania URL po vykreslenie stránky a reakciu na kliknutie
+lecture: [1]
+slides: "P01 s. 4–6"
+level: zaklad
+tags: [web, http, html, css, javascript]
+---
+
+import { cesta, kviz, stranka, tahak } from "./01-ako-funguje-web.steps"
+
+Prehliadač po zadaní adresy požiada server o dokument. Z HTML zistí, ktoré ďalšie súbory má načítať, aby stránka dostala vzhľad a správanie.
+
+## Cesta stránky
+
+Klikni na riadok v kóde a prejdi na krok, v ktorom sa daná správa objavila. Výber paketu alebo požiadavky v časovej osi zvýrazní správu v záložke „Kód“.
+
+<NetworkScene id="a" title="Cesta stránky" scenario={cesta} page={stranka} />
+
+HTTP/1.1 ukončuje riadky znakom CRLF. Pred prvou požiadavkou cez HTTPS môže prehliadač potrebovať preklad názvu cez DNS a nadviazanie zabezpečeného spojenia. Časová os meria čas od zadania adresy.
+
+Klasický externý skript bez `async` a `defer` zastaví spracovanie HTML, kým sa nenačíta a nevykoná. V ukážke prehliadač vďaka `defer` môže spracúvať HTML počas sťahovania skriptu.
+
+## Tri vrstvy
+
+HTML opisuje štruktúru dokumentu, CSS určuje jeho vzhľad a JavaScript upravuje jeho správanie. HTML je značkovací jazyk.
+
+### Vyskúšaj
+
+Vypni CSS a skús „Pridať“. Potom vypni JavaScript a klikni znova. Nakoniec vypni HTML a sleduj, čo sa stane s tlačidlom a zoznamom. Prepnutie vrstvy obnoví náhľad.
+
+<WebLayers files={stranka} />
+
+## Zhrnutie
+
+- Požiadavka HTTP/1.1 začína metódou, cestou a verziou protokolu. Hlavička `Host` uvádza požadovaný server.
+- Odpoveď začína stavovým riadkom. Prázdny riadok oddeľuje hlavičky od tela.
+- Odkazy v HTML môžu vyvolať ďalšie požiadavky, ktoré sa časovo prekrývajú.
+- HTML dodá štruktúru, CSS vzhľad a JavaScript môže meniť dokument v reakcii na udalosti.
+
+<Quiz id="ako-funguje-web" questions={kviz} />
+
+<Cheatsheet lang="http" title="Ťahák · Požiadavka a odpoveď HTTP/1.1">{tahak}</Cheatsheet>
+
+Podrobnosti o formáte správ a načítaní zdrojov opisujú [RFC 9112](https://www.rfc-editor.org/rfc/rfc9112.html), [MDN o skriptoch](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/script) a [MDN o štýloch](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/link).

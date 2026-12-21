@@ -107,6 +107,12 @@ Krok za krokom:
 7. **Prepojenie kódu a náhľadu.** `useSceneLinking`: prechod myšou alebo fokus na riadok v záložke CSS zvýrazní prvky jeho selektora (`highlight(..., "hover")`); klik na prvok v iframe (správa `click`) zablikne zodpovedajúce pravidlo (`useLineFlash`).
 8. **Prekrytia.** `Overlay` vyberie podľa `scenario.overlay` modul z `components/learn/overlay/`. Jeho hook cez `query` a `measure` zistí zhody a obdĺžniky (aj znova po správach `size` a `scroll`) a vizualizér ich nakreslí nad iframe a pod ním ([engine.md](engine.md#prekrytia)).
 
+## Tok dát sieťovej lekcie
+
+`lib/network/` drží čistý HTTP model. `networkScenario` z pevných výmen a časov krokov odvodí riadky HTTP aj stavy časovej osi. `NetworkScene` ich prepojí s ovládaním kroku a s výberom správy. Vizualizéry v `components/learn/network/` dostanú pripravený stav v props.
+
+Náhľad stránky používa rovnaké zdroje, ktoré sa ukazujú v simulovaných odpovediach. `WebPreview` ich pošle cez typovaný most do čerstvého iframe. HTML ukázané v kóde obsahuje odkazy na súbory a do náhľadu sa odošle priamo telo dokumentu, CSS a JavaScript.
+
 ## StepPlayer a CodePanel v toku
 
 **StepPlayer** je primitive z UI SDK (`definePrimitive` v `step-player/primitive.ts`) s Reactovou vrstvou v `parts.tsx` a `step-player.tsx`.

@@ -1,0 +1,80 @@
+.row {
+  display: grid;
+  gap: 0.375rem;
+  padding: 0.5rem;
+  border-block-start: 1px solid var(--border);
+  font-size: 0.75rem;
+}
+
+.row[data-selected] {
+  background: var(--accent);
+  box-shadow: inset 2px 0 var(--foreground);
+}
+
+.row:focus-visible,
+.row > :focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: -2px;
+}
+
+.axis {
+  height: 1.5rem;
+  position: relative;
+  color: var(--muted-foreground);
+}
+
+.axis [data-slot="waterfall-tick"] {
+  position: absolute;
+  inset-inline-start: var(--waterfall-tick);
+  translate: -50% 0;
+  white-space: nowrap;
+}
+
+.axis [data-slot="waterfall-tick"]:first-child {
+  translate: 0 0;
+}
+
+.axis [data-slot="waterfall-tick"]:last-child {
+  translate: -100% 0;
+}
+
+.track {
+  position: relative;
+  height: 1.125rem;
+  border-radius: 0.25rem;
+  background: var(--muted);
+}
+
+.bar {
+  position: absolute;
+  inset-block: 0.1875rem;
+  inset-inline-start: var(--waterfall-start);
+  width: var(--waterfall-size);
+  display: flex;
+  overflow: hidden;
+  border-radius: 0.125rem;
+}
+
+.waiting,
+.swatchWait {
+  background: repeating-linear-gradient(
+    135deg,
+    var(--muted-foreground) 0 1px,
+    var(--background) 1px 3px
+  );
+}
+
+.download,
+.swatchDownload {
+  background: var(--foreground);
+  flex: 1;
+}
+
+.swatchWait,
+.swatchDownload {
+  display: inline-block;
+  vertical-align: middle;
+  width: 0.875rem;
+  height: 0.625rem;
+  margin-inline-end: 0.375rem;
+}

@@ -13,5 +13,12 @@ export function handleRender(
   }
   style.textContent = msg.css
   document.body.innerHTML = msg.html
+  if (msg.js) {
+    const script = document.createElement("script")
+    // Lokálne deklarácie ostanú v ukážke aj pri opakovanom renderi.
+    script.textContent = `(() => {\n${msg.js}\n})();`
+    document.head.appendChild(script)
+    script.remove()
+  }
   send({ type: "result", id: msg.id })
 }

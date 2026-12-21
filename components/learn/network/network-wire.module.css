@@ -1,0 +1,18 @@
+@media (prefers-reduced-motion: no-preference) {
+  .request {
+    animation: packet 300ms ease-out both;
+    --packet-offset: -1rem;
+  }
+
+  .response {
+    animation: packet 300ms ease-out both;
+    --packet-offset: 1rem;
+  }
+}
+
+@keyframes packet {
+  from {
+    transform: translateX(var(--packet-offset));
+    opacity: 0;
+  }
+}

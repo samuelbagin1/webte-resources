@@ -40,6 +40,10 @@ export const VISUALIZERS = [
   "TagAtlas",
   "ElementTree",
   "PredictCard",
+  "NetworkScene",
+  "WebLayers",
+  "NetworkWire",
+  "WaterfallView",
 ]
 
 /** Čo `<Scene>` skladá vnútri, takže ho lekcia používa sprostredkovane. */
@@ -54,6 +58,8 @@ const PARTS = {
   HtmlBuilder: ["CodePanel"],
   TagAtlas: ["ChangeLog"],
   PredictCard: ["Predict"],
+  NetworkScene: [...SCENE_PARTS, "NetworkWire", "WaterfallView"],
+  WebLayers: ["CodePanel", "ChangeLog"],
 }
 
 /** Čo zapína `overlay` v scenári. */

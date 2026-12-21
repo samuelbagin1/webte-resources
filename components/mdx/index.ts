@@ -18,6 +18,9 @@ import { Timeline } from "@/components/learn/timeline"
 import { SpecificityCalculator } from "@/components/learn/specificity/specificity-calculator"
 import { WhichWins } from "@/components/learn/specificity/which-wins"
 
+import { NetworkScene } from "@/components/learn/web-scene/network-scene"
+import { WebLayers } from "@/components/learn/web-scene/web-layers"
+
 import { prose } from "./prose"
 
 /**
@@ -29,6 +32,8 @@ import { prose } from "./prose"
 export const mdxComponents = {
   ...prose,
   Scene,
+  NetworkScene,
+  WebLayers,
   Playground,
   Quiz,
   Cheatsheet,
