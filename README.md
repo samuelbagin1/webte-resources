@@ -14,7 +14,8 @@ Interaktívny študijný web k predmetu WEBTE: ku každej téme (HTML, CSS, DOM,
 | `npm install` | nainštaluje závislosti a skopíruje Tailwind pre náhľad do `public/vendor/` (`postinstall`) |
 | `npm run dev` | vývojový server na `http://localhost:3000`. Pred štartom sa spustí `npm run vendor`. |
 | `npm run build` | statický export do `out/`. Pred buildom sa spustí `npm run vendor`. |
-| `npm run test` | testy (Vitest) |
+| `npm run test` | unit a komponentové testy (Vitest) |
+| `npm run e2e` | E2E a prístupnosť (Playwright) nad `out/`; najprv `npm run build` |
 | `npm run lint` | ESLint (hranice vrstiev, limity veľkosti, TSDoc pri exportoch) |
 | `npm run typecheck` | kontrola typov (`tsc --noEmit`) |
 | `npm run docs` | prepíše generované časti `docs/` (protokol sandboxu, použitie vizualizérov) |
@@ -41,7 +42,7 @@ Príkaz `npm run format` (Prettier) nespúšťaj na celý repozitár, preformát
 
 ## Ako pridať lekciu
 
-Lekcia je súbor `.mdx` v priečinku kapitoly v `content/` (napr. `content/02-css/07-tabulka.mdx`). Poradie určuje číselná predpona, kapitola má `_meta.json`. V dev režime sa nový súbor objaví po obnovení stránky. Podrobný postup, frontmatter a typy scenárov popíše `docs/obsah.md` (pripravuje sa).
+Lekcia je súbor `.mdx` v priečinku kapitoly v `content/` (napr. `content/02-css/07-tabulka.mdx`). Poradie určuje číselná predpona, kapitola má `_meta.json`. V dev režime sa nový súbor objaví po obnovení stránky. Podrobný postup, frontmatter a zápis scény sú v [docs/obsah.md](docs/obsah.md).
 
 ## UI skilly pre AI
 
@@ -56,6 +57,11 @@ Kedy ktorý použiť, popisuje [docs/postup-ui.md](docs/postup-ui.md).
 ## Dokumentácia
 
 - [PLAN.md](PLAN.md): plán projektu
+- [docs/architektura.md](docs/architektura.md): vrstvy, tok dát, rozširovanie
+- [docs/obsah.md](docs/obsah.md): ako napísať lekciu
+- [docs/engine.md](docs/engine.md): API a správanie scény
+- [docs/vizualizery.md](docs/vizualizery.md): vizualizéry
+- [docs/sandbox-protokol.md](docs/sandbox-protokol.md): správy iframe (generované)
 - [docs/testovanie.md](docs/testovanie.md): unit, E2E, axe a CI
 - [docs/dizajn.md](docs/dizajn.md): paleta loblolly a tokeny
 - [docs/postup-ui.md](docs/postup-ui.md): skilly a prompty pri tvorbe UI

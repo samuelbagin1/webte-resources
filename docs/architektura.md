@@ -1,0 +1,186 @@
+# Architektúra
+
+Tu nájdeš vrstvy projektu, smer importov a pravidlá ESLint, ktoré ich strážia, tok dát CSS lekcie od MDX po panel zmien a postup, ako pridať novú správu sandboxu, nový druh scenára alebo nový vizualizér.
+
+## Čo tu nájdeš
+
+- [Vrstvy a smer importov](#vrstvy-a-smer-importov)
+- [Pravidlá ESLint](#pravidlá-eslint)
+- [Tok dát CSS lekcie](#tok-dát-css-lekcie)
+- [StepPlayer a CodePanel v toku](#stepplayer-a-codepanel-v-toku)
+- [Moduly: čo robia a čo nie](#moduly-čo-robia-a-čo-nie)
+- [Ako rozšíriť](#ako-rozšíriť)
+- [Súvisiace](#súvisiace)
+
+## Vrstvy a smer importov
+
+Závislosti idú iba zhora nadol. Spodná vrstva nepozná hornú.
+
+```text
+ content/            lekcie: *.mdx + *.steps.ts (iba dáta)
+    |  smie importovať iba @/lib/scenario/* a @/components/mdx/*
+    v
+ app/                trasy, rozloženie, katalóg
+    |
+    v
+ components/shell/   navigácia, hlavička, vyhľadávanie
+ components/mdx/     mapa MDX komponentov
+    |
+    v
+ components/learn/   Scene, StepPlayer, CodePanel, vizualizéry, hooky use-*
+    |   vizualizéry nepoznajú lib/sandbox; Scene a use-* áno
+    v
+ lib/                čistá logika bez Reactu a Nextu:
+    content, scenario, diff, code, step, sandbox (protocol, bridge, client, srcdoc),
+    highlight, text, nth*, asset
+    ^
+    |  jediný import, ktorý smie runtime
+ lib/sandbox/runtime/   beží v iframe; importuje iba lib/sandbox/protocol
+```
+
+Dva pohľady, ktoré treba držať v hlave:
+
+- **Server a klient.** Súbor `.steps.ts` sa vyhodnotí na serveri pri builde. `cssScenario` vráti zmrazené čisté dáta (bez funkcií), takže ich MDX odovzdá klientskému komponentu `Scene` ako props.
+- **Rodič a iframe.** Rodič a runtime v iframe sa dorozumievajú iba správami `postMessage` podľa schém z `lib/sandbox/protocol.ts`. Runtime sa zbalí esbuildom do `public/vendor/sandbox-runtime.js` (`npm run vendor`).
+
+## Pravidlá ESLint
+
+Hranice vrstiev kontroluje `eslint.config.mjs` (pravidlo `no-restricted-imports`). Porušenie je chyba, nie varovanie.
+
+| Kde | Čo je zakázané | Prečo |
+|---|---|---|
+| `lib/**` | `react`, `react-dom`, `next`, `next/*`, `@/components/**`, `@/app/**` | `lib/` je čistá logika, testuje sa bez prehliadača |
+| `lib/sandbox/runtime/*.ts` | alias importy `@/…` okrem `@/lib/sandbox/protocol`; `../…` okrem `../protocol` | runtime sa zbalí do jedného súboru a nesmie ťahať zvyšok aplikácie |
+| `lib/sandbox/runtime/handlers/**` | alias importy `@/…` okrem protokolu; `../../…` okrem `../../protocol`; tri a viac úrovní `../` (súbory runtime cez `../` povolené sú) | rovnaký dôvod |
+| `components/learn/**` okrem `sandbox/`, `scene.tsx` a súborov `use-*` | `@/lib/sandbox`, `@/lib/sandbox/**` | vizualizér je „hlúpy“: stav dostane v props a vráti obraz |
+| `content/**/*.{ts,tsx}` | všetko okrem `@/lib/scenario/*` a `@/components/mdx/*` | autor lekcie nemá siahať do enginu |
+
+Pravidlo `no-restricted-imports` sa medzi blokmi neskladá, preto každý prísnejší blok v konfigurácii opakuje zákazy zo širších. Pri pridaní nového bloku to zachovaj.
+
+Súbory `.mdx` ESLint nelintuje. Pravidlo pre `content/` preto platí iba pre `*.steps.ts`; čo smie MDX použiť, určuje mapa `components/mdx/index.ts`.
+
+Ďalej platia tieto pravidlá:
+
+| Pravidlo | Úroveň | Rozsah |
+|---|---|---|
+| `max-lines` 250 (bez prázdnych riadkov a komentárov) | varovanie | všetky `ts`, `tsx`, `mjs` okrem `components/ui/`, `tests/`, `public/` |
+| `max-lines-per-function` 60 | varovanie | rovnako |
+| `complexity` 10 | varovanie | rovnako |
+| TSDoc na exportovanej funkcii, triede a šípkovej funkcii (`jsdoc/require-jsdoc`) | chyba | `lib/**`, `components/learn/**` |
+
+Cieľ je 0 chýb a 0 varovaní (`npm run lint`). Súbor, ktorý prerastie limit, rozdeľ podľa zodpovednosti (príklad: `step-player/` má `api`, `cursor`, `playback`, `keyboard`, `parts`).
+
+## Tok dát CSS lekcie
+
+```text
+ 07-tabulka.mdx ──import──> 07-tabulka.steps.ts
+                              cssScenario({ html, base, overlay, steps })
+                                       │  validácia, zlievanie CSS a tried
+                                       v
+                            CssScenario (zmrazené dáta, serializovateľné)
+                                       │  props
+                                       v
+ <Scene id title scenario tabs>  ──>  StepPlayer (index, hash, klávesy, autoplay)
+        │                                   │ useStep()
+        v                                   v
+   useScene ── useSandbox ──> bridge ⇄ postMessage ⇄ runtime v iframe
+        │            │
+        │            └─ client.render / patchCss / setClasses / highlight / query / measure
+        v
+   useCssScene: zacieli → počká → aplikuje kumulatívny stav → Change[]
+        │
+        v
+   toChangeRows (výber, farby, px, zlúčenie) ──> ChangeRows
+        │
+        v
+   SceneResult: Predict · ChangeLog · Explain         CodePanel (značky riadkov)
+```
+
+Krok za krokom:
+
+1. **MDX a `.steps.ts`.** MDX importuje exporty zo `.steps.ts` a odovzdá ich komponentom (`<Scene scenario={tabulka} />`). Súbor `.steps.ts` volá `cssScenario` z `lib/scenario/css`. Builder skontroluje vstup (`validate.ts`), rozparsuje CSS každého kroku (`css-parse.ts`, iba ploché pravidlá), zlúči pravidlá rovnakého selektora do jedného bloku (`css-merge.ts`), zlúči Tailwind triedy (`tailwind-merge.ts`) a pre každú záložku vyrobí `CodeVersions`. Pri chybe vyhodí `ScenarioError`, takže zlý scenár zlyhá už pri builde.
+2. **Scene.** Vytvorí `StepPlayer` a vo vnútri `SceneBody` zavolá `useScene`. Ten drží sandbox (`useSandbox`), množinu odhalených predpovedí, výber záložky a zloží výstupy ostatných hookov.
+3. **Sandbox.** `useSandbox` vyrobí `srcdoc` (`buildSrcdoc`), most (`createBridge`) a typovaný klient (`createClient`). Iframe má `sandbox="allow-scripts"` bez `allow-same-origin`. `ready` sa nastaví po správe `ready` z iframe, `generation` rastie pri každom novom načítaní iframe.
+4. **useCssScene.** Po `ready` zavolá `client.render(html, base + css, tailwind)`, v Tailwind režime potom `setClasses`. Pre každý krok: `highlight(target, "target")` (zacielenie, 600 ms), potom `patchCss(base + cssAt(krok), watch)` alebo `setClasses(mapa, watch)`. Zastarané behy sa zahodia (`live()`), takže rýchle prechádzanie krokov nenechá náhľad v zlom stave.
+5. **Zmeny.** Runtime porovná vypočítané štýly a rozmery sledovaných prvkov pred a po a vráti `changes.items`. Ručne zadané `changes` kroku majú prednosť pred vypočítanými.
+6. **toChangeRows.** Z `Change[]` vyrobí riadky panelu (pravidlá v [engine.md](engine.md#changelog)). `SceneResult` zobrazí `Predict`, `ChangeLog` a `Explain`; čítačom obrazovky povie krok a zmeny vizuálne skrytý `aria-live` odsek v `Scene`.
+7. **Prepojenie kódu a náhľadu.** `useSceneLinking`: prechod myšou alebo fokus na riadok v záložke CSS zvýrazní prvky jeho selektora (`highlight(..., "hover")`); klik na prvok v iframe (správa `click`) zablikne zodpovedajúce pravidlo (`useLineFlash`).
+8. **Prekrytie `nth`.** Ak má scenár `overlay: "nth"`, `useNthOverlay` cez `query` a `measure` zistí zhody a ich obdĺžniky; `NthBadges` kreslí odznaky nad iframe a `NthRuler` pás poradí pod ním.
+
+## StepPlayer a CodePanel v toku
+
+**StepPlayer** je primitive z UI SDK (`definePrimitive` v `step-player/primitive.ts`) s Reactovou vrstvou v `parts.tsx` a `step-player.tsx`.
+
+- Index kroku je v `StepPlayer` Reactový stav; primitive ho dostane ako riadenú hodnotu (`value`) a zmeny hlási cez `onValueChange`.
+- `useStepHash` synchronizuje index s URL (`#krok-<scéna>-<n>`, `n` od 1). Pri načítaní a `hashchange` index prečíta, pri zmene kroku ho zapíše cez `history.replaceState`, takže história prehliadača sa nezahlcuje. Hash sa nezapíše, kým používateľ nezmení krok.
+- Čistá logika (orezanie indexu, tik autoplayu, formát hashu) je v `lib/step/` a testuje sa bez Reactu.
+- Deti čítajú aktuálny krok cez `useStep()`. Mimo `StepPlayer` vyhodí chybu.
+
+**CodePanel** vždy ukazuje finálny kód záložky a `CodeVersions` hovorí, ako sa riadky v krokoch správajú:
+
+- `introducedAt[i]`: krok, v ktorom riadok pribudol. Pred ním je riadok stlmený (`dim`), v ňom `new`.
+- `changedAt[i]`: kroky, v ktorých sa riadok upravil (`changed`). Zlučovanie rovnakého selektora robí `css-merge.ts`, takže prepis hodnoty ostáva na pôvodnom riadku.
+- `focusAt[n]`: riadky, na ktoré krok `n` upozorňuje (z poľa `focus` kroku). Stlmený riadok focus nemá.
+- Klik na riadok skočí na krok, v ktorom riadok pribudol (`lineToStep`). Mimo `StepPlayer` bez prop `step` panel ukazuje „hotovo“ a klik iba zavolá `onLineClick`.
+
+Zvolená záložka sa pamätá globálne v `localStorage` (`webte:code-tab`) cez `useCodeTab`, takže všetky scény na stránke sa prepnú naraz.
+
+## Moduly: čo robia a čo nie
+
+| Modul | Robí | Nerobí |
+|---|---|---|
+| `lib/content/*` | prečíta `content/` (scan → load → schema → tree), vráti zoradený strom kapitol a lekcií, navigáciu a vyhľadávacie dáta | nerenderuje, nenačíta MDX |
+| `lib/scenario/*` | zostaví a overí scenár (`cssScenario`), zlúči CSS a Tailwind triedy, vyrobí `CodeVersions` a mapu tried pre iframe | nespúšťa CSS, nepozná iframe ani React |
+| `lib/diff/*` | zmení surové zmeny na riadky panelu (výber, farby, px, zlúčenie) a pomenuje vlastnosti | nemeria prvky; vypočítané štýly dodáva iframe |
+| `lib/code/*` | značky riadkov, mapovanie riadok → krok, id záložiek | nezvýrazňuje syntax (to robí `lib/highlight.ts`) |
+| `lib/step/*` | index kroku, autoplay tik, formát a čítanie hashu | nepozná DOM ani `window` |
+| `lib/sandbox/protocol.ts` | zod schémy správ a z nich odvodené typy | nič nespúšťa |
+| `lib/sandbox/bridge.ts`, `client.ts` | `postMessage` s `id`, časový limit, typované metódy | nepozná React; nezostavuje HTML |
+| `lib/sandbox/runtime/*` | beží v iframe, obsluhuje správy a odpovedá | neimportuje nič okrem protokolu |
+| `lib/highlight.ts` | zvýrazní kód cez Shiki (lenivé načítanie) | nevykresľuje |
+| `lib/nth*.ts` | vzorec `an+b`, pozície odznakov, dáta ihriska | nepozná DOM |
+| `lib/text/inline-md.ts` | rozdelí text vysvetlenia na obyčajný, tučný a kód | nevkladá HTML |
+| `components/learn/scene.tsx`, `use-*` | skladajú stav scény zo sandboxu, krokov a scenára | nepočítajú diffy ani značky (robí `lib/`) |
+| `components/learn/step-player/*` | prehrávač krokov: klávesy, hash, autoplay, ovládanie | nepozná scenár ani sandbox |
+| `components/learn/code-panel/*` | záložky, riadky, značky, kopírovanie | nepozná sandbox ani scenár; klik a hover hlási nahor |
+| `components/learn/change-log.tsx`, `explain.tsx`, `predict.tsx`, `quiz.tsx`, `cheatsheet.tsx`, `nth/*` | vizualizéry: stav z props, výstup obraz | neimportujú `lib/sandbox`; nehovoria s iframe |
+| `components/learn/sandbox/*` | `Sandbox` vykreslí iframe, `useSandbox` drží most | nevie nič o scenári |
+| `components/shell/*` | rám stránky, bočný panel, vyhľadávanie, téma | nepozná scény |
+| `components/mdx/*`, `mdx-components.tsx` | zoznam komponentov dostupných v MDX bez importu | neobsahuje logiku |
+| `components/ui/*` | komponenty shadcn nad UI SDK (generované) | neupravuje sa ručne |
+| `content/**` | lekcie a ich scenáre | neimportuje nič mimo `@/lib/scenario/*` a `@/components/mdx/*` |
+| `app/**` | trasy, `generateStaticParams`, katalóg (dáta z `tests/fixtures/visualizers/`) | nemá logiku lekcií |
+
+## Ako rozšíriť
+
+### Nová správa sandboxu
+
+1. V `lib/sandbox/protocol.ts` pridaj schému požiadavky do `requestSchema` (s `id`) a, ak treba, odpoveď do `replySchema`. Komentár nad schémou sa objaví v generovanej dokumentácii.
+2. V `lib/sandbox/runtime/handlers/` vytvor handler `handle<Nazov>(msg, send)` a zaregistruj ho v tabuľke `handlers` v `runtime/index.ts`. TypeScript zlyhá, kým nepokryješ každý typ požiadavky. Handler smie importovať iba `../../protocol`.
+3. V `lib/sandbox/client.ts` pridaj typovanú metódu do `SandboxClient` a `createClient`. V `components/learn/sandbox/use-sandbox.ts` doplň `offlineClient` (odmietnutá metóda).
+4. Pridaj testy (`tests/sandbox-runtime.test.ts`, `tests/sandbox-bridge.test.ts`, `tests/sandbox-protocol.test.ts`).
+5. Spusti `npm run vendor` (zbalí runtime) a `npm run docs` (prepíše [protokol sandboxu](sandbox-protokol.md)).
+
+### Nový druh scenára
+
+Dnes existuje jediný druh, `kind: "css"`.
+
+1. Typy pridaj do `lib/scenario/types.ts` (zmrazené, serializovateľné dáta; spoločný základ je `StepBase`) a builder do `lib/scenario/<nazov>.ts` s validáciou, ktorá hlási chyby po slovensky cez `ScenarioError`.
+2. `StepMeta` nech zostane rovnaké, aby `StepPlayer` a `SceneResult` fungovali bez zmeny.
+3. Aplikovanie krokov napíš ako nový hook `components/learn/use-<nazov>-scene.ts` podľa vzoru `use-css-scene.ts` (zacieliť, aplikovať, vrátiť zmeny). Potom `useScene` (alebo nový `use-<nazov>.ts`) vyberie hook podľa `scenario.kind`.
+4. Exportuj builder z `lib/scenario/` tak, aby ho `content/` mohla importovať (`@/lib/scenario/...`), a pridaj testy scenára aj hooku (vzor: `tests/scenario-css.test.ts`, `tests/components/use-css-scene.test.tsx`).
+5. Popíš pole scenára v [obsah.md](obsah.md).
+
+### Nový vizualizér
+
+Postup je v [vizualizery.md](vizualizery.md#ako-pridať-vizualizér). Pamätaj na tri veci: komponent nesmie importovať `lib/sandbox`, stav dostane v props a potrebuje TSDoc pri exportoch. Ak má byť dostupný v MDX bez importu, pridaj ho do `components/mdx/index.ts`.
+
+## Súvisiace
+
+- [Pravidlá pre autorov lekcií](obsah.md)
+- [Engine: Scene, StepPlayer, CodePanel, ChangeLog](engine.md)
+- [Protokol sandboxu](sandbox-protokol.md)
+- [Katalóg vizualizérov](vizualizery.md)
+- [Testovanie](testovanie.md)
+- [ADR 0002: iframe sandbox](rozhodnutia/0002-iframe-sandbox.md)
+- [PLAN.md, §6.14](../PLAN.md)

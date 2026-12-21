@@ -1,0 +1,151 @@
+# Engine lekcie
+
+Tu nájdeš verejné API a správanie častí, z ktorých je zložená scéna: `Scene`, `StepPlayer`, `CodePanel`, panel zmien, predpoveď, obmedzený pohyb a klienta sandboxu.
+
+## Čo tu nájdeš
+
+- [Scene](#scene)
+- [StepPlayer](#stepplayer)
+- [CodePanel](#codepanel)
+- [ChangeLog](#changelog)
+- [Predict](#predict)
+- [Obmedzený pohyb](#obmedzený-pohyb)
+- [Klient sandboxu](#klient-sandboxu)
+- [Súvisiace](#súvisiace)
+
+## Scene
+
+`components/learn/scene.tsx`. Zloží prehrávač krokov, panel kódu, náhľad v iframe, panel zmien, vysvetlenie a predpoveď.
+
+| Prop | Typ | Význam |
+|---|---|---|
+| `id` | `string` | id scény v hashi URL |
+| `title` | `string` | prístupný názov scény a náhľadu |
+| `scenario` | `CssScenario` | výsledok `cssScenario` ([obsah.md](obsah.md#css-scéna-v-stepsts)) |
+| `tabs` | `("css" \| "tailwind" \| "html")[]` | záložky; predvolene `css`, `tailwind` (ak má scenár `tw`), `html` |
+
+Rozloženie: od šírky 768 px dva panely 40 : 60 s ťahateľným deličom (šírka sa pamätá v `localStorage`), pod ňou záložky „Kód“ a „Výsledok“.
+
+Priebeh kroku (`use-css-scene.ts`):
+
+1. Cieľ kroku sa v náhľade zvýrazní na 600 ms.
+2. Aplikuje sa kumulatívne CSS (`patchCss`), v záložke Tailwind kumulatívne triedy (`setClasses`).
+3. Panel dostane rozdiel medzi predtým zobrazeným a novým stavom. Pri kroku vpred je to účinok kroku. Pri kroku späť alebo pri skoku o viac krokov je to rozdiel voči naposledy zobrazenému stavu, sledovaný podľa `watch` cieľového kroku.
+
+Prepnutie medzi CSS a Tailwind načíta iframe znova a vykreslí rovnaký krok. Prechod myšou alebo fokus na riadku v záložke CSS zvýrazní v náhľade prvky jeho selektora. Klik na prvok v náhľade zablikne a posunie do výhľadu pravidlo, ktoré prvok vyberá. Pri `overlay: "nth"` sa nad prvkami zobrazia poradové čísla (`NthBadges`) a pod náhľadom `NthRuler`. Krok a zmeny sa oznámia čítačom obrazovky cez `aria-live`.
+
+## StepPlayer
+
+`components/learn/step-player/step-player.tsx`.
+
+| Prop | Typ | Predvolené | Význam |
+|---|---|---|---|
+| `scene` | `string` | | id scény v hashi |
+| `steps` | `{ id, title }[]` | | kroky, aspoň jeden |
+| `label` | `string` | | `aria-label` skupiny |
+| `autoplayMs` | `number` | 1200 | interval prehrávania |
+| `className` | `string` | | |
+| `children` | `ReactNode` | | obsah scény |
+
+Deti čítajú stav cez `useStep()`: `scene`, `steps`, `index` (od 0), `count`, `step`, `direction`, `playing`, `api`. Mimo `StepPlayer` hook vyhodí chybu.
+
+**Ovládanie:** tlačidlá predchádzajúci, prehrať alebo pozastaviť, ďalší a od začiatku, posuvník a body krokov s tooltipom. Prehrávanie sa na poslednom kroku zastaví; spustenie z posledného kroku začne od prvého.
+
+**Klávesy:**
+
+| Kláves | Akcia |
+|---|---|
+| `→` / `←` | ďalší / predchádzajúci krok (pri `dir="rtl"` opačne) |
+| medzera | prehrať alebo pozastaviť; na tlačidle a odkaze patrí medzera prvku |
+| `R` | od začiatku |
+
+Klávesy fungujú, keď je fokus v scéne alebo na `body`; na `body` patria naposledy použitej scéne, inak prvej na stránke. V textových poliach, pri `Ctrl`, `Meta` a `Alt` sa neberú.
+
+**Hash:** `#krok-<scéna>-<n>`, `n` od 1. Pri načítaní a `hashchange` sa prečíta, pri zmene kroku sa zapíše cez `history.replaceState`. Neplatné číslo alebo cudzia scéna sa ignorujú.
+
+**Agent:** primitive deklaruje akcie `next`, `prev`, `goTo`, `reset`, `play`, `pause` a zoznam krokov (`id`, názov) pre agenta UI SDK. Aplikácia zatiaľ agenta nezapája. `api.goTo` prijíma index od 0 alebo id kroku.
+
+## CodePanel
+
+`components/learn/code-panel/code-panel.tsx`.
+
+| Prop | Typ | Význam |
+|---|---|---|
+| `tabs` | `{ id, code: CodeVersions }[]` | `id` je `html`, `css`, `tailwind`, `js` alebo `http` |
+| `label` | `string` | prístupný názov |
+| `step` | `number` | aktuálny krok; predvolene zo `StepPlayer`, mimo neho stav „hotovo“ |
+| `onLineClick` | `(index) => void` | klik na riadok |
+| `onLineHover` | `(index \| null) => void` | prechod myšou alebo fokus |
+
+`CodeVersions` (`lib/code/line-marks.ts`): `lines` (finálny kód), `introducedAt[i]` (krok vzniku riadku), `changedAt[i]` (kroky úprav), `focusAt[n]` (riadky zvýraznené v kroku n). Všetky indexy sú od 0.
+
+| Stav riadku | Kedy | Zobrazenie |
+|---|---|---|
+| `dim` | riadok pribudne neskôr | stlmený |
+| `new` | pribudol v tomto kroku | pozadie a `+` |
+| `changed` | upravil sa v tomto kroku | pozadie a `~` |
+| `plain` | platí a nemení sa | bez značky |
+| `focus` | je vo `focusAt` | ľavý okraj vo farbe jazyka, bez inej značky aj `▶` |
+
+Stav opisuje aj skrytý text pre čítače, nie iba farba. Klik na riadok vo vnútri `StepPlayer` skočí na krok, v ktorom riadok pribudol. V kóde je jedna zastávka `Tab`, medzi riadkami sa chodí `↑`, `↓`, `Home` a `End`.
+
+Zvolená záložka sa pamätá v `localStorage` pod kľúčom `webte:code-tab` a platí pre všetky panely na stránke. Ak ju panel nemá, ukáže prvú svoju. Tlačidlo „Kopírovať“ skopíruje celý kód záložky.
+
+## ChangeLog
+
+`change-log.tsx` iba zobrazuje; riadky počíta `toChangeRows` v `lib/diff/style-diff.ts`.
+
+Props: `rows`, `more`, `isEmpty`, `math`.
+
+Pravidlá `toChangeRows`, v poradí:
+
+1. Farby `rgb()` a `rgba()` sa prepíšu na `#rrggbb`, resp. krátke `rgba()` a `transparent`. Pixely sa zaokrúhlia na 1 desatinné miesto. Prázdna hodnota je `—`.
+2. Pri `watch` ostanú iba zmeny sledovaného selektora a vlastností, v poradí z `props`.
+3. Rovnaká zmena na viacerých prvkoch je jeden riadok s počtom (`td (4×)`).
+4. Rozmer boxu (`box-width`, `box-height`, zobrazený ako „šírka boxu“ a „výška boxu“) sa vynechá, ak sa zhoduje s vypočítanou `width` alebo `height`. Líši sa napríklad pri `content-box`, keď sa k boxu pripočíta padding.
+5. Štyri strany s rovnakou zmenou sa zlúčia (`padding`, `margin`, `border-width`, `border-style`, `border-color`).
+6. Riadky s rovnakou hodnotou pred a po sa vynechajú.
+7. Zobrazí sa najviac 5 riadkov, zvyšok ako „+N ďalšie“.
+
+Ručné `changes` kroku nahradia vypočítané a nefiltrujú sa podľa `watch`. Bez riadkov sa zobrazí „Bez viditeľnej zmeny“.
+
+## Predict
+
+Props: `predict` (`question`, `options`, `answer`), `resolved`, `onResolve`.
+
+Kým používateľ neklikne na „Ukáž odpoveď“ (po voľbe možnosti) alebo „Preskočiť“, `Scene` drží náhľad v stave predchádzajúceho kroku a skrýva panel zmien, vysvetlenie, odznaky poradia a `NthRuler`. Panel kódu skrytý nie je. Prechod na iný krok je povolený. Odhalené kroky si scéna pamätá do obnovenia stránky.
+
+## Obmedzený pohyb
+
+Pri `prefers-reduced-motion: reduce`:
+
+- zacielenie pred zmenou nečaká, zvýraznenie sa ukáže naraz so zmenou,
+- obrys v iframe nepulzuje,
+- riadky kódu neblikajú a posun na ne je okamžitý,
+- odznaky poradia a body krokov sú bez prechodu.
+
+Prehrávanie krokov sa nemení, lebo ho spúšťa používateľ.
+
+## Klient sandboxu
+
+`createClient(createBridge({ target }))` z `lib/sandbox`. V Reacte ich drží `useSandbox({ tailwind })`, ktorý vracia `iframeRef`, `srcdoc`, `ready`, `generation` a `client`. Iframe vykreslí `<Sandbox>` so `sandbox="allow-scripts"`.
+
+| Metóda | Výsledok |
+|---|---|
+| `render(html, css, tailwind)` | úplný reset dokumentu |
+| `patchCss(css, watch?)` | vymení štýl lekcie; s `watch` vráti zmeny, inak `[]` |
+| `setClasses(map, watch?)` | nahradí atribút `class` prvkov; s `watch` vráti zmeny |
+| `highlight(selector, tone, ms)` | zvýrazní (`target` alebo `hover`) na `ms`, `0` zruší; vráti počet zhôd |
+| `query(selector)` | `{ count, paths }` |
+| `measure(selector)` | box metriky každej zhody |
+| `on(listener)` | odber `ready`, `click`, `size`; vráti odhlásenie |
+
+Požiadavka bez odpovede zlyhá po 3 s. Neplatný selektor odmietne volanie s chybou. Správy, polia a príklady sú v generovanom [protokole sandboxu](sandbox-protokol.md).
+
+## Súvisiace
+
+- [Pravidlá pre autorov lekcií](obsah.md)
+- [Architektúra](architektura.md)
+- [Protokol sandboxu](sandbox-protokol.md)
+- [Vizualizéry](vizualizery.md)
+- [ADR 0002: iframe sandbox](rozhodnutia/0002-iframe-sandbox.md)

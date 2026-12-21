@@ -20,8 +20,24 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 
 Statický web (Next.js, shadcn/ui na UI SDK, MDX). Dokumentácia je po slovensky a píše sa v tom istom commite ako kód.
 
-- **Príkazy:** `npm run dev`, `npm run build`, `npm run test`, `npm run lint`, `npm run typecheck`, `npm run vendor` (pozri [README.md](README.md)).
-- **Vrstvy a SRP:** hranice vrstiev kontroluje ESLint (`eslint.config.mjs`), zásady sú v [PLAN.md, §6.14](PLAN.md). Podrobný popis bude v `docs/architektura.md` (pripravuje sa vo F1).
-- **UI práca:** skilly a prompty podľa [docs/postup-ui.md](docs/postup-ui.md). Paleta a tokeny: [docs/dizajn.md](docs/dizajn.md).
-- **Rozhodnutia:** [docs/rozhodnutia/](docs/rozhodnutia/README.md). Odchýlku od plánu zapíš ako nové ADR.
-- **Formátovanie:** nespúšťaj `npm run format` na celý repozitár.
+### Príkazy
+
+`npm run dev`, `npm run build`, `npm run test`, `npm run lint` (0 chýb, 0 varovaní), `npm run typecheck`, `npm run e2e` (potrebuje predtým `npm run build`), `npm run docs`, `npm run docs:check`, `npm run vendor`. Popis je v [README.md](README.md).
+
+### Vrstvy (SRP)
+
+`app/` → `components/` → `lib/`. `lib/` je čistá logika bez Reactu. Vizualizéry v `components/learn/` dostávajú stav v props a nepoznajú sandbox. `content/` importuje iba `@/lib/scenario/*` a `@/components/mdx/*`. Hranice stráži ESLint (`eslint.config.mjs`), popis je v [docs/architektura.md](docs/architektura.md), zásady v [PLAN.md, §6.14](PLAN.md).
+
+### Kde čo je
+
+- [docs/obsah.md](docs/obsah.md): ako napísať lekciu.
+- [docs/engine.md](docs/engine.md): `Scene`, `StepPlayer`, `CodePanel`, panel zmien, sandbox.
+- [docs/testovanie.md](docs/testovanie.md): unit, E2E, axe, CI.
+- [docs/postup-ui.md](docs/postup-ui.md): skilly a prompty pri práci na UI. Paleta a tokeny: [docs/dizajn.md](docs/dizajn.md).
+- [docs/rozhodnutia/](docs/rozhodnutia/README.md): ADR. Odchýlku od plánu zapíš ako nové ADR.
+
+### Pravidlá
+
+- Nespúšťaj `npm run format` na celý repozitár.
+- `components/ui/` generuje shadcn CLI, ručne sa neupravuje (výnimka: `aria-label` posuvníka v `slider.tsx`).
+- Po zmene protokolu sandboxu alebo lekcií spusti `npm run docs`.

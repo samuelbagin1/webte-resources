@@ -1,0 +1,273 @@
+# Obsah a lekcie
+
+Tu nájdeš, ako napísať novú lekciu v `content/`: pravidlá súborov, frontmatter, zápis CSS scény, MDX komponenty, úplný príklad a podmienky hotovej lekcie.
+
+## Čo tu nájdeš
+
+- [Nová lekcia](#nová-lekcia)
+- [Súbory a priečinky](#súbory-a-priečinky)
+- [Frontmatter](#frontmatter)
+- [CSS scéna v `.steps.ts`](#css-scéna-v-stepsts)
+- [Ako písať `explain`](#ako-písať-explain)
+- [MDX komponenty](#mdx-komponenty)
+- [Úplný príklad](#úplný-príklad)
+- [Hotová lekcia](#hotová-lekcia)
+- [Súvisiace](#súvisiace)
+
+## Nová lekcia
+
+Príkaz na vytvorenie lekcie zatiaľ neexistuje. Skopíruj dvojicu súborov referenčnej lekcie [07-tabulka.mdx](../content/02-css/07-tabulka.mdx) a [07-tabulka.steps.ts](../content/02-css/07-tabulka.steps.ts), premenuj ich a prepíš. Dnes existuje jediný druh scény, CSS (HTML, ku ktorému kroky pridávajú CSS pravidlá a Tailwind triedy).
+
+## Súbory a priečinky
+
+```text
+content/
+  02-css/                  kapitola: NN-slug
+    _meta.json             údaje o kapitole (nepovinné)
+    07-tabulka.mdx         lekcia: NN-slug.mdx  ->  /css/tabulka/
+    07-tabulka.steps.ts    pomocný súbor lekcie (scéna, kvíz)
+```
+
+| Pravidlo | Účinok |
+|---|---|
+| Názov kapitoly a lekcie je `NN-slug`; slug má iba malé písmená bez diakritiky, číslice a pomlčky | `NN` určuje poradie, slug tvorí adresu. Iný názov sa ticho ignoruje. |
+| Lekcia je iba súbor `.mdx` | `.steps.ts` a iné súbory sa v navigácii neobjavia. |
+| Predpona `_` pri priečinku alebo súbore | Položka sa ignoruje (rozpracované veci, spoločné súbory). |
+| `draft: true` vo frontmatteri | Lekcia je viditeľná iba vo vývoji (`npm run dev`), v builde nie je. |
+
+`_meta.json` kapitoly:
+
+| Pole | Význam |
+|---|---|
+| `title` | názov kapitoly; bez neho sa odvodí zo slugu |
+| `description` | text na stránke kapitoly |
+| `icon` | ikona v bočnom paneli: `book-open`, `braces`, `code`, `file-code`, `globe`, `layout`, `palette`, `server`; iná hodnota dá `book-open` |
+| `color` | schéma ho prijme, web ho zatiaľ nepoužíva |
+
+V dev režime sa nový súbor objaví po obnovení stránky. Chybný frontmatter alebo scenár zastaví build s cestou k súboru, resp. s id kroku.
+
+## Frontmatter
+
+Schému definuje [lib/content/schema.ts](../lib/content/schema.ts).
+
+| Pole | Typ | Povinné | Kde sa použije |
+|---|---|---|---|
+| `title` | text | áno | nadpis, navigácia, vyhľadávanie |
+| `description` | text | áno | úvodná veta pod nadpisom („čo lekcia ukazuje“), karta kapitoly, vyhľadávanie |
+| `lecture` | zoznam čísel | nie | odznaky „Prednáška N“ v hlavičke |
+| `tags` | zoznam textov | nie | vyhľadávanie |
+| `draft` | áno/nie | nie | skryje lekciu v builde |
+| `slides` | text | nie | odkaz na slajdy; web ho zatiaľ nezobrazuje |
+| `minutes` | kladné číslo | nie | zatiaľ sa nezobrazuje |
+| `level` | `zaklad`, `stredne`, `pokrocile` | nie | zatiaľ sa nezobrazuje |
+| `icon` | text | nie | zatiaľ sa nezobrazuje |
+
+## CSS scéna v `.steps.ts`
+
+Súbor smie importovať iba `@/lib/scenario/*` a `@/components/mdx/*` (stráži to ESLint). Scénu vyrobí `cssScenario`:
+
+```ts
+import { cssScenario } from "@/lib/scenario/css"
+
+export const mojaScena = cssScenario({ html, base, watch, steps })
+```
+
+### Polia scenára
+
+| Pole | Povinné | Význam |
+|---|---|---|
+| `html` | áno | HTML náhľadu (obsah `<body>`), ukáže sa v záložke HTML |
+| `steps` | áno | kroky v poradí |
+| `base` | nie | východiskové CSS, ktoré sa v kóde neukazuje; píš ho do `@layer base { … }`, aby ho prebili pravidlá krokov aj Tailwind |
+| `watch` | nie | predvolené sledovanie pre kroky bez vlastného `watch` |
+| `overlay` | nie | `"nth"` zobrazí poradie prvkov pri cieľoch s `nth-*`, `first-child` a `last-child`; iná hodnota nemá účinok |
+
+### Polia kroku
+
+Krok N zobrazí pravidlá a triedy krokov 1 až N.
+
+| Pole | Povinné | Význam |
+|---|---|---|
+| `id` | áno | jedinečné v scéne; malé písmená, číslice, pomlčky |
+| `title` | áno | krátky názov na časovej osi |
+| `explain` | áno | 1–2 vety, pozri [štýl](#ako-písať-explain); povolené je `**tučné**` a `` `kód` `` |
+| `css` | áno | aspoň jedna deklarácia v plochom pravidle `selektor { … }` |
+| `tw` | nie | Tailwind triedy toho istého kroku: `{ "selektor": "triedy" }` |
+| `watch` | nie | `{ selector, props }`: ktorý selektor a ktoré vlastnosti ukáže panel „Čo sa zmenilo“ |
+| `target` | nie | selektor, ktorý sa pred zmenou zvýrazní; predvolene selektory z `css` |
+| `math` | nie | výpočet pod zoznamom zmien, napr. `200 + 20 + 20 = 240` |
+| `predict` | nie | `{ question, options, answer }`: otázka pred odhalením; `answer` je index od 0, možnosti aspoň 2 |
+| `changes` | nie | ručný zoznam `{ selector, prop, before, after }`, ktorý nahradí zmeny vypočítané v náhľade |
+| `focus` | nie | `{ css: [od, do] }` (aj `tailwind`, `html`): riadky finálneho kódu so zvýraznením, číslované od 0 |
+
+### `watch` a panel zmien
+
+Bez `watch` (v kroku ani v scenári) panel ukáže „Bez viditeľnej zmeny“. Vlastnosti v `props` sú názvy CSS (`padding`, `border-width`, `background-color`). `padding` zachytí aj strany `padding-left` a podobne. `width` a `height` sledujú aj skutočný rozmer boxu. Sleduje sa iba jeden selektor na krok. Panel zobrazí najviac 5 riadkov, pravidlá sú v [engine.md](engine.md#changelog).
+
+### Obmedzenia CSS
+
+- Iba ploché pravidlá `selektor { vlastnosť: hodnota; }`. At-pravidlá (`@media`, `@keyframes`) a vnorenie scenár odmietne. Komentáre sa zahodia.
+- Rovnaký selektor vo viacerých krokoch sa v kóde zlúči do jedného bloku. Rovnaká vlastnosť sa prepíše na pôvodnom riadku a riadok je označený ako zmenený.
+- V `base` at-pravidlá povolené sú, lebo sa neparsuje.
+
+### Obmedzenia `tw`
+
+- Selektor v `tw` smie byť značka, `.trieda`, `#id`, ich spojenie (`li.aktivna`) a kombinátory medzera a `>`. Pseudotriedy ani atribúty nie; stav zapíš variantom (`even:…`, `last:…`, `[&_td:nth-child(n+2)]:…` na rodičovi).
+- Selektor musí v `html` nájsť aspoň jeden prvok, inak build zlyhá.
+- `html` píš tak, ako ho vidí prehliadač: v tabuľke uveď `<tbody>` a neuzavreté značky nenechávaj. Triedy sa do náhľadu posielajú podľa polohy prvku v zdrojovom HTML.
+- Triedy krokov sa sčítavajú. **Konflikt:** novšia trieda nahradí staršiu s rovnakou predponou a variantom, ak má na konci číslo, `px`, `full`, `auto` alebo `[…]` (`p-5` → `p-8`). Pomenované hodnoty (`bg-sky-100`, `text-lg`) sa nenahrádzajú, preto ich nepíš tak, aby si odporovali.
+- Pravidlo berie do úvahy iba predponu, nie vlastnosť. `border-4` preto nahradí aj `border-[#ccc]` a `text-[24px]` nahradí `text-[#000]`, hoci menia inú vlastnosť. Na farbu v takom prípade použi pomenovanú triedu (`border-zinc-500`, `text-black`).
+
+### Zhoda záložiek CSS a Tailwind
+
+V záložke Tailwind sa načíta aj preflight Tailwindu (napr. `box-sizing: border-box`, nulové okraje prvkov). Aby obe záložky vyzerali rovnako, nastav v `base` to, na čom ukážka závisí (`box-sizing`, `margin`, `padding` pre `body`). Po napísaní prejdi všetky kroky v oboch záložkách a porovnaj panel zmien.
+
+## Ako písať `explain`
+
+- Vecne: príčina → efekt. Ktorý zápis čo zmenil na stránke.
+- 1–2 vety, jedna zmena na krok.
+- Bez príbehov, postáv, metafor a výziev typu „pozrime sa“.
+- Názvy vlastností a hodnôt ako `` `kód` ``.
+
+Dobre: „`padding` odsadí text o 20 px od každej strany. Pri `border-box` ostáva box široký 240 px.“
+
+Zle: „Text sa konečne môže nadýchnuť.“
+
+## MDX komponenty
+
+Tieto komponenty sú v každej lekcii bez importu. Nadpisy, odseky, zoznamy, `code` a odkazy majú štýl automaticky.
+
+| Komponent | Props |
+|---|---|
+| `<Scene>` | `id` (povinné, jedinečné na stránke, tvorí adresu `#krok-<id>-<n>`), `title` (povinné), `scenario` (povinné), `tabs` (nepovinné, napr. `["css", "html"]`; predvolene `css`, `tailwind` ak má scenár `tw`, a `html`) |
+| `<Quiz>` | `id` (povinné), `questions` (`{ question, options, answer, explain? }[]`), `title` (predvolene „Over si sa“) |
+| `<Cheatsheet>` | `children` (text s kódom), `lang` (`css`, `html`, `javascript`, `json`, `http`; predvolene `css`), `title` (predvolene „Ťahák“) |
+| `<NthPlayground />` | žiadne |
+
+Kvíz zobrazuje obyčajný text, spätné apostrofy z kódu preto v otázkach nepíš. `Cheatsheet` dostane text cez premennú (`<Cheatsheet>{tahak}</Cheatsheet>`). Výraz v `{}` sa v cieli Markdown odkazu nevyhodnotí, takže `[text]({premenna})` dá nefunkčný odkaz; adresu napíš priamo do zátvorky.
+
+## Úplný príklad
+
+Príklad je zhodný so súbormi [priklad-karta.steps.ts](../tests/fixtures/docs/priklad-karta.steps.ts) a [priklad-karta.mdx](../tests/fixtures/docs/priklad-karta.mdx); scenár overuje `tests/docs-example.test.ts`. Ulož ich ako `content/02-css/99-priklad.steps.ts` a `content/02-css/99-priklad.mdx`.
+
+`99-priklad.steps.ts`:
+
+```ts
+import { cssScenario } from "@/lib/scenario/css"
+
+export const karta = cssScenario({
+  html: `<div class="karta">Položka 1</div>`,
+  base: `@layer base {
+  *, ::before, ::after { box-sizing: border-box; }
+  body { margin: 0; padding: 16px; font: 16px/1.5 system-ui, sans-serif; }
+}`,
+  watch: {
+    selector: ".karta",
+    props: ["width", "padding", "border-width", "border-radius"],
+  },
+  steps: [
+    {
+      id: "sirka",
+      title: "Šírka",
+      css: `.karta { width: 240px; }`,
+      tw: { ".karta": "w-[240px]" },
+      explain:
+        "`width` nastaví šírku boxu na 240 px, preto už box nevypĺňa celý riadok.",
+    },
+    {
+      id: "padding",
+      title: "Padding",
+      css: `.karta { padding: 20px; }`,
+      tw: { ".karta": "p-5" },
+      math: "240 − 2 × 20 = 200 px na text",
+      explain:
+        "`padding` odsadí text o 20 px od každej strany. Pri `border-box` ostáva box široký 240 px.",
+    },
+    {
+      id: "okraj",
+      title: "Okraj",
+      css: `.karta { border: 4px solid #71717b; }`,
+      tw: { ".karta": "border-4 border-zinc-500" },
+      predict: {
+        question: "Aký široký bude box po pridaní okraja 4 px?",
+        options: ["240 px", "244 px", "248 px"],
+        answer: 0,
+      },
+      explain:
+        "Pri `border-box` sa okraj počíta do `width`. Box ostane 240 px a na text ostane 192 px.",
+    },
+    {
+      id: "zaoblenie",
+      title: "Zaoblenie",
+      css: `.karta { border-radius: 12px; }`,
+      tw: { ".karta": "rounded-xl" },
+      explain:
+        "`border-radius` zaoblí rohy s polomerom 12 px. Rozmery boxu sa nezmenia.",
+    },
+  ],
+})
+
+export const kviz = [
+  {
+    question: "Čo sa započíta do width pri box-sizing: border-box?",
+    options: ["Iba obsah", "Obsah, padding a okraj", "Aj margin"],
+    answer: 1,
+    explain: "Margin je mimo boxu, preto sa nezapočíta.",
+  },
+]
+
+export const tahak = `.karta {
+  width: 240px;
+  padding: 20px;
+  border: 4px solid #71717b;
+  border-radius: 12px;
+}`
+```
+
+`99-priklad.mdx`:
+
+```mdx
+---
+title: Karta krok za krokom
+description: Ako sa mení box pridaním šírky, paddingu, okraja a zaoblenia
+lecture: [2]
+tags: [css]
+---
+
+import { karta, kviz, tahak } from "./99-priklad.steps"
+
+Štyri pravidlá postupne menia jeden `div`.
+
+<Scene id="a" title="Karta krok za krokom" scenario={karta} />
+
+## Zhrnutie
+
+- `width` určuje šírku boxu.
+- `padding` je medzera medzi obsahom a okrajom.
+- Pri `border-box` sa padding aj okraj počítajú do `width`.
+
+<Quiz id="karta" questions={kviz} />
+
+<Cheatsheet>{tahak}</Cheatsheet>
+```
+
+## Hotová lekcia
+
+- [ ] Frontmatter prejde schémou a má `lecture` a `slides`.
+- [ ] `description` jednou vetou hovorí, čo lekcia ukazuje.
+- [ ] Scéna má 4–9 krokov (referenčná lekcia má 11, lebo ukážka má 11 pravidiel). Každý krok mení jednu vec, má `explain` a v paneli „Čo sa zmenilo“ aspoň jeden riadok, ak zmena má byť viditeľná.
+- [ ] Každý krok má `tw` a záložky CSS a Tailwind dávajú rovnaký výsledok.
+- [ ] Aspoň jedna predpoveď a záverečný kvíz s 3–5 otázkami.
+- [ ] Zhrnutie s 3–5 bodmi a ťahák.
+- [ ] Funguje klávesnica (← → medzera R), mobil, tmavý režim a `prefers-reduced-motion`.
+- [ ] `npm run lint`, `npm run typecheck`, `npm run test`, `npm run build` a `npm run e2e` prejdú. E2E otestuje novú lekciu sám vrátane axe a chýb v konzole, pozri [testovanie.md](testovanie.md).
+- [ ] `npm run docs` (prepíše zoznam použití vo [vizualizery.md](vizualizery.md)).
+- [ ] Nový vizualizér má fixture v `/katalog` a záznam vo vizualizery.md.
+
+## Súvisiace
+
+- [Engine: Scene, StepPlayer, CodePanel, ChangeLog](engine.md)
+- [Architektúra](architektura.md)
+- [Vizualizéry](vizualizery.md)
+- [Testovanie](testovanie.md)
+- [PLAN.md, §7](../PLAN.md)

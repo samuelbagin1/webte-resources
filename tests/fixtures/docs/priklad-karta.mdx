@@ -1,0 +1,22 @@
+---
+title: Karta krok za krokom
+description: Ako sa mení box pridaním šírky, paddingu, okraja a zaoblenia
+lecture: [2]
+tags: [css]
+---
+
+import { karta, kviz, tahak } from "./99-priklad.steps"
+
+Štyri pravidlá postupne menia jeden `div`.
+
+<Scene id="a" title="Karta krok za krokom" scenario={karta} />
+
+## Zhrnutie
+
+- `width` určuje šírku boxu.
+- `padding` je medzera medzi obsahom a okrajom.
+- Pri `border-box` sa padding aj okraj počítajú do `width`.
+
+<Quiz id="karta" questions={kviz} />
+
+<Cheatsheet>{tahak}</Cheatsheet>

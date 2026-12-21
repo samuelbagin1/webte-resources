@@ -28,7 +28,7 @@ Prečo takto:
 
 - **Veľkosť runtime-u:** pôvodne ~455 KB, lebo zbalil celé `zod`. Protokol teraz používa `zod/mini` (tá istá knižnica a tie isté schémy, ale stromovo vyskladateľná), takže `public/vendor/sandbox-runtime.js` má ~27 KB aj so všetkými handlermi. Ručne písaný validátor sme nezvolili, lebo by znamenal druhý zdroj pravdy a test zhody; `zod/mini` zachová jeden protokol a odvodené typy.
 - Runtime a Tailwind sa generujú z `npm run vendor`, pred `dev` a `build` sa spúšťajú automaticky (`predev`, `prebuild`).
-- Demo `app/spike/` je dočasné a vo F1 sa odstráni.
+- Dočasné demo `app/spike/` je odstránené (F1). Správy sandboxu overujú `tests/sandbox-*.test.ts`, použitie v praxi ukazuje lekcia 2.7.
 
 ## Súvisiace
 
