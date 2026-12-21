@@ -42,7 +42,7 @@ export function CodeBlock({ code, lang }: CodeBlockProps) {
   const lines = useHighlightedLines(code, lang)
 
   return (
-    <pre className="overflow-x-auto rounded-lg bg-muted p-4 font-mono text-sm leading-6 text-foreground">
+    <pre tabIndex={0} className="overflow-x-auto rounded-lg bg-muted p-4 font-mono text-sm leading-6 text-foreground">
       <code className={TOKEN_COLORS}>
         {code.split("\n").map((line, i) => (
           <span key={i} className="block min-h-6 whitespace-pre">

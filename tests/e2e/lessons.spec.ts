@@ -1,0 +1,49 @@
+import { expect, test } from "@playwright/test"
+
+import { builtPageExists, lessonTargets } from "./content"
+import { expectNoAxeViolations, showResult, trackErrors, waitSandboxReady } from "./helpers"
+
+// Lekcie sa zisťujú zo stromu obsahu pri načítaní súboru, takže nová lekcia dostane test sama.
+const lessons = await lessonTargets()
+
+test("strom obsahu nie je prázdny", () => {
+  expect(lessons.length).toBeGreaterThan(0)
+})
+
+for (const { path, title } of lessons) {
+  test.describe(`lekcia ${title}`, () => {
+    test("načíta sa, kroky majú zmeny, bez chýb a bez porušení axe", async ({ page }) => {
+      expect(builtPageExists(path), `out${path} chýba, spusti npm run build`).toBe(true)
+      const errors = trackErrors(page)
+      const response = await page.goto(path)
+      expect(response?.status()).toBe(200)
+      await expect(page.locator("h1").first()).toBeVisible()
+
+      const scenes = page.locator('[data-slot="step-player"]')
+      const sceneCount = await scenes.count()
+      for (let s = 0; s < sceneCount; s++) {
+        const scene = scenes.nth(s)
+        await scene.scrollIntoViewIfNeeded()
+        await showResult(page)
+        await waitSandboxReady(page)
+        await expect(scene.locator("iframe")).toBeVisible()
+
+        const stepCount = await scene.getByRole("button", { name: /^Krok \d+:/ }).count()
+        expect(stepCount).toBeGreaterThan(0)
+        for (let i = 0; i < stepCount; i++) {
+          // Predpoveď: kým nie je odhalená, výsledok kroku je skrytý, preto ju preskočíme.
+          const skip = scene.getByRole("button", { name: "Preskočiť" })
+          if (await skip.isVisible()) await skip.click()
+          const log = scene.getByRole("region", { name: "Čo sa zmenilo" })
+          await expect(log).toBeVisible()
+          // Riadok zmeny (`li` so šípkou) alebo explicitný prázdny stav.
+          await expect(log.locator("li").first().or(log.getByText("Bez viditeľnej zmeny"))).toBeVisible()
+          if (i < stepCount - 1) await scene.getByRole("button", { name: "Ďalší krok" }).click()
+        }
+      }
+
+      await expectNoAxeViolations(page)
+      expect(errors).toEqual([])
+    })
+  })
+}

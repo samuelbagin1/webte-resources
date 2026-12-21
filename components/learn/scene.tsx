@@ -54,7 +54,7 @@ function Preview({
   badges: NthOverlayState["badges"]
 }) {
   return (
-    <div className="relative">
+    <div className="relative" data-sandbox-ready={sandbox.ready}>
       <Sandbox
         iframeRef={sandbox.iframeRef}
         srcdoc={sandbox.srcdoc}

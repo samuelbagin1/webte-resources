@@ -1,0 +1,60 @@
+# Testovanie
+
+Tu nájdeš, ako spustiť unit, komponentové a E2E testy, ako E2E nachádza lekcie samo a čo robí CI.
+
+## Rýchly prehľad
+
+| Čo | Príkaz | Kde sú testy |
+|---|---|---|
+| Unit a komponenty (Vitest, jsdom) | `npm test` | `tests/*.test.ts`, `tests/components/` |
+| Typy | `npm run typecheck` | |
+| Lint | `npm run lint` | |
+| E2E a prístupnosť (Playwright, Chromium) | `npm run build` a potom `npm run e2e` | `tests/e2e/` |
+| Build a E2E naraz | `npm run e2e:full` | |
+
+Pred prvým E2E behom nainštaluj prehliadač: `npx playwright install chromium` (v CI aj `--with-deps`).
+
+## E2E
+
+E2E bežia nad hotovým exportom `out/`, nie nad `next dev`. `playwright.config.ts` spustí `scripts/serve-out.mjs` (malý statický server s podporou `trailingSlash`) na porte 4310. Preto treba mať aktuálny `npm run build`; `npm run e2e` build nespúšťa.
+
+Dva projekty: `desktop` (Desktop Chrome) a `mobile` (375 × 812, dotykové). Spustenie jedného: `npx playwright test --project=mobile`. Ladenie jedného súboru: `npx playwright test tests/e2e/tabulka.spec.ts --headed`.
+
+### Ako sa nachádzajú lekcie
+
+`tests/e2e/content.ts` volá `listLessons()` z `lib/content` (v produkčnom režime, takže bez konceptov, rovnako ako build). Súbor `lessons.spec.ts` z toho pri načítaní vygeneruje jeden test na lekciu. Nová lekcia v `content/` teda dostane E2E test sama, bez úpravy testov. Ak lekcia v strome je, ale v `out/` nie, test zlyhá s výzvou spustiť build.
+
+### Čo kontroluje test lekcie
+
+1. Stránka odpovie 200 a má `<h1>`.
+2. Žiadna chyba v konzole ani výnimka stránky.
+3. Pri každej scéne (`[data-slot="step-player"]`): iframe náhľadu je pripravený, čo sa pozná podľa atribútu `data-sandbox-ready="true"` na obale náhľadu (nastavuje ho `Scene` zo stavu mosta sandboxu).
+4. Prejde všetky kroky tlačidlom „Ďalší krok“. Pri každom kroku musí byť v paneli „Čo sa zmenilo“ aspoň jeden riadok zmeny alebo text „Bez viditeľnej zmeny“.
+5. Axe sken s pravidlami `wcag2a` a `wcag2aa` bez porušení.
+
+### Predpovede
+
+Krok s predpoveďou skrýva výsledok, kým používateľ neodpovie. Test preto pred čítaním panelu zmien klikne na „Preskočiť“, ak je viditeľné.
+
+### Mobil
+
+Na mobile je scéna v záložkách „Kód“ a „Výsledok“. Pomocníci `showResult` a `showCode` v `tests/e2e/helpers.ts` na záložku prepnú; na desktope nič nerobia.
+
+### Špecifické testy
+
+- `tabulka.spec.ts`: odkaz `#krok-a-6` otvorí šiesty krok, šípka doprava posunie o krok a po prepnutí na záložku Tailwind majú bunky v poslednom kroku rovnaké vypočítané štýly ako v CSS.
+- `pages.spec.ts`: domov a stránka kapitoly sa načítajú bez chýb, prejdú axe a Ctrl+K otvorí vyhľadávanie.
+
+## Reporty
+
+Pri lokálnom behu sa vypisuje iba zoznam. V CI vznikne HTML report v `playwright-report/` a stopy zlyhaných testov v `test-results/`. Oba priečinky sú v `.gitignore`. Report otvoríš príkazom `npx playwright show-report`.
+
+## CI
+
+Workflow `.github/workflows/ci.yml` beží pri každom pushi a pull requeste: Node 22 s cache npm, `npm ci`, `npm run lint`, `npm run typecheck`, `npm run test`, `npm run build`, inštalácia Chromia, `npm run e2e`. Pri zlyhaní nahrá `playwright-report/` a `test-results/` ako artefakt. Nasadenie zatiaľ nie je súčasťou workflow.
+
+## Súvisiace
+
+- [README](../README.md)
+- [PLAN.md](../PLAN.md), kapitola 9 (Testovanie a kvalita)
+- [docs/dizajn.md](dizajn.md)

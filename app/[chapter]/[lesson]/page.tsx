@@ -12,6 +12,16 @@ export function generateStaticParams() {
   return listLessons().map((l) => ({ chapter: l.chapterSlug, lesson: l.slug }))
 }
 
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ chapter: string; lesson: string }>
+}) {
+  const { chapter, lesson } = await params
+  const entry = getLesson(chapter, lesson)
+  return { title: entry?.title, description: entry?.description }
+}
+
 export default async function Page({
   params,
 }: {

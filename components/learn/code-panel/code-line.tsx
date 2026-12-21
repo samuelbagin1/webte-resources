@@ -33,7 +33,8 @@ function lineClasses({ mark, focus }: LineState, interactive: boolean) {
     "grid w-full grid-cols-[1.25rem_2.5rem_1fr] border-l-2 text-left whitespace-pre",
     mark === "new" && "bg-diff-added",
     mark === "changed" && "bg-diff-changed",
-    mark === "dim" && "opacity-40",
+    // Stlmené riadky sú jednofarebné `muted-foreground` (kontrast aspoň 4,5 : 1), nie priehľadné.
+    mark === "dim" && "[&_span]:text-muted-foreground!",
     focus ? "border-(--accent)" : "border-transparent",
     interactive &&
       "cursor-pointer hover:bg-foreground/5 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
@@ -81,7 +82,10 @@ export function CodeLine({
   className,
   ...props
 }: CodeLineProps) {
+  const blank = text.trim() === ""
   const common = {
+    // Prázdny riadok nemá text, tlačidlo by bolo bez názvu.
+    "aria-label": interactive && blank ? `Prázdny riadok ${index + 1}` : undefined,
     className: cn(lineClasses(state, interactive), className),
     style: { "--accent": accent } as CSSProperties,
     "data-mark": state.mark,

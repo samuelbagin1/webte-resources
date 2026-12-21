@@ -43,3 +43,7 @@ next-env.d.ts
 
 # Playwright MCP artefakty
 /.playwright-mcp/
+
+# Playwright
+/playwright-report/
+/test-results/

@@ -25,11 +25,25 @@ function Desktop({ code, result }: SceneLayoutProps) {
       className="h-[34rem] rounded-xl border"
     >
       <ResizablePanel id="kod" defaultSize={40} minSize={25}>
-        <div className="h-full overflow-auto">{code}</div>
+        <div
+          tabIndex={0}
+          role="region"
+          aria-label="Kód"
+          className="h-full overflow-auto"
+        >
+          {code}
+        </div>
       </ResizablePanel>
       <ResizableHandle withHandle aria-label="Zmeniť šírku panelov" />
       <ResizablePanel id="vysledok" defaultSize={60} minSize={30}>
-        <div className="h-full overflow-auto p-3">{result}</div>
+        <div
+          tabIndex={0}
+          role="region"
+          aria-label="Výsledok"
+          className="h-full overflow-auto p-3"
+        >
+          {result}
+        </div>
       </ResizablePanel>
     </ResizablePanelGroup>
   )

@@ -54,6 +54,7 @@ Kedy ktorý použiť, popisuje [docs/postup-ui.md](docs/postup-ui.md).
 ## Dokumentácia
 
 - [PLAN.md](PLAN.md): plán projektu
+- [docs/testovanie.md](docs/testovanie.md): unit, E2E, axe a CI
 - [docs/dizajn.md](docs/dizajn.md): paleta loblolly a tokeny
 - [docs/postup-ui.md](docs/postup-ui.md): skilly a prompty pri tvorbe UI
 - [docs/rozhodnutia/](docs/rozhodnutia/README.md): ADR, prečo sme zvolili ktoré riešenie

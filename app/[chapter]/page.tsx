@@ -13,6 +13,11 @@ export function generateStaticParams() {
   return getContentTree().map((c) => ({ chapter: c.slug }))
 }
 
+export async function generateMetadata({ params }: { params: Promise<{ chapter: string }> }) {
+  const { chapter } = await params
+  return { title: getChapter(chapter)?.title }
+}
+
 export default async function Page({ params }: { params: Promise<{ chapter: string }> }) {
   const { chapter: slug } = await params
   const chapter = getChapter(slug)

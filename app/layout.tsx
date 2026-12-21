@@ -1,3 +1,4 @@
+import type { Metadata } from "next"
 import { Fira_Code, Inter } from "next/font/google"
 
 import "./globals.css"
@@ -14,6 +15,11 @@ const fontMono = Fira_Code({
   subsets: ["latin", "latin-ext"],
   variable: "--font-mono",
 })
+
+export const metadata: Metadata = {
+  title: { default: "WEBTE", template: "%s · WEBTE" },
+  description: "Interaktívne lekcie z webových technológií.",
+}
 
 export default function RootLayout({
   children,
