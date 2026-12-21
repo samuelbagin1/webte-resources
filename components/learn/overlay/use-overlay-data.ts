@@ -15,6 +15,8 @@ export type OverlayContext = {
   scenario: CssScenario
   /** Aktuálny krok (od 0). */
   step: number
+  /** Kumulatívne CSS, ktoré je v náhľade (s úpravami používateľa). */
+  css: string
   /** Výsledok kroku je skrytý (predpoveď), prekrytie sa nekreslí. */
   gated: boolean
   tailwind: boolean
@@ -26,8 +28,8 @@ export type OverlayContext = {
 export type OverlayParts = {
   /** Nad náhľadom (iframe). */
   layer?: ReactNode
-  /** Pod náhľadom. */
-  visual?: ReactNode
+  /** Pod náhľadom, až za panelom zmien a vysvetlením. */
+  details?: ReactNode
 }
 
 /** Props komponentu jedného druhu prekrytia. */

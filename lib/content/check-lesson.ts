@@ -47,24 +47,44 @@ function checkScenario(name: string, s: CssScenario, out: Findings): void {
   if (!s.hasTailwind) {
     out.warnings.push(`${name}: scenár nemá Tailwind triedy (tw)`)
   }
-  s.steps.forEach((step, i) => {
-    const before = JSON.stringify(i === 0 ? {} : s.classes[i - 1])
-    if (s.hasTailwind && JSON.stringify(s.classes[i]) === before) {
-      out.errors.push(
-        `${name}: krok „${step.id}“ nepridáva žiadne Tailwind triedy (tw)`
-      )
-    }
-    if (s.overlay === "specificity" && !s.watches[i]?.props.length) {
-      out.errors.push(
-        `${name}: krok „${step.id}“ potrebuje watch (prvok a vlastnosti), inak tabuľa špecificity nemá čo porovnať`
-      )
-    }
-    if (!s.watches[i] && !step.changes) {
-      out.warnings.push(
-        `${name}: krok „${step.id}“ nemá watch ani changes, panel zmien bude prázdny`
-      )
-    }
-  })
+  s.steps.forEach((_, i) => checkStep(name, s, i, out))
+}
+
+/** Krok pridáva niečo do Tailwind tried, ak nemení iba atribúty. */
+function lacksTailwind(s: CssScenario, i: number): boolean {
+  if (!s.hasTailwind) return false
+  const same = (list: unknown[], empty: unknown) =>
+    JSON.stringify(list[i]) === JSON.stringify(i === 0 ? empty : list[i - 1])
+  return same(s.classes, {}) && same(s.attrs, s.attrs[i])
+}
+
+/** Ak upraviteľná scéna má jediný krok, úpravy sa sledujú aj bez `watch`. */
+const editableOnly = (s: CssScenario) =>
+  s.steps.length === 1 &&
+  (s.toggles || s.controls.length > 0 || s.numbers.length > 0)
+
+function checkStep(
+  name: string,
+  s: CssScenario,
+  i: number,
+  out: Findings
+): void {
+  const step = s.steps[i]
+  if (lacksTailwind(s, i)) {
+    out.errors.push(
+      `${name}: krok „${step.id}“ nepridáva žiadne Tailwind triedy (tw)`
+    )
+  }
+  if (s.overlay === "specificity" && !s.watches[i]?.props.length) {
+    out.errors.push(
+      `${name}: krok „${step.id}“ potrebuje watch (prvok a vlastnosti), inak tabuľa špecificity nemá čo porovnať`
+    )
+  }
+  if (!s.watches[i] && !step.changes && !editableOnly(s)) {
+    out.warnings.push(
+      `${name}: krok „${step.id}“ nemá watch ani changes, panel zmien bude prázdny`
+    )
+  }
 }
 
 interface Question {

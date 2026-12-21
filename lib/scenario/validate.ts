@@ -25,7 +25,6 @@ function checkPredict(predict: Predict, where: string): void {
 const REQUIRED = [
   ["title", "chýba title."],
   ["explain", "chýba explain."],
-  ["css", "css je prázdne."],
 ] as const
 
 function checkStep(step: CssStep, index: number, seen: Set<string>): void {
@@ -39,12 +38,20 @@ function checkStep(step: CssStep, index: number, seen: Set<string>): void {
     throw new ScenarioError(`${where}: duplicitné id „${step.id}“.`)
   }
   seen.add(step.id)
+  checkContentOf(step, where)
+  if (step.predict) checkPredict(step.predict, where)
+}
+
+/** Povinné texty a aspoň jedna zmena (CSS alebo atribúty). */
+function checkContentOf(step: CssStep, where: string): void {
   for (const [field, label] of REQUIRED) {
     if (!step[field]?.trim()) {
       throw new ScenarioError(`${where}: ${label}`)
     }
   }
-  if (step.predict) checkPredict(step.predict, where)
+  if (!step.css?.trim() && !step.attrs) {
+    throw new ScenarioError(`${where}: css je prázdne.`)
+  }
 }
 
 /** Skontroluje celý vstup scenára; pri prvej chybe vyhodí `ScenarioError`. */

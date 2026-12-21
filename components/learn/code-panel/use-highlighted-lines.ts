@@ -9,13 +9,14 @@ import {
 } from "@/lib/highlight"
 
 /**
- * Tokeny Shiki pre kód, alebo `null`, kým sa Shiki načítava. Tokeny platia
- * iba pre kód, z ktorého vznikli, takže pri zmene kódu sa nikdy neukáže cudzí text.
+ * Tokeny Shiki pre kód, alebo `null`, kým sa Shiki načítava. Po zmene kódu
+ * (posuvné čísla) si riadok s rovnakým textom nechá tokeny, kým nie sú nové,
+ * takže kód nebliká a nikdy sa neukáže cudzí text.
  */
 export function useHighlightedLines(
   code: string,
   lang: HighlightLang
-): HighlightLine[] | null {
+): (HighlightLine | undefined)[] | null {
   const [highlighted, setHighlighted] = useState<{
     code: string
     lines: HighlightLine[]
@@ -31,5 +32,13 @@ export function useHighlightedLines(
     }
   }, [code, lang])
 
-  return highlighted?.code === code ? highlighted.lines : null
+  if (!highlighted || highlighted.code === code) {
+    return highlighted?.lines ?? null
+  }
+  const before = highlighted.code.split("\n")
+  return code
+    .split("\n")
+    .map((line, i) =>
+      line === before[i] ? highlighted.lines[i] : undefined
+    )
 }

@@ -7,6 +7,16 @@ export const watchSchema = z.object({
 })
 export type Watch = z.infer<typeof watchSchema>
 
+/** Jedno sledovanie alebo zoznam (pri úpravách viacerých pravidiel). */
+const watchesSchema = z.union([watchSchema, z.array(watchSchema)])
+
+/** Atribúty prvkov podľa cesty; `null` atribút odstráni. */
+const attrsSchema = z.record(
+  z.string(),
+  z.record(z.string(), z.nullable(z.string()))
+)
+export type Attrs = z.infer<typeof attrsSchema>
+
 /** Jedna zmena hodnoty (vlastnosť pred a po). */
 export const changeSchema = z.object({
   selector: z.string(),
@@ -43,6 +53,8 @@ export const boxSchema = z.object({
   rect: rectSchema,
   /** Vypočítaná hodnota `box-sizing`. */
   sizing: z.string(),
+  /** Vypočítané vlastnosti, ktoré si vyžiadalo `measure.props`. */
+  styles: z.optional(z.record(z.string(), z.string())),
 })
 export type Box = z.infer<typeof boxSchema>
 
@@ -65,13 +77,19 @@ export const requestSchema = z.discriminatedUnion("type", [
     type: z.literal("patch-css"),
     id: z.string(),
     css: z.string(),
-    watch: z.optional(watchSchema),
+    watch: z.optional(watchesSchema),
+    /** Zmeny sa rátajú voči tomuto stavu (CSS, resp. triedy), nie voči zobrazenému. */
+    from: z.optional(z.string()),
+    attrs: z.optional(attrsSchema),
   }),
   z.object({
     type: z.literal("set-classes"),
     id: z.string(),
     map: z.record(z.string(), z.string()),
-    watch: z.optional(watchSchema),
+    watch: z.optional(watchesSchema),
+    /** Zmeny sa rátajú voči tomuto stavu (CSS, resp. triedy), nie voči zobrazenému. */
+    from: z.optional(z.record(z.string(), z.string())),
+    attrs: z.optional(attrsSchema),
   }),
   z.object({
     type: z.literal("highlight"),
@@ -85,6 +103,8 @@ export const requestSchema = z.discriminatedUnion("type", [
     type: z.literal("measure"),
     id: z.string(),
     selector: z.string(),
+    /** Vypočítané vlastnosti, ktoré pridať ku každému prvku. */
+    props: z.optional(z.array(z.string())),
   }),
 ])
 export type Request = z.infer<typeof requestSchema>

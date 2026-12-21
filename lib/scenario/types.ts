@@ -50,10 +50,73 @@ export interface StepBase {
   focus?: Partial<Record<CodeTabId, LineRange>>
 }
 
+/** Atribúty, ktoré krok nastaví prvkom: `{ "h1": { style: "color: green" } }`. */
+export type AttrsBySelector = Record<string, Record<string, string>>
+
+/** Zápis tried jedného kroku pre jeden selektor. */
+export interface TwEntry {
+  step: number
+  selector: string
+  classes: string[]
+}
+
+/** Možnosť prepínača alebo zoznamu; reťazec znamená rovnakú hodnotu aj popis. */
+export type ControlOption =
+  | string
+  | { value: string; label?: string; /** Tailwind trieda hodnoty. */ tw?: string }
+
+/** Ovládač jednej vlastnosti pravidla (`PropertyControls`). */
+export type Control = {
+  /** Selektor pravidla, ktorému sa hodnota nastaví. */
+  selector: string
+  /** Vlastnosť CSS. */
+  prop: string
+  /** Popis; predvolene názov vlastnosti a selektor. */
+  label?: string
+} & (
+  | {
+      type: "slider"
+      min: number
+      max: number
+      step?: number
+      /** Jednotka hodnoty, predvolene `px` (`""` pre číslo bez jednotky). */
+      unit?: string
+      /** Poloha posuvníka, kým vlastnosť nie je nastavená. */
+      initial?: number
+      /** Tailwind trieda so zástupkou `{value}`, napr. `w-[{value}]`. */
+      tw?: string
+    }
+  | { type: "toggle" | "select"; options: ControlOption[] }
+)
+
+/** Číslo v kóde, ktoré sa dá ťahať alebo meniť šípkami. */
+export interface NumberRange {
+  selector: string
+  prop: string
+  min: number
+  max: number
+  /** Predvolene 1. */
+  step?: number
+}
+
+/** Interaktívne časti scény, spoločné pre scenár aj ihrisko. */
+export interface InteractionOptions {
+  /** Ovládače vlastností pod náhľadom. */
+  controls?: Control[]
+  /** Čísla v kóde, ktoré sa dajú ťahať. */
+  numbers?: NumberRange[]
+  /** Zaškrtávacie políčka pri pravidlách a deklaráciách (ako v DevTools). */
+  toggles?: boolean
+  /** Kontajner pre prekrytia `flex` a `grid`; predvolene `watch.selector`. */
+  container?: string
+}
+
 /** Krok CSS scenára: pravidlá CSS a voliteľne Tailwind triedy toho istého kroku. */
 export interface CssStep extends StepBase {
-  /** Pravidlá pridané v tomto kroku (jednoduché `selektor { vlastnosť: hodnota }`). */
-  css: string
+  /** Pravidlá pridané v tomto kroku (jednoduché `selektor { vlastnosť: hodnota }`). Povinné, ak krok nemá `attrs`. */
+  css?: string
+  /** Atribúty pridané prvkom v tomto kroku (napr. inline `style`); `class` a `on…` nie. */
+  attrs?: AttrsBySelector
   /** Tailwind triedy pridané v tomto kroku podľa selektora. */
   tw?: Record<string, string>
   /** Na čo zamieriť pred aplikovaním kroku; predvolene selektory z `css`. */
@@ -61,7 +124,7 @@ export interface CssStep extends StepBase {
 }
 
 /** Vstup buildera `cssScenario`. */
-export interface CssScenarioOptions {
+export interface CssScenarioOptions extends InteractionOptions {
   html: string
   /**
    * Východiskový vzhľad náhľadu (napr. surová tabuľka s okrajmi), ktorý nie je
@@ -72,7 +135,8 @@ export interface CssScenarioOptions {
   base?: string
   /**
    * Vizualizér pri náhľade: `nth` (poradie súrodencov), `box` (box model),
-   * `selector` (zhody selektora) alebo `specificity` (súboj pravidiel).
+   * `selector` (zhody selektora), `specificity` (súboj pravidiel), `flex`
+   * (osi flexboxu) alebo `grid` (čiary a oblasti mriežky).
    */
   overlay?: OverlayKind
   /** Predvolené sledovanie pre kroky, ktoré nemajú vlastné `watch`. */
@@ -112,6 +176,14 @@ export interface CssScenario {
   css: string[]
   /** `classes[n]`: kumulatívne Tailwind triedy podľa selektora po kroku n. */
   classes: Record<string, string>[]
+  /** `attrs[n]`: atribúty (cesta prvku → meno → hodnota, `null` = odstrániť) po kroku n. */
+  attrs: Record<string, Record<string, string | null>>[]
+  /** Zápisy Tailwind tried všetkých krokov (na prepis tried pri úpravách). */
+  tw: TwEntry[]
+  controls: Control[]
+  numbers: NumberRange[]
+  toggles: boolean
+  container?: string
   /** `targets[n]`: selektor, na ktorý sa zamieri pred krokom n. */
   targets: string[]
   /** `watches[n]`: sledovanie kroku n (vlastné alebo predvolené). */

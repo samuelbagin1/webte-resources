@@ -24,7 +24,7 @@ export function BoxKind({ context, children }: OverlayProps) {
     layer: data && (
       <BoxOverlay boxes={data.boxes} selected={selected} visible={visible} />
     ),
-    visual: data && (
+    details: data && (
       <BoxModel
         selector={data.selector}
         boxes={data.boxes}

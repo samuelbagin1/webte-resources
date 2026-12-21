@@ -12,7 +12,7 @@ export function SpecificityKind({ context, children }: OverlayProps) {
     </p>
   )
   return children({
-    visual: (
+    details: (
       <>
         {note}
         {boards?.map((b) => (

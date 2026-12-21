@@ -91,6 +91,33 @@ export const remiza = [
 - Katalóg: `/katalog#specificity-board`.
 - Neráta: `@layer`, `@scope`, vlastnosti zdedené z rodiča a skratky (`background` vs `background-color`).
 
+### AxisOverlay
+
+Flexbox: hlavná a priečna os, čísla položiek v poradí HTML; pod vysvetlením smer osí, poradie na obrazovke, voľné miesto v riadku a tabuľka `grow`, `shrink`, `basis`, `order`, rozmer (`AxisFacts`). Grid: čiary s číslami, pomenované oblasti a stopy v px.
+
+- Props `AxisOverlay`: `mode` (`flex` alebo `grid`), `container`, `items` (merané `measure` so štýlmi).
+- Props `AxisFacts`: navyše `selector` a `labels`.
+- Scenár: `overlay: "flex"` alebo `"grid"`, voliteľne `container`.
+- Kód: `components/learn/axis/`; výpočty v `lib/css/layout.ts`.
+- Katalóg: `/katalog#axis-overlay`.
+- Obmedzenie: polohy čiar gridu sa rátajú zo stôp a `gap`; `justify-content: space-*` neberú do úvahy. Písmo `writing-mode` sa nerieši.
+
+### PropertyControls
+
+Posuvník (`slider`), prepínač (`toggle`) a zoznam (`select`) pre vlastnosti CSS. Nenastavená vlastnosť má text „predvolené“.
+
+- Props: `controls`, `values`, `onChange`, `tailwind`, `onReset`.
+- Scenár: `controls` (pozri [obsah.md](obsah.md#úpravy-používateľom-a-ihrisko)).
+- Kód: `components/learn/controls/property-controls.tsx`; hodnoty a triedy v `lib/edit/controls.ts`.
+- Katalóg: `/katalog#property-controls`.
+
+### Playground
+
+Ihrisko „Vyskúšaj“: kód, náhľad, ovládače, políčka, ťahateľné čísla a voliteľné prekrytie bez krokov.
+
+- Props: `title`, `scenario` (z `cssPlayground`), `tabs`.
+- Kód: `components/learn/playground.tsx`.
+
 ### NthPlayground
 
 Ihrisko: vzorec `an+b` a voľba `nth-child`, `nth-of-type` alebo `nth-last-child` rozsvieti zhodné prvky v ukážke osem súrodencov. Beží bez iframe.
@@ -168,6 +195,9 @@ Generované z `content/` príkazom `npm run docs`; neupravuj ručne.
 - **BoxOverlay**: zatiaľ žiadna lekcia
 - **SelectorLens**: zatiaľ žiadna lekcia
 - **SpecificityBoard**: zatiaľ žiadna lekcia
+- **AxisOverlay**: zatiaľ žiadna lekcia
+- **PropertyControls**: zatiaľ žiadna lekcia
+- **Playground**: zatiaľ žiadna lekcia
 - **Quiz**: [Tabuľka krok po kroku](/css/tabulka/) (`content/02-css/07-tabulka.mdx`)
 - **Cheatsheet**: [Tabuľka krok po kroku](/css/tabulka/) (`content/02-css/07-tabulka.mdx`)
 <!-- END:generated-usage -->

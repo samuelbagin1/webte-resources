@@ -2,7 +2,7 @@
 export type StepKeyAction = "next" | "prev" | "toggle" | "reset"
 
 const EDITABLE =
-  "input, textarea, select, [contenteditable=''], [contenteditable='true']"
+  "input, textarea, select, [contenteditable=''], [contenteditable='true'], [role='spinbutton'], [role='listbox']"
 const ACTIVATES_ON_SPACE = "button, a[href], summary, [role='button']"
 
 /** Posledná scéna, s ktorou používateľ pracoval. Klávesy na `body` patria jej. */

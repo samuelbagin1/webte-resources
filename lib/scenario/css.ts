@@ -14,6 +14,7 @@
 import type { CodeVersions } from "@/lib/code/line-marks"
 import type { CodeTabId } from "@/lib/code/tabs"
 
+import { attrsByStep, attrsCodeVersions } from "./attrs"
 import { cssCodeVersions, mergeRules, renderCssAt } from "./css-merge"
 import { parseCss, type ParsedRule } from "./css-parse"
 import { ScenarioError } from "./errors"
@@ -22,7 +23,6 @@ import {
   htmlCodeVersions,
   tailwindCodeVersions,
   unmatchedSelectors,
-  type TwEntry,
 } from "./tailwind-html"
 import { classesUpTo, splitClasses, type ClassEntry } from "./tailwind-merge"
 import type {
@@ -30,12 +30,20 @@ import type {
   CssScenarioOptions,
   CssStep,
   StepMeta,
+  TwEntry,
   Watch,
 } from "./types"
+import { validateInteractions } from "./validate-interactions"
 import { validateOptions } from "./validate"
 
 export type {
+  AttrsBySelector,
   Change,
+  Control,
+  ControlOption,
+  InteractionOptions,
+  NumberRange,
+  TwEntry,
   CssScenario,
   CssScenarioOptions,
   CssStep,
@@ -103,8 +111,12 @@ function classesByStep(history: TwEntry[], count: number) {
   })
 }
 
+/** Selektor, na ktorý sa zamieri, keď ho autor nezadá: pravidlá, inak prvky s atribútmi. */
 function stepTarget(step: CssStep, rules: ParsedRule[]): string {
-  const selectors = [...new Set(rules.map((r) => r.selector))]
+  const fromCss = rules.map((r) => r.selector)
+  const selectors = [
+    ...new Set(fromCss.length ? fromCss : Object.keys(step.attrs ?? {})),
+  ]
   return step.target ?? selectors.join(", ")
 }
 
@@ -156,9 +168,9 @@ function checkTailwindSelectors(html: string, history: TwEntry[]): void {
 export function cssScenario(options: CssScenarioOptions): CssScenario {
   validateOptions(options)
   const { html, base, overlay, steps } = options
-  const parsed = steps.map((s) => parseCss(s.css, `krok „${s.id}“`))
+  const parsed = steps.map((s) => parseCss(s.css ?? "", `krok „${s.id}“`))
   parsed.forEach((rules, i) => {
-    if (rules.length === 0) {
+    if (rules.length === 0 && !steps[i].attrs) {
       throw new ScenarioError(
         `krok „${steps[i].id}“: css neobsahuje žiadnu deklaráciu.`
       )
@@ -168,13 +180,23 @@ export function cssScenario(options: CssScenarioOptions): CssScenario {
   const history = twHistory(steps)
   checkTailwindSelectors(html, history)
 
+  const attrs = steps.map((s) => s.attrs)
+  const css = steps.map((_, n) => renderCssAt(rules, n))
+  validateInteractions(options, css)
+
   return deepFreeze({
     kind: "css" as const,
     html,
     base,
     overlay,
     steps: steps.map(stepMeta),
-    css: steps.map((_, n) => renderCssAt(rules, n)),
+    css,
+    attrs: attrsByStep(html, attrs),
+    tw: history,
+    controls: options.controls ?? [],
+    numbers: options.numbers ?? [],
+    toggles: options.toggles ?? false,
+    container: options.container,
     classes: classesByStep(history, steps.length),
     targets: steps.map((s, n) => stepTarget(s, parsed[n])),
     watches: steps.map((s) => s.watch ?? options.watch),
@@ -185,7 +207,13 @@ export function cssScenario(options: CssScenarioOptions): CssScenario {
         steps,
         "tailwind"
       ),
-      html: withFocus(htmlCodeVersions(html), steps, "html"),
+      html: withFocus(
+        attrs.some(Boolean)
+          ? attrsCodeVersions(html, attrs)
+          : htmlCodeVersions(html),
+        steps,
+        "html"
+      ),
     },
     hasTailwind: history.length > 0,
   })

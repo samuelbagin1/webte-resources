@@ -165,3 +165,47 @@ describe("measure", () => {
     expect(box.rect).toEqual({ x: 8, y: 5, w: 244, h: 84 })
   })
 })
+
+describe("úpravy a atribúty", () => {
+  it("from ráta zmeny voči zadanému stavu a náhľad nechá v novom", async () => {
+    render("<div class='k'></div>", ".k{padding-left:40px}")
+    await handlePatchCss(
+      {
+        type: "patch-css",
+        id: "p",
+        css: ".k{padding-left:8px}",
+        from: ".k{padding-left:20px}",
+        watch: [{ selector: ".k", props: ["padding-left"] }],
+      },
+      send
+    )
+    expect(sent[0]).toMatchObject({
+      items: [{ prop: "padding-left", before: "20px", after: "8px" }],
+    })
+    expect(document.getElementById("lesson")!.textContent).toContain("8px")
+  })
+  it("attrs nastaví a odstráni atribút podľa cesty", async () => {
+    render("<p title='a'></p>")
+    const path = "body > p:nth-child(1)"
+    await handlePatchCss(
+      {
+        type: "patch-css",
+        id: "p",
+        css: "",
+        attrs: { [path]: { style: "color: green", title: null } },
+      },
+      send
+    )
+    const p = document.querySelector("p")!
+    expect(p.getAttribute("style")).toBe("color: green")
+    expect(p.hasAttribute("title")).toBe(false)
+  })
+  it("measure vráti vyžiadané vlastnosti", () => {
+    render("<div></div>", "div{display:flex}")
+    handleMeasure(
+      { type: "measure", id: "m", selector: "div", props: ["display"] },
+      send
+    )
+    expect(sent[0]).toMatchObject({ boxes: [{ styles: { display: "flex" } }] })
+  })
+})

@@ -15,7 +15,7 @@ function sides(cs: CSSStyleDeclaration, prefix: string, suffix = ""): Sides {
 }
 
 /** Box metriky jedného prvku (px, border-box obdĺžnik vzhľadom na viewport iframe). */
-export function measureElement(el: Element): Box {
+export function measureElement(el: Element, props?: string[]): Box {
   const cs = getComputedStyle(el)
   const r = el.getBoundingClientRect()
   const padding = sides(cs, "padding")
@@ -30,6 +30,9 @@ export function measureElement(el: Element): Box {
     margin: sides(cs, "margin"),
     rect: { x: r.x, y: r.y, w: r.width, h: r.height },
     sizing: cs.boxSizing || "content-box",
+    styles: props
+      ? Object.fromEntries(props.map((p) => [p, cs.getPropertyValue(p)]))
+      : undefined,
   }
 }
 
@@ -38,6 +41,8 @@ export function handleMeasure(
   msg: Extract<Request, { type: "measure" }>,
   send: (r: Reply) => void
 ) {
-  const boxes = selectAll(msg.selector).map(measureElement)
+  const boxes = selectAll(msg.selector).map((el) =>
+    measureElement(el, msg.props)
+  )
   send({ type: "result", id: msg.id, count: boxes.length, boxes })
 }

@@ -1,4 +1,5 @@
 import { ArrowRightIcon } from "lucide-react"
+import type { ReactNode } from "react"
 
 import { Badge } from "@/components/ui/badge"
 import type { ChangeRow } from "@/lib/diff/style-diff"
@@ -14,6 +15,10 @@ export type ChangeLogProps = {
   math?: string
   /** Zmena sa ešte aplikuje: namiesto riadkov sa ukáže čakací text (`aria-busy`). */
   pending?: boolean
+  /** Nadpis; predvolene „Čo sa zmenilo“. */
+  title?: string
+  /** Tlačidlo vpravo od nadpisu (obnovenie kroku). */
+  action?: ReactNode
 }
 
 /** Text riadku pre čítače obrazovky a aria-live (`.karta šírka 200px → 240px`). */
@@ -66,16 +71,18 @@ function Body({ rows, isEmpty, pending }: ChangeLogProps) {
  * `width` na inline prvku). Iba zobrazuje; zmeny počíta `toChangeRows`.
  */
 export function ChangeLog(props: ChangeLogProps) {
-  const { more = 0, math, pending = false } = props
+  const { more = 0, math, pending = false, action } = props
+  const title = props.title ?? "Čo sa zmenilo"
   return (
     <section
-      aria-label="Čo sa zmenilo"
+      aria-label={title}
       aria-busy={pending}
       className="flex flex-col gap-2 rounded-xl border bg-card p-3 text-card-foreground"
     >
-      <h3 className="text-xs font-medium text-muted-foreground">
-        Čo sa zmenilo
-      </h3>
+      <div className="flex min-h-6 items-center justify-between gap-2">
+        <h3 className="text-xs font-medium text-muted-foreground">{title}</h3>
+        {action}
+      </div>
       <Body {...props} />
       {!pending && more > 0 && (
         <p className="text-xs text-muted-foreground">+{more} ďalšie</p>

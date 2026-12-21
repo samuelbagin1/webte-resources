@@ -24,7 +24,7 @@ export function SelectorKind({ context, children }: OverlayProps) {
     null
   return children({
     layer: data && <SelectorMarks matches={data.matches} selected={selected} />,
-    visual: data && (
+    details: data && (
       <SelectorLens
         selector={data.selector}
         tree={tree}

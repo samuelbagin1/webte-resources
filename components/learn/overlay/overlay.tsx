@@ -1,5 +1,6 @@
 import type { OverlayKind } from "@/lib/scenario/overlay"
 
+import { FlexKind, GridKind } from "./axis-overlay-kind"
 import { BoxKind } from "./box-overlay-kind"
 import { NthOverlay } from "./nth-overlay"
 import { SelectorKind } from "./selector-overlay-kind"
@@ -12,6 +13,8 @@ const KINDS: Record<OverlayKind, (props: OverlayProps) => React.ReactNode> = {
   box: BoxKind,
   selector: SelectorKind,
   specificity: SpecificityKind,
+  flex: FlexKind,
+  grid: GridKind,
 }
 
 /** Vyberie prekrytie podľa `scenario.overlay`; bez neho nekreslí nič. */

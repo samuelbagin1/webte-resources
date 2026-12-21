@@ -49,7 +49,9 @@ Rodič zisťuje, či runtime už beží (iframe sa môže načítať skôr, než
 |---|---|---|---|
 | `id` | `string` | áno |  |
 | `css` | `string` | áno |  |
-| `watch` | `Watch` | nie |  |
+| `watch` | `Watch \| Watch[]` | nie |  |
+| `from` | `string` | nie | Zmeny sa rátajú voči tomuto stavu (CSS, resp. triedy), nie voči zobrazenému. |
+| `attrs` | `Record<string, Record<string, string \| null>>` | nie |  |
 
 ```json
 {
@@ -61,6 +63,12 @@ Rodič zisťuje, či runtime už beží (iframe sa môže načítať skôr, než
     "props": [
       "width"
     ]
+  },
+  "from": "…",
+  "attrs": {
+    "body > p:nth-child(1)": {
+      "style": "color: green"
+    }
   }
 }
 ```
@@ -71,7 +79,9 @@ Rodič zisťuje, či runtime už beží (iframe sa môže načítať skôr, než
 |---|---|---|---|
 | `id` | `string` | áno |  |
 | `map` | `Record<string, string>` | áno |  |
-| `watch` | `Watch` | nie |  |
+| `watch` | `Watch \| Watch[]` | nie |  |
+| `from` | `Record<string, string>` | nie | Zmeny sa rátajú voči tomuto stavu (CSS, resp. triedy), nie voči zobrazenému. |
+| `attrs` | `Record<string, Record<string, string \| null>>` | nie |  |
 
 ```json
 {
@@ -85,6 +95,14 @@ Rodič zisťuje, či runtime už beží (iframe sa môže načítať skôr, než
     "props": [
       "width"
     ]
+  },
+  "from": {
+    ".karta": "w-60 p-4"
+  },
+  "attrs": {
+    "body > p:nth-child(1)": {
+      "style": "color: green"
+    }
   }
 }
 ```
@@ -129,12 +147,16 @@ Rodič zisťuje, či runtime už beží (iframe sa môže načítať skôr, než
 |---|---|---|---|
 | `id` | `string` | áno |  |
 | `selector` | `string` | áno |  |
+| `props` | `string[]` | nie | Vypočítané vlastnosti, ktoré pridať ku každému prvku. |
 
 ```json
 {
   "type": "measure",
   "id": "r1",
-  "selector": ".karta"
+  "selector": ".karta",
+  "props": [
+    "width"
+  ]
 }
 ```
 
@@ -197,7 +219,10 @@ Bez ďalších polí.
         "w": 1,
         "h": 1
       },
-      "sizing": "…"
+      "sizing": "…",
+      "styles": {
+        "display": "flex"
+      }
     }
   ]
 }
@@ -296,6 +321,7 @@ Bez ďalších polí.
 | `margin` | `Sides` |
 | `rect` | `Rect` |
 | `sizing` | `string` |
+| `styles` | `Record<string, string>` |
 
 ### `Change`
 

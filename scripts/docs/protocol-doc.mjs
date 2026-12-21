@@ -40,10 +40,17 @@ function typeText(schema, names) {
       return d.values.map((v) => JSON.stringify(v)).join(" | ")
     case "object":
       return "object"
+    case "union":
+      return d.options.map((o) => typeText(o, names)).join(" | ")
+    case "nullable":
+      return `${typeText(d.innerType, names)} | null`
     default:
       return d.type
   }
 }
+
+/** Zvislá čiara v type by rozbila riadok Markdown tabuľky. */
+const cell = (text) => text.replaceAll("|", "\\|")
 
 /** Ukážkové hodnoty podľa typu schémy; `key` je meno poľa. */
 const SAMPLERS = {
@@ -54,7 +61,13 @@ const SAMPLERS = {
   literal: (d) => d.values[0],
   enum: (d) => Object.values(d.entries)[0],
   array: (d, key) => (key === "paths" ? [SAMPLES.path] : [sample(d.element, key)]),
-  record: () => ({ [SAMPLES.selector]: "w-60 p-4" }),
+  record: (_d, key) => {
+    if (key === "attrs") return { [SAMPLES.path]: { style: "color: green" } }
+    if (key === "styles") return { display: "flex" }
+    return { [SAMPLES.selector]: "w-60 p-4" }
+  },
+  union: (d, key) => sample(d.options[0], key),
+  nullable: (d, key) => sample(d.innerType, key),
   object: (d) => Object.fromEntries(Object.entries(d.shape).map(([k, v]) => [k, sample(v, k)])),
 }
 
@@ -84,7 +97,7 @@ function fieldRows(shape, names, comments) {
     .map(([key, schema]) => {
       const optional = def(schema).type === "optional" ? "nie" : "áno"
       const note = comments.get(`field:${key}`) ?? ""
-      return `| \`${key}\` | \`${typeText(schema, names)}\` | ${optional} | ${note} |`
+      return `| \`${key}\` | \`${cell(typeText(schema, names))}\` | ${optional} | ${note} |`
     })
 }
 
@@ -108,7 +121,7 @@ function messageSection(schema, names, comments) {
 
 function namedTypeSection(name, schema, names) {
   const rows = Object.entries(def(schema).shape ?? {}).map(
-    ([key, s]) => `| \`${key}\` | \`${typeText(s, names)}\` |`
+    ([key, s]) => `| \`${key}\` | \`${cell(typeText(s, names))}\` |`
   )
   if (!rows.length) return []
   return [`### \`${names.get(schema)}\``, "", "| Pole | Typ |", "|---|---|", ...rows, ""]

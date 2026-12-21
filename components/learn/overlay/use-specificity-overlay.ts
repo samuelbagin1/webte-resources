@@ -7,7 +7,7 @@ import {
   declarationsOf,
   inlineValue,
 } from "@/lib/css/scenario-rules"
-import { cssAt, watchAt } from "@/lib/scenario/css"
+import { watchAt } from "@/lib/scenario/css"
 
 import {
   useOverlayData,
@@ -20,6 +20,12 @@ export type SpecificityData = {
   element: string
   property: string
   rules: CascadeRule[]
+}
+
+/** Atribúty s `style` tak, ako ho nastavil krok (inak zo zdrojového HTML). */
+function styleAttr(set: string | null | undefined, source = ""): string {
+  if (set === undefined) return source
+  return set === null ? "" : `style="${set.replaceAll('"', "'")}"`
 }
 
 async function matching(client: SandboxClient, items: string[], path: string) {
@@ -41,7 +47,7 @@ async function matching(client: SandboxClient, items: string[], path: string) {
 export function useSpecificityOverlay(
   context: OverlayContext
 ): SpecificityData[] | null {
-  const { scenario, step, tailwind } = context
+  const { scenario, step, tailwind, css } = context
   return useOverlayData(context, async (client) => {
     const watch = watchAt(scenario, step)
     if (!watch) return []
@@ -51,10 +57,13 @@ export function useSpecificityOverlay(
     const element = node ? nodeLabel(node) : watch.selector
     const boards = await Promise.all(
       watch.props.map(async (property) => {
-        const declared = declarationsOf(cssAt(scenario, step), property)
+        const declared = declarationsOf(css, property)
         const items = [...new Set(declared.flatMap((d) => d.items))]
         const found = await matching(client, items, path)
-        const inline = inlineValue(node?.attrs ?? "", property)
+        const inline = inlineValue(
+          styleAttr(scenario.attrs[step]?.[path]?.style, node?.attrs),
+          property
+        )
         const rules = competingRules(declared, found, inline)
         return { element, property, rules }
       })

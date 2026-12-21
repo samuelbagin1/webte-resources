@@ -13,6 +13,7 @@ Tu nájdeš zoznam architektonických rozhodnutí projektu a šablónu na ich p�
 | [0005](0005-paleta-loblolly.md) | Paleta loblolly namiesto zinc | prijaté |
 | [0006](0006-kniznice-ui.md) | Knižnice nad rámec shadcn a UI SDK | prijaté |
 | [0007](0007-konflikty-tailwind-tried.md) | Konflikty Tailwind tried rieši `twMerge` z balíka `cn` | prijaté |
+| [0008](0008-upravy-nad-krokom.md) | Úpravy používateľa nad krokom a vlastné posuvné čísla | prijaté |
 
 ## Kedy napísať ADR
 

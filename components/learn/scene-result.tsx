@@ -2,6 +2,7 @@
 
 import type { ReactNode } from "react"
 
+import { Button } from "@/components/ui/button"
 import type { ChangeRows } from "@/lib/diff/style-diff"
 import type { StepMeta } from "@/lib/scenario/types"
 
@@ -13,8 +14,10 @@ import { Predict } from "./predict"
 export type SceneResultProps = {
   /** Iframe náhľadu (vyrába ho `Scene`). */
   preview: ReactNode
-  /** Voliteľný vizualizér pod náhľadom (napr. `NthRuler`). */
-  visual?: ReactNode
+  /** Ovládače vlastností pod náhľadom. */
+  controls?: ReactNode
+  /** Vizualizér za vysvetlením (box model, tabuľa špecificity, `NthRuler`, …). */
+  details?: ReactNode
   step: StepMeta
   /** Výsledok kroku je skrytý, kým používateľ neodpovie alebo nepreskočí. */
   gated: boolean
@@ -23,26 +26,65 @@ export type SceneResultProps = {
   onResolve: () => void
   changes: ChangeRows | null
   error: string | null
+  /** Úpravy používateľa: riadky voči stavu kroku a návrat naň. */
+  edited?: { changes: ChangeRows | null; onReset: () => void }
+  /** Ihrisko: panel ukazuje iba úpravy, nie kroky. */
+  playground?: boolean
+}
+
+/** Tlačidlo návratu na stav kroku (ihrisko: na východiskové hodnoty). */
+function Reset({
+  onReset,
+  playground,
+}: {
+  onReset: () => void
+  playground?: boolean
+}) {
+  return (
+    <Button type="button" variant="outline" size="xs" onClick={onReset}>
+      {playground ? "Obnoviť hodnoty" : "Obnoviť krok"}
+    </Button>
+  )
+}
+
+/** Panel zmien: bez úprav zmeny kroku, s úpravami to, čo zmenili úpravy. */
+function Changes({
+  step,
+  changes,
+  edited,
+  playground,
+}: Pick<SceneResultProps, "step" | "changes" | "edited" | "playground">) {
+  if (playground && !edited) return null
+  // Výpočet kroku neplatí pre upravené hodnoty.
+  const [shown, title, math] = edited
+    ? [edited.changes, "Čo zmenili tvoje úpravy", undefined]
+    : [changes, undefined, step.math]
+  return (
+    <ChangeLog
+      title={title}
+      rows={shown?.rows ?? []}
+      more={shown?.more}
+      isEmpty={shown?.isEmpty}
+      math={math}
+      pending={!shown}
+      action={
+        edited && <Reset onReset={edited.onReset} playground={playground} />
+      }
+    />
+  )
 }
 
 /**
- * Pravá strana scény: náhľad, potom predpoveď (ak ju krok má) a po jej
- * odhalení panel zmien s vysvetlením. Iba skladá hotové časti.
+ * Pravá strana scény: náhľad, ovládače, predpoveď (ak ju krok má), po jej
+ * odhalení panel zmien s vysvetlením a na konci vizualizér prekrytia. Iba skladá
+ * hotové časti.
  */
-export function SceneResult({
-  preview,
-  visual,
-  step,
-  gated,
-  resolved,
-  onResolve,
-  changes,
-  error,
-}: SceneResultProps) {
+export function SceneResult(props: SceneResultProps) {
+  const { preview, controls, details, step, gated, error } = props
   return (
-    <div className="flex flex-col gap-3">
+    <div className="@container flex flex-col gap-2">
       {preview}
-      {visual}
+      {controls}
       {error && (
         <p role="alert" className="text-sm text-destructive">
           {error}
@@ -52,20 +94,18 @@ export function SceneResult({
         <Predict
           key={step.id}
           predict={step.predict}
-          resolved={resolved}
-          onResolve={onResolve}
+          resolved={props.resolved}
+          onResolve={props.onResolve}
         />
       )}
-      {!gated && !error && (
-        <ChangeLog
-          rows={changes?.rows ?? []}
-          more={changes?.more}
-          isEmpty={changes?.isEmpty}
-          math={step.math}
-          pending={!changes}
-        />
-      )}
+      {!gated && !error && <Changes {...props} />}
       {!gated && <Explain text={step.explain} />}
+      {!gated && props.edited && !props.playground && (
+        <p className="text-xs text-muted-foreground">
+          Vysvetlenie platí pre pôvodné hodnoty kroku.
+        </p>
+      )}
+      {details}
     </div>
   )
 }

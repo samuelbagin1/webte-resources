@@ -1417,7 +1417,7 @@ Každá fáza končí funkčným stavom. Fázy 2–6 sa dajú čiastočne parale
 ### F2 · Kapitola CSS
 
 - [x] Vizualizéry `BoxOverlay`, `SelectorLens`, `SpecificityBoard`. *(Hotovo: `overlay` má hodnoty `nth`, `box`, `selector`, `specificity`; vrstvy sa zarovnajú aj po posune náhľadu. Obmedzenia: zlúčenie marginov iba medzi súrodencami, špecificita porovnáva presné názvy vlastností, krok nevie pridať atribút `style`.)*
-- [ ] Vizualizéry `AxisOverlay`, posuvné čísla, `PropertyControls` a checkboxy pravidiel.
+- [x] Vizualizéry `AxisOverlay`, posuvné čísla, `PropertyControls` a checkboxy pravidiel. *(Hotovo: overlay `flex` a `grid`, `toggles`, `numbers`, `controls`, kroky s `attrs`, `<Playground>`, ADR 0008. Chýba: `@media` a meniteľná šírka náhľadu pre 2.10, pridávanie flex/grid položiek, mapovanie CSS ↔ Tailwind pri prejdení myšou.)*
 - [ ] Lekcie 2.1–2.3.
 - [ ] Lekcie 2.4–2.6.
 - [ ] Lekcie 2.8–2.10.

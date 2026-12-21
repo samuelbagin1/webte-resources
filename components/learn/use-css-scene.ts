@@ -3,16 +3,16 @@
 import { useEffect, useRef, useState, type RefObject } from "react"
 
 import { toChangeRows, type ChangeRows } from "@/lib/diff/style-diff"
+import type { PreviewOverride } from "@/lib/edit/override"
 import type { SandboxClient } from "@/lib/sandbox/client"
+
+import { push, stateAt, withBase } from "./css-scene-state"
+import { useOverride } from "./use-override"
 import {
-  classesAt,
-  cssAt,
   targetAt,
   watchAt,
   type CssScenario,
-  type Watch,
 } from "@/lib/scenario/css"
-import { tailwindClassMap } from "@/lib/scenario/tailwind-map"
 
 /** Dĺžka „zacielenia“ pred zmenou (PLAN §4, princíp 3). */
 export const AIM_MS = 600
@@ -36,6 +36,10 @@ export type CssSceneOptions = {
   reducedMotion?: boolean
   /** Dĺžka zacielenia v ms (predvolene 600). */
   aimMs?: number
+  /** Bez zacielenia a zvýraznenia (ihrisko). */
+  quiet?: boolean
+  /** Úpravy používateľa nad stavom kroku; `null` = stav kroku. */
+  override?: PreviewOverride | null
 }
 
 /** Výsledok hooku. */
@@ -43,6 +47,8 @@ export type CssSceneState = {
   /** Riadky panelu „Čo sa zmenilo“ pre zobrazený krok (`null`, kým nie sú vypočítané). */
   changes: ChangeRows | null
   error: string | null
+  /** Čo oproti stavu kroku zmenili úpravy (`null` bez úprav). */
+  edited?: ChangeRows | null
   /** Posledný dokončený beh; nová hodnota znamená, že sa náhľad prekreslil. */
   drawn?: unknown
 }
@@ -50,29 +56,17 @@ export type CssSceneState = {
 const wait = (ms: number) =>
   ms > 0 ? new Promise<void>((r) => setTimeout(r, ms)) : Promise.resolve()
 
-/** Východiskové CSS scenára pred CSS krokov (ak ho scenár má). */
-function withBase(base: string | undefined, css: string): string {
-  return base ? `${base}\n${css}` : css
-}
-
-function stateAt(o: CssSceneOptions, step: number) {
-  const { scenario, tailwind } = o
-  const last = scenario.steps.length - 1
-  const touched = Object.keys(classesAt(scenario, last))
-  const classes = step < 0 ? {} : classesAt(scenario, step)
-  return {
-    css: step < 0 ? "" : cssAt(scenario, step),
-    map: tailwindClassMap(scenario.html, classes, touched),
-    tailwind,
-  }
-}
-
-/** Pošle do náhľadu stav po kroku `step` (−1 = pred prvým krokom). */
-function push(o: CssSceneOptions, step: number, watch?: Watch) {
-  const { css, map } = stateAt(o, step)
-  return o.tailwind
-    ? o.client.setClasses(map, watch)
-    : o.client.patchCss(withBase(o.scenario.base, css), watch)
+/** Zvýrazní cieľ kroku a počká; neplatný alebo chýbajúci cieľ zmenu nezastaví. */
+async function aimAt(
+  o: CssSceneOptions,
+  client: SandboxClient,
+  target: string
+) {
+  const aim = o.reducedMotion ? 0 : (o.aimMs ?? AIM_MS)
+  const aimed = client
+    .highlight(target, "target", aim || 400)
+    .catch(() => 0)
+  await Promise.all([aimed, wait(aim)])
 }
 
 /**
@@ -92,12 +86,7 @@ async function applyStep(
     await push(o, step - 1)
     if (!live()) return null
   }
-  const aim = o.reducedMotion ? 0 : (o.aimMs ?? AIM_MS)
-  // Neplatný alebo chýbajúci cieľ zmenu nezastaví.
-  const aimed = client
-    .highlight(targetAt(scenario, step), "target", aim || 400)
-    .catch(() => 0)
-  await Promise.all([aimed, wait(aim)])
+  if (!o.quiet) await aimAt(o, client, targetAt(scenario, step))
   if (!live()) return null
   const watch = watchAt(scenario, step)
   shown.current = step
@@ -122,11 +111,14 @@ async function renderBefore(
     tailwind
   )
   if (tailwind) await client.setClasses(before.map)
+  if (Object.keys(before.attrs).length > 0) {
+    await push(o, step)
+  }
   shown.current = Math.max(step, -1)
 }
 
 /** Výsledok posledného dokončeného behu a krok, ku ktorému patrí. */
-type Drawn = CssSceneState & { step: number; tailwind: boolean }
+export type Drawn = CssSceneState & { step: number; tailwind: boolean }
 
 /** Riadky iného kroku alebo záložky sa neukazujú vedľa nového vysvetlenia. */
 function current(drawn: Drawn, step: number, tailwind: boolean) {
@@ -134,21 +126,25 @@ function current(drawn: Drawn, step: number, tailwind: boolean) {
   return {
     changes: fresh ? drawn.changes : null,
     error: fresh ? drawn.error : null,
-    drawn,
   }
 }
+
+/** Náhľad nie je v žiadnom stave kroku (boli v ňom úpravy). */
+const EDITED = -2
 
 /**
  * Riadi sandbox pre CSS scenár. Po načítaní iframe vykreslí HTML v stave
  * „pred krokom“; potom pri každom kroku zacieli na prvok, po zacielení
  * aplikuje kumulatívny stav (celé CSS alebo triedy) a z rozdielu oproti
  * predchádzajúcemu kroku vyrobí riadky panelu. Rýchle prechádzanie krokov
- * zahodí zastarané behy. Pri `gated` ostáva náhľad v stave predchádzajúceho kroku.
+ * zahodí zastarané behy. Pri `gated` ostáva náhľad v stave predchádzajúceho
+ * kroku. Úpravy (`override`) aplikuje `useOverride` nad hotovým krokom.
  */
 export function useCssScene(options: CssSceneOptions): CssSceneState {
   const { scenario, client, ready, tailwind, step, gated, generation } = options
   const applied = gated ? step - 1 : step
   const shown = useRef<number | null>(null)
+  const dirtyRef = useRef(false)
   const latest = useRef(options)
   useEffect(() => {
     latest.current = options
@@ -171,6 +167,8 @@ export function useCssScene(options: CssSceneOptions): CssSceneState {
     const o = latest.current
     const done = (result: CssSceneState) =>
       live() && setDrawn({ ...result, step: applied, tailwind })
+    if (dirtyRef.current && shown.current !== null) shown.current = EDITED
+    dirtyRef.current = false
     async function run() {
       try {
         if (shown.current === null) await renderBefore(o, applied - 1, shown)
@@ -188,5 +186,19 @@ export function useCssScene(options: CssSceneOptions): CssSceneState {
     }
   }, [ready, generation, client, scenario, tailwind, applied])
 
-  return current(drawn, applied, tailwind)
+  const ready4edit =
+    ready && drawn.step === applied && drawn.tailwind === tailwind
+  const override = useOverride({
+    latest,
+    dirtyRef,
+    ready: ready4edit,
+    step: applied,
+    drawn,
+    override: options.override ?? null,
+  })
+  return {
+    ...current(drawn, applied, tailwind),
+    edited: override.edited,
+    drawn: override.redrawn ?? drawn,
+  }
 }

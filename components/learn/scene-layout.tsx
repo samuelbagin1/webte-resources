@@ -22,7 +22,7 @@ function Desktop({ code, result }: SceneLayoutProps) {
   return (
     <ResizablePanelGroup
       autoSaveId="scene-layout"
-      className="h-[34rem] rounded-xl border"
+      className="h-[36rem] rounded-xl border"
     >
       <ResizablePanel id="kod" defaultSize={40} minSize={25}>
         <div

@@ -31,7 +31,7 @@ Závislosti idú iba zhora nadol. Spodná vrstva nepozná hornú.
     |   vizualizéry nepoznajú lib/sandbox; Scene a use-* áno
     v
  lib/                čistá logika bez Reactu a Nextu:
-    content, scenario, diff, code, step, sandbox (protocol, bridge, client, srcdoc),
+    content, scenario, diff, edit, code, step, sandbox (protocol, bridge, client, srcdoc),
     highlight, text, nth*, css, asset
     ^
     |  jediný import, ktorý smie runtime
@@ -139,14 +139,15 @@ Zvolená záložka sa pamätá globálne v `localStorage` (`webte:code-tab`) cez
 | `lib/sandbox/protocol.ts` | zod schémy správ a z nich odvodené typy | nič nespúšťa |
 | `lib/sandbox/bridge.ts`, `client.ts` | `postMessage` s `id`, časový limit, typované metódy | nepozná React; nezostavuje HTML |
 | `lib/sandbox/runtime/*` | beží v iframe, obsluhuje správy a odpovedá | neimportuje nič okrem protokolu |
-| `lib/css/*` | špecificita, kaskáda, rozbor selektora, strom z HTML, výpočty box modelu | nepozná DOM ani iframe |
+| `lib/css/*` | špecificita, kaskáda, rozbor selektora, strom z HTML, výpočty box modelu, flexu a gridu | nepozná DOM ani iframe |
 | `lib/highlight.ts` | zvýrazní kód cez Shiki (lenivé načítanie) | nevykresľuje |
+| `lib/edit/*` | úpravy používateľa nad stavom kroku: CSS, triedy, kód a sledovania | nedrží stav (robí `use-edits.ts`), nepozná DOM |
 | `lib/nth*.ts` | vzorec `an+b`, pozície odznakov, dáta ihriska | nepozná DOM |
 | `lib/text/inline-md.ts` | rozdelí text vysvetlenia, predpovede a kvízu na obyčajný, tučný a kód | nevkladá HTML |
 | `components/learn/scene.tsx`, `use-*` | skladajú stav scény zo sandboxu, krokov a scenára | nepočítajú diffy ani značky (robí `lib/`) |
 | `components/learn/step-player/*` | prehrávač krokov: klávesy, hash, autoplay, ovládanie | nepozná scenár ani sandbox |
 | `components/learn/code-panel/*` | záložky, riadky, značky, kopírovanie | nepozná sandbox ani scenár; klik a hover hlási nahor |
-| `components/learn/change-log.tsx`, `explain.tsx`, `predict.tsx`, `quiz.tsx`, `cheatsheet.tsx`, `nth/*`, `box/*`, `selector/*`, `specificity/*` | vizualizéry: stav z props, výstup obraz | neimportujú `lib/sandbox`; nehovoria s iframe |
+| `components/learn/change-log.tsx`, `explain.tsx`, `predict.tsx`, `quiz.tsx`, `cheatsheet.tsx`, `nth/*`, `box/*`, `selector/*`, `specificity/*`, `axis/*`, `controls/*` | vizualizéry: stav z props, výstup obraz | neimportujú `lib/sandbox`; nehovoria s iframe |
 | `components/learn/sandbox/*` | `Sandbox` vykreslí iframe, `useSandbox` drží most | nevie nič o scenári |
 | `components/shell/*` | rám stránky, bočný panel, vyhľadávanie, téma | nepozná scény |
 | `components/mdx/*`, `mdx-components.tsx` | zoznam komponentov dostupných v MDX bez importu | neobsahuje logiku |

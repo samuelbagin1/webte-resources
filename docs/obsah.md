@@ -8,6 +8,7 @@ Tu nájdeš, ako napísať novú lekciu v `content/`: pravidlá súborov, frontm
 - [Súbory a priečinky](#súbory-a-priečinky)
 - [Frontmatter](#frontmatter)
 - [CSS scéna v `.steps.ts`](#css-scéna-v-stepsts)
+- [Úpravy používateľom a ihrisko](#úpravy-používateľom-a-ihrisko)
 - [Ako písať `explain`](#ako-písať-explain)
 - [MDX komponenty](#mdx-komponenty)
 - [Úplný príklad](#úplný-príklad)
@@ -98,7 +99,9 @@ export const mojaScena = cssScenario({ html, base, watch, steps })
 | `steps` | áno | kroky v poradí |
 | `base` | nie | východiskové CSS, ktoré sa v kóde neukazuje; píš ho do `@layer base { … }`, aby ho prebili pravidlá krokov aj Tailwind |
 | `watch` | nie | predvolené sledovanie pre kroky bez vlastného `watch` |
-| `overlay` | nie | `"nth"`, `"box"`, `"selector"` alebo `"specificity"`, pozri [Prekrytia](#prekrytia); iná hodnota zastaví build |
+| `overlay` | nie | `"nth"`, `"box"`, `"selector"`, `"specificity"`, `"flex"` alebo `"grid"`, pozri [Prekrytia](#prekrytia); iná hodnota zastaví build |
+| `controls`, `numbers`, `toggles` | nie | čo smie používateľ meniť, pozri [Úpravy](#úpravy-používateľom-a-ihrisko) |
+| `container` | nie | selektor kontajnera pre `flex` a `grid`; predvolene `watch.selector` |
 
 ### Polia kroku
 
@@ -109,7 +112,8 @@ Krok N zobrazí pravidlá a triedy krokov 1 až N.
 | `id` | áno | jedinečné v scéne; malé písmená, číslice, pomlčky |
 | `title` | áno | krátky názov na časovej osi |
 | `explain` | áno | 1–2 vety, pozri [štýl](#ako-písať-explain); povolené je `**tučné**` a `` `kód` `` |
-| `css` | áno | aspoň jedna deklarácia v plochom pravidle `selektor { … }` |
+| `css` | áno, ak krok nemá `attrs` | aspoň jedna deklarácia v plochom pravidle `selektor { … }` |
+| `attrs` | nie | atribúty, ktoré krok nastaví prvkom: `{ "h1": { style: "color: green" } }`. Selektor ako v `tw`; `class` a `on…` sú zakázané. V záložke HTML má atribút vlastný riadok. |
 | `tw` | nie | Tailwind triedy toho istého kroku: `{ "selektor": "triedy" }` |
 | `watch` | nie | `{ selector, props }`: ktorý selektor a ktoré vlastnosti ukáže panel „Čo sa zmenilo“ |
 | `target` | nie | selektor, ktorý sa pred zmenou zvýrazní; predvolene selektory z `css` |
@@ -130,6 +134,8 @@ Bez `watch` (v kroku ani v scenári) panel ukáže „Bez viditeľnej zmeny“. 
 | `box` | vrstvy box modelu s číslami, výpočet, `box-sizing`, medzery medzi prvkami | `watch.selector`, inak cieľ kroku (najviac 6 zhôd) | kolaps marginov sa ukáže, keď selektor vyberie dva prvky pod sebou |
 | `selector` | zhody selektora, strom prvkov, ktorá časť vybrala čo | `target` kroku, inak selektory z `css` | `html` musí byť zapísané ako v prehliadači (s `<tbody>`, bez neuzavretých značiek) |
 | `specificity` | súboj deklarácií sledovaných vlastností | prvý prvok `watch.selector`, vlastnosti `watch.props` | každý krok potrebuje `watch` (kontroluje `content:check`); iba záložka CSS |
+| `flex` | hlavná a priečna os, poradie, voľné miesto, `flex-grow`, `flex-shrink`, `flex-basis`, `order` | `container`, inak `watch.selector` a jeho priame deti | kým prvok nie je flex, panel to napíše |
+| `grid` | čiary s číslami, stopy v px, pomenované oblasti | rovnako | pri `justify-content` typu `space-*` čiary nesedia presne |
 
 ```ts
 // box: dve karty pod sebou
@@ -146,7 +152,68 @@ cssScenario({ overlay: "specificity", html: `<h1 id="header" class="title">Nadpi
   watch: { selector: "h1", props: ["color"] }, steps })
 ```
 
-Tabuľa špecificity porovnáva celé názvy vlastností: `background` a `background-color` sú pre ňu rôzne. Inline štýl číta z atribútu `style` v `html`; kroky ho pridať nevedia, na ukážku inline štýlu použi samostatnú scénu.
+Tabuľa špecificity porovnáva celé názvy vlastností: `background` a `background-color` sú pre ňu rôzne. Inline štýl číta z atribútu `style` v `html` alebo z `attrs` kroku:
+
+```ts
+{ id: "inline", title: "Inline štýl", explain: "…",
+  attrs: { h1: { style: "color: green" } } }
+```
+
+## Úpravy používateľom a ihrisko
+
+Používateľ môže nad stavom kroku meniť hodnoty. Stav kroku sa tým nemení: **úpravy platia pre jeden krok a jednu záložku, po zmene kroku alebo záložky sa zahodia**. Kým sú úpravy, panel má nadpis „Čo zmenili tvoje úpravy“, ukazuje rozdiel oproti stavu kroku, `math` je skryté a tlačidlo „Obnoviť krok“ ich zruší. Pri neodhalenej predpovedi sa upravovať nedá.
+
+| Pole | Čo zapne | Záložka |
+|---|---|---|
+| `toggles: true` | políčko pri každom pravidle a deklarácii (ako v DevTools) | CSS |
+| `numbers: [{ selector, prop, min, max, step? }]` | číslo v kóde sa dá ťahať vodorovne a meniť šípkami (`Shift` po 10, `Home`, `End`, `Escape`) | CSS |
+| `controls: [...]` | posuvníky, prepínače a zoznamy pod náhľadom | CSS; Tailwind iba s `tw` |
+
+`numbers` musí ukazovať na deklaráciu, ktorú niektorý krok má (inak build zlyhá). Ovládač smie nastaviť aj vlastnosť, ktorú krok nemá; riadok sa v kóde pridá.
+
+```ts
+controls: [
+  { type: "slider", selector: ".karta", prop: "margin", min: 0, max: 40,
+    tw: "m-[{value}]", label: "margin" },
+  { type: "toggle", selector: ".karta", prop: "box-sizing", options: [
+    { value: "content-box", tw: "box-content" },
+    { value: "border-box", tw: "box-border" },
+  ] },
+  { type: "select", selector: ".nav", prop: "justify-content",
+    options: ["flex-start", "center", "space-between"] },
+]
+```
+
+| Pole ovládača | Význam |
+|---|---|
+| `selector`, `prop` | pravidlo a vlastnosť |
+| `label` | popis; predvolene `selector prop` |
+| `min`, `max`, `step`, `unit`, `initial` | posuvník; `unit` je predvolene `px`, pre číslo bez jednotky `""` |
+| `options` | prepínač a zoznam: reťazce alebo `{ value, label?, tw? }`, aspoň 2 |
+| `tw` | Tailwind trieda; pri posuvníku so zástupkou `{value}`. Nahradí triedu kroku rovnakej skupiny. |
+
+Ihrisko pre časti „Vyskúšaj“ je scéna bez krokov:
+
+```ts
+import { cssPlayground } from "@/lib/scenario/playground"
+
+export const flexIhrisko = cssPlayground({
+  html: `<ul class="rad"><li>Jedna</li><li>Dva</li></ul>`,
+  css: `.rad { display: flex; gap: 8px; }`,
+  overlay: "flex",
+  container: ".rad",
+  toggles: true,
+  numbers: [{ selector: ".rad", prop: "gap", min: 0, max: 40 }],
+  controls: [{ type: "toggle", selector: ".rad", prop: "flex-direction",
+    options: ["row", "column"] }],
+})
+```
+
+```mdx
+<Playground title="Vyskúšaj flexbox" scenario={flexIhrisko} />
+```
+
+`cssPlayground` berie `html`, `css` a nepovinné `base`, `tw`, `controls`, `numbers`, `toggles`, `overlay`, `container`, `watch`, `explain`.
 
 ### Obmedzenia CSS
 
@@ -189,6 +256,7 @@ Tieto komponenty sú v každej lekcii bez importu. Nadpisy, odseky, zoznamy, `co
 | `<Scene>` | `id` (povinné, jedinečné na stránke, tvorí adresu `#krok-<id>-<n>`), `title` (povinné), `scenario` (povinné), `tabs` (nepovinné, napr. `["css", "html"]`; predvolene `css`, `tailwind` ak má scenár `tw`, a `html`) |
 | `<Quiz>` | `id` (povinné), `questions` (`{ question, options, answer, explain? }[]`), `title` (predvolene „Over si sa“) |
 | `<Cheatsheet>` | `children` (text s kódom), `lang` (`css`, `html`, `javascript`, `json`, `http`; predvolene `css`), `title` (predvolene „Ťahák“) |
+| `<Playground>` | `title` (povinné), `scenario` (z `cssPlayground`), `tabs` |
 | `<NthPlayground />` | žiadne |
 | `<SpecificityBoard>` | `property`, `rules` (`{ selector, value, inline? }[]` v poradí kódu, `value` smie končiť `!important`), `element`, `reorderable` (tlačidlá poradia) |
 

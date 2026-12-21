@@ -24,7 +24,8 @@ for (const { path, title } of lessons) {
       for (let s = 0; s < sceneCount; s++) {
         const scene = scenes.nth(s)
         await scene.scrollIntoViewIfNeeded()
-        await showResult(page)
+        // Na mobile má každá scéna vlastné záložky.
+        await showResult(scene)
         await waitSandboxReady(page)
         await expect(scene.locator("iframe")).toBeVisible()
 

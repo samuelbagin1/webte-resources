@@ -22,6 +22,9 @@ export const VISUALIZERS = [
   "BoxOverlay",
   "SelectorLens",
   "SpecificityBoard",
+  "AxisOverlay",
+  "PropertyControls",
+  "Playground",
   "Quiz",
   "Cheatsheet",
 ]
@@ -35,6 +38,8 @@ const OVERLAYS = {
   box: ["BoxOverlay"],
   selector: ["SelectorLens"],
   specificity: ["SpecificityBoard"],
+  flex: ["AxisOverlay"],
+  grid: ["AxisOverlay"],
 }
 
 /** Zistí vizualizéry v jednej lekcii z MDX (značky) a z `.steps.ts` (hodnoty `overlay`). */
@@ -44,12 +49,14 @@ export function scanLesson(dir, file) {
   for (const [, tag] of mdx.matchAll(/<([A-Z][A-Za-z]+)[\s/>]/g)) {
     if (VISUALIZERS.includes(tag)) used.add(tag)
     if (tag === "Scene") SCENE_PARTS.forEach((p) => used.add(p))
+    if (tag === "Playground") used.add("CodePanel")
   }
   const steps = join(dir, file.replace(/\.mdx$/, ".steps.ts"))
   if (existsSync(steps)) {
     for (const [, name] of readFileSync(steps, "utf8").matchAll(/overlay:\s*"([\w-]+)"/g)) {
       OVERLAYS[name]?.forEach((v) => used.add(v))
     }
+    if (/\bcontrols:/.test(readFileSync(steps, "utf8"))) used.add("PropertyControls")
   }
   return used
 }

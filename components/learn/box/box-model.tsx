@@ -95,7 +95,7 @@ export function BoxModel(props: BoxModelProps) {
   return (
     <section
       aria-label="Box model"
-      className="flex flex-col gap-3 rounded-xl border bg-card p-3 text-card-foreground"
+      className="@container flex flex-col gap-3 rounded-xl border bg-card p-3 text-card-foreground"
     >
       <h3 className="text-xs font-medium text-muted-foreground">
         Box model <code className="font-mono text-foreground">{selector}</code>
@@ -114,10 +114,15 @@ export function BoxModel(props: BoxModelProps) {
             />
           )}
           <Toggles visible={props.visible} onToggle={props.onToggle} />
-          <BoxDiagram box={box} label={selector} />
-          <BoxTotals box={box} />
-          <BoxGaps boxes={boxes} />
-          <SizingCompare box={box} />
+          {/* V širšom stĺpci vedľa seba, aby bol panel nižší. */}
+          <div className="grid items-start gap-3 @lg:grid-cols-2">
+            <BoxDiagram box={box} label={selector} />
+            <div className="flex flex-col gap-3">
+              <BoxTotals box={box} />
+              <BoxGaps boxes={boxes} />
+              <SizingCompare box={box} />
+            </div>
+          </div>
         </>
       )}
     </section>

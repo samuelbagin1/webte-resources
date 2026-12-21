@@ -177,3 +177,36 @@ describe("useCssScene", () => {
     expect(result.current.changes).toBeNull()
   })
 })
+
+describe("useCssScene s úpravami", () => {
+  const override = {
+    css: ".karta {\n  width: 90px;\n}",
+    classes: {},
+    watch: [{ selector: ".karta", props: ["width"] }],
+  }
+
+  it("ráta zmeny voči stavu kroku a po zrušení ho obnoví", async () => {
+    const { client } = mockClient()
+    vi.mocked(client.patchCss).mockImplementation(async (_css, _watch, extra) =>
+      extra?.from
+        ? [{ selector: ".karta", prop: "width", before: "200px", after: "90px" }]
+        : []
+    )
+    type Props = { override: typeof override | null }
+    const { result, rerender } = renderHook(
+      (p: Props) => useCssScene({ ...opts, client, step: 0, ...p }),
+      { initialProps: { override: null } as Props }
+    )
+    await waitFor(() => expect(result.current.changes).not.toBeNull())
+    rerender({ override })
+    await waitFor(() => expect(result.current.edited).not.toBeNull())
+    expect(result.current.edited!.rows[0]).toMatchObject({ after: "90px" })
+    const calls = vi.mocked(client.patchCss).mock.calls
+    const [css, , extra] = calls.at(-1)!
+    expect(css).toContain("90px")
+    expect(extra?.from).toContain("200px")
+    rerender({ override: null })
+    await waitFor(() => expect(calls.at(-1)![0]).toContain("200px"))
+    expect(result.current.edited).toBeNull()
+  })
+})

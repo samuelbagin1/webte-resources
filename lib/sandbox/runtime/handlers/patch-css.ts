@@ -1,5 +1,5 @@
 import type { Reply, Request } from "../../protocol"
-import { applyAndReport } from "../snapshot"
+import { applyAndReport, applyAttrs } from "../snapshot"
 
 /** Vymení `<style id="lesson">` bez resetu DOM a (ak je `watch`) vráti iba zmenené hodnoty. */
 export async function handlePatchCss(
@@ -8,11 +8,17 @@ export async function handlePatchCss(
 ) {
   const style = document.getElementById("lesson")
   if (!style) throw new Error('Chýba <style id="lesson"> (najprv render)')
+  const set = (css: string) => {
+    style.textContent = css
+    applyAttrs(msg.attrs)
+  }
+  const { from } = msg
   await applyAndReport(
     msg.id,
     msg.watch,
-    () => {
-      style.textContent = msg.css
+    {
+      apply: () => set(msg.css),
+      from: from === undefined ? undefined : () => set(from),
     },
     send
   )

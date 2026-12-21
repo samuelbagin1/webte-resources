@@ -50,8 +50,8 @@ export async function settledRows(scene: Locator): Promise<string[]> {
  * Na mobile je náhľad v záložke „Výsledok“ (obe záložky ostávajú pripojené).
  * Na desktope nerobí nič.
  */
-export async function showResult(page: Page): Promise<void> {
-  const tab = page.getByRole("tab", { name: "Výsledok" }).first()
+export async function showResult(scope: Page | Locator): Promise<void> {
+  const tab = scope.getByRole("tab", { name: "Výsledok" }).first()
   if (await tab.isVisible()) await tab.click()
 }
 

@@ -6,6 +6,7 @@ Tu nájdeš verejné API a správanie častí, z ktorých je zložená scéna: `
 
 - [Scene](#scene)
 - [StepPlayer](#stepplayer)
+- [Úpravy nad krokom](#úpravy-nad-krokom)
 - [CodePanel](#codepanel)
 - [ChangeLog](#changelog)
 - [Predict](#predict)
@@ -23,6 +24,8 @@ Tu nájdeš verejné API a správanie častí, z ktorých je zložená scéna: `
 | `title` | `string` | prístupný názov scény a náhľadu |
 | `scenario` | `CssScenario` | výsledok `cssScenario` ([obsah.md](obsah.md#css-scéna-v-stepsts)) |
 | `tabs` | `("css" \| "tailwind" \| "html")[]` | záložky; predvolene `css`, `tailwind` (ak má scenár `tw`), `html` |
+
+Poradie vo výsledku: náhľad, ovládače, predpoveď, panel zmien, vysvetlenie a až potom vizualizér prekrytia (vysoké diagramy tak neodsunú zmeny a vysvetlenie mimo obraz).
 
 Rozloženie: od šírky 768 px dva panely 40 : 60 s ťahateľným deličom (šírka sa pamätá v `localStorage`), pod ňou záložky „Kód“ a „Výsledok“.
 
@@ -46,8 +49,26 @@ Prepnutie medzi CSS a Tailwind načíta iframe znova a vykreslí rovnaký krok. 
 | `box` | `BoxOverlay` | `BoxModel` | `box-overlay-kind.tsx`, `use-box-overlay.ts` |
 | `selector` | `SelectorMarks` | `SelectorLens` | `selector-overlay-kind.tsx`, `use-selector-overlay.ts` |
 | `specificity` | nič | `SpecificityBoard` | `specificity-overlay-kind.tsx`, `use-specificity-overlay.ts` |
+| `flex`, `grid` | `AxisOverlay` | `AxisFacts` | `axis-overlay-kind.tsx`, `use-axis-overlay.ts` |
+
+„Pod náhľadom“ znamená za panelom zmien a vysvetlením.
 
 Spoločné správanie (`use-overlay-data.ts`): dáta sa merajú po každom prekreslení náhľadu a znova pri správach `size` a `scroll` z iframe, takže prekrytia ostávajú na mieste aj po posune a zmene veľkosti. Počas neodhalenej predpovede sa nekreslí nič. Vrstva nad náhľadom je `PreviewLayer` (odsadená o 1 px okraja iframe, skrytá pre čítače).
+
+## Úpravy nad krokom
+
+Jeden model pre políčka, ťahateľné čísla a ovládače (`lib/edit/`, čisté funkcie):
+
+| Časť | Robí |
+|---|---|
+| `edits.ts` | `Edits` = prepísané hodnoty a vypnuté pravidlá či deklarácie; `editedCss(css, edits)` |
+| `override.ts` | z úprav vyrobí CSS, Tailwind triedy a sledovania pre náhľad |
+| `code.ts` | kód záložky CSS s hodnotami kroku, pridanými riadkami a odkazmi na riadky |
+| `controls.ts`, `numbers.ts`, `watch.ts` | hodnoty ovládačov, čísla v deklarácii, čo sledovať |
+
+`components/learn/use-edits.ts` drží stav pre dvojicu krok a záložka. Pri zmene ktorejkoľvek sa úpravy zahodia. `use-override.ts` ich aplikuje nad hotovým krokom bez zacielenia; zmeny ráta iframe voči stavu kroku (`from` v `patch-css` a `set-classes`) v jednej úlohe, takže sa medzistav nevykreslí. Po zrušení úprav sa náhľad vráti do stavu kroku a pri prechode na iný krok sa najprv obnoví stav N−1.
+
+`Playground` je tá istá scéna bez `StepPlayer`: jeden krok, bez zacielenia a bez `math`.
 
 ## StepPlayer
 
@@ -107,7 +128,7 @@ Klávesy fungujú, keď je fokus v scéne alebo na `body`; na `body` patria napo
 | `plain` | platí a nemení sa | bez značky |
 | `focus` | je vo `focusAt` | ľavý okraj vo farbe jazyka, bez inej značky aj `▶` |
 
-Stav opisuje aj skrytý text pre čítače, nie iba farba. Klik na riadok vo vnútri `StepPlayer` skočí na krok, v ktorom riadok pribudol. V kóde je jedna zastávka `Tab`, medzi riadkami sa chodí `↑`, `↓`, `Home` a `End`.
+Stav opisuje aj skrytý text pre čítače, nie iba farba. Klik na riadok vo vnútri `StepPlayer` skočí na krok, v ktorom riadok pribudol. Záložka môže mať `edit` (políčka a ťahateľné čísla). Riadok s číslom nie je tlačidlo (tlačidlo v tlačidle nie je platné), na krok skáče číslo riadku alebo klik myšou. Číslo je `spinbutton`: šípky nemenia krok scény. Ťahá sa vodorovne (`touch-action: pan-y`), zvislý ťah posúva stránku. V kóde je jedna zastávka `Tab`, medzi riadkami sa chodí `↑`, `↓`, `Home` a `End`.
 
 Zvolená záložka sa pamätá v `localStorage` pod kľúčom `webte:code-tab` a platí pre všetky panely na stránke. Ak ju panel nemá, ukáže prvú svoju. Tlačidlo „Kopírovať“ skopíruje celý kód záložky.
 
@@ -155,9 +176,10 @@ Prehrávanie krokov sa nemení, lebo ho spúšťa používateľ.
 | `render(html, css, tailwind)` | úplný reset dokumentu |
 | `patchCss(css, watch?)` | vymení štýl lekcie; s `watch` vráti zmeny, inak `[]` |
 | `setClasses(map, watch?)` | nahradí atribút `class` prvkov; s `watch` vráti zmeny |
+| `patchCss(css, watch, { from, attrs })`, `setClasses(…)` | `watch` môže byť zoznam; `from` určí stav, voči ktorému sa rátajú zmeny; `attrs` nastaví atribúty podľa cesty |
 | `highlight(selector, tone, ms)` | zvýrazní (`target` alebo `hover`) na `ms`, `0` zruší; vráti počet zhôd |
 | `query(selector)` | `{ count, paths }` |
-| `measure(selector)` | box metriky každej zhody vrátane `box-sizing` |
+| `measure(selector, props?)` | box metriky každej zhody vrátane `box-sizing`; s `props` aj vypočítané vlastnosti |
 | `on(listener)` | odber `ready`, `click`, `size`, `scroll`; vráti odhlásenie |
 
 Požiadavka bez odpovede zlyhá po 3 s. Neplatný selektor odmietne volanie s chybou. Správy, polia a príklady sú v generovanom [protokole sandboxu](sandbox-protokol.md).

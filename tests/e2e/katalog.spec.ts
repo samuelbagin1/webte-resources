@@ -8,6 +8,8 @@ const SECTIONS = [
   "BoxOverlay",
   "SelectorLens",
   "SpecificityBoard",
+  "AxisOverlay",
+  "PropertyControls",
   "Explain",
   "Predict",
   "Quiz",

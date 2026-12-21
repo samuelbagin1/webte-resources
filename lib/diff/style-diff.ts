@@ -45,7 +45,8 @@ export interface ChangeRows {
 
 /** Voľby `toChangeRows`. */
 export interface ChangeRowsOptions {
-  watch?: DiffWatch
+  /** Jedno sledovanie alebo zoznam; riadky idú v poradí sledovaní a vlastností. */
+  watch?: DiffWatch | DiffWatch[]
   /** Najviac riadkov v panele (predvolene 5). */
   max?: number
 }
@@ -151,13 +152,20 @@ function collapseSides(items: Counted[]): Counted[] {
   return out
 }
 
-function select(items: ChangeItem[], watch?: DiffWatch): ChangeItem[] {
+function select(
+  items: ChangeItem[],
+  watch?: DiffWatch | DiffWatch[]
+): ChangeItem[] {
   if (!watch) return items
+  const watches = [watch].flat()
   const picked = items
-    .filter((i) => i.selector === watch.selector)
-    .map((item, order) => ({ item, order, rank: watchIndex(item.prop, watch) }))
-    .filter((x) => x.rank >= 0)
-  picked.sort((a, b) => a.rank - b.rank || a.order - b.order)
+    .map((item, order) => {
+      const w = watches.findIndex((x) => x.selector === item.selector)
+      const prop = w < 0 ? -1 : watchIndex(item.prop, watches[w])
+      return { item, order, w, prop }
+    })
+    .filter((x) => x.prop >= 0)
+  picked.sort((a, b) => a.w - b.w || a.prop - b.prop || a.order - b.order)
   return picked.map((x) => x.item)
 }
 

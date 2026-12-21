@@ -198,7 +198,7 @@ describe("overlay v scenári", () => {
     expect(() =>
       cssScenario({
         html: "<p>a</p>",
-        overlay: "flex" as never,
+        overlay: "neznamy" as never,
         steps: [{ id: "a", title: "a", explain: "a", css: "p{color:red}" }],
       })
     ).toThrow(/neznámy overlay/)

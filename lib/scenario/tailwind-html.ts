@@ -8,13 +8,9 @@ import type { CodeVersions } from "@/lib/code/line-marks"
 
 import { elementMatches, scanElements, type HtmlElement } from "./html-match"
 import { mergeClasses, type ClassEntry } from "./tailwind-merge"
+import type { TwEntry } from "./types"
 
-/** Zápis tried jedného kroku pre jeden selektor. */
-export interface TwEntry {
-  step: number
-  selector: string
-  classes: string[]
-}
+export type { TwEntry }
 
 interface Line {
   text: string

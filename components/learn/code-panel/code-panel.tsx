@@ -18,11 +18,19 @@ import { StepContext } from "../step-player/use-step"
 import { TOKEN_COLORS } from "./code-block"
 import { CodeLine } from "./code-line"
 import { CopyButton } from "./copy-button"
+import { numberLine, ToggleRow, type CodeEditing } from "./editing"
 import { useCodeTab } from "./use-code-tab"
 import { useHighlightedLines } from "./use-highlighted-lines"
 
 /** Jedna záložka panelu: id a kód s históriou krokov. */
-export type CodePanelTab = { id: CodeTabId; code: CodeVersions }
+export type CodePanelTab = {
+  id: CodeTabId
+  code: CodeVersions
+  /** Políčka a ťahateľné čísla v riadkoch. */
+  edit?: CodeEditing
+  /** Text tlačidla „Kopírovať“, ak sa líši od riadkov (vypnuté deklarácie). */
+  copy?: string
+}
 
 /** Props panelu kódu. */
 export type CodePanelProps = {
@@ -97,7 +105,9 @@ export function CodePanel({
               </TabsTrigger>
             ))}
           </TabsList>
-          <CopyButton text={activeTab.code.lines.join("\n")} />
+          <CopyButton
+            text={activeTab.copy ?? activeTab.code.lines.join("\n")}
+          />
         </div>
         {tabs.map((t) => (
           <TabsContent key={t.id} value={t.id}>
@@ -130,25 +140,10 @@ type BodyProps = {
 }
 
 /**
- * Riadky jednej záložky. Riadky s cieľom sú tlačidlá s roving tabindexom:
- * v kóde je jediná zastávka Tab (50 riadkov by inak bolo 50 zastávok) a
- * medzi riadkami sa chodí šípkami.
+ * Riadky s cieľom sú tlačidlá s roving tabindexom: v kóde je jediná zastávka
+ * Tab (50 riadkov by inak bolo 50 zastávok) a medzi riadkami sa chodí šípkami.
  */
-function CodeTabBody({
-  tab,
-  step,
-  stepCount,
-  canJump,
-  onLineClick,
-  onLineHover,
-}: BodyProps) {
-  const { code, id } = tab
-  const text = useMemo(() => code.lines.join("\n"), [code.lines])
-  const tokens = useHighlightedLines(text, LANG[id])
-  const states = useMemo(() => computeLineMarks(code, step), [code, step])
-  const targets = code.lines.map((_, i) =>
-    canJump ? lineToStep(code.introducedAt, i, stepCount) : null
-  )
+function useRovingLines(targets: readonly (number | null)[]) {
   const stops = targets.flatMap((t, i) => (t === null ? [] : [i]))
   const [roving, setRoving] = useState(0)
   const rovingLine = stops.includes(roving) ? roving : (stops[0] ?? -1)
@@ -162,8 +157,27 @@ function CodeTabBody({
     if ((move === undefined && edge === undefined) || next === undefined) return
     e.preventDefault()
     setRoving(next)
-    root.current?.querySelector<HTMLElement>(`[data-line="${next}"]`)?.focus()
+    const line = root.current?.querySelector<HTMLElement>(
+      `[data-line="${next}"]`
+    )
+    const jump = line?.querySelector<HTMLElement>("[data-jump]")
+    ;(jump ?? line)?.focus()
   }
+
+  return { root, rovingLine, setRoving, onKeyDown }
+}
+
+/** Riadky jednej záložky, prípadne s políčkami a ťahateľnými číslami. */
+function CodeTabBody(props: BodyProps) {
+  const { tab, step, stepCount, canJump, onLineClick, onLineHover } = props
+  const { code, id, edit } = tab
+  const text = useMemo(() => code.lines.join("\n"), [code.lines])
+  const tokens = useHighlightedLines(text, LANG[id])
+  const states = useMemo(() => computeLineMarks(code, step), [code, step])
+  const targets = code.lines.map((_, i) =>
+    canJump ? lineToStep(code.introducedAt, i, stepCount) : null
+  )
+  const { root, rovingLine, setRoving, onKeyDown } = useRovingLines(targets)
 
   return (
     <div
@@ -172,25 +186,39 @@ function CodeTabBody({
       onMouseLeave={() => onLineHover?.(null)}
       className={`overflow-x-auto py-3 font-mono text-sm leading-6 ${TOKEN_COLORS}`}
     >
-      {code.lines.map((line, i) => (
-        <CodeLine
-          key={i}
-          index={i}
-          text={line}
-          tokens={tokens?.[i]}
-          state={states[i]}
-          accent={ACCENT[id]}
-          interactive={targets[i] !== null}
-          tabIndex={targets[i] === null ? undefined : i === rovingLine ? 0 : -1}
-          onClick={targets[i] === null ? undefined : () => onLineClick(i)}
-          onFocus={() => {
-            setRoving(i)
-            onLineHover?.(i)
-          }}
-          onBlur={() => onLineHover?.(null)}
-          onMouseEnter={() => onLineHover?.(i)}
-        />
-      ))}
+      {code.lines.map((line, i) => {
+        const jump = targets[i] !== null
+        const row = (
+          <CodeLine
+            key={i}
+            index={i}
+            text={line}
+            tokens={tokens?.[i]}
+            state={states[i]}
+            accent={ACCENT[id]}
+            interactive={jump}
+            off={edit?.refs[i]?.off}
+            content={edit && numberLine(edit, i, line, tokens?.[i])}
+            onMouseEnter={() => onLineHover?.(i)}
+            {...(jump && {
+              tabIndex: i === rovingLine ? 0 : -1,
+              onClick: () => onLineClick(i),
+              onFocus: () => {
+                setRoving(i)
+                onLineHover?.(i)
+              },
+              onBlur: () => onLineHover?.(null),
+            })}
+          />
+        )
+        return edit?.toggles ? (
+          <ToggleRow key={i} edit={edit} index={i}>
+            {row}
+          </ToggleRow>
+        ) : (
+          row
+        )
+      })}
     </div>
   )
 }

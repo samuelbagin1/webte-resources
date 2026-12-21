@@ -9,7 +9,9 @@ import {
   QuizSection,
 } from "./sections"
 import {
+  AxisOverlaySection,
   BoxOverlaySection,
+  PropertyControlsSection,
   SelectorLensSection,
   SpecificityBoardSection,
 } from "./css-sections"
@@ -37,6 +39,8 @@ export default function KatalogPage() {
       <BoxOverlaySection />
       <SelectorLensSection />
       <SpecificityBoardSection />
+      <AxisOverlaySection />
+      <PropertyControlsSection />
       <ExplainSection />
       <PredictSection />
       <QuizSection />
