@@ -7,6 +7,7 @@ import {
   Play as PlayIcon,
   RotateCcw,
 } from "lucide-react"
+import type { ReactNode } from "react"
 
 import { buttonVariants } from "@/components/ui/button"
 import { Slider } from "@/components/ui/slider"
@@ -105,7 +106,14 @@ function Dots() {
 }
 
 /** Ovládacia lišta ako pri videu: ◀ ▶ ⏵/⏸ ↺, časová os, body krokov a popis kroku. */
-export function StepControls({ className }: { className?: string }) {
+export function StepControls({
+  className,
+  tools,
+}: {
+  className?: string
+  /** Ďalšie tlačidlá na konci prvého riadku. */
+  tools?: ReactNode
+}) {
   const { index, count, step } = useStep()
   return (
     <div
@@ -122,6 +130,7 @@ export function StepControls({ className }: { className?: string }) {
         >
           {stepLabel(index, count, step.title)}
         </p>
+        {tools && <div className="ml-auto flex shrink-0 gap-2">{tools}</div>}
       </div>
       <Timeline />
       <Dots />

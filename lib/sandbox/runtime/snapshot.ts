@@ -38,8 +38,9 @@ export const SETTLE_MS = 80
 
 /**
  * Spustí `apply` a odpovie: s `watch` správou `changes` (rozdiel pred a po), inak `result`.
- * Spoločná časť `patch-css` a `set-classes`. S `settle` počká pred druhým snímkom,
- * aby sa stihli prejaviť asynchrónne generované štýly (Tailwind).
+ * Spoločná časť `patch-css` a `set-classes`. S `settle` počká pred odpoveďou,
+ * aby sa stihli prejaviť asynchrónne generované štýly (Tailwind): aj bez `watch`,
+ * lebo ďalšia správa z tohto stavu vyrába snímku „pred“.
  */
 export async function applyAndReport(
   id: string,
@@ -50,7 +51,7 @@ export async function applyAndReport(
 ) {
   const before = watch ? snapshot(watch) : null
   apply()
-  if (settle && watch) await new Promise((r) => setTimeout(r, SETTLE_MS))
+  if (settle) await new Promise((r) => setTimeout(r, SETTLE_MS))
   if (watch && before) {
     send({
       type: "changes",

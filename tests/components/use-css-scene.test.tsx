@@ -89,10 +89,11 @@ describe("useCssScene", () => {
     )
     await waitFor(() => expect(result.current.changes).not.toBeNull())
     rerender({ step: 0 })
+    // Najprv stav pred prvým krokom (bez merania), potom meraný krok 0.
     await waitFor(() =>
-      expect(vi.mocked(client.patchCss).mock.calls.length).toBe(2)
+      expect(vi.mocked(client.patchCss).mock.calls.length).toBe(3)
     )
-    const css = vi.mocked(client.patchCss).mock.calls[1][0]
+    const css = vi.mocked(client.patchCss).mock.calls[2][0]
     expect(css).toContain("width: 200px")
     expect(css).not.toContain("padding")
     expect(client.render).toHaveBeenCalledTimes(1)
@@ -133,5 +134,46 @@ describe("useCssScene", () => {
     const { client } = mockClient()
     renderHook(() => useCssScene({ ...opts, client, ready: false, step: 0 }))
     expect(client.render).not.toHaveBeenCalled()
+  })
+
+  it("skok aj návrat: zmeny sa merajú voči kroku N−1, nie voči zobrazenému stavu", async () => {
+    const { client } = mockClient()
+    let shown = ""
+    const measured: { before: string; after: string }[] = []
+    vi.mocked(client.patchCss).mockImplementation(async (css, watch) => {
+      if (watch) measured.push({ before: shown, after: css })
+      shown = css
+      return []
+    })
+    vi.mocked(client.render).mockImplementation(async (_html, css) => {
+      shown = css
+    })
+    const { rerender } = renderHook(
+      ({ step }) => useCssScene({ ...opts, client, step }),
+      { initialProps: { step: 1 } }
+    )
+    await waitFor(() => expect(measured).toHaveLength(1))
+    rerender({ step: 0 })
+    await waitFor(() => expect(measured).toHaveLength(2))
+    rerender({ step: 1 })
+    await waitFor(() => expect(measured).toHaveLength(3))
+    for (const { before, after } of [measured[0], measured[2]]) {
+      expect(after).toContain("padding")
+      expect(before).toContain("width: 200px")
+      expect(before).not.toContain("padding")
+    }
+    expect(measured[1].after).toContain("width: 200px")
+    expect(measured[1].before).not.toContain("width")
+  })
+
+  it("po zmene kroku sa neukazujú riadky predchádzajúceho kroku", async () => {
+    const { client } = mockClient()
+    const { result, rerender } = renderHook(
+      ({ step }) => useCssScene({ ...opts, client, aimMs: 50, step }),
+      { initialProps: { step: 1 } }
+    )
+    await waitFor(() => expect(result.current.changes).not.toBeNull())
+    rerender({ step: 0 })
+    expect(result.current.changes).toBeNull()
   })
 })

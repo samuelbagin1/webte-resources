@@ -1,9 +1,5 @@
 import { cssScenario } from "@/lib/scenario/css"
 
-/** Odkaz na pôvodnú ukážku prof. Žákovej. */
-export const povodnaUkazka =
-  "https://webte1.fei.stuba.sk/~zakova/ukazky/tabulka.html"
-
 /**
  * Východiskový vzhľad surovej tabuľky: okraje buniek a medzery ako v prehliadači
  * bez CSS. Je vo vrstve `base`, aby ho prebili pravidlá krokov aj Tailwind utility.
@@ -91,7 +87,7 @@ export const tabulka = cssScenario({
       explain:
         "`n+2` vyberie bunky s poradím 2, 3, 4 a ďalej, teda všetky okrem prvej. V riadkoch s `colspan` je druhou bunkou suma.",
       predict: {
-        question: "Ktoré bunky vyberie td:nth-child(n+2)?",
+        question: "Ktoré bunky vyberie `td:nth-child(n+2)`?",
         options: [
           "Iba bunky druhého stĺpca",
           "V každom riadku všetky bunky od druhej ďalej",
@@ -148,7 +144,7 @@ export const tabulka = cssScenario({
       explain:
         "`-n+3` dáva poradia 3, 2, 1, preto vyberie posledné tri riadky. Ich prvé bunky (popisky) sa zarovnajú doprava k sumám.",
       predict: {
-        question: "Ktoré riadky vyberie tr:nth-last-child(-n+3)?",
+        question: "Ktoré riadky vyberie `tr:nth-last-child(-n+3)`?",
         options: [
           "Prvé tri riadky",
           "Posledné tri riadky",
@@ -173,8 +169,8 @@ tr:last-child td:last-child { font-size: 24px; }
 tr:nth-last-child(2) { color: blue; }
 tr:nth-last-child(-n+3) td { text-align: right; }`
 
-/** Otázky záverečného kvízu (zápis s kódom v apostrofoch). */
-const kvizSurovy = [
+/** Otázky záverečného kvízu. */
+export const kviz = [
   {
     question:
       "Ktoré riadky vyberie `tr:nth-of-type(odd)` v tabuľke so 7 riadkami?",
@@ -225,13 +221,3 @@ const kvizSurovy = [
       "Arbitrárny variant vloží selektor za triedu rodiča, preto sa píše na `table`.",
   },
 ]
-
-const bezKodu = (t: string) => t.replaceAll("`", "")
-
-/** Kvíz zobrazuje obyčajný text, preto sa spätné apostrofy z kódu odstránia. */
-export const kviz = kvizSurovy.map((q) => ({
-  question: bezKodu(q.question),
-  options: q.options.map(bezKodu),
-  answer: q.answer,
-  explain: bezKodu(q.explain),
-}))

@@ -22,7 +22,7 @@ Statický web (Next.js, shadcn/ui na UI SDK, MDX). Dokumentácia je po slovensky
 
 ### Príkazy
 
-`npm run dev`, `npm run build`, `npm run test`, `npm run lint` (0 chýb, 0 varovaní), `npm run typecheck`, `npm run e2e` (potrebuje predtým `npm run build`), `npm run docs`, `npm run docs:check`, `npm run vendor`. Popis je v [README.md](README.md).
+`npm run dev`, `npm run build`, `npm run test`, `npm run lint` (0 chýb, 0 varovaní), `npm run typecheck`, `npm run e2e` (potrebuje predtým `npm run build`), `npm run docs`, `npm run docs:check`, `npm run new`, `npm run content:check`, `npm run vendor`. Popis je v [README.md](README.md).
 
 ### Vrstvy (SRP)
 

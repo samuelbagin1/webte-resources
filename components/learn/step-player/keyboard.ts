@@ -49,7 +49,11 @@ function targetElement(event: KeyboardEvent): Element | null {
   return event.target instanceof Element ? event.target : null
 }
 
-function isBlocked(event: KeyboardEvent, scene: HTMLElement): boolean {
+/**
+ * Klávesa scénu nezaujíma: modifikátor, pole na písanie alebo udalosť mimo
+ * scény (na `body` patrí naposledy použitej, inak prvej na stránke).
+ */
+export function isBlocked(event: KeyboardEvent, scene: HTMLElement): boolean {
   const modified =
     event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey
   return (

@@ -30,7 +30,9 @@ Priebeh kroku (`use-css-scene.ts`):
 
 1. Cieľ kroku sa v náhľade zvýrazní na 600 ms.
 2. Aplikuje sa kumulatívne CSS (`patchCss`), v záložke Tailwind kumulatívne triedy (`setClasses`).
-3. Panel dostane rozdiel medzi predtým zobrazeným a novým stavom. Pri kroku vpred je to účinok kroku. Pri kroku späť alebo pri skoku o viac krokov je to rozdiel voči naposledy zobrazenému stavu, sledovaný podľa `watch` cieľového kroku.
+3. Panel dostane rozdiel medzi stavom po kroku N−1 a po kroku N, sledovaný podľa `watch` kroku N. Platí to pri kroku vpred, späť, skoku aj odkaze: ak náhľad nie je v stave N−1, scéna ho doň najprv uvedie (bez merania) a až potom zacieli a aplikuje krok N.
+
+Kým sa zmena aplikuje, panel má `aria-busy="true"` a text „Aplikuje sa zmena…“. Riadky predchádzajúceho kroku sa tak neukážu vedľa nového vysvetlenia.
 
 Prepnutie medzi CSS a Tailwind načíta iframe znova a vykreslí rovnaký krok. Prechod myšou alebo fokus na riadku v záložke CSS zvýrazní v náhľade prvky jeho selektora. Klik na prvok v náhľade zablikne a posunie do výhľadu pravidlo, ktoré prvok vyberá. Pri `overlay: "nth"` sa nad prvkami zobrazia poradové čísla (`NthBadges`) a pod náhľadom `NthRuler`. Krok a zmeny sa oznámia čítačom obrazovky cez `aria-live`.
 
@@ -45,6 +47,7 @@ Prepnutie medzi CSS a Tailwind načíta iframe znova a vykreslí rovnaký krok. 
 | `label` | `string` | | `aria-label` skupiny |
 | `autoplayMs` | `number` | 1200 | interval prehrávania |
 | `className` | `string` | | |
+| `tools` | `ReactNode` | | ďalšie tlačidlá v ovládacej lište (`Scene` sem dáva nápovedu skratiek) |
 | `children` | `ReactNode` | | obsah scény |
 
 Deti čítajú stav cez `useStep()`: `scene`, `steps`, `index` (od 0), `count`, `step`, `direction`, `playing`, `api`. Mimo `StepPlayer` hook vyhodí chybu.
@@ -58,6 +61,10 @@ Deti čítajú stav cez `useStep()`: `scene`, `steps`, `index` (od 0), `count`, 
 | `→` / `←` | ďalší / predchádzajúci krok (pri `dir="rtl"` opačne) |
 | medzera | prehrať alebo pozastaviť; na tlačidle a odkaze patrí medzera prvku |
 | `R` | od začiatku |
+| `T` | v `Scene` so záložkou Tailwind prepne CSS ↔ Tailwind (z HTML na Tailwind) |
+| `?` | otvorí dialóg „Klávesové skratky“; rovnako tlačidlo s ikonou klávesnice (od šírky 768 px) |
+
+`T` a `?` obsluhuje hook `useSceneKey` s rovnakým pravidlom, ktorej scéne klávesa patrí, ako ostatné klávesy (`use-code-toggle-key.ts`, `shortcuts-help.tsx`). Dialóg uvádza aj `D` (svetlý a tmavý režim) a `Ctrl K` / `⌘ K` (vyhľadávanie).
 
 Klávesy fungujú, keď je fokus v scéne alebo na `body`; na `body` patria naposledy použitej scéne, inak prvej na stránke. V textových poliach, pri `Ctrl`, `Meta` a `Alt` sa neberú.
 
@@ -95,7 +102,7 @@ Zvolená záložka sa pamätá v `localStorage` pod kľúčom `webte:code-tab` a
 
 `change-log.tsx` iba zobrazuje; riadky počíta `toChangeRows` v `lib/diff/style-diff.ts`.
 
-Props: `rows`, `more`, `isEmpty`, `math`.
+Props: `rows`, `more`, `isEmpty`, `math`, `pending` (zmena sa ešte aplikuje).
 
 Pravidlá `toChangeRows`, v poradí:
 
@@ -111,7 +118,7 @@ Ručné `changes` kroku nahradia vypočítané a nefiltrujú sa podľa `watch`. 
 
 ## Predict
 
-Props: `predict` (`question`, `options`, `answer`), `resolved`, `onResolve`.
+Props: `predict` (`question`, `options`, `answer`), `resolved`, `onResolve`. V otázke a možnostiach platí `**tučné**` a `` `kód` `` (rovnako v `Quiz`, aj vo vysvetlení otázky).
 
 Kým používateľ neklikne na „Ukáž odpoveď“ (po voľbe možnosti) alebo „Preskočiť“, `Scene` drží náhľad v stave predchádzajúceho kroku a skrýva panel zmien, vysvetlenie, odznaky poradia a `NthRuler`. Panel kódu skrytý nie je. Prechod na iný krok je povolený. Odhalené kroky si scéna pamätá do obnovenia stránky.
 

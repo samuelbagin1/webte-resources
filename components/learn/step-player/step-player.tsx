@@ -20,6 +20,8 @@ export type StepPlayerProps = {
   /** Interval autoplayu v ms (predvolene 1 200). */
   autoplayMs?: number
   className?: string
+  /** Ďalšie tlačidlá na konci ovládacej lišty (napr. nápoveda skratiek). */
+  tools?: ReactNode
   /** Obsah scény. Aktuálny krok číta cez `useStep()`. */
   children?: ReactNode
 }
@@ -34,6 +36,7 @@ export function StepPlayer({
   label,
   autoplayMs,
   className,
+  tools,
   children,
 }: StepPlayerProps) {
   const [index, setIndex] = useState(0)
@@ -51,7 +54,7 @@ export function StepPlayer({
       className={cn("flex flex-col gap-3", className)}
     >
       {children}
-      <StepControls />
+      <StepControls tools={tools} />
     </Root>
   )
 }

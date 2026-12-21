@@ -130,6 +130,8 @@ Zvolená záložka sa pamätá globálne v `localStorage` (`webte:code-tab`) cez
 | Modul | Robí | Nerobí |
 |---|---|---|
 | `lib/content/*` | prečíta `content/` (scan → load → schema → tree), vráti zoradený strom kapitol a lekcií, navigáciu a vyhľadávacie dáta | nerenderuje, nenačíta MDX |
+| `lib/content/check*.ts`, `links.ts` | kontroly pre `npm run content:check`; `.steps.ts` načíta funkciou, ktorú dostanú | nezapisuje súbory |
+| `scripts/new-lesson.mjs`, `scripts/content/*` | vytvorí lekciu zo šablóny | neprepíše existujúce súbory |
 | `lib/scenario/*` | zostaví a overí scenár (`cssScenario`), zlúči CSS a Tailwind triedy, vyrobí `CodeVersions` a mapu tried pre iframe | nespúšťa CSS, nepozná iframe ani React |
 | `lib/diff/*` | zmení surové zmeny na riadky panelu (výber, farby, px, zlúčenie) a pomenuje vlastnosti | nemeria prvky; vypočítané štýly dodáva iframe |
 | `lib/code/*` | značky riadkov, mapovanie riadok → krok, id záložiek | nezvýrazňuje syntax (to robí `lib/highlight.ts`) |
@@ -139,7 +141,7 @@ Zvolená záložka sa pamätá globálne v `localStorage` (`webte:code-tab`) cez
 | `lib/sandbox/runtime/*` | beží v iframe, obsluhuje správy a odpovedá | neimportuje nič okrem protokolu |
 | `lib/highlight.ts` | zvýrazní kód cez Shiki (lenivé načítanie) | nevykresľuje |
 | `lib/nth*.ts` | vzorec `an+b`, pozície odznakov, dáta ihriska | nepozná DOM |
-| `lib/text/inline-md.ts` | rozdelí text vysvetlenia na obyčajný, tučný a kód | nevkladá HTML |
+| `lib/text/inline-md.ts` | rozdelí text vysvetlenia, predpovede a kvízu na obyčajný, tučný a kód | nevkladá HTML |
 | `components/learn/scene.tsx`, `use-*` | skladajú stav scény zo sandboxu, krokov a scenára | nepočítajú diffy ani značky (robí `lib/`) |
 | `components/learn/step-player/*` | prehrávač krokov: klávesy, hash, autoplay, ovládanie | nepozná scenár ani sandbox |
 | `components/learn/code-panel/*` | záložky, riadky, značky, kopírovanie | nepozná sandbox ani scenár; klik a hover hlási nahor |

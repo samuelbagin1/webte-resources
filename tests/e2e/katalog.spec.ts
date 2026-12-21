@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test"
 
-import { expectNoAxeViolations, trackErrors } from "./helpers"
+import { expectNoAxeViolationsBothThemes, trackErrors } from "./helpers"
 
 const SECTIONS = [
   "ChangeLog",
@@ -17,7 +17,7 @@ test.describe("katalóg vizualizérov", () => {
     const response = await page.goto("/katalog/")
     expect(response?.status()).toBe(200)
     await expect(page.locator("h1")).toHaveText("Katalóg vizualizérov")
-    await expectNoAxeViolations(page)
+    await expectNoAxeViolationsBothThemes(page)
     expect(errors).toEqual([])
   })
 

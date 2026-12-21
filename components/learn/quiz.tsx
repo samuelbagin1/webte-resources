@@ -6,6 +6,7 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 
 import { ChoiceList } from "./choice-list"
+import { InlineText } from "./inline-text"
 
 /** Jedna otázka kvízu. */
 export type QuizQuestion = {
@@ -82,7 +83,7 @@ export function Quiz({ id, questions, title = "Over si sa" }: QuizProps) {
       {questions.map((q, i) => (
         <div key={i} className="flex flex-col gap-2">
           <p className="text-sm font-medium">
-            {i + 1}. {q.question}
+            {i + 1}. <InlineText text={q.question} />
           </p>
           <ChoiceList
             label={q.question}
@@ -93,7 +94,9 @@ export function Quiz({ id, questions, title = "Over si sa" }: QuizProps) {
             checked={checked[i]}
           />
           {checked[i] && q.explain && (
-            <p className="text-sm text-muted-foreground">{q.explain}</p>
+            <p className="text-sm text-muted-foreground">
+              <InlineText text={q.explain} />
+            </p>
           )}
           {!checked[i] && (
             <Button

@@ -1,5 +1,5 @@
 /**
- * Minimálny inline markdown pre vysvetlenia krokov: iba `**tučné**` a
+ * Minimálny inline markdown pre vysvetlenia, predpovede a kvíz: iba `**tučné**` a
  * `` `kód` ``. Nič iné sa nevyhodnocuje (ani HTML), text sa vždy vypíše
  * ako text, takže sa z autorského reťazca nedá vložiť značka.
  */
@@ -29,4 +29,11 @@ export function parseInline(source: string): InlineToken[] {
   if (last < source.length)
     tokens.push({ kind: "text", text: source.slice(last) })
   return tokens
+}
+
+/** Text bez značiek `**` a `` ` `` (napr. pre `aria-label`). */
+export function plainText(source: string): string {
+  return parseInline(source)
+    .map((t) => t.text)
+    .join("")
 }

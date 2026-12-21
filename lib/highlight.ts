@@ -17,11 +17,11 @@ export interface HighlightToken {
 export type HighlightLine = HighlightToken[]
 
 /**
- * Témy `github-light-high-contrast` (kontrast aspoň 4,5 : 1 aj na zvýraznených riadkoch) a `github-dark`: neutrálne sivomodré pozadie a nízko
- * sýtené farby ladia s paletou loblolly. Pozadie témy sa nepoužíva, pozadie
+ * Témy `github-light-high-contrast` a `github-dark-high-contrast`: kontrast tokenov
+ * aspoň 4,5 : 1 aj na zvýraznených riadkoch v oboch režimoch. Pozadie témy sa nepoužíva, pozadie
  * panelu určujú sémantické tokeny aplikácie.
  */
-const THEMES = { light: "github-light-high-contrast", dark: "github-dark" } as const
+const THEMES = { light: "github-light-high-contrast", dark: "github-dark-high-contrast" } as const
 
 let highlighterPromise: Promise<HighlighterCore> | null = null
 
@@ -41,7 +41,7 @@ function getHighlighter(): Promise<HighlighterCore> {
       engine: createJavaScriptRegexEngine(),
       themes: [
         import("@shikijs/themes/github-light-high-contrast"),
-        import("@shikijs/themes/github-dark"),
+        import("@shikijs/themes/github-dark-high-contrast"),
       ],
       langs: [
         import("@shikijs/langs/html"),

@@ -1,15 +1,14 @@
 /**
  * Spájanie Tailwind tried naprieč krokmi.
  *
- * Rozhodnutie: triedy sa pridávajú na koniec. Jediné pravidlo konfliktu je
- * úzke a bezpečné: trieda s číselnou, `px`/`full`/`auto` alebo `[…]` hodnotou
- * (`p-5`, `w-[200px]`, `my-4`, `md:p-8`) nahradí skoršiu triedu s TÝM ISTÝM
- * predpisom (prefix a variant) na jej pôvodnom mieste, takže `p-5` → `p-8` je
- * „zmena“, nie dva riadky. Farby a pomenované hodnoty (`bg-sky-100`,
- * `text-lg`, `border-zinc-500`) sa zámerne nespájajú: `border-2` a
- * `border-zinc-500` sú nezávislé a heuristika by sa tu mýlila. Autori preto
- * nemajú písať konfliktné pomenované triedy a o zvyšok sa postará test.
+ * Triedy sa pridávajú na koniec. Novšia trieda nahradí staršiu, ak pri rovnakom
+ * variante nastavuje tú istú skupinu CSS vlastností (`border-2` → `border-4`,
+ * `px-4` → `p-2`). Triedy iných skupín ostanú vedľa seba (`border-4` a
+ * `border-[#ccc]`: šírka a farba). Skupiny pozná `twMerge` z balíka `cn`,
+ * ktorý už v klientskom balíku je kvôli `lib/utils`.
  */
+
+import { twMerge } from "cn"
 
 /** Trieda s krokom, v ktorom pribudla, a krokmi, v ktorých sa zmenila. */
 export interface MergedClass {
@@ -24,12 +23,19 @@ export interface ClassEntry {
   classes: string[]
 }
 
-const VALUE = String.raw`(?:-?\d+(?:\.\d+)?|px|full|auto|\[[^\]]+\])`
-const NUMERIC = new RegExp(`^((?:[\\w-]+:)*-?[a-z]+(?:-[a-z]+)?)-${VALUE}$`)
+const LEADING = /(^|:)leading-[^:]*$/
+/** Veľkosť alebo farba textu bez zápisu `/riadkovanie`. */
+const TEXT_WITHOUT_LEADING = /(^|:)text-[^:/]*$/
 
-/** Kľúč konfliktu, alebo `null` pri triede, ktorá sa nikdy nenahrádza. */
-export function conflictKey(cls: string): string | null {
-  return NUMERIC.exec(cls)?.[1] ?? null
+/**
+ * Nahradí trieda `newer` staršiu triedu `older`?
+ *
+ * Výnimka oproti `twMerge`: `text-lg` ani `text-[24px]` nerušia `leading-*`.
+ * V Tailwinde 4 má `leading-*` prednosť pred riadkovaním veľkosti písma.
+ */
+export function overrides(newer: string, older: string): boolean {
+  if (LEADING.test(older) && TEXT_WITHOUT_LEADING.test(newer)) return false
+  return twMerge(older, newer) === newer
 }
 
 /** Rozdelí reťazec tried podľa medzier. */
@@ -37,19 +43,25 @@ export function splitClasses(value: string): string[] {
   return value.split(/\s+/).filter(Boolean)
 }
 
+/** Pridá triedu; nahradené triedy zmiznú a nová zaberie miesto prvej z nich. */
+function addClass(merged: MergedClass[], cls: string, step: number): void {
+  if (merged.some((m) => m.cls === cls)) return
+  const old = merged.filter((m) => overrides(cls, m.cls))
+  if (old.length === 0) {
+    merged.push({ cls, introducedAt: step, changedAt: [] })
+    return
+  }
+  const [first, ...rest] = old
+  first.cls = cls
+  first.changedAt.push(step)
+  for (const m of rest) merged.splice(merged.indexOf(m), 1)
+}
+
 /** Zlúči zápisy v poradí krokov do jedného zoznamu tried s históriou. */
 export function mergeClasses(entries: ClassEntry[]): MergedClass[] {
   const merged: MergedClass[] = []
   for (const { step, classes } of entries) {
-    for (const cls of classes) {
-      if (merged.some((m) => m.cls === cls)) continue
-      const key = conflictKey(cls)
-      const old = key && merged.find((m) => conflictKey(m.cls) === key)
-      if (old) {
-        old.cls = cls
-        old.changedAt.push(step)
-      } else merged.push({ cls, introducedAt: step, changedAt: [] })
-    }
+    for (const cls of classes) addClass(merged, cls, step)
   }
   return merged
 }

@@ -12,6 +12,8 @@ export type ChangeLogProps = {
   isEmpty?: boolean
   /** Výpočet kroku, napr. `200 + 20 + 20 = 240`. */
   math?: string
+  /** Zmena sa ešte aplikuje: namiesto riadkov sa ukáže čakací text (`aria-busy`). */
+  pending?: boolean
 }
 
 /** Text riadku pre čítače obrazovky a aria-live (`.karta šírka 200px → 240px`). */
@@ -42,34 +44,45 @@ function Row({ row }: { row: ChangeRow }) {
   )
 }
 
+function Body({ rows, isEmpty, pending }: ChangeLogProps) {
+  const note = pending
+    ? "Aplikuje sa zmena…"
+    : (isEmpty ?? rows.length === 0)
+      ? "Bez viditeľnej zmeny"
+      : null
+  if (note) return <p className="text-sm text-muted-foreground">{note}</p>
+  return (
+    <ul className="flex flex-col gap-1.5">
+      {rows.map((row) => (
+        <Row key={`${row.selector}|${row.prop}|${row.before}`} row={row} />
+      ))}
+    </ul>
+  )
+}
+
 /**
  * Panel „Čo sa zmenilo“: riadky `selektor vlastnosť pred → po`, „+N ďalšie“
  * a prázdny stav „Bez viditeľnej zmeny“ (v lekciách to býva poučné, napr.
  * `width` na inline prvku). Iba zobrazuje; zmeny počíta `toChangeRows`.
  */
-export function ChangeLog({ rows, more = 0, isEmpty, math }: ChangeLogProps) {
-  const empty = isEmpty ?? rows.length === 0
+export function ChangeLog(props: ChangeLogProps) {
+  const { more = 0, math, pending = false } = props
   return (
     <section
       aria-label="Čo sa zmenilo"
+      aria-busy={pending}
       className="flex flex-col gap-2 rounded-xl border bg-card p-3 text-card-foreground"
     >
       <h3 className="text-xs font-medium text-muted-foreground">
         Čo sa zmenilo
       </h3>
-      {empty ? (
-        <p className="text-sm text-muted-foreground">Bez viditeľnej zmeny</p>
-      ) : (
-        <ul className="flex flex-col gap-1.5">
-          {rows.map((row) => (
-            <Row key={`${row.selector}|${row.prop}|${row.before}`} row={row} />
-          ))}
-        </ul>
-      )}
-      {more > 0 && (
+      <Body {...props} />
+      {!pending && more > 0 && (
         <p className="text-xs text-muted-foreground">+{more} ďalšie</p>
       )}
-      {math && <p className="font-mono text-sm tabular-nums">{math}</p>}
+      {!pending && math && (
+        <p className="font-mono text-sm tabular-nums">{math}</p>
+      )}
     </section>
   )
 }

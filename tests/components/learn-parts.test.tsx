@@ -130,3 +130,34 @@ describe("Quiz", () => {
     ).toHaveLength(3)
   })
 })
+
+describe("inline kód a tučné písmo v Predict a Quiz", () => {
+  const question = {
+    question: "Čo vyberie `td` **naraz**?",
+    options: ["`th` bunky", "nič"],
+    answer: 0,
+    explain: "Pravidlo `td` platí.",
+  }
+  const codes = (el: HTMLElement) =>
+    [...el.querySelectorAll("code")].map((c) => c.textContent)
+
+  it("Predict", () => {
+    const { container } = render(
+      <Predict predict={question} resolved onResolve={() => {}} />
+    )
+    expect(container.textContent).not.toContain("`")
+    expect(codes(container)).toEqual(["td", "th", "th"])
+    expect(container.querySelector("strong")?.textContent).toBe("naraz")
+    expect(
+      screen.getByRole("radiogroup", { name: "Čo vyberie td naraz?" })
+    ).toBeTruthy()
+  })
+
+  it("Quiz", () => {
+    const { container } = render(<Quiz id="k" questions={[question]} />)
+    fireEvent.click(screen.getByRole("radio", { name: /th bunky/ }))
+    fireEvent.click(screen.getByRole("button", { name: "Skontrolovať" }))
+    expect(container.textContent).not.toContain("`")
+    expect(codes(container)).toEqual(["td", "th", "td"])
+  })
+})

@@ -18,6 +18,8 @@ Interaktívny študijný web k predmetu WEBTE: ku každej téme (HTML, CSS, DOM,
 | `npm run e2e` | E2E a prístupnosť (Playwright) nad `out/`; najprv `npm run build` |
 | `npm run lint` | ESLint (hranice vrstiev, limity veľkosti, TSDoc pri exportoch) |
 | `npm run typecheck` | kontrola typov (`tsc --noEmit`) |
+| `npm run new -- css flex-wrap "Flex wrap"` | vytvorí novú lekciu zo šablóny |
+| `npm run content:check` | skontroluje frontmatter, číslovanie, scenáre a odkazy v `content/` |
 | `npm run docs` | prepíše generované časti `docs/` (protokol sandboxu, použitie vizualizérov) |
 | `npm run docs:check` | skontroluje, či sú generované časti aktuálne a relatívne odkazy v `docs/` fungujú |
 | `npm run vendor` | skopíruje `@tailwindcss/browser` a zbalí runtime sandboxu (esbuild) do `public/vendor/` |
@@ -36,7 +38,7 @@ Príkaz `npm run format` (Prettier) nespúšťaj na celý repozitár, preformát
 | `lib/content/` | objavovanie obsahu: scan, load, schema, tree |
 | `lib/sandbox/` | iframe sandbox: protokol, most, runtime |
 | `content/` | lekcie v MDX, kapitoly sú priečinky |
-| `scripts/` | skripty pre `npm run vendor` a `npm run docs` |
+| `scripts/` | skripty pre `npm run vendor`, `docs`, `new` a `content:check` |
 | `tests/` | testy a fixtures |
 | `docs/` | dokumentácia a ADR |
 

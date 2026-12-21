@@ -7,7 +7,9 @@ import { CodePanel } from "./code-panel/code-panel"
 import { Sandbox } from "./sandbox/sandbox"
 import { SceneLayout } from "./scene-layout"
 import { SceneResult } from "./scene-result"
+import { ShortcutsHelp } from "./shortcuts-help"
 import { StepPlayer } from "./step-player/step-player"
+import { useCodeToggleKey } from "./use-code-toggle-key"
 import type { NthOverlayState } from "./use-nth-overlay"
 import { useScene } from "./use-scene"
 import type { ChangeRows } from "@/lib/diff/style-diff"
@@ -101,8 +103,9 @@ function SceneBody({
     resolved,
     resolve,
   } = useScene(scenario, tabIds)
+  const scene = useCodeToggleKey(tabIds)
   return (
-    <>
+    <div ref={scene} className="contents">
       <SceneLayout
         code={
           <div ref={root}>
@@ -131,7 +134,7 @@ function SceneBody({
       <p aria-live="polite" className="sr-only">
         {announcement(index, meta.title, gated, changes)}
       </p>
-    </>
+    </div>
   )
 }
 
@@ -145,7 +148,12 @@ export function Scene({ id, title, scenario, tabs }: SceneProps) {
   const tabIds = tabs ?? defaultTabs(scenario)
   return (
     <div className="my-6">
-      <StepPlayer scene={id} steps={scenario.steps} label={title}>
+      <StepPlayer
+        scene={id}
+        steps={scenario.steps}
+        label={title}
+        tools={<ShortcutsHelp codeToggle={tabIds.includes("tailwind")} />}
+      >
         <SceneBody scenario={scenario} tabIds={tabIds} title={title} />
       </StepPlayer>
     </div>

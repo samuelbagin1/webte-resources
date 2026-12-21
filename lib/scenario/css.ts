@@ -7,8 +7,8 @@
  * zabezpečujú pomocníci `cssAt`, `classesAt`, `targetAt` a `watchAt`.
  *
  * Pravidlá spájania: CSS rovnakého selektora sa zlieva do jedného bloku
- * (viď `css-merge.ts`), Tailwind triedy sa pridávajú a číselné varianty
- * jedného predpisu sa nahrádzajú (viď `tailwind-merge.ts`).
+ * (viď `css-merge.ts`), Tailwind triedy sa pridávajú a trieda rovnakej
+ * skupiny vlastností a variantu nahradí staršiu (viď `tailwind-merge.ts`).
  */
 
 import type { CodeVersions } from "@/lib/code/line-marks"

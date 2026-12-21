@@ -9,6 +9,7 @@ Tu nájdeš, ako spustiť unit, komponentové a E2E testy, ako E2E nachádza lek
 | Unit a komponenty (Vitest, jsdom) | `npm test` | `tests/*.test.ts`, `tests/components/` |
 | Typy | `npm run typecheck` | |
 | Lint | `npm run lint` | |
+| Obsah lekcií (frontmatter, číslovanie, scenáre, odkazy) | `npm run content:check` | `lib/content/check*.ts`, pozri [obsah.md](obsah.md#nová-lekcia) |
 | Aktuálnosť generovanej dokumentácie a odkazov v `docs/` | `npm run docs:check` | `scripts/build-docs.mjs` |
 | E2E a prístupnosť (Playwright, Chromium) | `npm run build` a potom `npm run e2e` | `tests/e2e/` |
 | Build a E2E naraz | `npm run e2e:full` | |
@@ -31,7 +32,8 @@ Dva projekty: `desktop` (Desktop Chrome) a `mobile` (375 × 812, dotykové). Spu
 2. Žiadna chyba v konzole ani výnimka stránky.
 3. Pri každej scéne (`[data-slot="step-player"]`): iframe náhľadu je pripravený, čo sa pozná podľa atribútu `data-sandbox-ready="true"` na obale náhľadu (nastavuje ho `Scene` zo stavu mosta sandboxu).
 4. Prejde všetky kroky tlačidlom „Ďalší krok“. Pri každom kroku musí byť v paneli „Čo sa zmenilo“ aspoň jeden riadok zmeny alebo text „Bez viditeľnej zmeny“.
-5. Axe sken s pravidlami `wcag2a` a `wcag2aa` bez porušení.
+5. Žiadny odkaz na stránke nemá v adrese `{`, `}` ani `%7B` (nevyhodnotený výraz z MDX).
+6. Axe sken s pravidlami `wcag2a` a `wcag2aa` bez porušení vo svetlom aj tmavom režime (`expectNoAxeViolationsBothThemes` mení `prefers-color-scheme`).
 
 ### Predpovede
 
@@ -43,8 +45,8 @@ Na mobile je scéna v záložkách „Kód“ a „Výsledok“. Pomocníci `sho
 
 ### Špecifické testy
 
-- `tabulka.spec.ts`: odkaz `#krok-a-6` otvorí šiesty krok, šípka doprava posunie o krok a po prepnutí na záložku Tailwind majú bunky v poslednom kroku rovnaké vypočítané štýly ako v CSS.
-- `pages.spec.ts`: domov a stránka kapitoly sa načítajú bez chýb, prejdú axe a Ctrl+K otvorí vyhľadávanie.
+- `tabulka.spec.ts`: odkaz `#krok-a-6` otvorí šiesty krok, šípka doprava posunie o krok a po prepnutí na záložku Tailwind majú bunky v poslednom kroku rovnaké vypočítané štýly ako v CSS. Ďalej: po skoku, návrate a odkaze na krok ukazuje panel zmien tie isté riadky ako pri prechode po poradí, počas zacielenia neukazuje riadky predchádzajúceho kroku a klávesy `T` a `?` fungujú (dialóg prejde axe).
+- `pages.spec.ts`: domov a stránka kapitoly sa načítajú bez chýb, prejdú axe v oboch režimoch a Ctrl+K otvorí vyhľadávanie.
 
 ## Reporty
 
@@ -52,7 +54,7 @@ Pri lokálnom behu sa vypisuje iba zoznam. V CI vznikne HTML report v `playwrigh
 
 ## CI
 
-Workflow `.github/workflows/ci.yml` beží pri každom pushi a pull requeste: Node 22 s cache npm, `npm ci`, `npm run lint`, `npm run typecheck`, `npm run test`, `npm run docs:check`, `npm run build`, inštalácia Chromia, `npm run e2e`. Pri zlyhaní nahrá `playwright-report/` a `test-results/` ako artefakt. Nasadenie zatiaľ nie je súčasťou workflow.
+Workflow `.github/workflows/ci.yml` beží pri každom pushi a pull requeste: Node 22 s cache npm, `npm ci`, `npm run lint`, `npm run typecheck`, `npm run test`, `npm run docs:check`, `npm run content:check`, `npm run build`, inštalácia Chromia, `npm run e2e`. Pri zlyhaní nahrá `playwright-report/` a `test-results/` ako artefakt. Nasadenie zatiaľ nie je súčasťou workflow.
 
 ## Dokumentácia
 

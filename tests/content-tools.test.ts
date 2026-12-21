@@ -1,0 +1,135 @@
+import { execFileSync, spawnSync } from "node:child_process"
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs"
+import { tmpdir } from "node:os"
+import { join } from "node:path"
+
+import { afterEach, beforeEach, describe, expect, it } from "vitest"
+
+let root: string
+beforeEach(() => {
+  root = mkdtempSync(join(tmpdir(), "content-"))
+  mkdirSync(join(root, "02-css"))
+})
+afterEach(() => rmSync(root, { recursive: true, force: true }))
+
+const run = (script: string, args: string[]) =>
+  spawnSync("node", [`scripts/${script}`, ...args, "--root", root], {
+    encoding: "utf8",
+  })
+const scaffold = (...args: string[]) => run("new-lesson.mjs", args)
+const check = () => run("check-content.mjs", [])
+const file = (name: string) => join(root, "02-css", name)
+const write = (name: string, text: string) => writeFileSync(file(name), text)
+const mdx = (title: string, body = "") =>
+  `---\ntitle: ${title}\ndescription: Popis\n---\n\n${body}`
+
+describe("npm run new", () => {
+  it("vytvorí lekciu a steps, ktoré prejdú content:check", () => {
+    const made = scaffold("css", "11-animacie", 'Animácie: "prvé"')
+    expect(made.status, made.stderr).toBe(0)
+    expect(readFileSync(file("11-animacie.mdx"), "utf8")).toContain("<Scene")
+    expect(existsSync(file("11-animacie.steps.ts"))).toBe(true)
+    const result = check()
+    expect(result.status, result.stderr).toBe(0)
+    expect(result.stderr).not.toContain("upozornenie")
+  })
+
+  it("bez čísla v názve doplní ďalšie v poradí", () => {
+    write("03-prva.mdx", mdx("Prvá"))
+    expect(scaffold("02-css", "flex-wrap", "Flex wrap").status).toBe(0)
+    expect(existsSync(file("04-flex-wrap.mdx"))).toBe(true)
+  })
+
+  it.each([
+    ["ten istý súbor", "11-animacie"],
+    ["rovnaké číslo", "11-ine"],
+    ["rovnaký slug", "12-animacie"],
+    ["zlý názov", "Animácie"],
+  ])("odmietne: %s, a nič neprepíše", (_, name) => {
+    write("11-animacie.mdx", mdx("Pôvodná"))
+    expect(scaffold("css", name, "Nová").status).toBe(1)
+    expect(readFileSync(file("11-animacie.mdx"), "utf8")).toContain("Pôvodná")
+  })
+
+  it("neprepíše osamotený .steps.ts", () => {
+    write("11-animacie.steps.ts", "// moje")
+    expect(scaffold("css", "11-animacie", "A").status).toBe(1)
+    expect(readFileSync(file("11-animacie.steps.ts"), "utf8")).toBe("// moje")
+  })
+
+  it("neznáma kapitola je chyba", () => {
+    expect(scaffold("grid", "01-a", "A").status).toBe(1)
+  })
+})
+
+describe("npm run content:check", () => {
+  const failure = () => {
+    const result = check()
+    expect(result.status).toBe(1)
+    return result.stderr
+  }
+
+  it("repozitárový obsah je v poriadku", () => {
+    execFileSync("node", ["scripts/check-content.mjs"], { stdio: "pipe" })
+  })
+
+  it("frontmatter", () => {
+    write("01-a.mdx", "---\ntitle: A\n---\n")
+    expect(failure()).toContain("description")
+  })
+
+  it("duplicitné číslo, slug a neplatný názov", () => {
+    write("01-a.mdx", mdx("A"))
+    write("01-b.mdx", mdx("B"))
+    write("02-a.mdx", mdx("A2"))
+    write("zly nazov.mdx", mdx("C"))
+    mkdirSync(join(root, "02-ine"))
+    const errors = failure()
+    expect(errors).toContain("číslo 01")
+    expect(errors).toContain("slug „a“")
+    expect(errors).toContain("zly nazov.mdx")
+    expect(errors).toContain("číslo 02")
+  })
+
+  it("chybný scenár", () => {
+    write("01-a.mdx", mdx("A"))
+    write(
+      "01-a.steps.ts",
+      `import { cssScenario } from "@/lib/scenario/css"
+export const x = cssScenario({ html: "<p></p>", steps: [] })`
+    )
+    expect(failure()).toContain("nemá žiadne kroky")
+  })
+
+  it("krok bez Tailwind tried, chybný kvíz, odkaz a import", () => {
+    write(
+      "01-a.mdx",
+      mdx(
+        "A",
+        'import { x } from "./chyba.steps"\n\n[z]({url})\n\n<Scene id="a" />\n<Scene id="a" />'
+      )
+    )
+    write(
+      "01-a.steps.ts",
+      `import { cssScenario } from "@/lib/scenario/css"
+export const x = cssScenario({ html: "<p>a</p>", steps: [
+  { id: "a", title: "A", explain: "x", css: "p { color: red; }", tw: { p: "text-[red]" } },
+  { id: "b", title: "B", explain: "y", css: "p { margin: 0; }" },
+] })
+export const kviz = [{ question: "?", options: ["a", "b"], answer: 2 }]`
+    )
+    const errors = failure()
+    expect(errors).toContain("krok „b“")
+    expect(errors).toContain("kviz")
+    expect(errors).toContain("{url}")
+    expect(errors).toContain("./chyba.steps")
+    expect(errors).toContain("Scene id")
+  })
+})

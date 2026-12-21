@@ -1,5 +1,5 @@
 import AxeBuilder from "@axe-core/playwright"
-import { expect, type Page } from "@playwright/test"
+import { expect, type Locator, type Page } from "@playwright/test"
 
 /** Zbiera chyby konzoly a výnimky stránky; volať pred `goto`. */
 export function trackErrors(page: Page): string[] {
@@ -20,6 +20,30 @@ export async function expectNoAxeViolations(page: Page): Promise<void> {
     (v) => `${v.id}: ${v.help} (${v.nodes.map((n) => n.target.join(" ")).join(" | ")})`
   )
   expect(summary).toEqual([])
+}
+
+/**
+ * Axe sken vo svetlom aj tmavom režime. Téma je predvolene „system“, preto ju
+ * mení emulácia `prefers-color-scheme`; trieda `dark` na `<html>` to potvrdí.
+ */
+export async function expectNoAxeViolationsBothThemes(page: Page): Promise<void> {
+  for (const scheme of ["light", "dark"] as const) {
+    await page.emulateMedia({ colorScheme: scheme })
+    const html = page.locator("html")
+    if (scheme === "dark") await expect(html).toHaveClass(/(^|\s)dark(\s|$)/)
+    else await expect(html).not.toHaveClass(/(^|\s)dark(\s|$)/)
+    // Prechody farieb (tlačidlá, záložky) musia dobehnúť, inak axe zmeria medzistav.
+    await page.waitForTimeout(400)
+    await expectNoAxeViolations(page)
+  }
+  await page.emulateMedia({ colorScheme: "light" })
+}
+
+/** Riadky panelu „Čo sa zmenilo“ po dobehnutí kroku (panel prestane byť `aria-busy`). */
+export async function settledRows(scene: Locator): Promise<string[]> {
+  const log = scene.getByRole("region", { name: "Čo sa zmenilo" })
+  await expect(log).toHaveAttribute("aria-busy", "false")
+  return log.locator("li").allInnerTexts()
 }
 
 /**

@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button"
 import type { Predict as PredictData } from "@/lib/scenario/types"
 
 import { ChoiceList } from "./choice-list"
+import { InlineText } from "./inline-text"
 
 /** Props predpovede pred odhalením kroku. */
 export type PredictProps = {
@@ -41,7 +42,9 @@ export function Predict({ predict, resolved, onResolve }: PredictProps) {
       aria-label="Predpoveď"
       className="flex flex-col gap-3 rounded-xl border bg-card p-3"
     >
-      <p className="text-sm font-medium">{predict.question}</p>
+      <p className="text-sm font-medium">
+        <InlineText text={predict.question} />
+      </p>
       <ChoiceList
         label={predict.question}
         options={predict.options}
@@ -56,7 +59,8 @@ export function Predict({ predict, resolved, onResolve }: PredictProps) {
             {choice === null ? "Odpoveď" : correct ? "Správne" : "Nesprávne"}
           </AlertTitle>
           <AlertDescription>
-            Správna odpoveď: {predict.options[predict.answer]}
+            Správna odpoveď:{" "}
+            <InlineText text={predict.options[predict.answer]} />
           </AlertDescription>
         </Alert>
       ) : (

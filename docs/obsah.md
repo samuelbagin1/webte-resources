@@ -16,7 +16,25 @@ Tu nájdeš, ako napísať novú lekciu v `content/`: pravidlá súborov, frontm
 
 ## Nová lekcia
 
-Príkaz na vytvorenie lekcie zatiaľ neexistuje. Skopíruj dvojicu súborov referenčnej lekcie [07-tabulka.mdx](../content/02-css/07-tabulka.mdx) a [07-tabulka.steps.ts](../content/02-css/07-tabulka.steps.ts), premenuj ich a prepíš. Dnes existuje jediný druh scény, CSS (HTML, ku ktorému kroky pridávajú CSS pravidlá a Tailwind triedy).
+```bash
+npm run new -- css 11-animacie "Animácie"
+npm run new -- css flex-wrap "Flex wrap"   # číslo sa doplní (najvyššie + 1)
+npm run content:check
+```
+
+`npm run new` vytvorí v existujúcej kapitole (`css` alebo `02-css`) dvojicu `NN-slug.mdx` a `NN-slug.steps.ts`: funkčnú scénu so štyrmi krokmi, predpoveď, kvíz, zhrnutie a ťahák. Lekcia sa dá hneď zobraziť; miesta označené `TODO` prepíš. Príkaz nič neprepíše: odmietne existujúci súbor a číslo alebo slug, ktoré v kapitole už sú. Novú kapitolu vytvor ručne ako priečinok `NN-slug`. Dnes existuje jediný druh scény, CSS (HTML, ku ktorému kroky pridávajú CSS pravidlá a Tailwind triedy).
+
+`npm run content:check` skontroluje celý `content/` vrátane konceptov; beží aj v CI.
+
+| Chyba (zastaví CI) | Upozornenie (iba výpis) |
+|---|---|
+| názov kapitoly alebo lekcie nemá tvar `NN-slug` | scenár nemá žiadne `tw` |
+| dve kapitoly alebo lekcie majú rovnaké číslo alebo slug | krok nemá `watch` ani `changes` |
+| neplatný frontmatter alebo `_meta.json` | |
+| chybný scenár v `.steps.ts` | |
+| krok bez nových Tailwind tried, hoci iné kroky ich majú | |
+| otázka kvízu s menej ako 2 možnosťami alebo `answer` mimo rozsahu | |
+| odkaz s `{…}` v cieli, import na neexistujúci súbor, opakované `<Scene id>` | |
 
 ## Súbory a priečinky
 
@@ -115,8 +133,11 @@ Bez `watch` (v kroku ani v scenári) panel ukáže „Bez viditeľnej zmeny“. 
 - Selektor v `tw` smie byť značka, `.trieda`, `#id`, ich spojenie (`li.aktivna`) a kombinátory medzera a `>`. Pseudotriedy ani atribúty nie; stav zapíš variantom (`even:…`, `last:…`, `[&_td:nth-child(n+2)]:…` na rodičovi).
 - Selektor musí v `html` nájsť aspoň jeden prvok, inak build zlyhá.
 - `html` píš tak, ako ho vidí prehliadač: v tabuľke uveď `<tbody>` a neuzavreté značky nenechávaj. Triedy sa do náhľadu posielajú podľa polohy prvku v zdrojovom HTML.
-- Triedy krokov sa sčítavajú. **Konflikt:** novšia trieda nahradí staršiu s rovnakou predponou a variantom, ak má na konci číslo, `px`, `full`, `auto` alebo `[…]` (`p-5` → `p-8`). Pomenované hodnoty (`bg-sky-100`, `text-lg`) sa nenahrádzajú, preto ich nepíš tak, aby si odporovali.
-- Pravidlo berie do úvahy iba predponu, nie vlastnosť. `border-4` preto nahradí aj `border-[#ccc]` a `text-[24px]` nahradí `text-[#000]`, hoci menia inú vlastnosť. Na farbu v takom prípade použi pomenovanú triedu (`border-zinc-500`, `text-black`).
+- Triedy krokov sa sčítavajú. **Konflikt:** novšia trieda nahradí staršiu, ak pri rovnakom variante nastavuje tú istú skupinu vlastností: `p-5` → `p-8`, `px-4` → `p-2`, `bg-sky-100` → `bg-black`, `text-[24px]` → `text-lg`.
+- Triedy rôznych skupín ostanú vedľa seba: `border-4` a `border-[#ccc]` (šírka a farba), `text-[24px]`, `text-black` a `text-right` (veľkosť, farba, zarovnanie), `flex` a `flex-1`, `even:…` a `odd:…`.
+- Skratka po jednotlivej strane ju nahradí (`px-4`, potom `p-2`); jednotlivá strana po skratke ostane spolu s ňou (`p-4 px-2`).
+- `border-none` nastaví štýl okraja, nie šírku. Po ňom pridaj k šírke aj štýl (`border-4 border-solid`).
+- Skupiny pozná `twMerge` z balíka `cn` ([ADR 0007](rozhodnutia/0007-konflikty-tailwind-tried.md)).
 
 ### Zhoda záložiek CSS a Tailwind
 
@@ -144,7 +165,7 @@ Tieto komponenty sú v každej lekcii bez importu. Nadpisy, odseky, zoznamy, `co
 | `<Cheatsheet>` | `children` (text s kódom), `lang` (`css`, `html`, `javascript`, `json`, `http`; predvolene `css`), `title` (predvolene „Ťahák“) |
 | `<NthPlayground />` | žiadne |
 
-Kvíz zobrazuje obyčajný text, spätné apostrofy z kódu preto v otázkach nepíš. `Cheatsheet` dostane text cez premennú (`<Cheatsheet>{tahak}</Cheatsheet>`). Výraz v `{}` sa v cieli Markdown odkazu nevyhodnotí, takže `[text]({premenna})` dá nefunkčný odkaz; adresu napíš priamo do zátvorky.
+V otázkach, možnostiach a vysvetleniach `Quiz` a `predict` platí `**tučné**` a `` `kód` ``. `Cheatsheet` dostane text cez premennú (`<Cheatsheet>{tahak}</Cheatsheet>`). Výraz v `{}` sa v cieli Markdown odkazu nevyhodnotí, takže `[text]({premenna})` dá nefunkčný odkaz; adresu napíš priamo do zátvorky.
 
 ## Úplný príklad
 
@@ -259,8 +280,8 @@ import { karta, kviz, tahak } from "./99-priklad.steps"
 - [ ] Každý krok má `tw` a záložky CSS a Tailwind dávajú rovnaký výsledok.
 - [ ] Aspoň jedna predpoveď a záverečný kvíz s 3–5 otázkami.
 - [ ] Zhrnutie s 3–5 bodmi a ťahák.
-- [ ] Funguje klávesnica (← → medzera R), mobil, tmavý režim a `prefers-reduced-motion`.
-- [ ] `npm run lint`, `npm run typecheck`, `npm run test`, `npm run build` a `npm run e2e` prejdú. E2E otestuje novú lekciu sám vrátane axe a chýb v konzole, pozri [testovanie.md](testovanie.md).
+- [ ] Funguje klávesnica (← → medzera R T ?), mobil, tmavý režim a `prefers-reduced-motion`.
+- [ ] `npm run content:check`, `npm run lint`, `npm run typecheck`, `npm run test`, `npm run build` a `npm run e2e` prejdú. E2E otestuje novú lekciu sám vrátane axe a chýb v konzole, pozri [testovanie.md](testovanie.md).
 - [ ] `npm run docs` (prepíše zoznam použití vo [vizualizery.md](vizualizery.md)).
 - [ ] Nový vizualizér má fixture v `/katalog` a záznam vo vizualizery.md.
 

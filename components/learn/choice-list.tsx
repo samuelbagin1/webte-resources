@@ -3,7 +3,10 @@
 import { useId } from "react"
 
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
+import { plainText } from "@/lib/text/inline-md"
 import { cn } from "@/lib/utils"
+
+import { InlineText } from "./inline-text"
 
 /** Props zoznamu možností s jednou správnou odpoveďou. */
 export type ChoiceListProps = {
@@ -31,7 +34,7 @@ export function ChoiceList({
   const id = useId()
   return (
     <RadioGroup
-      aria-label={label}
+      aria-label={plainText(label)}
       value={value === null ? "" : String(value)}
       onValueChange={(v) => !checked && onChange(Number(v))}
       className="gap-2"
@@ -54,7 +57,9 @@ export function ChoiceList({
               value={String(i)}
               disabled={checked}
             />
-            <span>{option}</span>
+            <span>
+              <InlineText text={option} />
+            </span>
             {correct && <span className="ml-auto text-xs">správne</span>}
             {wrong && <span className="ml-auto text-xs">nesprávne</span>}
           </label>

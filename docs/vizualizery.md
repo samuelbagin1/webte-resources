@@ -29,7 +29,7 @@ Tu nájdeš zoznam vizualizérov v `components/learn/`: čo každý ukazuje, ak�
 
 Panel „Čo sa zmenilo“: riadky `selektor vlastnosť pred → po`, „+N ďalšie“, prázdny stav a výpočet.
 
-- Props: `rows` (`ChangeRow[]` z `toChangeRows`), `more`, `isEmpty`, `math`.
+- Props: `rows` (`ChangeRow[]` z `toChangeRows`), `more`, `isEmpty`, `math`, `pending` (zmena sa ešte aplikuje, `aria-busy`).
 - Kód: `components/learn/change-log.tsx`; zmeny počíta `lib/diff/style-diff.ts`.
 - Katalóg: `/katalog#change-log`.
 
@@ -67,7 +67,7 @@ Vysvetlenie kroku: 1 – 2 vety s inline `**tučným**` a `` `kódom` ``. Iné z
 
 Predpoveď pred odhalením kroku: otázka s možnosťami, „Ukáž odpoveď“ vyhodnotí tip, „Preskočiť“ odhalí krok bez tipu.
 
-- Props: `predict` (`question`, `options`, `answer`), `resolved`, `onResolve`.
+- Props: `predict` (`question`, `options`, `answer`), `resolved`, `onResolve`. Otázka a možnosti vykresľujú `**tučné**` a `` `kód` ``.
 - Kód: `components/learn/predict.tsx`.
 - Katalóg: `/katalog#predict`.
 
@@ -75,7 +75,7 @@ Predpoveď pred odhalením kroku: otázka s možnosťami, „Ukáž odpoveď“ 
 
 Kvíz na konci lekcie: každá otázka sa overuje samostatne, po poslednej sa ukáže skóre a „Skúsiť znova“.
 
-- Props: `id`, `questions` (`question`, `options`, `answer`, `explain`), `title`.
+- Props: `id`, `questions` (`question`, `options`, `answer`, `explain`), `title`. Texty vykresľujú `**tučné**` a `` `kód` ``.
 - Kód: `components/learn/quiz.tsx`.
 - Katalóg: `/katalog#quiz`.
 
@@ -98,7 +98,7 @@ Karta s kódom na zapamätanie so zvýraznením a tlačidlom „Kopírovať“.
 
 Prehrávač krokov: klávesy, hash v URL, autoplay a ovládacia lišta. Obsah scény číta aktuálny krok cez `useStep()`.
 
-- Props: `scene`, `steps`, `label`, `autoplayMs`, `className`, `children`.
+- Props: `scene`, `steps`, `label`, `autoplayMs`, `className`, `tools`, `children`.
 - Kód: `components/learn/step-player/step-player.tsx`.
 
 ### Scene

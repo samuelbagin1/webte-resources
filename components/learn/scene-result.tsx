@@ -56,12 +56,13 @@ export function SceneResult({
           onResolve={onResolve}
         />
       )}
-      {!gated && changes && (
+      {!gated && !error && (
         <ChangeLog
-          rows={changes.rows}
-          more={changes.more}
-          isEmpty={changes.isEmpty}
+          rows={changes?.rows ?? []}
+          more={changes?.more}
+          isEmpty={changes?.isEmpty}
           math={step.math}
+          pending={!changes}
         />
       )}
       {!gated && <Explain text={step.explain} />}

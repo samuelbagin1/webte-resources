@@ -33,7 +33,7 @@ export function useScene(scenario: CssScenario, tabIds: readonly SceneTabId[]) {
   const resolved = revealed.has(index)
   const gated = !!meta.predict && !resolved
   const reducedMotion = useReducedMotion()
-  const { changes, error } = useCssScene({
+  const { changes, error, drawn } = useCssScene({
     scenario,
     client: sandbox.client,
     ready: sandbox.ready,
@@ -49,7 +49,7 @@ export function useScene(scenario: CssScenario, tabIds: readonly SceneTabId[]) {
     generation: sandbox.generation,
     selector: targetAt(scenario, index),
     enabled: scenario.overlay === "nth" && !gated,
-    refresh: changes,
+    refresh: drawn,
   })
   const { root, flash } = useLineFlash()
   const { onLineHover } = useSceneLinking({

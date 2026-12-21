@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test"
 
-import { expectNoAxeViolations, trackErrors } from "./helpers"
+import { expectNoAxeViolationsBothThemes, trackErrors } from "./helpers"
 
 for (const [name, path] of [
   ["domov", "/"],
@@ -12,7 +12,7 @@ for (const [name, path] of [
       const response = await page.goto(path)
       expect(response?.status()).toBe(200)
       await expect(page.locator("h1").first()).toBeVisible()
-      await expectNoAxeViolations(page)
+      await expectNoAxeViolationsBothThemes(page)
       expect(errors).toEqual([])
     })
 

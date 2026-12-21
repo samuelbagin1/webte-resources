@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test"
 
 import { builtPageExists, lessonTargets } from "./content"
-import { expectNoAxeViolations, showResult, trackErrors, waitSandboxReady } from "./helpers"
+import { expectNoAxeViolationsBothThemes, showResult, trackErrors, waitSandboxReady } from "./helpers"
 
 // Lekcie sa zisťujú zo stromu obsahu pri načítaní súboru, takže nová lekcia dostane test sama.
 const lessons = await lessonTargets()
@@ -42,7 +42,11 @@ for (const { path, title } of lessons) {
         }
       }
 
-      await expectNoAxeViolations(page)
+      // Odkaz s nevyhodnoteným `{výrazom}` (Markdown ho v cieli odkazu neinterpoluje).
+      const hrefs = await page.locator("a[href]").evaluateAll((as) => as.map((a) => a.getAttribute("href") ?? ""))
+      expect(hrefs.filter((h) => /[{}]|%7B|%7D/i.test(h))).toEqual([])
+
+      await expectNoAxeViolationsBothThemes(page)
       expect(errors).toEqual([])
     })
   })
