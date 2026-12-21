@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
 import { createBridge, type ListenerHost } from "@/lib/sandbox/bridge"
+import { createClient } from "@/lib/sandbox/client"
 
 function setup(timeoutMs = 100) {
   let listener: (e: MessageEvent) => void = () => {}
@@ -56,5 +57,59 @@ describe("bridge", () => {
     const p = bridge.request({ type: "patch-css", css: "" })
     emit({ type: "error", id: sent[0].id, message: "zle" })
     await expect(p).rejects.toThrow("zle")
+  })
+})
+
+describe("bridge odbery a klient", () => {
+  it("doručí click a size odberateľom a odhlásenie funguje", () => {
+    const { bridge, emit } = setup()
+    const got: string[] = []
+    const off = bridge.subscribe((e) => got.push(e.type))
+    emit({ type: "click", path: "body" })
+    emit({ type: "size", w: 1, h: 2 })
+    off()
+    emit({ type: "size", w: 3, h: 4 })
+    expect(got).toEqual(["click", "size"])
+  })
+
+  it("klient vracia typované odpovede", async () => {
+    const { bridge, sent, emit } = setup()
+    const client = createClient(bridge)
+    const reply = async (data: object, call: () => Promise<unknown>) => {
+      const p = call()
+      emit({ ...data, id: sent[sent.length - 1].id })
+      return p
+    }
+    expect(
+      await reply({ type: "result", count: 2, paths: ["a", "b"] }, () =>
+        client.query("li")
+      )
+    ).toEqual({ count: 2, paths: ["a", "b"] })
+    expect(
+      await reply({ type: "result", count: 3 }, () =>
+        client.highlight("li", "target", 100)
+      )
+    ).toBe(3)
+    expect(
+      await reply({ type: "changes", items: [] }, () =>
+        client.setClasses({ a: "b" })
+      )
+    ).toEqual([])
+    expect(
+      await reply({ type: "result", boxes: [] }, () => client.measure("a"))
+    ).toEqual([])
+    expect(sent.map((m) => m.type)).toEqual([
+      "query",
+      "highlight",
+      "set-classes",
+      "measure",
+    ])
+  })
+
+  it("klient prenesie chybu z iframe", async () => {
+    const { bridge, sent, emit } = setup()
+    const p = createClient(bridge).query("[")
+    emit({ type: "error", id: sent[0].id, message: "Neplatný selektor: [" })
+    await expect(p).rejects.toThrow("Neplatný selektor")
   })
 })

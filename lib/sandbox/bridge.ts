@@ -3,6 +3,7 @@ import {
   type Reply,
   type RequestInput,
   type Response,
+  type SandboxEvent,
 } from "./protocol"
 
 /** Predvolený limit čakania na odpoveď iframe (ms). */
@@ -35,6 +36,8 @@ export type BridgeOptions = {
 export type Bridge = {
   /** Pošle správu a vráti odpoveď s rovnakým `id`; po vypršaní limitu odmietne. */
   request(message: RequestInput): Promise<Response>
+  /** Prihlási odber nepožadovaných správ (`ready`, `click`, `size`); vráti funkciu na odhlásenie. */
+  subscribe(listener: (event: SandboxEvent) => void): () => void
   /** Odpojí poslucháča a odmietne čakajúce požiadavky. */
   dispose(): void
 }
@@ -45,44 +48,56 @@ type Pending = {
   timer: ReturnType<typeof setTimeout>
 }
 
+/** Čakajúce požiadavky podľa `id`; `settle` ich vyberie a zruší časovač. */
+function createPendingStore() {
+  const pending = new Map<string, Pending>()
+  return {
+    has: (id: string) => pending.has(id),
+    add: (id: string, p: Pending) => void pending.set(id, p),
+    ids: () => [...pending.keys()],
+    settle(id: string, fn: (p: Pending) => void) {
+      const p = pending.get(id)
+      if (!p) return
+      pending.delete(id)
+      clearTimeout(p.timer)
+      fn(p)
+    },
+  }
+}
+
+const isEvent = (reply: Reply): reply is SandboxEvent =>
+  reply.type === "ready" || reply.type === "click" || reply.type === "size"
+
 /**
  * Vytvorí rodičovskú stranu mosta: posiela požiadavky do iframe a páruje odpovede podľa `id`.
- * Správy z iných zdrojov než `target` ignoruje a prichádzajúce dáta validuje cez zod schémy.
+ * Správy z iných zdrojov než `target` ignoruje a prichádzajúce dáta validuje cez schémy protokolu.
  */
 export function createBridge(options: BridgeOptions): Bridge {
   const host: ListenerHost = options.host ?? window
   const timeoutMs = options.timeoutMs ?? DEFAULT_TIMEOUT_MS
-  const pending = new Map<string, Pending>()
+  const store = createPendingStore()
+  const listeners = new Set<(event: SandboxEvent) => void>()
   let counter = 0
 
   const getTarget = () =>
     typeof options.target === "function" ? options.target() : options.target
 
-  const settle = (id: string, fn: (p: Pending) => void) => {
-    const p = pending.get(id)
-    if (!p) return
-    pending.delete(id)
-    clearTimeout(p.timer)
-    fn(p)
+  const route = (reply: Reply) => {
+    if (reply.type === "result" || reply.type === "changes") {
+      store.settle(reply.id, (p) => p.resolve(reply))
+    } else if (reply.type === "error" && reply.id && store.has(reply.id)) {
+      store.settle(reply.id, (p) => p.reject(new Error(reply.message)))
+    } else {
+      options.onEvent?.(reply)
+      if (isEvent(reply)) listeners.forEach((l) => l(reply))
+    }
   }
 
   const onMessage = (e: MessageEvent) => {
     const target = getTarget()
     if (!target || e.source !== target) return
     const parsed = replySchema.safeParse(e.data)
-    if (!parsed.success) return
-    const reply = parsed.data
-    if (reply.type === "result" || reply.type === "changes") {
-      settle(reply.id, (p) => p.resolve(reply))
-    } else if (
-      reply.type === "error" &&
-      reply.id !== undefined &&
-      pending.has(reply.id)
-    ) {
-      settle(reply.id, (p) => p.reject(new Error(reply.message)))
-    } else {
-      options.onEvent?.(reply)
-    }
+    if (parsed.success) route(parsed.data)
   }
   host.addEventListener("message", onMessage)
 
@@ -94,20 +109,25 @@ export function createBridge(options: BridgeOptions): Bridge {
       return new Promise<Response>((resolve, reject) => {
         const timer = setTimeout(
           () =>
-            settle(id, (p) =>
+            store.settle(id, (p) =>
               p.reject(new Error(`Vypršal limit odpovede (${message.type})`))
             ),
           timeoutMs
         )
-        pending.set(id, { resolve, reject, timer })
+        store.add(id, { resolve, reject, timer })
         // Iframe má nepriehľadný origin, preto cieľový origin nemožno zúžiť.
         target.postMessage({ ...message, id }, "*")
       })
     },
+    subscribe(listener) {
+      listeners.add(listener)
+      return () => void listeners.delete(listener)
+    },
     dispose() {
       host.removeEventListener("message", onMessage)
-      for (const id of [...pending.keys()])
-        settle(id, (p) => p.reject(new Error("Most bol zrušený")))
+      listeners.clear()
+      for (const id of store.ids())
+        store.settle(id, (p) => p.reject(new Error("Most bol zrušený")))
     },
   }
 }

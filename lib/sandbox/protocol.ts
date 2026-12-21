@@ -1,6 +1,6 @@
-import { z } from "zod"
+import * as z from "zod/mini"
 
-/** Čo sledovať pri `patch-css`: prvky podľa selektora a ich vypočítané vlastnosti. */
+/** Čo sledovať pri `patch-css` a `set-classes`: prvky podľa selektora a ich vypočítané vlastnosti. */
 export const watchSchema = z.object({
   selector: z.string(),
   props: z.array(z.string()),
@@ -15,6 +15,38 @@ export const changeSchema = z.object({
   after: z.string(),
 })
 export type Change = z.infer<typeof changeSchema>
+
+/** Štyri strany v px (poradie ako v CSS: top, right, bottom, left). */
+export const sidesSchema = z.object({
+  top: z.number(),
+  right: z.number(),
+  bottom: z.number(),
+  left: z.number(),
+})
+export type Sides = z.infer<typeof sidesSchema>
+
+/** Obdĺžnik v px vzhľadom na viewport iframe. */
+export const rectSchema = z.object({
+  x: z.number(),
+  y: z.number(),
+  w: z.number(),
+  h: z.number(),
+})
+export type Rect = z.infer<typeof rectSchema>
+
+/** Box metriky jedného prvku: veľkosť content boxu, hrúbky vrstiev a border-box obdĺžnik. */
+export const boxSchema = z.object({
+  content: z.object({ w: z.number(), h: z.number() }),
+  padding: sidesSchema,
+  border: sidesSchema,
+  margin: sidesSchema,
+  rect: rectSchema,
+})
+export type Box = z.infer<typeof boxSchema>
+
+/** Druh zvýraznenia: cieľ zmeny alebo hover z kódu. */
+export const toneSchema = z.enum(["target", "hover"])
+export type Tone = z.infer<typeof toneSchema>
 
 /** Správy rodič → iframe. Každá nesie `id` požiadavky. */
 export const requestSchema = z.discriminatedUnion("type", [
@@ -31,7 +63,26 @@ export const requestSchema = z.discriminatedUnion("type", [
     type: z.literal("patch-css"),
     id: z.string(),
     css: z.string(),
-    watch: watchSchema.optional(),
+    watch: z.optional(watchSchema),
+  }),
+  z.object({
+    type: z.literal("set-classes"),
+    id: z.string(),
+    map: z.record(z.string(), z.string()),
+    watch: z.optional(watchSchema),
+  }),
+  z.object({
+    type: z.literal("highlight"),
+    id: z.string(),
+    selector: z.string(),
+    tone: toneSchema,
+    ms: z.number(),
+  }),
+  z.object({ type: z.literal("query"), id: z.string(), selector: z.string() }),
+  z.object({
+    type: z.literal("measure"),
+    id: z.string(),
+    selector: z.string(),
   }),
 ])
 export type Request = z.infer<typeof requestSchema>
@@ -39,7 +90,16 @@ export type Request = z.infer<typeof requestSchema>
 /** Správy iframe → rodič. `result`, `changes` a `error` môžu odpovedať na požiadavku cez `id`. */
 export const replySchema = z.discriminatedUnion("type", [
   z.object({ type: z.literal("ready") }),
-  z.object({ type: z.literal("result"), id: z.string() }),
+  z.object({
+    type: z.literal("result"),
+    id: z.string(),
+    /** Počet zhôd (`highlight`, `query`, `measure`). */
+    count: z.optional(z.number()),
+    /** Cesty zhodných prvkov (`query`). */
+    paths: z.optional(z.array(z.string())),
+    /** Box metriky zhodných prvkov (`measure`). */
+    boxes: z.optional(z.array(boxSchema)),
+  }),
   z.object({
     type: z.literal("changes"),
     id: z.string(),
@@ -47,14 +107,21 @@ export const replySchema = z.discriminatedUnion("type", [
   }),
   z.object({
     type: z.literal("error"),
-    id: z.string().optional(),
+    id: z.optional(z.string()),
     message: z.string(),
   }),
+  /** Používateľ klikol na prvok v náhľade (stabilná CSS cesta). */
+  z.object({ type: z.literal("click"), path: z.string() }),
+  /** Rozmery dokumentu v iframe (pri načítaní a zmene veľkosti). */
+  z.object({ type: z.literal("size"), w: z.number(), h: z.number() }),
 ])
 export type Reply = z.infer<typeof replySchema>
 
 /** Odpoveď, ktorá uzatvára požiadavku (`result` alebo `changes`). */
 export type Response = Extract<Reply, { type: "result" | "changes" }>
+
+/** Správy iframe → rodič bez `id`, ktoré nie sú odpoveďou na požiadavku. */
+export type SandboxEvent = Extract<Reply, { type: "ready" | "click" | "size" }>
 
 /** Typ požiadavky bez `id` (`id` doplní most). */
 export type RequestInput = Request extends infer R

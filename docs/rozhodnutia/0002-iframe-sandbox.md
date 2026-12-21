@@ -14,7 +14,7 @@ Lekcie ukazujú výsledok kódu (HTML, CSS, Tailwind, DOM) a zároveň čo sa zm
 
 ## Rozhodnutie
 
-Variant A, **bez** `allow-same-origin`. Iframe má opaque origin, takže kód lekcie nemá prístup k aplikácii. Komunikácia ide cez typovaný protokol v `lib/sandbox/protocol.ts` (`zod`), ktorý zdieľa rodič (`bridge.ts`) aj iframe (`runtime/`). Správy rodič → iframe: `ping`, `render`, `patch-css`. Správy iframe → rodič: `ready`, `result`, `changes`, `error`.
+Variant A, **bez** `allow-same-origin`. Iframe má opaque origin, takže kód lekcie nemá prístup k aplikácii. Komunikácia ide cez typovaný protokol v `lib/sandbox/protocol.ts` (`zod/mini`), ktorý zdieľa rodič (`bridge.ts`, `client.ts`) aj iframe (`runtime/`). Správy rodič → iframe: `ping`, `render`, `patch-css`, `set-classes`, `highlight`, `query`, `measure`. Správy iframe → rodič: `ready`, `result` (s voliteľným `count`, `paths`, `boxes`), `changes`, `error`, `click`, `size`. Rodič používa typované volania z `lib/sandbox/client.ts` (`render`, `patchCss`, `setClasses`, `highlight`, `query`, `measure`) a odber `on` pre `click` a `size`.
 
 Skripty do iframe sa nevkladajú inline. `lib/sandbox/srcdoc.ts` skladá dokument, ktorý načíta `/vendor/sandbox-runtime.js` a voliteľne `/vendor/tailwind-browser.js`. Runtime sa zabalí esbuildom (`scripts/build-runtime.mjs`) do jedného IIFE súboru v `public/vendor/`. Tailwind v prehliadači (`@tailwindcss/browser`) sa kopíruje tam istým skriptom (`scripts/copy-vendor.mjs`).
 
@@ -26,7 +26,7 @@ Prečo takto:
 
 ## Dôsledky
 
-- `public/vendor/sandbox-runtime.js` má ~455 KB, lebo zbalí celé `zod`. Následná úloha vo F1: prejsť na `zod/mini` alebo ľahšiu validáciu v runtime.
+- **Veľkosť runtime-u:** pôvodne ~455 KB, lebo zbalil celé `zod`. Protokol teraz používa `zod/mini` (tá istá knižnica a tie isté schémy, ale stromovo vyskladateľná), takže `public/vendor/sandbox-runtime.js` má ~27 KB aj so všetkými handlermi. Ručne písaný validátor sme nezvolili, lebo by znamenal druhý zdroj pravdy a test zhody; `zod/mini` zachová jeden protokol a odvodené typy.
 - Runtime a Tailwind sa generujú z `npm run vendor`, pred `dev` a `build` sa spúšťajú automaticky (`predev`, `prebuild`).
 - Demo `app/spike/` je dočasné a vo F1 sa odstráni.
 

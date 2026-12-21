@@ -1,15 +1,31 @@
 "use client"
 
-import { useCallback, useEffect, useRef, useState } from "react"
+import { useEffect, useMemo, useRef, useState } from "react"
 
 import { createBridge, type Bridge } from "@/lib/sandbox/bridge"
-import type { RequestInput, Response } from "@/lib/sandbox/protocol"
+import { createClient, type SandboxClient } from "@/lib/sandbox/client"
 import { buildSrcdoc } from "@/lib/sandbox/srcdoc"
 
-/** Hook, ktorý drží most k iframe. Vracia `iframeRef` a `srcdoc` pre `<Sandbox>` a `request` na posielanie správ. */
+const notReady = () => Promise.reject(new Error("Most nie je pripravený"))
+
+/** Klient pred pripojením mosta: každé volanie odmietne, odbery sú prázdne. */
+const offlineClient: SandboxClient = {
+  render: notReady,
+  patchCss: notReady,
+  setClasses: notReady,
+  highlight: notReady,
+  query: notReady,
+  measure: notReady,
+  on: () => () => {},
+}
+
+/**
+ * Hook, ktorý drží most k iframe. Vracia `iframeRef` a `srcdoc` pre `<Sandbox>`,
+ * `ready` a typovaného `client`-a (`render`, `patchCss`, `setClasses`, `highlight`, `query`, `measure`, `on`).
+ */
 export function useSandbox(options: { tailwind: boolean }) {
   const iframeRef = useRef<HTMLIFrameElement>(null)
-  const bridgeRef = useRef<Bridge | null>(null)
+  const [bridge, setBridge] = useState<Bridge | null>(null)
   const srcdoc = buildSrcdoc({ tailwind: options.tailwind })
   // `ready` platí iba pre aktuálny srcdoc; po zmene srcdoc (iframe sa načíta znova) je opäť nepravdivé.
   const [readySrcdoc, setReadySrcdoc] = useState<string | null>(null)
@@ -19,27 +35,25 @@ export function useSandbox(options: { tailwind: boolean }) {
   })
 
   useEffect(() => {
-    const bridge = createBridge({
+    const next = createBridge({
       target: () => iframeRef.current?.contentWindow ?? null,
       onEvent: (reply) => {
         if (reply.type === "ready") setReadySrcdoc(srcdocRef.current)
       },
     })
-    bridgeRef.current = bridge
+    setBridge(next)
     // Prerenderovaný iframe mohol poslať `ready` skôr, než sa React hydratoval; ping ho vyvolá znova.
-    bridge.request({ type: "ping" }).catch(() => {})
+    next.request({ type: "ping" }).catch(() => {})
     return () => {
-      bridge.dispose()
-      bridgeRef.current = null
+      next.dispose()
+      setBridge(null)
     }
   }, [])
 
-  const request = useCallback((message: RequestInput): Promise<Response> => {
-    const bridge = bridgeRef.current
-    return bridge
-      ? bridge.request(message)
-      : Promise.reject(new Error("Most nie je pripravený"))
-  }, [])
+  const client = useMemo(
+    () => (bridge ? createClient(bridge) : offlineClient),
+    [bridge]
+  )
 
-  return { iframeRef, srcdoc, ready: readySrcdoc === srcdoc, request }
+  return { iframeRef, srcdoc, ready: readySrcdoc === srcdoc, client }
 }

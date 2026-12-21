@@ -1402,8 +1402,9 @@ Každá fáza končí funkčným stavom. Fázy 2–6 sa dajú čiastočne parale
 - [x] `lib/content/*` (scan, schema, tree) a `AppSidebar` generovaný zo stromu, `Breadcrumb`, `LessonPager`, ⌘K `Command`, téma. *(Hotovo. Na doladenie: v zbalenom sidebare vytŕča orezaný text loga, chýba prechod `/emil-design-eng`, tlačidlo ⌘K sa ukazuje aj na dotykových zariadeniach.)*
 - [x] `StepPlayer` primitive (UI SDK) s klávesmi, hashom a autoplayom. *(Hotovo, s agent testom. Na doladenie: body krokov nie sú presne zarovnané s jazdcom časovej osi, `/animate` nebol použitý.)*
 - [x] `CodePanel` (taby, zvýraznenie nových a zmenených riadkov, klik na riadok, kopírovanie). *(Hotovo. Na doladenie: farby konceptov vo svetlom režime majú 4.15–4.8 : 1, pre text treba ≥ 4.5 : 1. Pri inom uloženom tabe jeden snímok bliká prvý tab.)*
-- [ ] Zmenšiť `sandbox-runtime.js` (dnes ~455 KB kvôli celému zod): `zod/mini` alebo ľahšia validácia v runtime. Odstrániť demo `app/spike/`.
-- [ ] `lib/sandbox/protocol.ts`, `bridge.ts` a runtime s handlermi (render, patch-css so `watch`, set-classes, highlight, query, measure), `sandbox.tsx` a `use-sandbox.ts`.
+- [x] Zmenšiť `sandbox-runtime.js` (bolo ~455 KB kvôli celému zod). *(Hotovo: `zod/mini`, teraz ~27.5 KB.)*
+- [ ] Odstrániť demo stránky `app/spike/`, keď ich nahradí lekcia 2.7 a `/katalog`.
+- [x] `lib/sandbox/protocol.ts`, `bridge.ts` a runtime s handlermi (render, patch-css so `watch`, set-classes, highlight, query, measure), `sandbox.tsx` a `use-sandbox.ts`. *(Hotovo, pribudli `client.ts`, `click` a `size`. Pozor: `set-classes` čaká 80 ms, kým Tailwind vygeneruje CSS (`SETTLE_MS`).)*
 - [ ] `ChangeLog`, `Explain`, `Predict`, `Quiz` a MDX mapovanie.
 - [ ] `cssScenario` builder a `lib/diff/style-diff.ts`.
 - [ ] **Lekcia 2.7 Tabuľka** úplne (vrátane Tailwind tabu, NthRuler a panelu zmien) ako referenčná lekcia.
