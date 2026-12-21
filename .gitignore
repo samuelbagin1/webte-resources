@@ -40,3 +40,6 @@ next-env.d.ts
 
 # generované vendor súbory (scripts/copy-vendor.mjs, scripts/build-runtime.mjs)
 /public/vendor/
+
+# Playwright MCP artefakty
+/.playwright-mcp/

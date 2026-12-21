@@ -3,6 +3,7 @@ import { Fira_Code, Inter } from "next/font/google"
 import "./globals.css"
 import { AppShell } from "@/components/shell/app-shell"
 import { ThemeProvider } from "@/components/theme-provider"
+import { Toaster } from "@/components/ui/toast"
 import { getContentTree } from "@/lib/content"
 import { toNavChapters } from "@/lib/content/nav"
 import { cn } from "@/lib/utils";
@@ -28,6 +29,7 @@ export default function RootLayout({
       <body>
         <ThemeProvider>
           <AppShell chapters={toNavChapters(getContentTree())}>{children}</AppShell>
+          <Toaster />
         </ThemeProvider>
       </body>
     </html>

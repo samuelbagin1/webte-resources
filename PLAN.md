@@ -1401,7 +1401,7 @@ Každá fáza končí funkčným stavom. Fázy 2–6 sa dajú čiastočne parale
 
 - [x] `lib/content/*` (scan, schema, tree) a `AppSidebar` generovaný zo stromu, `Breadcrumb`, `LessonPager`, ⌘K `Command`, téma. *(Hotovo. Na doladenie: v zbalenom sidebare vytŕča orezaný text loga, chýba prechod `/emil-design-eng`, tlačidlo ⌘K sa ukazuje aj na dotykových zariadeniach.)*
 - [x] `StepPlayer` primitive (UI SDK) s klávesmi, hashom a autoplayom. *(Hotovo, s agent testom. Na doladenie: body krokov nie sú presne zarovnané s jazdcom časovej osi, `/animate` nebol použitý.)*
-- [ ] `CodePanel` (taby, zvýraznenie nových a zmenených riadkov, klik na riadok, kopírovanie).
+- [x] `CodePanel` (taby, zvýraznenie nových a zmenených riadkov, klik na riadok, kopírovanie). *(Hotovo. Na doladenie: farby konceptov vo svetlom režime majú 4.15–4.8 : 1, pre text treba ≥ 4.5 : 1. Pri inom uloženom tabe jeden snímok bliká prvý tab.)*
 - [ ] Zmenšiť `sandbox-runtime.js` (dnes ~455 KB kvôli celému zod): `zod/mini` alebo ľahšia validácia v runtime. Odstrániť demo `app/spike/`.
 - [ ] `lib/sandbox/protocol.ts`, `bridge.ts` a runtime s handlermi (render, patch-css so `watch`, set-classes, highlight, query, measure), `sandbox.tsx` a `use-sandbox.ts`.
 - [ ] `ChangeLog`, `Explain`, `Predict`, `Quiz` a MDX mapovanie.

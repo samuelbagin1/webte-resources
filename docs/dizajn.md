@@ -38,6 +38,22 @@ Hodnoty sú čísla odtieňov loblolly. Mapovanie je v `app/globals.css` v bloku
 
 Kontrasty sú vypočítané podľa WCAG z hex hodnôt.
 
+## Tokeny kódu (CodePanel)
+
+Pozadia riadkov a farby konceptov sú v `app/globals.css` (`:root` aj `.dark`) a v `@theme inline` zaregistrované ako utility (`bg-diff-added`, `text-css`, `border-html` ...).
+
+| Token | Svetlý | Tmavý | Použitie |
+| --- | --- | --- | --- |
+| `--diff-added` | `oklch(0.93 0.07 150)` | `oklch(0.34 0.08 150)` | pozadie nového riadku (`+`) |
+| `--diff-changed` | `oklch(0.94 0.08 90)` | `oklch(0.36 0.07 90)` | pozadie zmeneného riadku (`~`) |
+| `--diff-removed` | `oklch(0.93 0.06 25)` | `oklch(0.34 0.09 25)` | pozadie odstráneného riadku (zatiaľ nepoužité) |
+| `--html` | `oklch(0.58 0.19 40)` | `oklch(0.72 0.16 45)` | koncept HTML, ľavý okraj zvýrazneného riadku |
+| `--css` | `oklch(0.55 0.18 260)` | `oklch(0.72 0.13 255)` | koncept CSS a Tailwind |
+| `--js` | `oklch(0.58 0.14 85)` | `oklch(0.82 0.14 90)` | koncept JavaScript |
+| `--dom` | `oklch(0.55 0.15 150)` | `oklch(0.75 0.15 150)` | koncept DOM a HTTP |
+
+Pozadia sú svetlé (svetlý režim) alebo tmavé (tmavý režim) a text zostáva v `--foreground` a farbách Shiki, takže kontrast textu sa nemení. Farby konceptov sú len okraje a akcenty (nie text), potrebujú aspoň 3 : 1 voči pozadiu (vypočítané: svetlý režim 4.2 až 4.8 : 1, tmavý 7.5 až 11.3 : 1). Stav riadku nikdy nenesie iba farba: `+`, `~`, `▶` a skrytý popis pre čítače obrazovky (`sr-only`); stlmený riadok má 40 % nepriehľadnosť.
+
 ## Pravidlá použitia
 
 - Komponenty a aplikácia používajú iba semantické tokeny (`bg-background`, `text-muted-foreground`, `border-border`). Utility `*-loblolly-*` slúžia len na miesta bez semantického slotu a vždy cez pomenovaný token.

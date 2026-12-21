@@ -1,17 +1,37 @@
 "use client"
 
-import { useEffect, useState } from "react"
+import type { HighlightLang, HighlightLine } from "@/lib/highlight"
 
-import {
-  highlightToTokens,
-  type HighlightLang,
-  type HighlightLine,
-} from "@/lib/highlight"
+import { useHighlightedLines } from "./use-highlighted-lines"
 
 interface CodeBlockProps {
   code: string
   lang: HighlightLang
 }
+
+/** Obsah jedného riadku: zvýraznené tokeny, alebo obyčajný text, kým Shiki nie je pripravený. */
+export function CodeLineContent({
+  text,
+  tokens,
+}: {
+  text: string
+  tokens?: HighlightLine
+}) {
+  if (!tokens) return <>{text}</>
+  return (
+    <>
+      {tokens.map((token, j) => (
+        <span key={j} style={token.vars}>
+          {token.content}
+        </span>
+      ))}
+    </>
+  )
+}
+
+/** Triedy, ktoré prepnú farby tokenov podľa tmavého režimu (CSS premenné Shiki). */
+export const TOKEN_COLORS =
+  "[&_span]:text-(--shiki-light) dark:[&_span]:text-(--shiki-dark)"
 
 /**
  * Blok kódu: hneď zobrazí obyčajný text a po načítaní Shiki ho nahradí
@@ -19,42 +39,16 @@ interface CodeBlockProps {
  * takže sa stránka neposúva. Farby tokenov riadia CSS premenné podľa tmavého režimu.
  */
 export function CodeBlock({ code, lang }: CodeBlockProps) {
-  const [highlighted, setHighlighted] = useState<{
-    code: string
-    lines: HighlightLine[]
-  } | null>(null)
-
-  useEffect(() => {
-    let cancelled = false
-    highlightToTokens(code, lang).then((lines) => {
-      if (!cancelled) setHighlighted({ code, lines })
-    })
-    return () => {
-      cancelled = true
-    }
-  }, [code, lang])
-
-  // Tokeny platia iba pre kód, z ktorého vznikli; inak ukážeme čistý text.
-  const lines = highlighted?.code === code ? highlighted.lines : null
+  const lines = useHighlightedLines(code, lang)
 
   return (
     <pre className="overflow-x-auto rounded-lg bg-muted p-4 font-mono text-sm leading-6 text-foreground">
-      <code className="[&_span]:text-(--shiki-light) dark:[&_span]:text-(--shiki-dark)">
-        {lines
-          ? lines.map((line, i) => (
-              <span key={i} className="block min-h-6 whitespace-pre">
-                {line.map((token, j) => (
-                  <span key={j} style={token.vars}>
-                    {token.content}
-                  </span>
-                ))}
-              </span>
-            ))
-          : code.split("\n").map((line, i) => (
-              <span key={i} className="block min-h-6 whitespace-pre">
-                {line}
-              </span>
-            ))}
+      <code className={TOKEN_COLORS}>
+        {code.split("\n").map((line, i) => (
+          <span key={i} className="block min-h-6 whitespace-pre">
+            <CodeLineContent text={line} tokens={lines?.[i]} />
+          </span>
+        ))}
       </code>
     </pre>
   )
