@@ -1,6 +1,6 @@
 # WEBTE Interaktívne — plán webu
 
-> Interaktívny, príbehom vedený web, ktorý vizuálne vysvetľuje, ako funguje web: HTML, CSS (vanilla aj Tailwind), DOM a JavaScript.
+> Interaktívny web, ktorý **vizuálne ukazuje, čo robí daný kód a ako mení stránku**: HTML, CSS (vanilla aj Tailwind), DOM a JavaScript.
 > Čisto frontendová statická aplikácia. Obsah sa načítava zo súborového systému: nový súbor alebo priečinok v `content/` sa sám objaví ako lekcia alebo kapitola.
 > Rozsah **B**: témy z pôvodného zoznamu plus látka, ktorá vysvetľuje ich „prečo“ (špecificita, kópie a closures, event loop, render a accessibility tree, SVG).
 
@@ -13,7 +13,7 @@
 2. [Obmedzenia](#2-obmedzenia)
 3. [Zvážené prístupy a rozhodnutia](#3-zvážené-prístupy-a-rozhodnutia)
 4. [Princípy vizuálneho učenia (keep it simple)](#4-princípy-vizuálneho-učenia-keep-it-simple)
-5. [Príbeh: Kaviareň Bajt](#5-príbeh-kaviareň-bajt)
+5. [Formát vysvetlenia: kód → efekt](#5-formát-vysvetlenia-kód--efekt)
 6. [Architektúra](#6-architektúra)
 7. [Osnova a detailný návrh lekcií](#7-osnova-a-detailný-návrh-lekcií)
 8. [AI skill pre agentov](#8-ai-skill-pre-agentov)
@@ -28,9 +28,11 @@
 
 ## 0. TL;DR
 
-- **Čo:** 30 interaktívnych lekcií v 6 kapitolách (Úvod, HTML, CSS, Prehliadač a DOM, JavaScript, Grafika). Každá lekcia je príbeh: majiteľ kaviarne zadá úlohu, študentka Ema ju rieši a študent ju **krok po kroku preklikáva v kóde**.
-- **Rozloženie:** kód je **vždy vľavo** a dá sa klikať po krokoch, živý výsledok alebo vizualizácia vpravo, ovládanie krokov dole. Pri CSS je vždy prepínač **CSS ↔ Tailwind** s rovnakými krokmi.
-- **Stack:** Next.js (App Router, `output: 'export'`) zo šablóny `shadcn init --preset beEgoEQi --base ui-sdk --template next`, Tailwind v4, shadcn/ui nad UI SDK, ikony lucide-react, MDX na obsah, Shiki na zvýrazňovanie syntaxe a `motion` na animácie.
+- **Čo:** 30 interaktívnych lekcií v 6 kapitolách (Úvod, HTML, CSS, Prehliadač a DOM, JavaScript, Grafika). Každá lekcia je séria krokov, kde je **vľavo kód** a vpravo **stránka alebo vizualizácia, na ktorej vidno, čo presne ten krok zmenil**.
+- **Bez príbehu a postáv.** Vysvetlením je samotný vizuál: zvýraznená zmena v kóde, zvýraznený efekt na stránke, panel **„Čo sa zmenilo“** (napr. `šírka: 200 → 240 px`) a jedna až dve vecné vety.
+- **Rozloženie:** kód je **vždy vľavo** a dá sa klikať po krokoch, živý výsledok vpravo, ovládanie krokov dole. Pri CSS je vždy prepínač **CSS ↔ Tailwind** s rovnakými krokmi.
+- **Príklady** preberáme priamo z prednášok, kde existujú (tabuľka z P02, `student` z P05, `<p>Prvý odsek…` z P06, Code 1–3 z P07, `fetchData()` z P08). Inde je neutrálny obsah (Lorem ipsum, generické položky).
+- **Stack:** Next.js (App Router, `output: 'export'`) zo šablóny `shadcn init --preset beEgoEQi --base ui-sdk --template next`, Tailwind v4, shadcn/ui nad UI SDK, ikony lucide-react, MDX na obsah, Shiki na zvýrazňovanie syntaxe a `motion` na animácie. Farby UI sú z palety **loblolly** (50–950), ktorá nahrádza `zinc` z presetu ([§6.12](#612-dizajn-systém)).
 - **Obsah = súbory:** `content/<NN-kapitola>/<NN-lekcia>.mdx` plus voliteľný `<NN-lekcia>.steps.ts` so scenárom krokov.
 - **Jadro:** jeden `StepPlayer`, štyri typy scenárov (CSS, DOM, trace, canvas) a asi tucet vizualizérov, ktoré sa opakujú naprieč lekciami.
 - **AI:** skill `skills/webte-tutor` pre študentov a ich AI asistentov, `public/llms.txt` a ovládanie lekcií cez WebMCP (bridge `createAgent` z UI SDK).
@@ -42,7 +44,7 @@
 
 ### Zámer
 
-Študenti predmetu **Webové technológie 1 (FEI STU)** sa učia z prednášok, kde je veľa pojmov podaných textom a statickými obrázkami. Ukážky prof. Žákovej (`tabulka.html`, `kopie.html`) dokazujú, že **krokovanie kódu s okamžitým vizuálnym efektom** učí lepšie. Tento web rozširuje ten prístup na celú kľúčovú látku. Je ako jeden súvislý príbeh, pri ktorom študent vidí, čo jednotlivé riadky kódu naozaj robia.
+Študenti predmetu **Webové technológie 1 (FEI STU)** sa učia z prednášok, kde je veľa pojmov podaných textom a statickými obrázkami. Ukážky prof. Žákovej (`tabulka.html`, `kopie.html`) dokazujú, že **krokovanie kódu s okamžitým vizuálnym efektom** učí lepšie. Tento web rozširuje ten prístup na celú kľúčovú látku: študent pri každom riadku vidí, čo ten riadok naozaj spraví so stránkou, s DOM stromom alebo s pamäťou.
 
 ### Pre koho
 
@@ -52,7 +54,7 @@
 
 ### Ciele
 
-1. Každý pojem z rozsahu B má aspoň jednu **interaktívnu scénu**, kde vidno príčinu (kód) a následok (výsledok) zároveň.
+1. Každý pojem z rozsahu B má aspoň jednu **interaktívnu scénu**, kde vidno príčinu (kód) a následok (zmenu na stránke) zároveň.
 2. Študent sa sám preklikne krok po kroku: dopredu, dozadu, kliknutím na riadok kódu alebo autoplayom.
 3. Pri CSS je každá scéna vo **vanilla CSS aj Tailwinde** s rovnakými krokmi.
 4. Obsah sedí s prednáškami. Každá lekcia odkazuje na číslo prednášky a stranu.
@@ -64,6 +66,7 @@
 - Nie je to náhrada prednášok ani kompletná referencia (tou je MDN).
 - Nie je to online IDE. Voľné „Vyskúšaj“ režimy sú malé a ohraničené.
 - Žiadne účty, prihlasovanie ani backend. Progres sa ukladá iba do `localStorage`.
+- **Žiadny rámcový príbeh, postavy ani metafory.** Vysvetlenie je čo kód robí a ako to vyzerá.
 - V rozsahu B nie sú Sass, Bootstrap do hĺbky, TypeScript, Web Components, MPA/SPA/SSR, bundlery, XML/DTD, IndexedDB/OPFS/PWA ani mikrodáta (to by bol rozsah C, architektúra ho unesie, pozri [§12](#12-riziká-a-otvorené-body)).
 
 ### Anti-ciele (čo by bolo zlyhaním, aj keby to technicky fungovalo)
@@ -71,6 +74,7 @@
 - **Vizuálny hluk:** animácie pre efekt, ktoré odvádzajú pozornosť od kódu.
 - **Klamlivá vizualizácia:** diagram, ktorý tvrdí niečo, čo prehliadač nerobí. Simulované veci musia byť označené „simulácia“ a overené testom.
 - **Lekcia, ktorá sa dá iba pozerať:** bez možnosti krokovať, predpovedať alebo meniť hodnoty.
+- **Stena textu:** keď sa lekcia číta namiesto toho, aby sa pozerala a skúšala.
 - **Odpisovanie slajdov.** Parafrázujeme, odkazujeme na zdroj a obrázky kreslíme vlastné.
 - **Skill, ktorý rieši hodnotené zadania za študenta.** Skill má učiť, nie odovzdávať (v prednáške 1: „plagiátorstvo nie je tolerované“).
 
@@ -84,9 +88,10 @@
 | Obsah zo súborového systému | Lekcie sa objavujú podľa súborov v `content/`. Načítajú sa pri builde, v dev režime po obnovení stránky (overí sa v spike, pozri [§12](#12-riziká-a-otvorené-body)). |
 | Všetky ovládacie prvky cez shadcn / UI SDK | Tlačidlá, slidery, taby, stromy, drag and drop aj dialógy sú shadcn komponenty nad UI SDK. **Vlastné sú iba vizualizácie** (SVG diagramy, plátna) a aj tie používajú na ovládanie shadcn časti. |
 | Preset `beEgoEQi` | style `luma`, base color a theme `zinc`, ikony `lucide`, font `inter`, radius `default`. Overené cez `npx shadcn@latest preset decode beEgoEQi`. |
+| Farby UI: paleta **loblolly** | Po `init` sa `zinc` z presetu nahradí paletou loblolly 50–950 v `app/globals.css` (mapovanie v [§6.12](#612-dizajn-systém)). Komponenty ďalej používajú iba semantické tokeny (`bg-background`, `text-muted-foreground`, …). |
 | Base `ui-sdk` | Platia pravidlá `shadcn/rules/ui-sdk.md`: `@layer ui-sdk;` musí byť prvý riadok CSS, `render` namiesto `asChild`, Slider dostáva pole hodnôt, toasty cez `toast()`, žiadne providery, a pre boolean `data-*` atribúty sa používa zápis `data-[x]:`. |
 | Slovenčina | UI, obsah aj komentáre v ukážkach sú po slovensky, ako v prednáškach. Identifikátory v kóde ukážok sú tiež slovenské (`kruh`, `uzol`, `zobrazVypis`), lebo prednášky to tak robia. |
-| Autorské práva | Slajdy neprepisujeme doslova a obrázky z nich nepreberáme (sú často prevzaté z quirksmode, medium a codeburst). Odkazujeme „Prednáška X, s. Y“ a na ukážky prof. Žákovej. |
+| Autorské práva | Slajdy neprepisujeme doslova a obrázky z nich nepreberáme (sú často prevzaté z quirksmode, medium a codeburst). Kódové príklady z prednášok používame s odkazom „Prednáška X, s. Y“ a odkazujeme aj na ukážky prof. Žákovej. |
 
 ---
 
@@ -98,8 +103,8 @@ Používateľ zadal stack aj požiadavky na obsah. Technické „ako“ nechal n
 
 | Možnosť | Výhody | Nevýhody |
 |---|---|---|
-| **A. MDX a vedľa neho `*.steps.ts`** ✅ | Príbeh sa píše ako text, scenáre sú typované (autocomplete aj validácia). Lekcia môže importovať aj vlastnú špeciálnu vizualizáciu. | Dva súbory pri zložitých lekciách. |
-| B. Čistý JSON/TS a generické šablóny | Jednotnosť, ľahko sa validuje. | Strnulé, príbeh sa ťažko píše a každá výnimka láme šablónu. |
+| **A. MDX a vedľa neho `*.steps.ts`** ✅ | Krátky text sa píše prirodzene, scenáre sú typované (autocomplete aj validácia). Lekcia môže importovať aj vlastnú špeciálnu vizualizáciu. | Dva súbory pri zložitých lekciách. |
+| B. Čistý JSON/TS a generické šablóny | Jednotnosť, ľahko sa validuje. | Strnulé, každá výnimka láme šablónu. |
 | C. Ručne písaná React stránka pre každú lekciu | Maximálna voľnosť. | Žiadna konzistencia, nefunguje princíp „pridám súbor a je tam“ a obsah ťažko píše niekto iný. |
 
 **Výber: A.** Jednoduché lekcie stačí napísať v jednom `.mdx` (krátke scenáre inline). Zložité majú `.steps.ts`.
@@ -116,7 +121,7 @@ Používateľ zadal stack aj požiadavky na obsah. Technické „ako“ nechal n
 
 | Možnosť | Poznámka |
 |---|---|
-| **A. `<iframe srcdoc sandbox="allow-scripts">` a most cez postMessage** ✅ | Skutočne čisté prostredie: predvolené štýly prehliadača (dôležité pre „surové HTML“), vlastný `document` pre DOM lekcie a žiadny únik Tailwind preflightu aplikácie. |
+| **A. `<iframe srcdoc sandbox="allow-scripts">` a most cez postMessage** ✅ | Skutočne čisté prostredie: predvolené štýly prehliadača (dôležité pre „surové HTML“), vlastný `document` pre DOM lekcie a žiadny únik Tailwind preflightu aplikácie. Z iframe sa dajú čítať skutočné hodnoty (`getComputedStyle`, rozmery, DOM), takže panel „Čo sa zmenilo“ ukazuje pravdu. |
 | B. Shadow DOM | Zdieľa `document`, takže DOM lekcie by klamali. Predvolené štýly prehliadača sa správajú inak. |
 | C. Renderovať priamo v aplikácii | Preflight aplikácie by zničil ukážky vanilla CSS. |
 
@@ -138,49 +143,40 @@ Používateľ zadal stack aj požiadavky na obsah. Technické „ako“ nechal n
 
 Tieto pravidlá platia pre každú lekciu. Sú to kritériá pri review.
 
-1. **Jedna myšlienka = jeden krok.** Scéna má 4–9 krokov. Ak má viac, rozdelí sa na dve scény.
+1. **Jedna zmena = jeden krok.** Krok pridá alebo zmení jednu vec v kóde (jedno pravidlo, jeden riadok, jedno volanie). Scéna má 4–9 krokov. Ak má viac, rozdelí sa na dve scény.
 2. **Kód vľavo, efekt vpravo a sú prepojené obojsmerne.** Hover nad riadkom zvýrazní prvok vpravo, klik na prvok vpravo zvýrazní riadok vľavo a klik na riadok skočí na krok, ktorý ho zavádza.
 3. **Najprv zamier, potom zmeň.** Pred aplikovaním CSS pravidla na 600 ms bliknú prvky, ktoré selektor vyberie. Až potom sa zmení ich štýl. Študent tak vidí *koho* sa pravidlo týka aj *čo* robí.
-4. **Animuje sa iba zmena.** Pohyb znamená, že sa niečo stalo. Rešpektujeme `prefers-reduced-motion` (`MotionConfig reducedMotion="user"`).
-5. **Najprv predpovedaj, potom ukáž.** V kľúčových krokoch (výpisy, víťaz špecificity, poradie event loopu) sa najprv opýtame a až potom ukážeme odpoveď.
-6. **Konzistentné farby konceptov** naprieč webom, pozri [§6.12](#612-dizajn-systém). Farba však nikdy nie je jediný nosič informácie: vždy je pri nej text alebo ikona (prednáška 12, pravidlo 2).
-7. **Jeden príbeh, jeden príklad.** Všetko sa deje na webe Kaviarne Bajt, takže študent vidí, ako sa ten istý web postupne skladá.
-8. **Žiadne skryté kúzla.** Ak sa dá, vizualizácia číta skutočný stav prehliadača (iframe, `getComputedStyle`, `MutationObserver`). Simulácia je označená `Badge` „simulácia“.
-9. **Ovládanie ako vo videu:** ◀ ▶ ⏵ ↺, časová os, klávesy ← → medzera R a odkaz priamo na krok (`#krok-a-3`).
-10. **Každý krok má rozprávanie:** jednu až tri vety v bubline postavy. Žiadne odseky textu v scéne.
+4. **Zmena musí byť viditeľná aj merateľná.** Každý krok má panel **„Čo sa zmenilo“** s konkrétnymi hodnotami (vypočítané štýly, rozmery, uzly DOM, výpisy). Kde sa dá, počítajú sa zo skutočného stavu, pozri [§5](#5-formát-vysvetlenia-kód--efekt).
+5. **Animuje sa iba zmena.** Pohyb znamená, že sa niečo stalo. Rešpektujeme `prefers-reduced-motion` (`MotionConfig reducedMotion="user"`).
+6. **Najprv predpovedaj, potom ukáž.** V kľúčových krokoch (výpisy, víťaz špecificity, poradie event loopu) sa najprv opýtame a až potom ukážeme odpoveď.
+7. **Konzistentné farby konceptov** naprieč webom, pozri [§6.12](#612-dizajn-systém). Farba však nikdy nie je jediný nosič informácie: vždy je pri nej text alebo ikona (prednáška 12, pravidlo 2).
+8. **Vecný jazyk, žiadne príbehy.** Text kroku hovorí *čo* kód urobil a *prečo* to stránka takto zobrazila. Bez postáv, prirovnaní a výplne.
+9. **Žiadne skryté kúzla.** Ak sa dá, vizualizácia číta skutočný stav prehliadača (iframe, `getComputedStyle`, `MutationObserver`). Simulácia je označená `Badge` „simulácia“.
+10. **Ovládanie ako vo videu:** ◀ ▶ ⏵ ↺, časová os, klávesy ← → medzera R a odkaz priamo na krok (`#krok-a-3`).
 
 ---
 
-## 5. Príbeh: Kaviareň Bajt
+## 5. Formát vysvetlenia: kód → efekt
 
-### Postavy
+Každý krok má štyri vrstvy. Prvé tri sú vizuálne, štvrtá je krátky text.
 
-| Postava | Rola v príbehu | Vizuál |
-|---|---|---|
-| **Pán Bajt** | Majiteľ kaviarne a „klient“. Každá lekcia začína jeho **zákazkou** („Chcem…“, „Prečo sa to…?“). | `Avatar` s ikonou `Coffee` |
-| **Ema** | Študentka, ktorá robí web. Hovorí za študenta: robí bežné chyby a má „aha“ momenty. | `Avatar` s ikonou `Laptop` |
-| **Barista** | Iba v JS lekciách. Je to JavaScriptové vlákno, ktoré má jedny ruky. | ikona `HandPlatter` |
+| Vrstva | Kde | Čo ukazuje | Príklad (box model, krok „padding“) |
+|---|---|---|---|
+| **1. Zmena v kóde** | vľavo, `CodePanel` | nový alebo zmenený riadok je zvýraznený (`+`, zelené pozadie) a ostatné sú stlmené | `+ padding: 20px;` |
+| **2. Efekt na stránke** | vpravo, náhľad alebo vizualizácia | zasiahnuté prvky bliknú a vrstva, ktorá sa zmenila, je zvýraznená (napr. zelená vrstva paddingu v box overlay) | karta narastie a zelený pás okolo obsahu svieti |
+| **3. Čo sa zmenilo** | panel pod náhľadom | zoznam konkrétnych rozdielov medzi krokom N−1 a N | `.karta  šírka 200 → 240 px` · `výška 20 → 60 px` · `padding 0 → 20px` |
+| **4. Vysvetlenie** | pod panelom | 1–2 vecné vety: *prečo* to prehliadač takto zobrazil | „Padding sa pripočíta k šírke obsahu z oboch strán: 200 + 20 + 20 = 240 px.“ |
 
-Pri každej lekcii je karta **Zákazka** (`Card` s avatarom a citátom), na konci **Hotovo** (snímka, ako sa web kaviarne zmenil). Úvodná stránka ukazuje **„evolúciu webu kaviarne“**: miniatúru po každej kapitole.
+**Ako vzniká panel „Čo sa zmenilo“:**
 
-### Metafory (opakujú sa naprieč webom)
-
-| Pojem | Metafora |
+| Typ scenára | Zdroj rozdielov |
 |---|---|
-| Web, HTTP | Zákazník (prehliadač) dá lístok (HTTP request) do kuchyne (server) |
-| HTML / CSS / JS | Stoly a stoličky (štruktúra) / výzdoba (vzhľad) / obsluha (správanie) |
-| Blokové a riadkové prvky | Tehly / slová vo vete |
-| Box model | Balík: káva (obsah), bublinková fólia (padding), krabica (border), medzera na poličke (margin) |
-| DOM | Rodokmeň |
-| Dedičnosť | Atrament, ktorý steká stromom nadol |
-| Špecificita | Súboj so skóre (ID | trieda | prvok), inline štýl = žolík, `!important` = eso |
-| Garbage collector | Upratovačka, ktorá smie odniesť len stoly, ku ktorým nevedie cesta od vchodu (`window`) |
-| Event loop | Barista s jednými rukami (call stack), kávovar a časovač (Web APIs), rad lístkov (task queue), VIP rad (microtasks) a vedúci smeny (event loop) |
-| Promise | Bloček s číslom objednávky: čakáš / káva hotová / došlo mlieko. Raz vydaný výsledok sa nemení. |
-| fetch (2 fázy) | Kuriér najprv zazvoní a povie „balík je tu, 2 kg, JSON“ (hlavičky). Potom sa balík vybaľuje po kúskoch (telo ako stream). |
-| Cookie / localStorage / sessionStorage | Pečiatková kartička, ktorú ukazuješ pri každej návšteve / skrinka v kaviarni bez expirácie / číslo stola na jednu návštevu |
-| Closure | Funkcia s batohom zapamätaných premenných |
-| SVG / Canvas | Magnetická tabuľa (objekty) / kriedová tabuľa (iba pixely) |
+| CSS | Runtime v iframe si pred zmenou a po nej uloží snímku `getComputedStyle` (sledované vlastnosti z kroku) a `getBoundingClientRect` cieľových prvkov a vráti iba rozdiely. **Skutočné hodnoty.** |
+| DOM | Rozdiel dvoch `dom-snapshot`ov: uzly pridané, odobrané, presunuté, zmenené atribúty a text. **Skutočné hodnoty.** |
+| Trace (async, pamäť) | Rozdiel dvoch napísaných stavov: čo pribudlo v stacku alebo frontách, ktorá šípka sa zmenila, nový výpis. Overené testom. |
+| Canvas | Zaznamenané volania `ctx` v kroku: `bod pera (125,100) → (150,60)`, `cesta: 2 úsečky (nenakreslené)`. |
+
+Text kroku (`explain`) je jediná ručne písaná časť a musí sedieť s rozdielmi (kontroluje sa pri review).
 
 ---
 
@@ -209,7 +205,7 @@ Pri každej lekcii je karta **Zákazka** (`Card` s avatarom a citátom), na konc
 webte-resources/
 ├─ app/
 │  ├─ layout.tsx                    # shell: Sidebar, téma, Toaster, agent bridge
-│  ├─ page.tsx                      # domov: mapa kapitol, „pokračuj kde si skončil“, evolúcia webu kaviarne
+│  ├─ page.tsx                      # domov: mapa kapitol, „pokračuj kde si skončil“
 │  ├─ [chapter]/page.tsx            # prehľad kapitoly (karty lekcií)
 │  ├─ [chapter]/[lesson]/page.tsx   # lekcia: dynamický import MDX, generateStaticParams, dynamicParams = false
 │  ├─ glosar/page.tsx               # glosár pojmov
@@ -233,10 +229,11 @@ webte-resources/
 │  ├─ shell/                        # AppSidebar, SearchCommand, ThemeToggle, LessonHeader, LessonPager
 │  ├─ learn/                        # ENGINE a VIZUALIZÉRY
 │  │  ├─ step-player/               # primitive.ts (UI SDK definePrimitive), parts.tsx, controls.tsx, use-step.ts
-│  │  ├─ scene.tsx                  # skladá CodePanel, Preview, Narration, Controls
+│  │  ├─ scene.tsx                  # skladá CodePanel, Preview, ChangeLog, Explain, Controls
 │  │  ├─ code-panel/                # code-panel.tsx, scrub-number.tsx, line-link.ts
 │  │  ├─ sandbox/                   # sandbox.tsx (rodič), runtime.ts (beží v iframe), overlays/
-│  │  ├─ narration.tsx, story.tsx, character.tsx
+│  │  ├─ change-log.tsx             # panel „Čo sa zmenilo“
+│  │  ├─ explain.tsx                # 1–2 vety vysvetlenia kroku
 │  │  ├─ dom-tree/                  # tree-view.tsx (UI SDK Tree), tree-graph.tsx (SVG + d3-hierarchy)
 │  │  ├─ memory-diagram/            # stack/heap so šípkami, graf dosiahnuteľnosti
 │  │  ├─ lane-board/                # pruhy s kartami (event loop, Promise)
@@ -244,24 +241,25 @@ webte-resources/
 │  │  ├─ json-viewer.tsx, console-panel.tsx, quiz.tsx, predict.tsx
 │  │  ├─ property-controls.tsx      # slidery a prepínače naviazané na CSS hodnoty
 │  │  ├─ specificity/, nth/, box-model/   # malé špecializované vizualizéry
-│  │  └─ canvas-stage/              # plátno s mriežkou, perom a „ghost“ cestou
-│  └─ mdx/                          # mapovanie MDX komponentov (Story, Scene, Quiz, Term, Cheatsheet, …)
+│  │  └─ canvas-stage/              # plátno s mriežkou, perom a nenakreslenou cestou
+│  └─ mdx/                          # mapovanie MDX komponentov (Scene, Quiz, Term, Cheatsheet, …)
 ├─ lib/
 │  ├─ content/                      # scan.ts (fs), schema.ts (zod), types.ts, slug.ts
 │  ├─ scenario/                     # css.ts, dom.ts, trace.ts, canvas.ts, types.ts
+│  ├─ diff/                         # style-diff.ts, dom-diff.ts, trace-diff.ts (pre ChangeLog)
 │  ├─ highlight.ts                  # lenivý Shiki
 │  ├─ specificity.ts, nth.ts        # čisté funkcie s unit testami
 │  ├─ icons.ts                      # whitelist lucide ikon pre frontmatter
 │  ├─ progress.ts                   # localStorage progres
 │  └─ agent.ts                      # createAgent + registerTools (WebMCP), iba na klientovi
 ├─ public/
-│  ├─ api/                          # falošné „API“: menu.json, menu.xml, objednavka.json …
+│  ├─ api/                          # falošné „API“: data.json, data.xml, polozky.json …
 │  ├─ vendor/tailwind-browser.js    # kopíruje scripts/copy-vendor.mjs
 │  ├─ llms.txt, llms-full.txt       # generuje scripts/build-llms.mjs
 ├─ scripts/
 │  ├─ copy-vendor.mjs               # postinstall
 │  ├─ new-lesson.mjs                # `npm run new -- css flex-wrap "Flex wrap"`
-│  ├─ check-content.mjs             # lint obsahu (rozprávanie pri každom kroku, parita Tailwind, …)
+│  ├─ check-content.mjs             # lint obsahu (vysvetlenie pri každom kroku, parita Tailwind, …)
 │  ├─ build-skill.mjs               # generuje skills/webte-tutor/references/*
 │  └─ build-llms.mjs
 ├─ skills/webte-tutor/              # AI skill (pozri §8)
@@ -306,7 +304,7 @@ draft: false
 
 - **Build:** `lib/content/scan.ts` prejde `content/` a vytvorí strom `Chapter[] → Lesson[]` (cez `gray-matter`, bez kompilácie MDX). Strom používajú `generateStaticParams`, Sidebar, vyhľadávanie, `llms.txt` aj skill. Neplatný frontmatter zastaví build s chybou typu `content/02-css/05-box-model.mdx: chýba "title"`.
 - **Dev:** layout číta strom pri každom requeste, takže nový súbor alebo priečinok je po obnovení stránky v navigácii aj na novej URL. Cieľ je, aby sa to dialo automaticky. Overí sa v spike F0, záloha je B z [§3.2](#32-objavovanie-obsahu).
-- **Scaffolder:** `npm run new -- css 11-animacie "Animácie"` vytvorí MDX zo šablóny s kostrou (Zákazka, Scene, Zhrnutie, Kvíz).
+- **Scaffolder:** `npm run new -- css 11-animacie "Animácie"` vytvorí MDX zo šablóny s kostrou (úvodná veta, Scene, Zhrnutie, Kvíz).
 
 ### 6.4 Routing a statický export
 
@@ -330,17 +328,21 @@ draft: false
 ┌──────────────┬─────────────────────────────────────────────────────────────────────┐
 │ WEBTE        │ CSS › Box model                          [Prednáška 2]   ⌘K   ◐     │
 │              ├─────────────────────────────────────────────────────────────────────┤
-│ 00 Úvod      │ ZÁKAZKA  (Pán Bajt) „Kartičky s kávou sú nalepené na sebe…“          │
+│ 00 Úvod      │ Ako margin, border a padding menia veľkosť prvku.                   │
 │ 01 HTML      ├──────────────────────────────┬──────────────────────────────────────┤
 │ 02 CSS     ▾ │ [CSS] [Tailwind] [HTML]      │  ┌─────────── margin ───────────┐    │
 │   Anatómia   │  1  .karta {                 │  │ ┌────────── border ────────┐ │    │
 │   Selektory  │  2    width: 200px;          │  │ │ ┌─────── padding ──────┐ │ │    │
-│ ● Box model  │▶ 3    padding: ‹20›px;       │  │ │ │      Espresso        │ │ │    │
+│ ● Box model  │+ 3    padding: ‹20›px;       │  │ │ │       Obsah          │ │ │    │
 │   Text       │  4    border: 5px solid;     │  │ │ └──────────────────────┘ │ │    │
 │   …          │  5  }                        │  │ └──────────────────────────┘ │    │
 │ 03 DOM       │                              │  └──────────────────────────────┘    │
-│ 04 JS        │  200 + 20 + 20 = 240 px      │  (Ema) Padding je bublinková fólia – │
-│ 05 Grafika   │                              │  krabica narástla na 240 px.         │
+│ 04 JS        │                              ├──────────────────────────────────────┤
+│ 05 Grafika   │                              │ ČO SA ZMENILO                        │
+│              │                              │ .karta  šírka 200 → 240 px           │
+│              │                              │         padding 0 → 20px             │
+│              │                              │ Padding sa pripočíta z oboch strán:  │
+│              │                              │ 200 + 20 + 20 = 240 px.              │
 │              ├──────────────────────────────┴──────────────────────────────────────┤
 │              │ ◀  ▶  ⏵  ↺    ●───●───◉───○───○───○    krok 3/6 · Padding           │
 │              ├─────────────────────────────────────────────────────────────────────┤
@@ -349,8 +351,8 @@ draft: false
 ```
 
 - **Navigačný sidebar** (shadcn `Sidebar`, `collapsible="icon"`) je v lekcii predvolene zbalený, aby bol priestor pre kód. Rozbalí sa na ⌘B.
-- **Pracovná plocha** je `ResizablePanelGroup`: vľavo `CodePanel` (sticky), vpravo náhľad alebo vizualizácia a pod ňou rozprávanie. Pomer 40 : 60 si web pamätá v `localStorage`.
-- **Mobil (< 768 px):** `Tabs` [Kód | Výsledok], rozprávanie nad obsahom a ovládanie krokov ako fixný panel dole.
+- **Pracovná plocha** je `ResizablePanelGroup`: vľavo `CodePanel` (sticky), vpravo náhľad alebo vizualizácia a pod ňou panel **Čo sa zmenilo** s vysvetlením. Pomer 40 : 60 si web pamätá v `localStorage`.
+- **Mobil (< 768 px):** `Tabs` [Kód | Výsledok], panel zmien pod výsledkom a ovládanie krokov ako fixný panel dole.
 - **Sekcie pod scénou:** *Vyskúšaj* (voľný režim), *Zhrnutie* (3–5 bodov), *Kvíz*, *Ťahák* (karta s kódom na skopírovanie) a odkazy na predchádzajúcu a ďalšiu lekciu.
 
 ### 6.6 Engine: `StepPlayer`
@@ -378,15 +380,15 @@ definePrimitive({
 - **URL:** hash `#krok-<scena>-<n>` sa synchronizuje cez `history.replaceState`, takže história prehliadača sa nezahlcuje.
 - **Autoplay:** 1 200 ms na krok (rovnako ako `tabulka.html`). Na poslednom kroku sa zastaví.
 - **Časová os:** shadcn `Slider` (`value={[index]}`), body krokov s tooltipom (názov kroku) a progress.
-- **Prístupnosť:** po zmene kroku sa názov kroku a rozprávanie oznámia cez `aria-live="polite"`.
+- **Prístupnosť:** po zmene kroku sa názov kroku, zmeny a vysvetlenie oznámia cez `aria-live="polite"`.
 
 ### 6.7 Engine: `CodePanel`
 
 - **Taby** (shadcn `Tabs`): ľubovoľná kombinácia `html`, `css`, `tailwind`, `js` a `http`. Vybraný tab si web pamätá globálne (kto chce Tailwind, vidí Tailwind všade).
-- **Riadky:** `index` (zvýrazniť), `focus` (aktuálny krok, ľavý okraj vo farbe konceptu a ▶), `new` (pridané v tomto kroku, zelené pozadie a „+“), `dim` (zatiaľ neaplikované, 40 % opacity, ako v `tabulka.html`).
+- **Riadky:** `index` (zvýrazniť), `focus` (aktuálny krok, ľavý okraj vo farbe konceptu a ▶), `new` (pridané v tomto kroku, zelené pozadie a „+“), `changed` (zmenené, žlté pozadie a „~“), `dim` (zatiaľ neaplikované, 40 % opacity, ako v `tabulka.html`).
 - **Klik na riadok** skočí na krok, ktorý ho zavádza (mapovanie `line → stepIndex` zostaví scenár).
 - **Hover nad riadkom** pošle `highlight(selector)` do náhľadu. Klik na prvok v náhľade pošle späť `click(path)`, panel nájde riadok a zvýrazní ho.
-- **Posuvné čísla** (`‹20›px`): čísla v kóde sa dajú ťahať myšou alebo meniť šípkami ↑↓. Pod kapotou je UI SDK `NumberInput` (dostupný pre klávesnicu aj agenta), vizuálne zarovnaný do riadku kódu. Náhľad sa mení naživo.
+- **Posuvné čísla** (`‹20›px`): čísla v kóde sa dajú ťahať myšou alebo meniť šípkami ↑↓. Pod kapotou je UI SDK `NumberInput` (dostupný pre klávesnicu aj agenta), vizuálne zarovnaný do riadku kódu. Náhľad aj panel zmien sa menia naživo.
 - **Tailwind mapovanie:** pri hoveri nad `padding: 20px` sa v Tailwind tabe zvýrazní `p-5` a naopak, s tooltipom `p-5 = 1.25rem = 20px`.
 - **Kopírovať** (tlačidlo s `Copy` ikonou a toastom „Skopírované“).
 
@@ -399,8 +401,8 @@ definePrimitive({
 | Správa | Účel |
 |---|---|
 | `render { html, css, js?, tailwind }` | Úplný reset dokumentu. Pri `tailwind: true` sa načíta `/vendor/tailwind-browser.js`. |
-| `patch-css { css }` | Výmena `<style id="lesson">` bez resetu (plynulé kroky v CSS). |
-| `set-classes { map: { selector: classes } }` | Tailwind kroky: pridá alebo odoberie triedy prvkom podľa selektora. |
+| `patch-css { css, watch? }` | Výmena `<style id="lesson">` bez resetu (plynulé kroky v CSS). S `watch: { selector, props }` vráti rozdiely vypočítaných štýlov a rozmerov pred zmenou a po nej (panel „Čo sa zmenilo“). |
+| `set-classes { map: { selector: classes }, watch? }` | Tailwind kroky: pridá alebo odoberie triedy prvkom podľa selektora. Rovnaké `watch` ako vyššie. |
 | `highlight { selector, tone, ms }` | Bliknutie prvkov pri „zamier a zmeň“ a pri hoveri v kóde. |
 | `measure { selector }` | Vráti box metriky (content, padding, border, margin, `getComputedStyle`). Kreslí sa z nich prekrytie v štýle DevTools. |
 | `query { selector }` | Vráti počet zhôd, cesty a chybu pri neplatnom selektore (pre „Selektorový golf“). |
@@ -409,7 +411,7 @@ definePrimitive({
 | `proto-chain { selector }` | Reťaz `Object.getPrototypeOf` (mená konštruktorov) pre lekciu o rozhraniach. |
 | `force-state { selector, state }` | Simuluje `:hover`, `:focus` a podobne: runtime zduplikuje pravidlá `:hover` na triedu `.is-hover`. |
 
-**Iframe → rodič:** `ready`, `result { id, … }`, `mutation { tree }` (z `MutationObserver`, s debounce 50 ms), `console { level, args, line }`, `error { message, line }`, `click { path }`, `size { w, h }`.
+**Iframe → rodič:** `ready`, `result { id, … }`, `changes { items }` (rozdiely pre panel zmien), `mutation { tree }` (z `MutationObserver`, s debounce 50 ms), `console { level, args, line }`, `error { message, line }`, `click { path }`, `size { w, h }`.
 
 **Výkon:** iframe sa nevytvára pri každom kroku. Kroky sú `patch-css` alebo `set-classes`. `render` sa volá iba pri DOM scenároch (viď krok N nižšie) a pri zmene tabu.
 
@@ -421,20 +423,22 @@ Všetky typy zdieľajú základ:
 type StepBase = {
   id: string                  // stabilné (do URL), napr. "padding"
   title: string               // krátky názov na časovej osi
-  say: string                 // rozprávanie (inline markdown), povinné
-  who?: "ema" | "bajt" | "barista"
+  explain: string             // 1–2 vecné vety „prečo to takto vyzerá“ (inline markdown), povinné
+  watch?: { selector: string; props: string[] }   // čo sledovať pre panel „Čo sa zmenilo“ (CSS a DOM)
+  changes?: Change[]          // ručne zadané zmeny tam, kde sa nedajú vyrátať (trace)
+  math?: string               // voliteľný výpočet, napr. "200 + 20 + 20 = 240"
   predict?: Predict           // voliteľná otázka pred zobrazením odpovede
   focus?: Partial<Record<TabId, LineRange>>   // ručné zvýraznenie riadkov, keď ho nevyrátame automaticky
 }
 ```
 
-| Typ | Builder | Ako funguje krok N | Použité v |
-|---|---|---|---|
-| **CSS kumulatívny** | `cssScenario({ html, steps: [{ css, tw, target?, … }] })` | Aplikujú sa pravidlá 1..N (`patch-css`) a pri Tailwinde triedy 1..N (`set-classes`). Pred zmenou sa zamieri na `target`. | 1.1, 2.1–2.10 |
-| **DOM (krok N od nuly)** | `domScenario({ html, code })` | `render(html)` a potom `run(riadky 1..N)`, výsledok je `dom-snapshot`. Krok späť je to isté s N−1. **Žiadny rozdielový stav.** | 3.2–3.7 |
-| **Trace (vopred napísaný)** | `traceScenario({ code, steps: [{ line, state }], verify })` | `state` je to, čo zobrazí vizualizácia (napr. `{ stack, microtasks, tasks, webApis, console }`). `verify` je kód, ktorý test spustí, a porovná výpisy s posledným krokom. | 3.8, 4.1–4.5 |
-| **Canvas (krok N od nuly)** | `canvasScenario({ code, size })` | Vymaže plátno a spustí riadky 1..N s obalenými metódami `ctx` (zaznamenávajú cestu a pero). | 5.2 |
-| **Voľná scéna** | bez krokov | Iba interaktívne ovládanie. | 1.2 (stavebnica), 1.3 (atlas), ihriská |
+| Typ | Builder | Ako funguje krok N | Zdroj „Čo sa zmenilo“ | Použité v |
+|---|---|---|---|---|
+| **CSS kumulatívny** | `cssScenario({ html, steps: [{ css, tw, target?, watch?, … }] })` | Aplikujú sa pravidlá 1..N (`patch-css`) a pri Tailwinde triedy 1..N (`set-classes`). Pred zmenou sa zamieri na `target`. | rozdiel vypočítaných štýlov a rozmerov (skutočný) | 1.1, 2.1–2.10 |
+| **DOM (krok N od nuly)** | `domScenario({ html, code })` | `render(html)` a potom `run(riadky 1..N)`, výsledok je `dom-snapshot`. Krok späť je to isté s N−1. **Žiadny rozdielový stav.** | rozdiel snímok DOM (skutočný) | 3.2–3.7 |
+| **Trace (vopred napísaný)** | `traceScenario({ code, steps: [{ line, state }], verify })` | `state` je to, čo zobrazí vizualizácia (napr. `{ stack, microtasks, tasks, webApis, console }`). `verify` je kód, ktorý test spustí, a porovná výpisy s posledným krokom. | rozdiel stavov (overený testom) | 1.2, 3.1, 3.8, 4.1–4.5, 5.1 |
+| **Canvas (krok N od nuly)** | `canvasScenario({ code, size })` | Vymaže plátno a spustí riadky 1..N s obalenými metódami `ctx` (zaznamenávajú cestu a pero). | zaznamenané volania `ctx` | 5.2 |
+| **Voľná scéna** | bez krokov | Iba interaktívne ovládanie. | živé hodnoty | 1.2 (stavebnica), 1.3 (atlas), ihriská |
 
 > Princíp **„krok N = znova od nuly po N“** robí engine jednoduchým aj spoľahlivým. Je to presne trik z `tabulka.html` (kumulatívne triedy `step-N`), len zovšeobecnený.
 
@@ -442,22 +446,23 @@ type StepBase = {
 
 | Vizualizér | Čo zobrazuje | Z čoho je postavený | Lekcie |
 |---|---|---|---|
+| `ChangeLog` | Panel „Čo sa zmenilo“: `vlastnosť stará → nová`, `+ uzol`, `− uzol`, nový výpis | `changes` zo sandboxu alebo scenára, `Badge` | všade |
 | `BoxOverlay` | Margin, border, padding a content ako v DevTools, s číslami | `measure` a absolútne SVG nad iframe | 2.5, 2.6, 2.9 |
 | `SelectorLens` | Zhody selektora v stránke aj v strome a počítadlo | `query`, `highlight`, UI SDK `Tree` | 2.2, 2.3, 2.7, 3.5 |
 | `SpecificityBoard` | Skóre (ID, trieda, prvok), víťaz a prečiarknuté deklarácie | `lib/specificity.ts` a `Card` | 2.4 |
 | `NthRuler` | Číslovanie riadkov a buniek a tabuľka „n → an+b“ | `lib/nth.ts` a `Badge` | 2.7, 2.2 |
 | `AxisOverlay` | Hlavná a priečna os pri flexe, čísla čiar a oblasti pri gride | `measure` a SVG | 2.9, 2.10 |
-| `DomTree` | Strom v štýle DevTools (UI SDK `Tree`) alebo ako rodokmeň (SVG a `d3-hierarchy`), farby podľa `nodeType` | `dom-snapshot` a `mutation` | 3.1–3.7, 5.1 |
+| `DomTree` | Strom v štýle DevTools (UI SDK `Tree`) alebo ako graf (SVG a `d3-hierarchy`), farby podľa `nodeType` | `dom-snapshot` a `mutation` | 3.1–3.7, 5.1 |
 | `LayerStack` | Vrstvy rozhraní EventTarget → … → HTMLButtonElement | `proto-chain` a `Card` | 3.4 |
-| `MemoryDiagram` | Stack (premenné) a heap (objekty) so šípkami, graf dosiahnuteľnosti od `window` | SVG a `motion` | 3.8, 4.1, 4.2 |
-| `LaneBoard` | Pruhy (Call Stack, Web APIs, Microtasks, Tasks, Console) s kartami, ktoré sa presúvajú | `motion` (`layoutId`) a `Card` | 4.3, 4.4 |
-| `PromiseCard` | Stav Promise (pending, fulfilled, rejected), zámok po vyrovnaní a „trubky“ `then` a `catch` | `Badge`, `Button` | 4.4 |
+| `MemoryDiagram` | Stack (premenné) a heap (objekty) so šípkami, graf dosiahnuteľnosti od `window`, scope a closure väzby | SVG a `motion` | 3.8, 4.1, 4.2 |
+| `LaneBoard` | Pruhy (Call Stack, Web APIs, Microtask Queue, Task Queue, Console) s kartami, ktoré sa presúvajú | `motion` (`layoutId`) a `Card` | 4.3, 4.4 |
+| `PromiseCard` | Stav Promise (pending, fulfilled, rejected), zámok po vyrovnaní a vetvy `then` a `catch` | `Badge`, `Button` | 4.4 |
 | `NetworkWire` | Prehliadač ⇄ server, pakety s hlavičkami a kúskami tela | SVG a `motion` | 0.1, 4.5, 4.6 |
 | `WaterfallView` | Časovanie requestov (čakanie, sťahovanie) | UI SDK `Waterfall` | 0.1, 4.5 |
 | `JsonViewer` | Rozbaľovací strom JSON a prepojenie na XML | UI SDK `Tree` | 4.5 |
 | `ConsolePanel` | Výpisy s označením `[Riadok N]` (ako `kopie.html`) | `ScrollArea` | 3.x, 4.x |
 | `StorageInspector` | Živé tabuľky cookies, localStorage a sessionStorage a merače kvóty | `Table`, UI SDK `Meter` | 4.6 |
-| `CanvasStage` | Mriežka súradníc, pero, cesta pred `stroke`, uhlomer pre `arc` a úchyty gradientov | `<canvas>`, `Slider` | 5.1, 5.2 |
+| `CanvasStage` | Mriežka súradníc, pero, nenakreslená cesta pred `stroke`, uhlomer pre `arc` a úchyty gradientov | `<canvas>`, `Slider` | 5.1, 5.2 |
 | `FpsMeter` | Plynulosť hlavného vlákna (rAF) | UI SDK `Meter` | 4.3, 5.1 |
 | `Predict` / `Quiz` | Predpoveď pred odhalením, kvíz na konci | `RadioGroup`, poradie cez `createReorder` | všade |
 
@@ -468,8 +473,8 @@ type StepBase = {
 | Navigácia | `Sidebar`, `Breadcrumb`, `Pagination` (predchádzajúca a ďalšia lekcia), `Command` v `Dialog` (⌘K vyhľadávanie) |
 | Scéna | `ResizablePanelGroup`, `Tabs` (CSS/Tailwind/HTML/JS), `ScrollArea`, `Card` |
 | Ovládanie krokov | vlastný primitive `StepPlayer`, `Button` s `data-icon`, `Slider`, `Tooltip`, `Kbd` |
-| Zmena hodnôt | `Slider` (box model), `ToggleGroup` (flex a grid vlastnosti, `display`), `Switch` (úniky ↔ oprava, obrysy), `Checkbox` (zapnutie pravidiel ako v DevTools), `NumberInput` (posuvné čísla) |
-| Rozprávanie | `Avatar` a `AvatarFallback`, `Card`, `Badge` („simulácia“, „Prednáška 2“) |
+| Zmena hodnôt | `Slider` (box model), `ToggleGroup` (flex a grid vlastnosti, `display`), `Switch` (únik ↔ oprava, obrysy), `Checkbox` (zapnutie pravidiel ako v DevTools), `NumberInput` (posuvné čísla) |
+| Panel zmien a vysvetlenie | `Card`, `Badge` (`+`, `−`, `→`, „simulácia“, „Prednáška 2“), `Separator` |
 | Strom | UI SDK `Tree` (DOM, JSON) |
 | Sieť | UI SDK `Waterfall` |
 | Merače | UI SDK `Meter` (pamäť, kvóta, FPS), `Progress` |
@@ -483,9 +488,60 @@ type StepBase = {
 
 ### 6.12 Dizajn systém
 
-- **Základ:** preset `luma` / `zinc` / `inter`. Neutrálny, tichý a kontrastný, aby farby konceptov vynikli.
+- **Základ:** preset `luma` / `inter`, ale farby UI sú z palety **loblolly** (chladná modrosivá) namiesto `zinc`. Je neutrálna, tichá a kontrastná, aby farby konceptov a zvýraznené zmeny vynikli.
+
+**Paleta loblolly** (zadaná používateľom). Zaregistruje sa v `app/globals.css` ako Tailwind farby, takže vzniknú aj utility `bg-loblolly-100` a podobne. Hex hodnoty zostávajú, nekonvertujú sa na OKLCH.
+
+```css
+@layer ui-sdk;            /* musí zostať prvý riadok súboru (pravidlo UI SDK) */
+@import "tailwindcss";
+/* … ostatné importy zo šablóny … */
+
+@theme {
+  --color-loblolly-50:  #f9fbfb;
+  --color-loblolly-100: #f3f5f6;
+  --color-loblolly-200: #e5e9eb;
+  --color-loblolly-300: #bac5c9;
+  --color-loblolly-400: #9ca9af;
+  --color-loblolly-500: #6b7980;
+  --color-loblolly-600: #4b5d63;
+  --color-loblolly-700: #374a51;
+  --color-loblolly-800: #1f3137;
+  --color-loblolly-900: #111f27;
+  --color-loblolly-950: #030c12;
+}
+
+:root {
+  --background: var(--color-loblolly-50);
+  --foreground: var(--color-loblolly-950);
+  /* … ďalšie tokeny podľa tabuľky nižšie; .dark { … } rovnako … */
+}
+```
+
+**Mapovanie na shadcn tokeny** (prepíšu sa hodnoty `zinc`, ktoré vygeneruje `init`; bloky `@theme inline` zo šablóny zostávajú):
+
+| Token | Svetlý | Tmavý | Poznámka |
+|---|---|---|---|
+| `--background` | 50 | 950 | |
+| `--foreground`, `--card-foreground`, `--popover-foreground` | 950 | 50 | kontrast 19 : 1 |
+| `--card`, `--popover` | 50 | 900 | v svetlom režime oddelené okrajom a tieňom |
+| `--primary` / `--primary-foreground` | 900 / 50 | 200 / 900 | 16.2 : 1 / 13.8 : 1 |
+| `--secondary`, `--muted`, `--accent` | 100 | 800 | |
+| `--secondary-foreground`, `--accent-foreground` | 900 | 50 | |
+| `--muted-foreground` | **600** | 400 | 600 na 50 má 6.6 : 1. **500 nestačí** (4.3 : 1 < 4.5 : 1). V tmavom 400 na 950 má 8.2 : 1. |
+| `--border` | 200 | 800 | dekoratívne oddeľovače |
+| `--input` | **500** | **500** | okraj poľa musí mať ≥ 3 : 1 (4.3 : 1 a 4.4 : 1). 300 by mal iba 1.7 : 1. |
+| `--ring` | 500 | 500 | focus ≥ 3 : 1 v oboch režimoch |
+| `--sidebar` | 100 | 900 | odlíšenie od plochy |
+| `--sidebar-foreground`, `--sidebar-primary*`, `--sidebar-ring` | ako hlavné tokeny | ako hlavné tokeny | |
+| `--sidebar-accent` / `--sidebar-border` | 200 / 200 | 800 / 800 | |
+| `--destructive` | z presetu | z presetu | červená zostáva, nie je to neutrálna farba |
+
+- Komponenty a aplikácia používajú **iba semantické tokeny**. Utility `*-loblolly-*` slúžia len na miesta bez semantického slotu (napr. výplne pozadia vo vizualizéroch) a vždy cez pomenovaný token.
+- **Ukážky v iframe** (Tailwind tab v lekciách) používajú štandardnú paletu Tailwindu (`text-zinc-800`, `bg-sky-100`), aby sa dal kód skopírovať do akéhokoľvek projektu. Loblolly je farba aplikácie, nie obsahu lekcií.
+- Kontrasty sú vypočítané podľa WCAG z hex hodnôt. Po `init` ich ešte overí axe.
 - **Mono font:** `Fira Code` (cez `next/font`, rovnako ako v ukážkach prof. Žákovej).
-- **Farby konceptov** ako vlastné tokeny v `globals.css` (`@theme inline`), nikdy surové farby v komponentoch:
+- **Farby konceptov** ako vlastné tokeny v `globals.css` (`@theme inline`), nikdy surové farby v komponentoch aplikácie:
 
 | Token | Význam | Použitie |
 |---|---|---|
@@ -493,19 +549,21 @@ type StepBase = {
 | `--css` (modrá) | CSS | kapitola, tab |
 | `--js` (žltá) | JavaScript | kapitola, tab |
 | `--dom` (zelená) | DOM | kapitola, strom |
+| `--diff-added`, `--diff-changed`, `--diff-removed` | Zmena v kroku | riadky kódu, ChangeLog, uzly stromu |
 | `--box-margin`, `--box-border`, `--box-padding`, `--box-content` | Box model (farby ako v DevTools) | BoxOverlay, box diagram |
-| `--node-element` (červená), `--node-text` (modrá), `--node-comment` (sivá) | `nodeType` (ako na slajde s.16) | DomTree |
+| `--node-element` (červená), `--node-text` (modrá), `--node-comment` (sivá) | `nodeType` (ako na slajde P06 s. 16) | DomTree |
 | `--state-pending`, `--state-fulfilled`, `--state-rejected` | Stav Promise | PromiseCard |
 | `--lane-stack`, `--lane-micro`, `--lane-task`, `--lane-webapi` | Pruhy event loopu | LaneBoard |
 
+- Obsah v iframe (ukážkové stránky) tokeny aplikácie nevidí, preto v ňom používame konkrétne hodnoty.
 - **Tmavý režim** cez semantické tokeny (žiadne ručné `dark:`).
 - **Pohyb:** trvania 150 / 300 / 600 ms, krivka `easeOut` a presuny cez `layout`. Pri `prefers-reduced-motion` sa nahradia prechodom priehľadnosti.
 
 ### 6.13 Prístupnosť, mobil, výkon
 
-- Každá vizualizácia má textovú alternatívu (`role="img"` s `aria-label` súhrnom stavu) a krok sa oznamuje cez `aria-live`.
+- Každá vizualizácia má textovú alternatívu (`role="img"` s `aria-label` súhrnom stavu). Panel „Čo sa zmenilo“ je zároveň textová podoba efektu a oznamuje sa cez `aria-live`.
 - Všetko sa dá ovládať klávesnicou vrátane drag and drop (behaviory UI SDK to podporujú) a posuvných čísel.
-- Kontrast 4.5 : 1 pre text a 3 : 1 pre okraje a stavy, kontroluje axe.
+- Kontrast 4.5 : 1 pre text a 3 : 1 pre okraje vstupných polí, focus a stavy (preto `--muted-foreground` je loblolly 600 a `--input` je loblolly 500), kontroluje axe.
 - Výkon: Shiki a `tailwind-browser.js` sa načítajú lenivo (Tailwind iba po otvorení tabu), iframe sa recykluje a MDX sa rozdelí podľa routy.
 - Cieľ Lighthouse ≥ 95 vo všetkých kategóriách na domovskej stránke a vzorovej lekcii.
 
@@ -518,45 +576,49 @@ type StepBase = {
 | # | Lekcia | Prednáška | Scenár | Hlavný vizualizér |
 |---|---|---|---|---|
 | **00 Úvod** | | | | |
-| 0.1 | Ako funguje web | P01 | trace | NetworkWire, Waterfall |
+| 0.1 | Ako funguje web | P01 | trace + CSS | NetworkWire, Waterfall |
 | **01 HTML** | | | | |
 | 1.1 | Kostra a blokové vs riadkové prvky | P01 | CSS | obrysy, `display` prepínač |
-| 1.2 | Sémantické tagy: stavebnica | P01 | trace + voľná | drag and drop builder, landmarky |
+| 1.2 | Sémantické tagy a stavebnica | P01 | trace + voľná | drag and drop builder, landmarky |
 | 1.3 | Atlas HTML tagov | P01 | voľná | karty, predvolené štýly |
 | **02 CSS** | | | | |
-| 2.1 | Anatómia pravidla, pripojenie CSS a Tailwind | P02, P11 | CSS | röntgen pravidla |
-| 2.2 | Selektory: rodokmeň | P02, P03 | CSS | SelectorLens |
-| 2.3 | Dedičnosť, hromadná a kontextová deklarácia | P02 | CSS | tok atramentu |
+| 2.1 | Anatómia pravidla, pripojenie CSS a Tailwind | P02, P11 | CSS | rozklad pravidla |
+| 2.2 | Selektory | P02, P03 | CSS | SelectorLens |
+| 2.3 | Dedičnosť, hromadná a kontextová deklarácia | P02 | CSS | šírenie hodnoty stromom |
 | 2.4 | Špecificita a kaskáda | P03 | CSS | SpecificityBoard |
 | 2.5 | Box model | P02 | CSS | BoxOverlay |
 | 2.6 | Text pred CSS a po ňom | P01, P02 | CSS | DevTools checkboxy |
 | 2.7 | Tabuľka krok po kroku | P02 | CSS | NthRuler |
-| 2.8 | Layout kedysi a dnes: stroj času | P02, P03, P11 | CSS | časová os a záťažový test |
+| 2.8 | Layout kedysi a dnes | P02, P03, P11 | CSS | časová os a záťažový test |
 | 2.9 | Flexbox | P03 | CSS | AxisOverlay |
 | 2.10 | Grid a responzivita | P03, P11 | CSS | čiary a oblasti, Resizable |
 | **03 Prehliadač a DOM** | | | | |
 | 3.1 | Od HTML k pixelom (DOM, CSSOM, render a accessibility tree) | P03 | trace | tri stromy |
 | 3.2 | Čo je DOM a jeho história | P06, P04 | DOM | parser animácia, časová os |
 | 3.3 | Navigácia v strome: Node vs Element | P06 | DOM | DomTree navigátor |
-| 3.4 | Rodokmeň rozhraní | P06 | DOM | LayerStack |
+| 3.4 | Hierarchia rozhraní | P06 | DOM | LayerStack |
 | 3.5 | Hľadanie prvkov | P06 | DOM | SelectorLens a kolekcie |
-| 3.6 | Tvorba, vkladanie, odstraňovanie | P06 | DOM | DomTree s „odpojenou“ zónou |
+| 3.6 | Tvorba, vkladanie, odstraňovanie | P06 | DOM | DomTree so zónou „mimo stromu“ |
 | 3.7 | Udalosti | P06, P04 | DOM + trace | cesta udalosti |
 | 3.8 | Memory leaks | P04 | trace | MemoryDiagram (GC) |
 | **04 JavaScript** | | | | |
 | 4.1 | Kópie a referencie | P05 | trace | MemoryDiagram |
-| 4.2 | Scope a closures | P05 | trace | bubliny a batoh |
+| 4.2 | Scope a closures | P05 | trace | vnorené scope a väzba closure |
 | 4.3 | Event loop | P07, P04 | trace | LaneBoard, FpsMeter |
 | 4.4 | Callback → Promise → async/await | P07, P08 | trace | PromiseCard, LaneBoard |
 | 4.5 | Fetch, AJAX a Axios | P08 | trace | NetworkWire, Waterfall, JsonViewer |
 | 4.6 | Cookies, localStorage, sessionStorage | P09 | voľná + trace | StorageInspector |
 | **05 Grafika** | | | | |
-| 5.1 | SVG vs Canvas | P11 | trace | rozdelená tabuľa |
+| 5.1 | SVG vs Canvas | P11 | trace | dve plochy vedľa seba |
 | 5.2 | Kreslíme na canvas | P11 | canvas | CanvasStage |
 
 ### 7.1 Šablóna popisu lekcie
 
-Každá lekcia nižšie má tieto body: **Zdroj** (prednáška a strana) · **Zákazka** (príbeh) · **Metafora** · **Scény** (vľavo kód, vpravo vizuál, zoznam krokov) · **Vyskúšaj** (voľný režim) · **Tailwind** (pri CSS) · **Predpoveď/Kvíz** · **Pozor na** (časté chyby). Pri každom CSS kroku platí „zamier a zmeň“, rozprávanie a parita s Tailwindom.
+Každá lekcia nižšie má tieto body: **Zdroj** (prednáška a strana) · **Čo ukazuje** (jedna veta: ktorý kód a aký efekt) · **Scény** (vľavo kód, vpravo vizuál, zoznam krokov a čo sa pri každom zmení) · **Vyskúšaj** (voľný režim) · **Tailwind** (pri CSS) · **Predpoveď/Kvíz** · **Pozor na** (časté chyby).
+
+Pri každom kroku platí formát z [§5](#5-formát-vysvetlenia-kód--efekt): zmena v kóde, efekt na stránke, panel „Čo sa zmenilo“ a krátke vysvetlenie. Pri CSS krokoch navyše „zamier a zmeň“ a parita s Tailwindom.
+
+**Ukážkový obsah:** kde prednáška má príklad, použijeme ho. Inde je neutrálny obsah: Lorem ipsum (ako na slajdoch P03), generické položky („Položka 1“), jednoduchá stránka s hlavičkou, navigáciou, článkom, bočným panelom a pätou.
 
 ---
 
@@ -565,16 +627,15 @@ Každá lekcia nižšie má tieto body: **Zdroj** (prednáška a strana) · **Z�
 #### 0.1 Ako funguje web
 
 - **Zdroj:** P01 s. 4–5 (WWW, klient/server, HTTP, štyri technológie).
-- **Zákazka:** *„Chcem, aby ma ľudia našli na internete. Ako sa moja kaviareň dostane do ich mobilu?“*
-- **Metafora:** zákazník (prehliadač) dá lístok (request) do kuchyne (server), kuchyňa vráti tanier (response).
+- **Čo ukazuje:** čo sa deje medzi zadaním URL a vykreslenou stránkou a čo k stránke pridá HTML, CSS a JS.
 - **Scéna A · Cesta stránky** (`NetworkWire`, `Waterfall`). Vľavo je surový HTTP text (request a response) so zvýraznením aktuálnych riadkov.
-  1. Ema napíše `kaviaren-bajt.sk` do adresného riadku.
-  2. Prehliadač pošle paket `GET /index.html` (hlavičky `Host` a `Accept`), ktorý putuje po drôte.
-  3. Server odpovie `200 OK` s `Content-Type: text/html` a telom.
-  4. Prehliadač číta HTML a nájde `<link href="styly.css">` a `<script src="app.js">`. Vyrazia ďalšie dva pakety.
+  1. URL v adresnom riadku.
+  2. Prehliadač pošle paket `GET /index.html` (hlavičky `Host` a `Accept`). *Zmenilo sa:* `+1 request (čaká)`.
+  3. Server odpovie `200 OK` s `Content-Type: text/html` a telom. *Zmenilo sa:* `request 1: 200, 1.2 kB`.
+  4. Prehliadač číta HTML a nájde `<link href="styly.css">` a `<script src="app.js">`. Vyrazia ďalšie dva pakety. *Zmenilo sa:* `+2 requesty`.
   5. Waterfall ukáže tri requesty v čase (HTML musí prísť prvé).
   6. Stránka sa vykreslí.
-- **Scéna B · Tri vrstvy** (CSS kumulatívny). Rovnaká stránka kaviarne a tri `Switch` prepínače: **HTML** / **CSS** / **JS**. Bez CSS je surový dokument, bez JS nefunguje tlačidlo „Pridať do košíka“ (toast „nič sa nestalo – chýba obsluha“). Taby v kóde ukazujú tri súbory.
+- **Scéna B · Tri vrstvy** (CSS kumulatívny). Rovnaká jednoduchá stránka a tri `Switch` prepínače: **HTML** / **CSS** / **JS**. Bez CSS je surový dokument s predvolenými štýlmi, bez JS tlačidlo „Pridať“ nereaguje (panel zmien: „po kliknutí: žiadna zmena v DOM“). Taby v kóde ukazujú tri súbory.
 - **Kvíz:** „Čo prehliadač stiahne ako prvé?“ a „Ktorá vrstva zariadi, že tlačidlo reaguje?“
 - **Pozor na:** HTML nie je programovací jazyk (P01 s. 6).
 
@@ -585,47 +646,46 @@ Každá lekcia nižšie má tieto body: **Zdroj** (prednáška a strana) · **Z�
 #### 1.1 Kostra dokumentu a blokové vs riadkové prvky
 
 - **Zdroj:** P01 s. 11–13 (syntax, kostra), s. 16 (`div` vs `span`).
-- **Zákazka:** *Ema píše prvú stránku: „Prečo sa môj `span` nepostaví pod nadpis ako `div`?“*
-- **Metafora:** blokový prvok je tehla, ktorá zaberie celý riadok. Riadkový prvok je slovo vo vete.
+- **Čo ukazuje:** ako `display` určuje, či prvok zaberie celý riadok, alebo tečie v texte.
 - **Scéna** (CSS kumulatívny; náhľad má zapnuté **obrysy so štítkami tagov** cez `Switch`):
   1. Kostra `<!DOCTYPE html>`, `<html lang="sk">`, `<head>`, `<body>` a malý strom vedľa (head a body sú dve vetvy).
-  2. `<div>` zaberie celú šírku (pravítko „100 %“).
-  3. Druhý `<div>` ide pod prvý.
-  4. `<span>` v odseku tečie ako slovo.
-  5. `span { width: 200px }`: **nič sa nestane** (značka „pokus zlyhal“, rozprávanie vysvetlí prečo).
-  6. `display: inline-block`: šírka už funguje, ale prvok zostáva v riadku.
-  7. `display: block`: zo `span`u je tehla.
+  2. `<div>` zaberie celú šírku. *Zmenilo sa:* `div šírka = 100 % rodiča (720 px)`.
+  3. Druhý `<div>` ide pod prvý. *Zmenilo sa:* `div#2 y: 0 → 24 px`.
+  4. `<span>` v odseku tečie v riadku textu. *Zmenilo sa:* `span šírka = šírka textu (86 px)`.
+  5. `span { width: 200px }`: **nič sa nestane**. *Zmenilo sa:* `žiadna zmena`, vysvetlenie: na riadkové prvky sa `width` neuplatňuje.
+  6. `display: inline-block`: šírka už funguje, ale prvok zostáva v riadku. *Zmenilo sa:* `span šírka 86 → 200 px`.
+  7. `display: block`: `span` zaberie celý riadok a text za ním sa posunie pod neho.
 - **Vyskúšaj:** klikni na prvok v náhľade a `ToggleGroup` `block | inline | inline-block | none` mu zmení tok.
 - **Tailwind:** `block`, `inline`, `inline-block`, `hidden`. Poznámka o preflighte: v Tailwinde majú všetky prvky „vynulované“ predvolené štýly.
 - **Kvíz:** „Ktoré z týchto prvkov sú predvolene blokové? `p`, `a`, `li`, `strong`, `section`“
 - **Pozor na:** `div` a `span` nenesú význam. To je most k 1.2.
 
-#### 1.2 Sémantické tagy: stavebnica (drag and drop)
+#### 1.2 Sémantické tagy a stavebnica (drag and drop)
 
 - **Zdroj:** P01 s. 17–18 a obrázok štruktúry stránky v HTML4 vs HTML5.
-- **Zákazka:** *„Chcem hlavičku s logom, menu, články o káve, bočný panel s otváracími hodinami a pätu s adresou.“*
-- **Scéna A · Z div polievky na sémantiku** (trace: každý krok je ďalší stav HTML). Vľavo je kód v HTML4 (`<div id="header">`…), vpravo **wireframe** (bloky so štítkami) a panel **„Čo počuje čítačka“** (zoznam landmarkov).
-  1. Všetko sú `div`y a panel čítačky je prázdny („nič, len text“).
-  2. `div#header` sa zmení na `<header>`: blok sa animovane premenuje a v paneli pribudne *banner*.
-  3. `div#nav` → `<nav>` (*navigation*).
+- **Čo ukazuje:** výmena `div`ov za sémantické tagy nezmení vzhľad, ale zmení, čo o stránke vie prehliadač a čítačka.
+- **Scéna A · Z `div`ov na sémantiku** (trace: každý krok je ďalší stav HTML). Vľavo je kód v HTML4 (`<div id="header">`…), vpravo **wireframe** (bloky so štítkami) a panel **„Orientačné body pre čítačku“** (zoznam landmarkov).
+  1. Všetko sú `div`y a zoznam landmarkov je prázdny.
+  2. `div#header` sa zmení na `<header>`: blok sa animovane premenuje. *Zmenilo sa:* `+ landmark banner`, `vzhľad: bez zmeny`.
+  3. `div#nav` → `<nav>` (`+ navigation`).
   4. `div.article` → `<article>`, `div.section` → `<section>`.
-  5. `div#sidebar` → `<aside>` (*complementary*).
-  6. `div#footer` → `<footer>` (*contentinfo*).
-  7. Pointa: **stránka vyzerá rovnako**, zmenil sa význam pre čítačky, vyhľadávače a ľudí, ktorí kód čítajú.
+  5. `div#sidebar` → `<aside>` (`+ complementary`).
+  6. `div#footer` → `<footer>` (`+ contentinfo`).
+  7. Súhrn: vzhľad sa ani raz nezmenil, zmenil sa význam pre čítačky, vyhľadávače a ľudí, ktorí kód čítajú.
 - **Scéna B · Stavebnica** (voľná). Kód je vľavo a generuje sa živo.
   - **Paleta** (lišta nad plátnom): `header`, `nav`, `main`, `section`, `article`, `aside`, `footer`, `h1`–`h3`, `p`, `figure`, `address`, `div`, `span`. Každá karta má ikonu, názov a jednu vetu o účele (z P01 s. 18).
   - **Plátno:** bloky sa vnárajú pustením *do* kontajnera (`createTransfer`) a preusporadúvajú ťahaním (`createReorder`). Klávesnicou: vyber blok a zvoľ `Menu` „Presuň do…“.
   - **Jemná validácia** (pravidlá z P01): `header` nesmie byť vnorený do `footer`, `address` ani `header`, `main` môže byť iba jeden a `article` by mal mať nadpis. Pri chybe sa zobrazí `Badge` s varovaním na bloku a vysvetlenie v `Popover`.
-  - **Výzva:** „Postav rozloženie z obrázka“ (cieľová štruktúra). Tlačidlo „Skontroluj“ porovná stromy a pri zhode zobrazí toast 🎉.
+  - **Výzva:** „Postav rozloženie z obrázka“ (cieľová štruktúra). Tlačidlo „Skontroluj“ porovná stromy a ukáže rozdiely.
 - **Pozor na:** `section` nie je náhrada `div`u na štýlovanie. Má mať tému, ideálne aj nadpis.
 
 #### 1.3 Atlas HTML tagov
 
 - **Zdroj:** P01 s. 12 (párové a nepárové tagy, atribúty), s. 19 (písmo), s. 20 (odkazy), s. 21–24 (obrázky).
-- **Cieľ:** „všetky jednotlivé tagy“ na jednom mieste, prehľadne a so živou ukážkou.
+- **Čo ukazuje:** všetky bežné tagy na jednom mieste. Každý má živú ukážku a predvolený štýl, ktorý mu dá prehliadač.
 - **Rozloženie:** filter (`Input` a `ToggleGroup` kategórií: Štruktúra, Text, Zoznamy, Odkazy a médiá, Tabuľky, Formuláre, Sémantika) a mriežka kariet.
 - **Karta tagu:** názov, `Badge` párový/nepárový a blokový/riadkový, jedna veta účelu a malá živá ukážka (zdieľaný iframe s predvolenými štýlmi prehliadača).
-- **Detail** (`Sheet`): príklad kódu, **predvolený štýl prehliadača** (rozdiel `getComputedStyle` oproti `div`u, napr. `h1` má `font-size: 2em` a `margin: .67em 0`), dôležité atribúty, „kedy použiť / kedy nie“ (`b` vs `strong`, `i` vs `em`, `q` vs `blockquote`) a absolútny vs relatívny odkaz s interaktívnym diagramom ciest (`../`).
+- **Detail** (`Sheet`): príklad kódu, **predvolený štýl prehliadača** ako panel zmien oproti `div`u (napr. `h1: font-size 16 → 32 px, margin 0 → 21.4 px`), dôležité atribúty, „kedy použiť / kedy nie“ (`b` vs `strong`, `i` vs `em`, `q` vs `blockquote`) a absolútny vs relatívny odkaz s interaktívnym diagramom ciest (`../`).
 - **Dáta:** `content/01-html/03-atlas-tagov.tags.ts` (pole objektov). Pridať tag znamená pridať jeden objekt.
 - **Kvíz:** veta so zvýrazneným slovom, študent vyberie správny tag (`strong`, `em`, `mark`, `code`, `kbd`, `cite`).
 
@@ -636,107 +696,103 @@ Každá lekcia nižšie má tieto body: **Zdroj** (prednáška a strana) · **Z�
 #### 2.1 Anatómia pravidla, pripojenie CSS a Tailwind
 
 - **Zdroj:** P02 s. 2–6 (CSS, prepojenie HTML a CSS, základné pojmy), P11 s. 9 (Tailwind).
-- **Zákazka:** *„Nadpis chcem hnedý ako espresso.“*
-- **Scéna A · Röntgen pravidla.** `p { color: brown; font-size: 120%; }`
-  1. **Selektor** sa zvýrazní a v náhľade bliknú odseky.
+- **Čo ukazuje:** z čoho sa skladá CSS pravidlo, ktorá časť čo ovplyvní, a že Tailwind triedy sú nakoniec tiež CSS.
+- **Scéna A · Rozklad pravidla.** `p { color: blue; font-size: 120%; }` (príklad z P02 s. 6)
+  1. **Selektor** `p` sa zvýrazní a v náhľade bliknú všetky odseky. *Zmenilo sa:* `vybrané: 3× p`.
   2. **Deklarácia** (zátvorky a bodkočiarky).
   3. **Vlastnosť** `color`.
-  4. **Hodnota** `brown` a text zhnedne.
-  5. Druhá deklarácia `font-size: 120%`.
+  4. **Hodnota** `blue`. *Zmenilo sa:* `p color: rgb(0,0,0) → rgb(0,0,255)`.
+  5. Druhá deklarácia `font-size: 120%`. *Zmenilo sa:* `p font-size 16 → 19.2 px`.
   Popisky sú ako na slajde P02 s. 6 a pri hoveri sa ukáže časť pravidla.
-- **Scéna B · Kam s CSS:** taby *inline* / *interný* / *externý*. Výsledok je rovnaký. Vizuálne vidno, **kde CSS žije** (ikona súboru `index.html` vs `styly.css`) a koľko requestov to stojí (odkaz na 0.1).
-- **Scéna C · To isté v Tailwinde:** `<h1 class="text-amber-900 text-2xl">`. Prepojenie pri hoveri `color: #78350f ↔ text-amber-900`. Tlačidlo **„Ukáž vygenerované CSS“** prečíta štýly, ktoré vygeneroval `@tailwindcss/browser` v iframe, a ukáže, že aj Tailwind je nakoniec CSS.
+- **Scéna B · Kam s CSS:** taby *inline* / *interný* / *externý*. Výsledok je rovnaký. Vizuálne vidno, **kde CSS je** (ikona súboru `index.html` vs `styly.css`) a koľko requestov to stojí (odkaz na 0.1).
+- **Scéna C · To isté v Tailwinde:** `<h1 class="text-blue-700 text-2xl">`. Prepojenie pri hoveri `color: … ↔ text-blue-700`. Tlačidlo **„Ukáž vygenerované CSS“** prečíta štýly, ktoré vygeneroval `@tailwindcss/browser` v iframe.
 - **Kvíz:** pomenuj časti pravidla (presuň štítky na správne miesto, `createTransfer`).
-- **Pozor na:** chýbajúca bodkočiarka „zje“ ďalšiu deklaráciu (krok s chybou a rozprávaním).
+- **Pozor na:** chýbajúca bodkočiarka zruší aj nasledujúcu deklaráciu (krok s chybou, panel zmien ukáže, že sa neuplatnila).
 
-#### 2.2 Selektory: rodokmeň
+#### 2.2 Selektory
 
 - **Zdroj:** P02 s. 10 (typ, trieda, id, univerzálny, pseudotrieda), P03 s. 2–6 (pseudoprvky, CSS2.1 a CSS3 selektory, potomok, súrodenec, atribúty).
-- **Zákazka:** *„Chcem zvýrazniť iba ceny v menu, nie všetky čísla na stránke.“*
-- **Metafora:** DOM ako rodokmeň (rodič, dieťa, potomok, súrodenec).
-- **Scéna** (`SelectorLens`). Vľavo je HTML menu kaviarne (dva zoznamy, jeden vnorený) a nad náhľadom riadok so selektorom. Vpravo je náhľad a mini strom vedľa seba a zhody svietia v oboch.
-  1. `li`: všetky položky (počítadlo „9 zhôd“).
+- **Čo ukazuje:** ktoré prvky daný selektor vyberie, zároveň v stránke aj v DOM strome.
+- **Scéna** (`SelectorLens`). Vľavo je HTML s dvoma zoznamami (jeden vnorený), nadpismi a odsekmi (Lorem ipsum ako na slajde P03 s. 4) a nad náhľadom riadok so selektorom. Vpravo je náhľad a mini strom vedľa seba a zhody svietia v oboch. Panel zmien ukazuje počet zhôd a ich cesty.
+  1. `li`: všetky položky (`9 zhôd`).
   2. `.cena`: trieda.
   3. `#akcia`: id, jedna zhoda.
   4. `ul li`: **potomok**, vrátane vnoreného zoznamu (v strome šípky cez viac úrovní).
-  5. `ul > li`: **dieťa**, iba priame deti (vnorené zhasnú). Najdôležitejší kontrast lekcie.
+  5. `ul > li`: **dieťa**, iba priame deti (vnorené zhasnú, `9 → 6 zhôd`). Najdôležitejší kontrast lekcie.
   6. `h2 + p`: **susedný súrodenec** (iba prvý odsek za nadpisom).
   7. `h2 ~ p`: všetci nasledujúci súrodenci.
-  8. `[data-vegan]`, `a[href^="https"]`: atribúty.
+  8. `[data-akcia]`, `a[href^="https"]`: atribúty.
   9. `li:nth-child(odd)`, `li:first-child`, `li:not(.vypredane)`: štrukturálne pseudotriedy.
-  10. `a:hover`: rozprávanie vyzve „prejdi myšou“ (alebo `force-state`).
-- **Vyskúšaj:** **Selektorový golf**, päť výziev („Vyber iba vegánske položky v druhom zozname“). Študent píše do `Input`, zhody sa ukazujú naživo, neplatný selektor má priateľskú hlášku a pri zhode s cieľom sa výzva splní. Krátky selektor dostane bonusovú hviezdičku.
+  10. `a:hover`: prejdi myšou (alebo `force-state`).
+- **Vyskúšaj:** **Selektorový golf**, päť výziev („Vyber iba položky s atribútom `data-akcia` v druhom zozname“). Študent píše do `Input`, zhody sa ukazujú naživo, neplatný selektor má zrozumiteľnú hlášku a pri zhode s cieľom sa výzva splní. Krátky selektor dostane bonusovú hviezdičku.
 - **Tailwind:** triedy priamo na prvkoch. Štruktúra cez varianty `first:`, `odd:`, `hover:`, `[&>li]:`, `group-hover:`, `peer-checked:`. Tabuľka „CSS selektor → Tailwind zápis“.
 - **Kvíz:** „Ktoré prvky vyberie `div > p`?“ (klik na prvky v náhľade).
 
 #### 2.3 Dedičnosť, hromadná a kontextová deklarácia
 
 - **Zdroj:** P02 s. 12 a slajd „Deklarácie“.
-- **Zákazka:** *„Všetky nadpisy majú byť hnedé a odkazy v menu tučné.“*
-- **Metafora:** dedičnosť je atrament, ktorý steká stromom nadol.
-- **Scéna A · Tok atramentu** (strom a náhľad):
-  1. `body { color: brown }`: farba animovane steká stromom do všetkých textov.
-  2. `body { border: 1px solid }`: **nestečie**, rámik má iba `body`.
+- **Čo ukazuje:** ktoré hodnoty sa šíria z rodiča na potomkov, a ako čiarka a medzera v selektore menia, čo sa vyberie.
+- **Scéna A · Šírenie hodnoty stromom** (strom a náhľad):
+  1. `body { color: brown }`: hodnota sa animovane šíri stromom do všetkých textov. *Zmenilo sa:* `color: 14 prvkov (zdedené)`.
+  2. `body { border: 1px solid }`: **nešíri sa**, rámik má iba `body`. *Zmenilo sa:* `border: 1 prvok`.
   3. Tabuľka dedí / nededí: `color`, `font-*`, `line-height`, `visibility` vs `margin`, `padding`, `border`, `background`, `width`.
-  4. `aside { color: gray }`: v podstrome sa atrament prefarbí.
+  4. `aside { color: gray }`: v podstrome sa hodnota prepíše.
   5. `border: inherit` na dieťati: vynútená dedičnosť.
-- **Scéna B · Čiarka je dôležitá:**
+- **Scéna B · Čiarka a medzera:**
   1. `h1, h2, h3, .cervena { color: red }`: čiarka znamená „a aj“ a svieti všetko.
-  2. **Pasca:** `h1 h2 { … }` bez čiarky je kontextový selektor a **nič sa nevyberie** (počítadlo 0, rozprávanie: „Ema zabudla čiarku“).
+  2. **Pasca:** `h1 h2 { … }` bez čiarky je kontextový selektor a **nič sa nevyberie** (`0 zhôd`).
   3. `li a { font-weight: bold }`: kontextová deklarácia.
   4. `a li`: opačné poradie, nič. „Záleží na poradí“ (P02 s. 12).
 - **Tailwind:** dedičnosť funguje rovnako (`text-amber-900` na rodičovi). Hromadnú deklaráciu Tailwind nemá: použije sa komponent alebo `@apply` (P11 s. 9), kontext cez `[&_a]:font-bold` na `li`.
 
-#### 2.4 Špecificita a kaskáda: kto vyhrá?
+#### 2.4 Špecificita a kaskáda
 
 - **Zdroj:** P03 s. 7–9.
-- **Zákazka:** *„Prečo je nadpis modrý, keď som ho nastavila na červený?!“* (príklad `#header` vs `.title` z prednášky)
-- **Metafora:** súboj s tabuľou skóre (ID | trieda | prvok), inline štýl je žolík a `!important` je eso.
-- **Scéna** (`SpecificityBoard`). Vľavo sú pravidlá pre jeden `<h1 id="header" class="title">`. Vpravo je nadpis a pod ním karty pravidiel so skóre zoradené podľa sily. Víťaz svieti a porazené deklarácie sú **prečiarknuté ako v DevTools**.
+- **Čo ukazuje:** keď viac pravidiel nastavuje tú istú vlastnosť toho istého prvku, ktoré vyhrá a prečo.
+- **Scéna** (`SpecificityBoard`). Vľavo sú pravidlá pre jeden `<h1 id="header" class="title">` (príklad z P03 s. 7). Vpravo je nadpis a pod ním karty pravidiel so skóre (ID, trieda, prvok) zoradené podľa sily. Víťaz svieti a porazené deklarácie sú **prečiarknuté ako v DevTools**. Panel zmien ukazuje výslednú hodnotu a ktoré pravidlo ju dodalo.
   1. `h1 { color: black }` (0,0,1), jediné pravidlo.
-  2. **Predpoveď:** pridáme `.title { color: red }`. Kto vyhrá? Odhalenie: (0,1,0) > (0,0,1).
-  3. `#header { color: blue }` (1,0,0). Vizuál: „1 ID porazí aj 99 tried“ (porovnáva sa zľava ako čísla).
+  2. **Predpoveď:** pridáme `.title { color: red }`. Ktoré vyhrá? Odhalenie: (0,1,0) > (0,0,1). *Zmenilo sa:* `color black → red (z .title)`.
+  3. `#header { color: blue }` (1,0,0). Porovnáva sa zľava, takže jedno ID prebije ľubovoľný počet tried.
   4. Remíza: dve pravidlá (0,1,0). Vyhrá **neskoršie** a šípkami ↑↓ sa dá zmeniť poradie.
-  5. `style="color: green"` (žolík nad tabuľou).
-  6. `color: purple !important` (eso nad všetkým). Varovanie, prečo to v praxi nepoužívať.
+  5. `style="color: green"`: inline štýl stojí nad celou tabuľou.
+  6. `color: purple !important` prebije všetko. Varovanie, prečo to v praxi nepoužívať.
   7. `:where(.title)` má 0 a `:is(#header)` preberá najsilnejší argument.
   8. `*` a kombinátory (`>`, `+`, `~`) majú 0.
-- **Vyskúšaj:** **kalkulačka špecificity**. Študent napíše selektor a ten sa rozfarbí na tokeny (ID červené, triedy modré, prvky sivé) s vektorom. Potom mini hra „Kto vyhrá?“ (5 kôl, dva selektory, vyber víťaza).
+- **Vyskúšaj:** **kalkulačka špecificity**. Študent napíše selektor a ten sa rozfarbí na tokeny (ID červené, triedy modré, prvky sivé) s vektorom. Potom mini hra „Ktoré vyhrá?“ (5 kôl, dva selektory, vyber víťaza).
 - **Tailwind:** utility majú takmer všetky rovnakú špecificitu (0,1,0). Rozhoduje **poradie v štýlovom hárku, nie v atribúte `class`**. Prekvapenie: `class="text-blue-500 text-red-500"` aj `class="text-red-500 text-blue-500"` dajú rovnaký výsledok. Na vynútenie slúži `!`.
 - **Pozor na:** „neskoršie vyhráva“ platí iba pri rovnakej špecificite.
 
 #### 2.5 Box model
 
 - **Zdroj:** P02 s. 13 a obrázky blokového modelu a príkladu `ul`/`li`.
-- **Zákazka:** *„Kartičky s kávou sú nalepené na sebe. Chcem medzi nimi vzduch.“*
-- **Metafora:** balík, pozri [§5](#5-príbeh-kaviareň-bajt).
+- **Čo ukazuje:** ako `width`, `padding`, `border`, `margin` a `box-sizing` menia skutočnú veľkosť prvku a priestor okolo neho.
 - **Scéna A** (`BoxOverlay` a box diagram ako v DevTools Computed). Vľavo kód s **posuvnými číslami**.
   1. Iba obsah (`width: 200px`), modrá plocha.
-  2. `padding: 20px`: zelená vrstva a výpočet `200 + 20 + 20 = 240 px`.
-  3. `border: 5px solid`: žltá vrstva, `= 250 px`.
-  4. `margin: 16px`: oranžový priestor **mimo** prvku, veľkosť sa nemení.
+  2. `padding: 20px`: zelená vrstva. *Zmenilo sa:* `šírka 200 → 240 px`, výpočet `200 + 20 + 20 = 240`.
+  3. `border: 5px solid`: žltá vrstva. *Zmenilo sa:* `šírka 240 → 250 px`.
+  4. `margin: 16px`: oranžový priestor **mimo** prvku. *Zmenilo sa:* `šírka bez zmeny`, `pozícia x 0 → 16 px`.
   5. Pozadie končí na borderi, margin je priehľadný (zapnuté pozadie, aby to bolo vidno).
-  6. **Kolaps marginov:** dve karty pod sebou, `16 + 16 = 16`, nie 32 (šípky, **predpoveď**).
-  7. `box-sizing: border-box`: celok má 200 px a obsah sa zúži na 150 px (výpočet sa prepočíta).
+  6. **Kolaps marginov:** dva prvky pod sebou, medzera `16 + 16 = 16`, nie 32 (šípky, **predpoveď**).
+  7. `box-sizing: border-box`. *Zmenilo sa:* `celá šírka 250 → 200 px`, `obsah 200 → 150 px`.
 - **Scéna B · `ul` a `li`** (príklad zo slajdu): `ul padding` vs `li margin` vs `li padding`. Pri hoveri popisky a štyri prepínače zapnú každú vrstvu zvlášť.
-- **Vyskúšaj:** `Slider` pre `width`, `padding`, `border`, `margin`, prepínač strán (všetky / hore / vpravo / dole / vľavo) a `ToggleGroup` `content-box | border-box`.
+- **Vyskúšaj:** `Slider` pre `width`, `padding`, `border`, `margin`, prepínač strán (všetky / hore / vpravo / dole / vľavo) a `ToggleGroup` `content-box | border-box`. Panel zmien sa prepočítava naživo.
 - **Tailwind:** `w-[200px] p-5 border-[5px] m-4 box-border`. Pri slideri sa trieda prepisuje naživo a ukáže sa škála (`p-5 = 1.25rem = 20px`, jednotka 0.25rem).
 - **Kvíz:** „Aká je celková šírka?“ (výpočet so štyrmi hodnotami).
 
 #### 2.6 Text pred CSS a po ňom (iteratívne)
 
 - **Zdroj:** P01 s. 19–20 (tagy pre text, odkazy), P02 s. 11 (štýly odkazov, poradie L-V-F-H-A), s. 18–19 (písmo, `@font-face`), s. 23 (jednotky).
-- **Zákazka:** *„Článok o histórii kávy vyzerá ako z roku 1995.“*
-- **Scéna** (CSS kumulatívny a **checkboxy ako v DevTools**: každé pravidlo sa dá kedykoľvek vypnúť alebo zapnúť, nielen lineárne). Vpravo článok s `h1`, `p`, `a`, `blockquote`, `pre>code`, `ul`, `strong`, `em`.
+- **Čo ukazuje:** ako jednotlivé textové vlastnosti postupne menia surový HTML článok.
+- **Scéna** (CSS kumulatívny a **checkboxy ako v DevTools**: každé pravidlo sa dá kedykoľvek vypnúť alebo zapnúť, nielen lineárne). Vpravo článok (Lorem ipsum) s `h1`, `p`, `a`, `blockquote`, `pre>code`, `ul`, `strong`, `em`.
   0. Surové HTML s predvolenými štýlmi prehliadača.
-  1. `font-family`: systémový font namiesto Times.
-  2. `color` a `background`: tmavý text na svetlom pozadí s kontrastom (merač kontrastu).
+  1. `font-family`: systémový font namiesto Times. *Zmenilo sa:* `font-family Times → system-ui`.
+  2. `color` a `background`: tmavý text na svetlom pozadí (merač kontrastu, napr. `kontrast 21 → 12.6 : 1`).
   3. `font-size` a `font-weight`: hierarchia nadpisov.
-  4. `line-height` a `max-width: 65ch`: čitateľnosť (P02 s. 18: riadok má asi 52 znakov).
+  4. `line-height` a `max-width: 65ch` (P02 s. 18: riadok má asi 52 znakov). *Zmenilo sa:* `znakov na riadok ~140 → ~65`.
   5. `margin`: rytmus medzi odsekmi.
   6. Odsadenie zľava a sprava (`margin-inline`, `text-indent`, `padding-left` pre citát).
   7. `blockquote`: `padding`, pozadie, ľavý `border`.
-  8. Odkazy: stavy `:link`, `:visited`, `:focus-visible`, `:hover`, `:active`. `ToggleGroup` „simuluj stav“. **Pasca L-V-F-H-A:** prehodíme poradie a `:hover` prestane fungovať, rozprávanie vysvetlí prečo (špecificita je rovnaká, rozhoduje poradie, odkaz na 2.4).
+  8. Odkazy: stavy `:link`, `:visited`, `:focus-visible`, `:hover`, `:active`. `ToggleGroup` „simuluj stav“. **Pasca L-V-F-H-A:** prehodíme poradie a `:hover` prestane fungovať. Panel zmien ukáže, ktoré pravidlo vyhralo (rovnaká špecificita, rozhoduje poradie, odkaz na 2.4).
   9. `pre` a `code`: `font-family: monospace`, pozadie, `overflow-x: auto`, `white-space`.
   10. `border` na obrázku a kartičke.
   11. `border-radius`.
@@ -747,44 +803,47 @@ Každá lekcia nižšie má tieto body: **Zdroj** (prednáška a strana) · **Z�
 #### 2.7 Tabuľka krok po kroku (prepracovaná `tabulka.html`)
 
 - **Zdroj:** P02 s. 26, ukážka prof. Žákovej (odkaz „Pôvodná ukážka“).
-- **Zákazka:** *„Potrebujem prehľadný účet: položky, medzisúčet, zľava 5 % a výsledná cena.“* (položky kaviarne: espresso, cappuccino, croissant; štruktúra je rovnaká ako v pôvodnej ukážke)
+- **Čo ukazuje:** ako 11 CSS pravidiel s pseudotriedami postupne zmení surovú HTML tabuľku.
+- **Dáta:** rovnaké ako v pôvodnej ukážke (tovar, cena, množstvo, spolu, medzisúčet, zľava 5 %, výsledná cena).
 - **Scéna:** 11 krokov presne podľa pôvodnej ukážky (`table { width; border-collapse }` → … → `tr:nth-last-child(-n+3) td { text-align: right }`) a autoplay, ako bolo v origináli „Spustiť automaticky“. **Vylepšenia:**
   - **Zamier a zmeň:** pred každým pravidlom bliknú vybrané bunky. Napríklad `td:nth-child(n+2)` rozsvieti stĺpce 2–4.
   - **NthRuler:** pri `nth-*` krokoch sa na riadkoch a bunkách objavia čísla (1, 2, 3…) a mini tabuľka `n = 0, 1, 2 → 2, 3, 4`. Pri `nth-last-child` sa čísluje od konca.
-  - Rozprávanie preloží vzorec do slovenčiny: „`n+2` = od druhého ďalej“, „`-n+3` = posledné tri“.
+  - **Panel zmien:** napr. `td:nth-child(n+2): 18 buniek, text-align left → right`.
+  - Vysvetlenie preloží vzorec: „`n+2` = od druhého ďalej“, „`-n+3` = posledné tri“.
 - **Vyskúšaj:** **nth ihrisko**: `Input` so vzorcom `an+b` a voľba `nth-child | nth-of-type | nth-last-child` rozsvieti riadky.
 - **Tailwind:** `even:bg-zinc-100` na `tr`, `[&_td:nth-child(n+2)]:text-right` na `table`, `last:font-bold`. Úprimné porovnanie: štrukturálne selektory sú v Tailwinde dlhšie. Kedy je čisté CSS lepšie (P11 s. 9: Tailwind „vyžaduje dobrú znalosť natívneho CSS“).
 
-#### 2.8 Layout kedysi a dnes: stroj času
+#### 2.8 Layout kedysi a dnes
 
 - **Zdroj:** P03 s. 16 (kedysi: tabuľky, absolútne pozíciovanie, floaty; dnes: flexbox a grid), P02 s. 14–17 (floaty), P11 s. 7 (Bootstrap: od floatov k flexboxu).
-- **Zákazka:** *„Chcem hlavičku, menu vľavo, obsah, bočný panel a pätu.“*
-- **Scéna:** **časová os** (`Slider` s bodmi rokov). Kód vľavo sa mení podľa éry a cieľové rozloženie vpravo vyzerá rovnako.
+- **Čo ukazuje:** to isté rozloženie (hlavička, navigácia, obsah, bočný panel, päta) postavené piatimi technikami a ako sa každá správa pri zmenách.
+- **Scéna:** **časová os** (`Slider` s bodmi rokov). Kód vľavo sa mení podľa éry a výsledok vpravo vyzerá rovnako.
 
   | Éra | Technika | Typické „hacky“ (anotácie v kóde) |
   |---|---|---|
   | 1997 | `<table>` layout | `spacer.gif`, `cellpadding`, vnorené tabuľky |
   | 2000 | `position: absolute` | ručné výpočty `top` a `left` |
   | 2005 | `float` | clearfix, kolaps rodiča |
-  | 2015 | flexbox | (pre 1D, rozprávanie: „na celú stránku to nie je ideálne“) |
+  | 2015 | flexbox | (pre 1D, na celú stránku to nie je ideálne) |
   | 2017 | grid | `grid-template-areas`, bez hackov |
 
-- **Záťažový test** (`Switch` prepínače): „dlhý text v bočnom paneli“, „úzke okno (mobil)“, „prehoď poradie“. Každá éra zlyhá inak: absolútne prvky sa prekrývajú, floaty kolabujú, tabuľka nie je responzívna a čítačka ju číta ako dáta. Grid sa prispôsobí.
+- **Záťažový test** (`Switch` prepínače): „dlhý text v bočnom paneli“, „úzke okno (mobil)“, „prehoď poradie“. Každá éra zlyhá inak a panel zmien to ukáže číslami (napr. `prekrytie: obsah × bočný panel 120 px`, `výška rodiča 0 px`). Absolútne prvky sa prekrývajú, floaty kolabujú, tabuľka nie je responzívna a čítačka ju číta ako dáta. Grid sa prispôsobí.
 - **Hodnotenie éry** (`Badge`): sémantika / responzivita / riadky kódu.
 - **Tailwind:** pri ére flexbox a grid.
 
 #### 2.9 Flexbox
 
 - **Zdroj:** P03 s. 16 (1D layout).
-- **Zákazka:** *„Navigácia: logo vľavo, odkazy vpravo, na mobile pod seba.“*
+- **Čo ukazuje:** ako vlastnosti flex kontajnera a položiek rozmiestnia prvky v jednom smere.
+- **Ukážka:** navigačná lišta (logo a tri odkazy).
 - **Scéna** (`AxisOverlay` so šípkami hlavnej a priečnej osi):
-  1. `display: flex`: položky sa zoradia do riadku.
+  1. `display: flex`: položky sa zoradia do riadku. *Zmenilo sa:* `4 položky: pod sebou → v riadku`.
   2. Osi a `flex-direction: column`: šípky sa otočia (**predpoveď:** kam pôjde `justify-content`?).
   3. `justify-content: space-between`: logo vľavo, odkazy vpravo.
   4. `align-items: center`.
   5. `gap`.
-  6. `flex-wrap: wrap`: zalomenie pri úzkom okne (preview sa dá zúžiť cez `Resizable`).
-  7. `flex: 1`: „pružiny“ (vizuál grow, shrink a basis).
+  6. `flex-wrap: wrap`: zalomenie pri úzkom okne (náhľad sa dá zúžiť cez `Resizable`).
+  7. `flex: 1`: rozdelenie voľného miesta (vizuál grow, shrink a basis s číslami).
   8. Trik `margin-left: auto`.
 - **Vyskúšaj:** ihrisko s `ToggleGroup` pre každú vlastnosť kontajnera, +/− položky a klik na položku nastaví `flex-grow` a `order`.
 - **Tailwind:** `flex justify-between items-center gap-4 flex-wrap` sa mapuje naživo.
@@ -792,15 +851,15 @@ Každá lekcia nižšie má tieto body: **Zdroj** (prednáška a strana) · **Z�
 #### 2.10 Grid a responzivita
 
 - **Zdroj:** P03 s. 15 (viewport meta), s. 16 (2D grid), P11 s. 7 (12 stĺpcov, breakpointy).
-- **Zákazka:** *„Celá stránka kaviarne a aby fungovala aj na mobile.“*
+- **Čo ukazuje:** ako grid rozdelí stránku na riadky a stĺpce a ako media query a viewport menia rozloženie na mobile.
 - **Scéna A** (čiary mriežky s číslami ako v DevTools):
-  1. `display: grid; grid-template-columns: 200px 1fr 200px`.
+  1. `display: grid; grid-template-columns: 200px 1fr 200px`. *Zmenilo sa:* `stĺpce: 200 | 320 | 200 px`.
   2. `grid-template-rows`.
   3. `gap`.
   4. Umiestnenie podľa čísel čiar `grid-column: 1 / 3` (čísla čiar svietia).
   5. `grid-template-areas`: pomenované oblasti ako farebné plochy. Pri hoveri nad slovom v ASCII mape v kóde sa rozsvieti oblasť.
   6. `fr` (proporčné pruhy s výpočtom).
-  7. `repeat(auto-fit, minmax(150px, 1fr))`: kartičky menu sa preusporiadajú pri zmene šírky.
+  7. `repeat(auto-fit, minmax(150px, 1fr))`: kartičky sa preusporiadajú pri zmene šírky.
 - **Scéna B · Responzivita:**
   1. `@media (max-width: 600px)`: oblasti sa preskupia pod seba. Šírka náhľadu sa ťahá úchytom (`Resizable`) a indikátor breakpointu sa prepne.
   2. **Viewport meta:** „telefón“ s meta tagom a bez neho. Bez neho sa vykreslí 980 px plocha s mikroskopickým textom (P03 s. 15).
@@ -813,27 +872,27 @@ Každá lekcia nižšie má tieto body: **Zdroj** (prednáška a strana) · **Z�
 #### 3.1 Od HTML k pixelom
 
 - **Zdroj:** P03 s. 10–14 (DOM, CSSOM, render tree, accessibility tree, ARIA, vizuálna prístupnosť).
-- **Zákazka:** *„Nevidiaci zákazník povedal, že mu čítačka náš web číta ako ‚ikona, ikona, ikona‘.“*
+- **Čo ukazuje:** ako prehliadač z HTML a CSS spraví pixely a aký vplyv majú rôzne spôsoby skrývania a ARIA na tri stromy.
 - **Scéna A · Potrubie** (trace). Päť staníc: HTML → **DOM**, CSS → **CSSOM** → **render tree** → **layout** (boxy s rozmermi) → **paint** (pixely). Dáta tečú a aktuálna stanica svieti.
-- **Scéna B · Tri stromy.** Prvok (promo banner) a prepínače `display: none`, `visibility: hidden`, `opacity: 0`, `hidden` a `aria-hidden="true"`. Tri stĺpce **DOM / Render / Accessibility** sa aktualizujú (✓/✗ ako v tabuľke P03 s. 10). DOM je skutočný, render tree sa odvodí z vypočítaných štýlov a accessibility tree je **zjednodušený model** (`Badge` „zjednodušené“).
-- **Scéna C · ARIA:**
-  1. `<div onclick>☰</div>`: čítačka „…“, Tab nefunguje.
-  2. Pridané `role="button"`, `tabindex="0"`, `aria-label="Otvoriť menu"` a `aria-expanded="false"`.
+- **Scéna B · Tri stromy.** Prvok (banner) a prepínače `display: none`, `visibility: hidden`, `opacity: 0`, `hidden` a `aria-hidden="true"`. Tri stĺpce **DOM / Render / Accessibility** sa aktualizujú (✓/✗ ako v tabuľke P03 s. 10) a panel zmien hovorí, z ktorého stromu prvok zmizol. DOM je skutočný, render tree sa odvodí z vypočítaných štýlov a accessibility tree je **zjednodušený model** (`Badge` „zjednodušené“).
+- **Scéna C · ARIA** (príklad z P03 s. 13):
+  1. `<div onclick>☰</div>`: v accessibility tree je iba text „☰“, Tab sa naň nedostane.
+  2. Pridané `role="button"`, `tabindex="0"`, `aria-label="Otvoriť menu"` a `aria-expanded="false"`. *Zmenilo sa:* `role: — → button`, `name: ☰ → Otvoriť menu`, `focusable: nie → áno`.
   3. Rovnaké s natívnym `<button>`: **prvé pravidlo ARIA** („ak existuje natívny prvok, použi ho“).
-  Bublina „Čo počuje čítačka“ a tlačidlo **„Prečítaj nahlas“** (Web Speech API, P08 s. 19).
+  Panel „Čo prečíta čítačka“ a tlačidlo **„Prečítaj nahlas“** (Web Speech API, P08 s. 19).
 - **Kvíz:** „Ktorá vlastnosť skryje prvok aj pred čítačkou?“
 
 #### 3.2 Čo je DOM a jeho história
 
 - **Zdroj:** P06 s. 2, 8–9 (DOM ako model, Living Standard, „DOM nie je HTML“), P04 s. 4 (DOM Level 1–3).
-- **Zákazka:** *„Chcem, aby sa otváracie hodiny prepínali samy podľa času.“* Na to musí JS siahnuť na stránku, a teda na DOM.
-- **Scéna A · Parser** (DOM scenár). Vľavo HTML text s kurzorom, ktorý prechádza token po tokene. Vpravo **strom rastie uzol po uzle** a dole je malý zásobník otvorených prvkov.
+- **Čo ukazuje:** ako parser z HTML textu postaví strom objektov a ako sa k nemu pristupovalo v rôznych obdobiach.
+- **Scéna A · Parser** (DOM scenár). Vľavo HTML text s kurzorom, ktorý prechádza token po tokene. Vpravo **strom rastie uzol po uzle** a dole je malý zásobník otvorených prvkov. Panel zmien: `+ uzol <p>`, `+ text "…"`.
   1. `<html>`: koreň (push).
   2. `<head>`, `<title>`, text a `</title>` (pop).
   3. `<body>`, `<p>`, text…
   4. Chybné HTML `<p>bez konca<p>ďalší`: parser sám uzavrie prvý `p`.
-  5. `<table><tr>` bez `<tbody>`: **parser doplní `tbody`** (prekvapenie, `Badge` „pridal parser“).
-  6. Pointa: „HTML je text, DOM je objektový strom vytvorený z neho“ (P06 s. 9).
+  5. `<table><tr>` bez `<tbody>`: **parser doplní `tbody`** (`Badge` „pridal parser“).
+  6. Súhrn: „HTML je text, DOM je objektový strom vytvorený z neho“ (P06 s. 9).
 - **Scéna B · Časová os** (vertikálne karty s ukážkou prístupu v danej dobe):
   - DOM Level 0 (Netscape): `document.forms[0].elements[0]`. **Interakcia:** prehoď poradie formulárov a adresa ukáže na zlý prvok („Problém: čo v prípade zmeny dokumentu?“, P06 s. 5).
   - Prístup cez mená: `document.myForm.stlacMa`.
@@ -844,85 +903,85 @@ Každá lekcia nižšie má tieto body: **Zdroj** (prednáška a strana) · **Z�
 #### 3.3 Navigácia v strome: Node vs Element
 
 - **Zdroj:** P06 s. 13–17 (vlastnosti Node, `nodeType`, Node vs Element, príklad z quirksmode, adresovanie prvkov).
-- **Zákazka:** *„Ema chce cez strom nájsť ‚zvýraznené slovo‘ a farebne ho označiť.“*
-- **Scéna A · Navigátor** (`DomTree` ako rodokmeň: prvky v červených rámikoch, texty v modrých). Kurzor je na aktuálnom uzle. `ToggleGroup` alebo tlačidlá `parentNode`, `firstChild`, `lastChild`, `nextSibling`, `previousSibling` a `childNodes[i]`. Každý klik posunie kurzor a **pripíše `.firstChild` do výrazu** v kóde. Panel ukazuje `nodeName`, `nodeType` a `nodeValue`. Kroky prehrajú riadky z P06 s. 17 (`document.firstChild.lastChild.firstChild.childNodes[1].nodeName = b`).
-- **Scéna B · Biele znaky:** `Switch` „HTML naformátované s odsadením“. Objavia sa textové uzly `#text "\n  "` a `firstChild` zrazu vráti text, nie `p`. **Element režim** (`children`, `firstElementChild`, `nextElementSibling`) ich preskočí. Porovnanie vedľa seba ako na slajde Node vs Element.
+- **Čo ukazuje:** kam ukáže každá navigačná vlastnosť a prečo `firstChild` niekedy vráti text namiesto prvku.
+- **Ukážka:** `<p>Prvý odsek so <b>zvýrazneným slovom</b></p><p>Druhý odsek</p>` (P06 s. 16–17).
+- **Scéna A · Navigátor** (`DomTree` ako graf: prvky v červených rámikoch, texty v modrých). Kurzor je na aktuálnom uzle. `ToggleGroup` alebo tlačidlá `parentNode`, `firstChild`, `lastChild`, `nextSibling`, `previousSibling` a `childNodes[i]`. Každý klik posunie kurzor a **pripíše `.firstChild` do výrazu** v kóde. Panel zmien ukazuje `nodeName`, `nodeType` a `nodeValue` aktuálneho uzla. Kroky prehrajú riadky z P06 s. 17 (`document.firstChild.lastChild.firstChild.childNodes[1].nodeName = b`).
+- **Scéna B · Biele znaky:** `Switch` „HTML naformátované s odsadením“. Objavia sa textové uzly `#text "\n  "` (`+ 6 textových uzlov`) a `firstChild` zrazu vráti text, nie `p`. **Element režim** (`children`, `firstElementChild`, `nextElementSibling`) ich preskočí. Porovnanie vedľa seba ako na slajde Node vs Element.
 - **Legenda `nodeType`:** 1, 3, 8, 9, 11 (tabuľka P06 s. 14).
 - **Vyskúšaj:** výzva „Dostaň sa k ‚Druhý odsek‘ na čo najmenej krokov“ s počítadlom krokov.
 
-#### 3.4 Rodokmeň rozhraní
+#### 3.4 Hierarchia rozhraní
 
 - **Zdroj:** P06 s. 10–11 (Web IDL hierarchia a vrstvy HTMLButtonElement).
-- **Zákazka:** *„Odkiaľ má tlačidlo `addEventListener`, keď som ju nenapísala?“*
-- **Metafora:** schopnosti zdedené po predkoch.
+- **Čo ukazuje:** z ktorej vrstvy rozhraní pochádza každá vlastnosť a metóda prvku.
 - **Scéna** (`LayerStack`, päť kariet ako na slajde: EventTarget → Node → Element → HTMLElement → HTMLButtonElement):
   1. Klik na tlačidlo v náhľade rozsvieti vrstvy zdola nahor.
-  2. Každá metóda (`addEventListener`, `appendChild`, `classList`, `click()`, `disabled`) sa zvýrazní vo „svojej“ vrstve.
+  2. Každá metóda (`addEventListener`, `appendChild`, `classList`, `click()`, `disabled`) sa zvýrazní vo svojej vrstve.
   3. `instanceof` riadky sa vykonajú v konzole (true × 5).
-  4. Výber iného prvku (`<input>`, `<a>`, `<div>`): mení sa iba posledná vrstva.
+  4. Výber iného prvku (`<input>`, `<a>`, `<div>`): mení sa iba posledná vrstva (panel zmien: `HTMLButtonElement → HTMLInputElement`).
   5. Výber **textového uzla**: reťaz končí pri Node → CharacterData → Text. Preto text nemá `classList`.
 - **Skutočné dáta:** `proto-chain` číta reťaz `Object.getPrototypeOf` priamo v iframe, nie je ručne napísaná.
 
 #### 3.5 Hľadanie prvkov
 
 - **Zdroj:** P06 s. 4–7 a 18 (prístup k prvkom, rozhranie Document).
-- **Zákazka:** *„Zvýrazni dnešnú ponuku.“*
-- **Scéna** (`SelectorLens` a panel výsledku):
-  1. `getElementById('ponuka')`: jeden prvok, typ `HTMLLIElement`.
-  2. `getElementsByClassName('napoj')`: `HTMLCollection(4)`, všetky svietia.
+- **Čo ukazuje:** čo každá metóda vráti (jeden prvok, kolekcia, `null`) a ktoré prvky to sú.
+- **Scéna** (`SelectorLens` a panel výsledku s typom a dĺžkou):
+  1. `getElementById('mContainer')`: jeden prvok, typ `HTMLDivElement`.
+  2. `getElementsByClassName('polozka')`: `HTMLCollection(4)`, všetky svietia.
   3. `getElementsByTagName('li')`.
-  4. `querySelector('.napoj')`: **iba prvá zhoda** (odznak „1.“).
-  5. `querySelectorAll('.napoj')`: `NodeList(4)`.
-  6. **Živá vs statická kolekcia:** tlačidlo „Pridaj nápoj“. `HTMLCollection` sa sama zväčší na 5, `NodeList` zostane 4 (dve počítadlá vedľa seba).
+  4. `querySelector('.polozka')`: **iba prvá zhoda** (odznak „1.“).
+  5. `querySelectorAll('.polozka')`: `NodeList(4)`.
+  6. **Živá vs statická kolekcia:** tlačidlo „Pridaj položku“. *Zmenilo sa:* `HTMLCollection.length 4 → 5`, `NodeList.length 4 → 4` (dve počítadlá vedľa seba).
   7. `getElementById('neexistuje')` vráti `null` a ďalší riadok spadne s chybou „Cannot read properties of null“. Najčastejšia chyba v zadaniach.
 - **Kvíz:** „Ktorá metóda vráti živú kolekciu?“
 
 #### 3.6 Tvorba, vkladanie, odstraňovanie
 
 - **Zdroj:** P06 s. 18–29 (Document, DocumentFragment, vkladanie a odstraňovanie, `setAttribute`, `innerHTML` vs DOM).
-- **Zákazka:** *„Pridaj do menu novú položku bez prepisovania celej stránky.“*
+- **Čo ukazuje:** ako každé volanie DOM API zmení strom aj stránku.
 - **Scéna A · Kód zo slajdu po riadkoch** (DOM scenár, `DomTree` so **zónou „mimo stromu“**):
   1. `uzol = document.firstChild.lastChild`: šípka (ukazovateľ) na `body`.
-  2. `uzol.removeChild(uzol.childNodes[1])`: druhý `p` vypadne zo stromu.
-  3. `y = document.createElement('hr')`: uzol sa objaví v zóne „mimo stromu“ (prerušovaný rámik, „ešte nie je na stránke“).
-  4. `….firstChild.appendChild(y)`: uzol vletí na miesto a v náhľade sa objaví čiara.
+  2. `uzol.removeChild(uzol.childNodes[1])`: druhý `p` vypadne zo stromu. *Zmenilo sa:* `− <p>Druhý odsek</p>`.
+  3. `y = document.createElement('hr')`: uzol sa objaví v zóne „mimo stromu“ (prerušovaný rámik). *Zmenilo sa:* `+ <hr> (nepripojený)`, `stránka: bez zmeny`.
+  4. `….firstChild.appendChild(y)`: uzol sa presunie na miesto a v náhľade sa objaví čiara. *Zmenilo sa:* `<hr> pripojený do <p>`.
   5. `insertBefore(y, z)`: vloží sa pred prvý `p`.
   6. `setAttribute('src', …)`: obrázok sa vymení (P06 s. 22).
-- **Scéna B · `innerHTML` vs DOM API** (dva stĺpce, štyri kroky z P06 s. 24–27): vytvor `div`, s textom, s odkazom, s handlerom. Výsledok je rovnaký, cesta iná: reťazec, ktorý sa parsuje, vs explicitné uzly.
-- **Scéna C · XSS:** `Input` „meno zákazníka“ s hodnotou `<img src=x onerror=…>`. Pri `innerHTML` sa ukáže červený panel „Skript by sa spustil!“ (v sandboxe zachytené, nič sa nevykoná). Pri `textContent` sa zobrazí iba text. Pravidlo: na text používať `textContent` (P06 s. 13: „bezpečný pred XSS“).
+- **Scéna B · `innerHTML` vs DOM API** (dva stĺpce, štyri kroky z P06 s. 24–27): vytvor `div`, s textom, s odkazom, s handlerom. Výsledný strom je rovnaký (panel zmien to potvrdí), cesta iná: reťazec, ktorý sa parsuje, vs explicitné uzly.
+- **Scéna C · XSS:** `Input` „meno používateľa“ s hodnotou `<img src=x onerror=…>`. Pri `innerHTML` sa ukáže červený panel „Skript by sa spustil!“ (v sandboxe zachytené, nič sa nevykoná) a panel zmien ukáže `+ <img onerror>`. Pri `textContent` sa zobrazí iba text (`+ text`). Pravidlo: na text používať `textContent` (P06 s. 13: „bezpečný pred XSS“).
 - **Scéna D · DocumentFragment:** pridanie 100 položiek. Počítadlo zápisov do živého DOM: 100 vs 1 (P06 s. 20).
-- **Vyskúšaj:** mini konzola (`Input` a tlačidlo „Spusti“) nad sandboxom. Strom sa aktualizuje cez `MutationObserver`.
+- **Vyskúšaj:** mini konzola (`Input` a tlačidlo „Spusti“) nad sandboxom. Strom a panel zmien sa aktualizujú cez `MutationObserver`.
 
 #### 3.7 Udalosti
 
 - **Zdroj:** P06 s. 12 (EventTarget), P07 s. 8–9 (callback interface, `handleEvent`), P04 s. 15 (AbortController).
-- **Zákazka:** *„Klik na kávu ju pridá do košíka.“*
-- **Scéna A · Uši poslucháčov:**
-  1. `addEventListener('click', pridaj)`: na prvku sa objaví ikona `Ear` („počúva“).
-  2. Klik: vyletí karta objektu udalosti (`type`, `target`, `currentTarget`, `clientX`).
-  3. `removeEventListener('click', () => …)` s anonymnou funkciou: **ucho zostane** (iná referencia).
-  4. `removeEventListener('click', pridaj)`: ucho zmizne.
-  5. `{ signal }` a `controller.abort()`: všetky uši zmiznú naraz.
-  6. `dispatchEvent(new CustomEvent('objednavka-hotova'))`: vlastná udalosť.
-- **Scéna B · Cesta udalosti** (vnorené boxy menu › položka › tlačidlo): bodka ide **nadol** (capture, modrá) a potom **nahor** (bubbling, oranžová). Poslucháči na úrovniach blikajú a konzola ukazuje poradie. Prepínač `stopPropagation()`. **Delegovanie:** jeden poslucháč na `ul` obslúži aj novo pridané `li`.
+- **Čo ukazuje:** kto počúva na ktorom prvku, ktoré poslucháče sa spustia, v akom poradí a čo nesie objekt udalosti.
+- **Scéna A · Poslucháči:**
+  1. `addEventListener('click', pridaj)`: na prvku sa objaví odznak poslucháča (ikona `Ear`, počet). *Zmenilo sa:* `button: poslucháči 0 → 1`.
+  2. Klik: zobrazí sa karta objektu udalosti (`type`, `target`, `currentTarget`, `clientX`).
+  3. `removeEventListener('click', () => …)` s anonymnou funkciou: **odznak zostane** (`poslucháči 1 → 1`, iná referencia).
+  4. `removeEventListener('click', pridaj)`: `1 → 0`.
+  5. `{ signal }` a `controller.abort()`: všetci poslucháči zmiznú naraz.
+  6. `dispatchEvent(new CustomEvent('hotovo'))`: vlastná udalosť.
+- **Scéna B · Cesta udalosti** (vnorené boxy `div` › `li` › `button`): bodka ide **nadol** (capture, modrá) a potom **nahor** (bubbling, oranžová). Poslucháči na úrovniach blikajú a konzola ukazuje poradie. Prepínač `stopPropagation()`. **Delegovanie:** jeden poslucháč na `ul` obslúži aj novo pridané `li`.
 - **Kvíz:** poradie výpisov pri capture a bubble (preusporiadanie čipov cez `createReorder`).
 
 #### 3.8 Memory leaks
 
 - **Zdroj:** P04 s. 10–15 (živá ukážka hlavného vlákna, Memory tool, pravidlo GC, štyri spôsoby prevencie).
-- **Zákazka:** *„Web kaviarne je po hodine pomalý a zožerie gigabajt pamäte.“*
-- **Metafora:** upratovačka (GC), ktorá smie odniesť len stoly, ku ktorým vedie cesta od vchodu (`window`).
+- **Čo ukazuje:** prečo objekt, na ktorý ešte vedie referencia od `window`, nezmizne z pamäte, a ako štyri typické chyby takú referenciu nechajú.
 - **Scéna A · Dosiahnuteľnosť** (`MemoryDiagram`, graf od koreňa `window`):
   1. Vzniknú objekty a šípky referencií.
   2. Zrušíme referenciu a objekt zošedne („nedosiahnuteľný“).
   3. **Mark:** GC prejde graf od `window` a označí dosiahnuteľné.
-  4. **Sweep:** neoznačené sa animovane odpratajú.
-  5. Pointa: „čo je dosiahnuteľné, nezmizne, aj keď to už nepotrebuješ“ (P04 s. 15).
+  4. **Sweep:** neoznačené sa odstránia. *Zmenilo sa:* `objekty v pamäti 6 → 4`.
+  5. Pravidlo z P04 s. 15: čo je dosiahnuteľné, nezmizne, aj keď to aplikácia už nepotrebuje.
 - **Scéna B · Štyri úniky** (`Tabs`, každý s `Switch` **únik ↔ oprava**, tlačidlom „Spusti 10×“ a meračom zadržaných objektov cez UI SDK `Meter`; počítadlo z vlastnej inštrumentácie, `Badge` „simulácia“, pretože `performance.memory` je neštandardné):
   1. Zabudnutý poslucháč na `window` → oprava cez `AbortController`.
   2. `setInterval` bez `clearInterval` → oprava `clearInterval`.
   3. **Detached DOM nodes**: odstránené zo stránky, ale držané v poli → oprava vynulovaním alebo `WeakMap`.
-  4. Neúmyselná globálna premenná (`kosik = []` bez `let`) → oprava `let` a `'use strict'`.
+  4. Neúmyselná globálna premenná (`data = []` bez `let`) → oprava `let` a `'use strict'`.
+  Pri úniku graf ukáže, ktorá šípka objekt drží (`window → listeners → handler → pole`).
 - **Tip:** návod na heap snapshot v DevTools (Chrome aj Firefox, ako na P04 s. 14).
 
 ---
@@ -932,108 +991,106 @@ Každá lekcia nižšie má tieto body: **Zdroj** (prednáška a strana) · **Z�
 #### 4.1 Kópie a referencie (prepracovaná `kopie.html`)
 
 - **Zdroj:** P05 s. 4–11 (primitívne vs referenčné typy, plytká vs hlboká kópia, `const`, mutabilita, frameworky), ukážka prof. Žákovej.
-- **Zákazka:** *„Upravila som cenu v kópii menu a zmenila sa aj v pôvodnom!“*
-- **Scéna** (trace, `MemoryDiagram`: vľavo **stack** s menovkami premenných, vpravo **heap** s objektmi ako kartami a šípkami; dole `ConsolePanel` s `[Riadok N]`). Výber úryvku cez `Tabs` (sedem úryvkov z `kopie.html`: Objekty, Polia, Shallow copy, Deep copy, Mutácia `const`, Pole spread, Primitívne):
-  - `const student = {…}`: karta v heape a šípka.
-  - `const inyStudent = student`: **druhá šípka na tú istú kartu** (aha moment).
-  - `inyStudent.meno = "Peter"`: pole na karte blikne.
+- **Čo ukazuje:** čo sa pri priradení a kopírovaní naozaj skopíruje: hodnota, alebo iba šípka na ten istý objekt.
+- **Scéna** (trace, `MemoryDiagram`: vľavo **stack** s menami premenných, vpravo **heap** s objektmi ako kartami a šípkami; dole `ConsolePanel` s `[Riadok N]`). Výber úryvku cez `Tabs` (sedem úryvkov z `kopie.html`: Objekty, Polia, Shallow copy, Deep copy, Mutácia `const`, Pole spread, Primitívne):
+  - `const student = {…}`: karta v heape a šípka. *Zmenilo sa:* `+ objekt #1`, `student → #1`.
+  - `const inyStudent = student`: **druhá šípka na tú istú kartu**. *Zmenilo sa:* `inyStudent → #1 (žiadny nový objekt)`.
+  - `inyStudent.meno = "Peter"`: pole na karte blikne. *Zmenilo sa:* `#1.meno "Anna" → "Peter"`.
   - `console.log(student.meno)`: **predpoveď**, potom výpis.
   - Spread `{ ...student }`: nová karta, ale **`adresa` ukazuje na zdieľanú vnorenú kartu** (dve šípky do nej).
-  - `structuredClone`: celý podstrom sa animovane zduplikuje.
-  - `const` mutácia: `student.meno = …` prejde, `student = {…}` dá TypeError a na menovke je zámok. „`const` zamyká šípku, nie objekt.“
+  - `structuredClone`: celý podstrom sa zduplikuje (`+ 2 objekty`).
+  - `const` mutácia: `student.meno = …` prejde, `student = {…}` dá TypeError a pri mene premennej je zámok. `const` zamyká šípku, nie objekt.
   - Primitíva: hodnoty sú priamo v stacku, bez šípok, a skopírujú sa.
-- **Scéna B · Mutabilita v praxi** (P05 s. 9–10): mutujúca `applyDiscount(cart)` vs nemutujúca (spread). Vizuál, ako sa „potichu“ zmení pôvodný košík. Prečo na tom stavia React (P05 s. 11).
+- **Scéna B · Mutabilita v praxi** (P05 s. 9–10): mutujúca `applyDiscount(cart)` vs nemutujúca (spread). Panel zmien ukáže, že pri mutujúcej verzii sa zmenil aj pôvodný objekt. Prečo na tom stavia React (P05 s. 11).
 - **Overenie:** výpisy v konzole idú zo **skutočného behu** (prepis `console.log` ako v origináli). Stavy diagramu sú napísané vopred a test ich porovná s behom.
 
 #### 4.2 Scope a closures
 
 - **Zdroj:** P05 s. 7 (`var`/`let`/`const`), s. 12–14 (lexikálny scope, scope chain, closure, zapuzdrenie).
-- **Zákazka:** *„Počítadlo návštev, ktoré nikto zvonka nepokazí.“*
-- **Scéna A · Bubliny** (vnorené oblasti global › funkcia › blok):
-  1. Hľadanie premennej: lupa skáče **zvnútra von** (scope chain).
-  2. `var` v bloku „pretečie“ hranicu bloku do funkcie, `let` zostane.
+- **Čo ukazuje:** kde JS hľadá premennú a prečo vnútorná funkcia vidí premenné vonkajšej funkcie aj po jej skončení.
+- **Scéna A · Vnorené scope** (oblasti global › funkcia › blok):
+  1. Hľadanie premennej: zvýraznenie postupuje **zvnútra von** (scope chain). *Zmenilo sa:* `meno nájdené v: funkcia vytvorPozdrav`.
+  2. `var` v bloku je viditeľný v celej funkcii, `let` iba v bloku.
   3. TDZ: prístup pred `let` dá ReferenceError (červená zóna), pri `var` vráti `undefined`.
   4. Tabuľka `var`/`let`/`const` (P05 s. 7).
-- **Scéna B · Batoh:**
-  1. `vytvorPozdrav()` sa vykoná a vznikne bublina s `meno`.
-  2. Vráti vnútornú funkciu a vonkajšia bublina by mala zmiznúť…
-  3. …ale zostane pripnutá k **batohu** vnútornej funkcie.
-  4. `pozdrav()` neskôr vytiahne `meno` z batohu.
-  5. `vytvorPocitadlo()` dvakrát: **dva nezávislé batohy** (rôzne `count`). Je to súkromný stav (P05 s. 14).
+- **Scéna B · Closure** (príklad `vytvorPozdrav` z P05 s. 13):
+  1. `vytvorPozdrav()` sa vykoná a vznikne scope s `meno = "Anna"`.
+  2. Vráti vnútornú funkciu. Scope vonkajšej funkcie by normálne zanikol…
+  3. …ale vnútorná funkcia naň drží väzbu (zobrazené ako v DevTools: `[[Scopes]] → Closure (vytvorPozdrav) → meno: "Anna"`). *Zmenilo sa:* `scope vytvorPozdrav: zostáva v pamäti (1 referencia)`.
+  4. `pozdrav()` neskôr prečíta `meno` z tohto scope.
+  5. `vytvorPocitadlo()` dvakrát: **dva nezávislé scope** s rôznym `count`. Je to súkromný stav (P05 s. 14).
 - **Bonus:** `for (var i…) setTimeout` vypíše 3, 3, 3, s `let` 0, 1, 2. Most k 4.3.
 
 #### 4.3 Event loop
 
 - **Zdroj:** P07 s. 2–6 (otázka, Code 1–3, diagram event loopu), P04 s. 9 (engine vs runtime), s. 10–12 (živá ukážka zamrznutého vlákna), P09 s. 2–5 (Web Workers).
-- **Zákazka:** úvodná otázka z prednášky: *„Ako je možné, že jeden barista (jedno vlákno) zvláda klikania, časovače aj sieť a nezamrzne?“*
-- **Metafora:** kuchyňa kaviarne, pozri [§5](#5-príbeh-kaviareň-bajt).
-- **Scéna A · Code 1 → 2 → 3** (`LaneBoard`: Call Stack, Web APIs s krúžkom časovača, Microtask Queue „VIP“, Task Queue, Console). Vľavo kód so zvýrazneným riadkom. Výber úryvku cez `Tabs`.
+- **Úvodná otázka** (z P07 s. 2): ako je možné, že jednovláknový JavaScript reaguje na kliknutia, časovače a sieť a nezamrzne?
+- **Čo ukazuje:** kam putuje každý kus kódu (Call Stack, Web APIs, Microtask Queue, Task Queue) a prečo z toho vyjde dané poradie výpisov.
+- **Scéna A · Code 1 → 2 → 3** (`LaneBoard`: Call Stack, Web APIs s časovačom, Microtask Queue, Task Queue, Console). Vľavo kód so zvýrazneným riadkom. Výber úryvku cez `Tabs`.
   - **Predpoveď pred spustením:** „Zoraď výpisy“ (čipy A, B, C, D preusporiadané cez `createReorder`) a potom „Skontroluj“.
-  - Kroky (Code 2): `console.log("A")` na stack a do konzoly → `setTimeout` odíde do Web APIs (krúžok 0 ms) a potom do Task Queue → `Promise.resolve().then` do Microtask → `console.log("D")` → stack je prázdny → **vedúci smeny** pozrie najprv VIP rad, C → potom rad lístkov, B.
-  - Code 3: `queueMicrotask` počas vybavovania microtasku sa zaradí **ešte pred** taskom, čiže 1, 6, 3, 4, 5, 2.
-  - Rozprávanie: „Event loop nevykonáva kód, iba plánuje“ (P07 s. 5).
+  - Kroky (Code 2): `console.log("A")` na stack a do konzoly → `setTimeout` do Web APIs (časovač 0 ms) a potom do Task Queue → `Promise.resolve().then` do Microtask Queue → `console.log("D")` → stack je prázdny → event loop najprv vyprázdni Microtask Queue (C) → potom zoberie jeden task (B). Panel zmien pri každom kroku: `+ Task Queue: callback B`, `Call Stack: prázdny`, `Console: + "C"`.
+  - Code 3: `queueMicrotask` zavolaný počas vybavovania microtasku sa zaradí **ešte pred** taskom, čiže 1, 6, 3, 4, 5, 2.
+  - Vysvetlenie: „Event loop kód nevykonáva, iba plánuje, čo pôjde na stack“ (P07 s. 5).
 - **Scéna B · Zamrznuté vlákno** (skutočné, nie simulácia): točiaci sa spinner (rAF), tlačidlo s počítadlom klikov a `FpsMeter`.
-  1. „Zablokuj na 3 s“ (busy loop): spinner zamrzne, kliky sa hromadia a **vybavia sa až potom** (vidno rad taskov).
+  1. „Zablokuj na 3 s“ (busy loop): spinner zamrzne, kliky sa hromadia a **vybavia sa až potom** (vidno rad taskov, `FPS 60 → 0`).
   2. „Rozdeľ na kúsky“ (`setTimeout` alebo `scheduler.yield`): zostane plynulé.
   3. „Web Worker“: výpočet beží v inom vlákne, hlavné vlákno je voľné (P09).
-- **Scéna C · Engine vs runtime** (P04 s. 9): diagram, čo patrí V8 (stack, heap) a čo prehliadaču (Web APIs, event loop, renderovanie).
+- **Scéna C · Engine vs runtime** (P04 s. 9): diagram, čo patrí JS enginu (stack, heap) a čo prehliadaču (Web APIs, event loop, renderovanie).
 - **Overenie:** test spustí Code 1–3 v Node `vm` a porovná poradie výpisov s posledným krokom trace.
 
 #### 4.4 Callback → Promise → async/await
 
 - **Zdroj:** P07 s. 7–13 (callbacky, Promise, tri stavy, prehľad asynchrónneho JS, `queueMicrotask`), P08 s. 13 (async/await).
-- **Zákazka:** *„Objednávka cez web: over sklad, potom zaplať, potom priprav. A čo ak dôjde mlieko?“*
-- **Metafora:** bloček s číslom objednávky. Príbeh mamy a upratovania z prednášky spomenieme v poznámke.
-- **Scéna A · Callback hell:** `overSklad(() => zaplat(() => priprav(() => …)))`. Odsadenie rastie ako schody doprava a ošetrenie chýb sa opakuje na každom schode.
-- **Scéna B · Bloček** (`PromiseCard`, interaktívne):
-  - Stav `pending` (spinner). Tlačidlá **Splň („cappuccino“)** / **Zamietni („došlo mlieko“)**.
-  - Po vyrovnaní sa tlačidlá zamknú. Ďalší klik vypíše toast „stav sa už nemení“ (P07 s. 11).
-  - Pripojené `.then` (zelená trubka), `.catch` (červená) a `.finally` sa rozsvietia podľa stavu.
-- **Scéna C · Reťaz:** `.then(a => b).then(b => c)` ako potrubie s hodnotami ako žetónmi. `throw` v strede: žetón sčervenie a **preskočí** ďalšie `then` až do `.catch`.
-- **Scéna D · async/await:** rovnaká reťaz prepísaná. Kód vedľa seba s prepojenými riadkami (hover). Pri `await` funkcia „vystúpi“ zo stacku a vráti sa cez microtask (malý `LaneBoard`, odkaz na 4.3).
-- **Scéna E · `Promise.all` / `race`:** tri objednávky paralelne s `Progress` pruhmi. `all` čaká na najpomalšiu, jedno zamietnutie zamietne všetko. `race` berie prvú.
+- **Čo ukazuje:** ako sa ten istý asynchrónny postup zapíše tromi spôsobmi a ako Promise mení stav a posiela hodnoty ďalej.
+- **Scéna A · Callback hell:** `nacitajPouzivatela(id, (u) => nacitajObjednavky(u, (o) => nacitajDetail(o, (d) => …)))`. Odsadenie rastie s každou úrovňou a ošetrenie chýb sa opakuje na každej.
+- **Scéna B · Stav Promise** (`PromiseCard`, interaktívne):
+  - Stav `pending` (spinner). Tlačidlá **Resolve(hodnota)** / **Reject(chyba)**.
+  - Po vyrovnaní sa tlačidlá zamknú. Ďalší klik nespraví nič a panel zmien ukáže `stav: fulfilled → fulfilled (nezmenené)` (P07 s. 11).
+  - Pripojené `.then` (zelená vetva), `.catch` (červená) a `.finally` sa rozsvietia podľa stavu.
+- **Scéna C · Reťaz:** `.then(a => b).then(b => c)` ako potrubie s hodnotami ako žetónmi. Panel zmien ukazuje hodnotu po každom článku. `throw` v strede: žetón sčervenie a **preskočí** ďalšie `then` až do `.catch`.
+- **Scéna D · async/await:** rovnaká reťaz prepísaná. Kód vedľa seba s prepojenými riadkami (hover). Pri `await` funkcia opustí stack a vráti sa cez microtask (malý `LaneBoard`, odkaz na 4.3).
+- **Scéna E · `Promise.all` / `race`:** tri Promise paralelne s `Progress` pruhmi. `all` čaká na najpomalšiu, jedno zamietnutie zamietne všetko. `race` berie prvú.
 - **Tabuľka:** `queueMicrotask` vs Promise (P07 s. 13).
 
 #### 4.5 Fetch, AJAX a Axios
 
 - **Zdroj:** P08 s. 2–6 (história a porovnanie AJAX/jQuery/Fetch/Axios), s. 13–17 (fetch a async/await, dve fázy, JSON vs XML).
-- **Zákazka:** *„Menu sa má načítať zo servera, aby ho barista mohol meniť bez programátora.“*
-- **Scéna A · Cesta požiadavky** (`NetworkWire`, `Waterfall`, `JsonViewer`). Vľavo kód `fetchData()` zo slajdu.
+- **Čo ukazuje:** čo sa deje na sieti a v kóde pri každom riadku `fetchData()`, a ako sa načítané dáta dostanú do stránky.
+- **Scéna A · Cesta požiadavky** (`NetworkWire`, `Waterfall`, `JsonViewer`). Vľavo kód `fetchData()` zo slajdu P08 s. 13 (URL zmenená na lokálne `/api/data.json`).
   1. Zavolá sa `fetchData()`.
-  2. `fetch(url)`: paket `GET /api/menu.json` (hlavičky) letí na server. Promise je `pending`. **Počítadlo klikov v UI stále funguje** (asynchrónnosť).
-  3. Prídu **hlavičky** `HTTP/1.1 200 OK` a `Content-Type: application/json`. Prvý `await` končí a vznikne karta `Response` (`status 200`, `ok true`, `body: ReadableStream` 🔒 nečítané). Fáza 1 podľa slajdu.
+  2. `fetch(url)`: paket `GET /api/data.json` (hlavičky) ide na server. Promise je `pending`. **Počítadlo klikov v UI stále funguje** (asynchrónnosť).
+  3. Prídu **hlavičky** `HTTP/1.1 200 OK` a `Content-Type: application/json`. Prvý `await` končí a vznikne karta `Response` (`status 200`, `ok true`, `body: ReadableStream` (zatiaľ neprečítané)). Fáza 1 podľa slajdu.
   4. `response.json()`: kúsky tela 1–4 prúdia (progress). Fáza 2.
   5. JSON sa sparsuje na JS objekt (`JsonViewer`).
-  6. Menu sa vykreslí do stránky kaviarne (odkaz na DOM).
+  6. Dáta sa vykreslia do zoznamu na stránke. *Zmenilo sa:* `+ 5 <li> v DOM`.
   - **Prepínače chýb:** „Server vráti 404“ (**fetch sa nezamietne!**, `response.ok === false`, nutná kontrola) a „Bez internetu“ (TypeError, zvýrazní sa `catch`).
   - **Ovládanie:** `Slider` latencie (0–3 000 ms) a predvoľba „Pomalé 3G“.
-  - **Reálny režim:** skutočný `fetch('/api/menu.json')` (statický súbor) s návodom „otvor DevTools → Network“. Kroky bežia v deterministickej simulácii.
+  - **Reálny režim:** skutočný `fetch('/api/data.json')` (statický súbor) s návodom „otvor DevTools → Network“. Kroky bežia v deterministickej simulácii.
 - **Scéna B · Synchrónne vs asynchrónne** (dve časové osi vedľa seba): synchrónny XHR (`open(…, false)`), počas čakania je UI zamrznuté a kliky nereagujú (označené „simulácia“, synchrónny XHR je zastaraný). Pri asynchrónnom volaní UI pruh beží ďalej.
 - **Scéna C · Evolúcia** (`Tabs` s rovnakou požiadavkou):
   - **XHR:** stavy `readyState` 0 → 4 ako progres, `onreadystatechange`.
   - **jQuery `$.ajax`:** callbacky `beforeSend`, `success`, `error`, `complete` (P08 s. 5).
   - **fetch:** Promise.
-  - **Axios:** automatický JSON, **zamietne pri 4xx a 5xx** (rozdiel oproti fetch) a **interceptory** ako brána, cez ktorú prejde request.
+  - **Axios:** automatický JSON, **zamietne pri 4xx a 5xx** (rozdiel oproti fetch) a **interceptory** ako krok, cez ktorý prejde request.
   - Porovnávacia `Table` (P08 s. 6).
 - **Scéna D · JSON vs XML:** rovnaké dáta (vizitka z P08 s. 17) vedľa seba s počtom bajtov. Hover nad kľúčom JSON zvýrazní XML prvok. `JSON.parse` a `JSON.stringify` tam a späť a prečo nie `eval` (P08 s. 17).
-- **Falošné API:** `public/api/menu.json`, `public/api/menu.xml`, `public/api/objednavka.json`. 404 je skutočný request na neexistujúci súbor.
+- **Falošné API:** `public/api/data.json`, `public/api/data.xml`. 404 je skutočný request na neexistujúci súbor.
 
 #### 4.6 Cookies, localStorage, sessionStorage
 
 - **Zdroj:** P09 s. 6–11 (offline úložiská, cookies, web storage, storage objekt, IndexedDB, OPFS).
-- **Zákazka:** *„Zákazník si chce pamätať košík aj po zatvorení prehliadača.“*
-- **Metafora:** pečiatková kartička / skrinka / číslo stola, pozri [§5](#5-príbeh-kaviareň-bajt).
-- **Scéna A · Tri šuplíky** (`StorageInspector` so **skutočným** úložiskom webu; kľúče s prefixom `webte-demo:`, tlačidlo „Vyčistiť demo“):
-  1. `localStorage.setItem('kosik', 'espresso')`: v šuplíku pribudne riadok.
+- **Čo ukazuje:** kam sa každým volaním zapíše hodnota, ako dlho tam vydrží, kto ju vidí a či sa posiela na server.
+- **Scéna A · Tri úložiská** (`StorageInspector` so **skutočným** úložiskom webu; kľúče s prefixom `webte-demo:`, tlačidlo „Vyčistiť demo“):
+  1. `localStorage.setItem('tema', 'tmava')`: v tabuľke pribudne riadok a ukážková stránka sa prepne na tmavú tému. *Zmenilo sa:* `localStorage +1 kľúč (9 B)`.
   2. `getItem`, `key(0)`, `length`.
-  3. `setItem('kosik', {…})` bez `JSON.stringify` uloží `"[object Object]"` (pasca, **predpoveď**).
+  3. `setItem('nastavenia', {…})` bez `JSON.stringify` uloží `"[object Object]"` (pasca, **predpoveď**).
   4. Oprava cez `JSON.stringify` a `JSON.parse`.
   5. `removeItem` a `clear`.
-  6. `document.cookie = "vernost=3; max-age=10"`: cookie s **odpočtom** expirácie, po 10 s zmizne (skutočné).
+  6. `document.cookie = "navstevy=3; max-age=10"`: cookie s **odpočtom** expirácie, po 10 s zmizne (skutočné, `cookies 1 → 0`).
   7. Kvóta: merače cookie 4 KB vs storage ~5 MB. Pokus o 5 KB cookie: prehliadač ju zahodí.
-- **Scéna B · Kto cestuje na server** (`NetworkWire`): každý request nesie **prílohu cookie**, localStorage nikdy necestuje. Server je simulovaný („echo“), lebo web je statický.
+- **Scéna B · Čo ide na server** (`NetworkWire`): každý request nesie hlavičku `Cookie: navstevy=3`, localStorage sa nikdy neposiela. Server je simulovaný („echo“), lebo web je statický.
 - **Scéna C · Taby:** tlačidlo „Otvor v novom tabe“. `sessionStorage` je pre každý tab vlastné, `localStorage` zdieľané a v druhom tabe príde udalosť `storage` ako toast (skutočné).
-- **Prakticky:** košík kaviarne prežije F5 (tlačidlo „Obnov stránku“).
+- **Prakticky:** nastavenie témy prežije F5 (tlačidlo „Obnov stránku“), hodnota v `sessionStorage` prežije F5, ale nie zatvorenie tabu.
 - **Ďalšie úložiská:** karta IndexedDB a OPFS (dve vety, P09 s. 10–11) a odkaz na rozsah C.
 - **Atribúty cookies:** `path`, `domain`, `secure`, `SameSite` a `HttpOnly` (vysvetlenie, prečo `HttpOnly` cez JS nenastavíš).
 
@@ -1044,13 +1101,12 @@ Každá lekcia nižšie má tieto body: **Zdroj** (prednáška a strana) · **Z�
 #### 5.1 SVG vs Canvas
 
 - **Zdroj:** P11 s. 15–19 (retained vs immediate mode, použitie, SVG v DOM).
-- **Zákazka:** *„Chcem graf predaja káv a ilustráciu latte art.“*
-- **Metafora:** magnetická tabuľa vs kriedová tabuľa.
-- **Scéna** (rozdelená plocha, vľavo kód pre obe):
-  1. Nakresli kruh v SVG aj na canvase. Vyzerajú rovnako.
-  2. „Posuň kruh“: SVG zmení `setAttribute('cx')` (v `DomTree` sa zmení atribút), canvas musí `clearRect` a nakresliť všetko znova (záblesk „zmazania“).
-  3. Klik na kruh: v SVG stačí poslucháč na `<circle>`, na canvase treba matematiku (vzorec vzdialenosti, P11 s. 19).
-  4. Pohľad do DOM: SVG je veľa uzlov, canvas jeden `<canvas>` („čierna skrinka“).
+- **Čo ukazuje:** ten istý kruh nakreslený cez SVG a cez canvas a čo z toho vyplýva pre posun, klik, DOM, zoom a výkon.
+- **Scéna** (dve plochy vedľa seba, vľavo kód pre obe):
+  1. Kruh v SVG aj na canvase. Vyzerajú rovnako.
+  2. „Posuň kruh“: SVG zmení `setAttribute('cx')` (v `DomTree` sa zmení atribút, `cx 100 → 150`), canvas musí `clearRect` a nakresliť všetko znova (`prekreslené: celé plátno`).
+  3. Klik na kruh: v SVG stačí poslucháč na `<circle>`, na canvase treba výpočet vzdialenosti od stredu (P11 s. 19).
+  4. Pohľad do DOM: SVG má jeden uzol na každý tvar, canvas jediný `<canvas>`.
   5. Zoom ×4: SVG ostré, canvas pixelovaný (vektor vs raster, odkaz na P01 s. 21).
   6. 10 000 bodov: canvas plynulý, SVG ťažké (`FpsMeter`).
 - **Súhrn:** tabuľka Retained vs Immediate a kedy čo (P11 s. 17).
@@ -1058,17 +1114,17 @@ Každá lekcia nižšie má tieto body: **Zdroj** (prednáška a strana) · **Z�
 #### 5.2 Kreslíme na canvas
 
 - **Zdroj:** P11 s. 20–23 (Canvas API, prvé kreslenie, gradienty, obdĺžniky, text, transformácie).
-- **Zákazka:** *„Nakresli logo kaviarne: šálku a nad ňou paru.“*
-- **Scéna** (canvas scenár, `CanvasStage` s **mriežkou súradníc**: 0,0 vľavo hore a **os y smeruje dole**, šípky os):
+- **Čo ukazuje:** ako každé volanie `ctx` posunie pero, pridá časť cesty alebo ju nakreslí.
+- **Scéna** (canvas scenár s kódom z P11 s. 21, `CanvasStage` s **mriežkou súradníc**: 0,0 vľavo hore a **os y smeruje dole**, šípky osí):
   1. `getContext('2d')`.
-  2. `beginPath()`, `moveTo(125, 100)`: pero sa presunie (bod).
-  3. `lineTo(150, 60)`, `lineTo(175, 100)`: **„duch“ cesty** (prerušovane), na plátne zatiaľ nič.
-  4. `stroke()`: až teraz sa čiara nakreslí (pointa: cesta je plán, `stroke` alebo `fill` ho vykoná).
+  2. `beginPath()`, `moveTo(125, 100)`: pero sa presunie. *Zmenilo sa:* `pero → (125, 100)`.
+  3. `lineTo(150, 60)`, `lineTo(175, 100)`: **nenakreslená cesta** (prerušovane), na plátne zatiaľ nič. *Zmenilo sa:* `cesta: 2 úsečky`, `pixely: bez zmeny`.
+  4. `stroke()`: až teraz sa čiara nakreslí (cesta je iba plán, `stroke` alebo `fill` ho vykoná).
   5. `fill()`: výplň.
   6. `arc(150, 100, 25, 0, Math.PI, false)`: **uhlomer** ukáže začiatok a koniec v radiánoch s popiskami π. Prepínač `anticlockwise`.
   7. `closePath()`.
 - **Scéna B · Gradienty:** `createLinearGradient(x0, y0, x1, y1)` s **ťahateľnými úchytmi** na plátne (pre klávesnicu sú záložné `Slider`y) a zoznamom `addColorStop`. Radiálny gradient má dve kružnice s úchytmi.
-- **Scéna C · Text a transformácie:** `fillText` a vodiace čiary `textAlign` a `textBaseline` (ako na obrázku zo špecifikácie). Pri `translate`, `rotate` a `scale` sa **hýbe celá mriežka súradníc** (pointa: transformácia mení súradnicový systém, nie tvar).
+- **Scéna C · Text a transformácie:** `fillText` a vodiace čiary `textAlign` a `textBaseline` (ako na obrázku zo špecifikácie). Pri `translate`, `rotate` a `scale` sa **hýbe celá mriežka súradníc**: transformácia mení súradnicový systém, nie tvar.
 - **Vyskúšaj:** posuvné čísla priamo v kóde a okamžité prekreslenie.
 
 ---
@@ -1076,8 +1132,8 @@ Každá lekcia nižšie má tieto body: **Zdroj** (prednáška a strana) · **Z�
 ### 7.2 Definícia „hotovej“ lekcie (Definition of Done)
 
 - [ ] Frontmatter prejde schémou, má `lecture` a `slides` odkaz.
-- [ ] Zákazka (príbeh) na začiatku a „Hotovo“ na konci.
-- [ ] Každý krok má `say` (1–3 vety) a scéna má 4–9 krokov.
+- [ ] Úvodná veta „čo lekcia ukazuje“ (z `description`).
+- [ ] Každý krok mení jednu vec, má `explain` (1–2 vety) a neprázdny panel „Čo sa zmenilo“. Scéna má 4–9 krokov.
 - [ ] CSS lekcia: **parita Tailwind** (každý krok má `tw`) a fungujúce prepínanie tabov.
 - [ ] Obojsmerné prepojenie kód ↔ náhľad.
 - [ ] Aspoň jedna **predpoveď** a záverečný kvíz (3–5 otázok).
@@ -1093,7 +1149,7 @@ Každá lekcia nižšie má tieto body: **Zdroj** (prednáška a strana) · **Z�
 
 ### 8.1 Čo a prečo
 
-Študenti používajú AI asistentov (Claude, ChatGPT, Copilot). Skill im dá **mapu webu, spôsob vysvetľovania a hranice**. Asistent potom nevysvetľuje vlastnými slovami bez kontextu, ale nasmeruje študenta na konkrétnu lekciu a krok, kde to uvidí.
+Študenti používajú AI asistentov (Claude, ChatGPT, Copilot). Skill im dá **mapu webu, spôsob vysvetľovania a hranice**. Asistent potom nevysvetľuje vlastnými slovami bez kontextu, ale nasmeruje študenta na konkrétnu lekciu a krok, kde efekt kódu uvidí.
 
 ### 8.2 Štruktúra
 
@@ -1118,8 +1174,8 @@ description: Tutor pre predmet Webové technológie 1 (FEI STU): HTML, CSS (vani
 
 ## Ako učíš
 1. Zisti, čo študent už vie (jedna otázka).
-2. Vysvetli jadro jednou metaforou z Kaviarne Bajt (references/<kapitola>.md).
-3. Pošli odkaz na lekciu a krok: <BASE_URL>/css/box-model/#krok-a-3.
+2. Vysvetli vecne, čo daný kód robí a ako to zmení stránku (references/<kapitola>.md).
+3. Pošli odkaz na lekciu a krok, kde to uvidí: <BASE_URL>/css/box-model/#krok-a-3.
 4. Daj malú úlohu na overenie (predpoveď výstupu, „čo sa stane, keď…“).
 5. Skontroluj odpoveď a vysvetli chybu, nielen správnu odpoveď.
 
@@ -1150,13 +1206,13 @@ Web registruje nástroje (snapshot, query, act) cez UI SDK bridge. Vieš otvori�
 
 | Úroveň | Nástroj | Čo testuje |
 |---|---|---|
-| Unit | Vitest | `scan.ts` na fixtures (nový súbor sa objaví, neplatný frontmatter vráti chybu s cestou), `cssScenario` (kumulácia, mapovanie riadkov na kroky), `specificity.ts`, `nth.ts`, slugy a poradie |
+| Unit | Vitest | `scan.ts` na fixtures (nový súbor sa objaví, neplatný frontmatter vráti chybu s cestou), `cssScenario` (kumulácia, mapovanie riadkov na kroky), `lib/diff/*` (rozdiely štýlov a DOM), `specificity.ts`, `nth.ts`, slugy a poradie |
 | **Overenie trace** | Vitest a Node `vm` | Každý `traceScenario` s `verify` sa naozaj spustí a poradie výpisov sa musí zhodovať s `console` v poslednom kroku (event loop, Promise, kópie) |
-| Komponenty | Vitest, Testing Library, jsdom | `StepPlayer` (klávesy, hash, autoplay, krajné kroky), `CodePanel` (klik na riadok → krok), `Predict`, `Quiz` |
+| Komponenty | Vitest, Testing Library, jsdom | `StepPlayer` (klávesy, hash, autoplay, krajné kroky), `CodePanel` (klik na riadok → krok), `ChangeLog`, `Predict`, `Quiz` |
 | **Agent test** (UI SDK) | Vitest | Pre každý interaktívny celok: `agent.snapshot()` má mená všetkých ovládačov a `agent.act` vie `next`, `goTo` a prepnúť tab |
-| E2E | Playwright | Pre **každú lekciu zo stromu obsahu**: stránka sa načíta, prekrokujú sa všetky kroky, nesmie byť chyba v konzole, iframe sa vykreslí, mobilný viewport. Snímky obrazovky ako vizuálna regresia (voliteľne). |
+| E2E | Playwright | Pre **každú lekciu zo stromu obsahu**: stránka sa načíta, prekrokujú sa všetky kroky, každý krok má neprázdny panel zmien, nesmie byť chyba v konzole, iframe sa vykreslí, mobilný viewport. Snímky obrazovky ako vizuálna regresia (voliteľne). |
 | Prístupnosť | `@axe-core/playwright` | Každá lekcia bez porušení |
-| Obsah | `scripts/check-content.mjs` | `say` pri každom kroku, parita Tailwind, platné `lecture`, 4–9 krokov, existencia `verify` pri trace |
+| Obsah | `scripts/check-content.mjs` | `explain` pri každom kroku, parita Tailwind, platné `lecture`, 4–9 krokov, existencia `verify` pri trace |
 | Typy a lint | `tsc -b`, ESLint | Pozor: pri `"files": []` treba `tsc -b` (poznámka zo skillu UI SDK) |
 
 CI (GitHub Actions): `lint → typecheck → unit → build → e2e (na out/) → deploy`.
@@ -1180,10 +1236,11 @@ Každá fáza končí funkčným stavom. Fázy 2–6 sa dajú čiastočne parale
 
 - [x] Skilly `shadcn` a `ui-sdk` sú už nainštalované v `~/.agents/skills/` (overené 2026-12-21).
 - [ ] `npx shadcn@latest init --preset beEgoEQi --base ui-sdk --template next` v koreni repozitára.
+- [ ] **Farby loblolly:** v `app/globals.css` zaregistrovať paletu (`@theme`) a prepísať tokeny `:root` a `.dark` podľa tabuľky v §6.12. `@layer ui-sdk;` musí zostať prvý riadok. Overiť svetlý aj tmavý režim a axe.
 - [ ] `output: 'export'` a overenie, že `next build` prejde.
 - [ ] **Spike MDX:** `@next/mdx` s frontmatter pluginmi zapísanými ako reťazce (Turbopack), dynamický import `@/content/${…}.mdx` a `generateStaticParams`.
 - [ ] **Spike „nový súbor“:** v dev režime pridať `content/99-test/01-x.mdx` a overiť, či sa objaví v navigácii a na URL po refreshi, prípadne aj bez neho. Ak nie, nasadiť zálohu (generovaný index a watcher).
-- [ ] **Spike iframe:** `srcdoc` a `@tailwindcss/browser` zo `public/vendor` funguje offline a s `basePath`.
+- [ ] **Spike iframe:** `srcdoc` a `@tailwindcss/browser` zo `public/vendor` funguje offline a s `basePath`. Rozdiel `getComputedStyle` pred `patch-css` a po ňom vráti správne hodnoty.
 - [ ] **Spike Shiki** na klientovi (veľkosť balíka, lenivé načítanie).
 - **Hotovo, keď:** prázdna lekcia z `content/` sa zobrazí v statickom builde a dev režim zachytí nový súbor.
 
@@ -1191,12 +1248,12 @@ Každá fáza končí funkčným stavom. Fázy 2–6 sa dajú čiastočne parale
 
 - [ ] `lib/content/*` (scan, zod schéma) a `AppSidebar` generovaný zo stromu, `Breadcrumb`, `LessonPager`, ⌘K `Command`, téma.
 - [ ] `StepPlayer` primitive (UI SDK) s klávesmi, hashom a autoplayom.
-- [ ] `CodePanel` (taby, zvýraznenie riadkov, klik na riadok, kopírovanie).
-- [ ] `Sandbox` a `runtime.ts` (render, patch-css, set-classes, highlight, query, measure).
-- [ ] `Narration`, `Story`, `Predict`, `Quiz` a MDX mapovanie.
-- [ ] `cssScenario` builder.
-- [ ] **Lekcia 2.7 Tabuľka** úplne (vrátane Tailwind tabu a NthRuler) ako referenčná lekcia.
-- [ ] Testy: scan, cssScenario, StepPlayer, agent test, E2E pre 2.7.
+- [ ] `CodePanel` (taby, zvýraznenie nových a zmenených riadkov, klik na riadok, kopírovanie).
+- [ ] `Sandbox` a `runtime.ts` (render, patch-css so `watch`, set-classes, highlight, query, measure).
+- [ ] `ChangeLog`, `Explain`, `Predict`, `Quiz` a MDX mapovanie.
+- [ ] `cssScenario` builder a `lib/diff/style-diff.ts`.
+- [ ] **Lekcia 2.7 Tabuľka** úplne (vrátane Tailwind tabu, NthRuler a panelu zmien) ako referenčná lekcia.
+- [ ] Testy: scan, cssScenario, style-diff, StepPlayer, agent test, E2E pre 2.7.
 - **Hotovo, keď:** 2.7 je lepšia ako `tabulka.html` na desktope aj mobile a `npm run new` vytvorí ďalšiu lekciu, ktorá sa hneď zobrazí.
 
 ### F2 · Kapitola CSS
@@ -1213,28 +1270,28 @@ Každá fáza končí funkčným stavom. Fázy 2–6 sa dajú čiastočne parale
 
 ### F4 · Kapitola Prehliadač a DOM
 
-- [ ] `domScenario` (krok N od nuly), `DomTree` (Tree aj graf), `LayerStack` a `MutationObserver` most.
+- [ ] `domScenario` (krok N od nuly), `lib/diff/dom-diff.ts`, `DomTree` (Tree aj graf), `LayerStack` a `MutationObserver` most.
 - [ ] Lekcie 3.1–3.7.
 
 ### F5 · Kapitola JavaScript a 3.8
 
-- [ ] `traceScenario` s `verify`, `MemoryDiagram`, `LaneBoard`, `PromiseCard`, `JsonViewer`, `StorageInspector`, `FpsMeter` a falošné API v `public/api/`.
+- [ ] `traceScenario` s `verify`, `lib/diff/trace-diff.ts`, `MemoryDiagram`, `LaneBoard`, `PromiseCard`, `JsonViewer`, `StorageInspector`, `FpsMeter` a falošné API v `public/api/`.
 - [ ] Lekcie 3.8, 4.1–4.6.
 
 ### F6 · Grafika
 
-- [ ] `canvasScenario` a `CanvasStage` (mriežka, pero, duch cesty, uhlomer, úchyty).
+- [ ] `canvasScenario` a `CanvasStage` (mriežka, pero, nenakreslená cesta, uhlomer, úchyty).
 - [ ] Lekcie 5.1, 5.2.
 
 ### F7 · AI a obsahové nástroje
 
 - [ ] `scripts/build-skill.mjs`, `build-llms.mjs` a `SKILL.md`.
 - [ ] `lib/agent.ts` (WebMCP) a stránka „Pre AI asistentov“.
-- [ ] `AGENTS.md` (ako pridať lekciu: pravidlá súborov, scenáre, Definition of Done).
+- [ ] `AGENTS.md` (ako pridať lekciu: pravidlá súborov, scenáre, formát kód → efekt, Definition of Done).
 
 ### F8 · Doladenie a nasadenie
 
-- [ ] Domovská stránka (mapa kapitol, „pokračuj“, evolúcia webu kaviarne), glosár, progres.
+- [ ] Domovská stránka (mapa kapitol, „pokračuj“), glosár, progres.
 - [ ] Prístupnosť (axe), výkon (Lighthouse), mobil a tmavý režim.
 - [ ] CI a deploy na GitHub Pages.
 
@@ -1246,30 +1303,35 @@ Každá fáza končí funkčným stavom. Fázy 2–6 sa dajú čiastočne parale
 |---|---|---|
 | Turbopack nezachytí nový MDX bez reštartu | Dev zážitok „pridám súbor a je tam“ | Spike F0, záloha cez generovaný index a watcher (§3.2 B) |
 | `@next/mdx` a pluginy v Turbopacku (musia byť reťazce) | Build | Spike F0, prípadne `export const meta` v MDX namiesto frontmatteru |
+| Panel „Čo sa zmenilo“ ukáže priveľa šumu (desiatky zmenených vlastností) | Zrozumiteľnosť | Sledovať iba vlastnosti z `watch` kroku, max. 5 riadkov, zvyšok pod „ďalšie“ |
 | UI SDK je mladá knižnica | Chyby v komponentoch | Postup zo skillu: obísť chybu, dokončiť úlohu a ponúknuť nahlásenie (nikdy bez súhlasu) |
 | Veľkosť `@tailwindcss/browser` | Výkon | Načítať až po otvorení Tailwind tabu, cache |
+| `npx shadcn apply …` alebo `init --force` prepíše tokeny späť na `zinc` | Farby | Mapovanie loblolly je v `globals.css` v jednom označenom bloku. Po každej zmene presetu ho skontrolovať (`git diff app/globals.css`). |
 | Simulácie (event loop, sync XHR, pamäť) zavádzajú | Dôvera | `Badge` „simulácia“ a overovacie testy trace |
 | `performance.memory` je neštandardné | Lekcia 3.8 | Vlastná inštrumentácia, poctivo označená |
 | Autorské práva k slajdom | Právne a etické | Parafrázovať, odkazovať, kresliť vlastné vizuály |
 | Rozsah (30 lekcií) | Čas | Vertikálny prierez najprv. Každá kapitola je samostatne nasaditeľná. |
-| **Rozsah C neskôr** (Sass, Bootstrap, TS, MPA/SPA, bundlery, …) | | Architektúra to unesie: nová kapitola je nový priečinok. Kapitola 06 „Moderný frontend“ môže použiť ten istý engine (napr. stroj času SPA vs MPA, waterfall bundlovania). |
+| **Rozsah C neskôr** (Sass, Bootstrap, TS, MPA/SPA, bundlery, …) | | Architektúra to unesie: nová kapitola je nový priečinok. Kapitola 06 „Moderný frontend“ môže použiť ten istý engine (napr. SPA vs MPA na časovej osi, waterfall bundlovania). |
 
 ---
 
 ## 13. Rozhodnutia na kontrolu
 
-Tieto voľby som urobil sám a nie sú výslovne zo zadania. Skontroluj ich pri čítaní:
+**Rozhodnuté používateľom:** rozsah B; bez príbehu, postáv a metafor, iba vizuálna ukážka, čo kód robí a ako mení stránku; kód vždy vľavo s krokovaním; CSS aj Tailwind; stack shadcn, UI SDK, lucide a Tailwind; farby UI z palety loblolly 50–950; iba frontend; obsah zo súborového systému; AI skill.
 
-1. **Príbeh Kaviarne Bajt** a postavy Pán Bajt, Ema a Barista. Tabuľka v 2.7 používa položky kaviarne namiesto pôvodných produktov, štruktúra zostáva rovnaká.
-2. **Rozsah B** presne takto: 30 lekcií, a do rozsahu som pridal 3.1 (render a accessibility tree, ARIA) a 3.4 (rodokmeň rozhraní).
-3. **MDX a `.steps.ts`** ako formát obsahu, **iframe** ako náhľad a **trace s overovacím testom** pre asynchrónne veci.
-4. **Mono font Fira Code** (preset má iba Inter).
-5. **Farby konceptov** (HTML oranžová, CSS modrá, JS žltá, DOM zelená) a **farby box modelu ako v DevTools**.
-6. **Nasadenie na GitHub Pages** ako predvolené (funguje aj školský server).
-7. **Skill `webte-tutor`** generovaný z obsahu, distribúcia cez `npx skills add` (predpokladá **verejný GitHub repozitár**).
-8. **WebMCP ovládanie lekcií** cez UI SDK bridge iba s navigačnými akciami.
-9. Navigačný sidebar je v lekcii **predvolene zbalený**, aby kód mohol byť vždy vľavo.
-10. **Simulované** sú: synchrónny XHR, merač pamäte a server „echo“ pre cookies. Všetko ostatné je skutočný prehliadač.
+Tieto voľby som urobil sám. Skontroluj ich pri čítaní:
+
+1. **Panel „Čo sa zmenilo“** pri každom kroku (počítaný zo skutočného stavu iframe tam, kde sa dá) ako hlavný nosič vysvetlenia namiesto textu.
+2. **Príklady priamo z prednášok** (tabuľka P02, `student` P05, DOM príklad P06, Code 1–3 P07, `fetchData` P08), inde Lorem ipsum a generický obsah.
+3. **Rozsah B** presne takto: 30 lekcií, a do rozsahu som pridal 3.1 (render a accessibility tree, ARIA) a 3.4 (hierarchia rozhraní).
+4. **MDX a `.steps.ts`** ako formát obsahu, **iframe** ako náhľad a **trace s overovacím testom** pre asynchrónne veci.
+5. **Mono font Fira Code** (preset má iba Inter).
+6. **Farby konceptov** (HTML oranžová, CSS modrá, JS žltá, DOM zelená), **farby zmien** (pridané, zmenené, odobrané) a **farby box modelu ako v DevTools**.
+7. **Nasadenie na GitHub Pages** ako predvolené (funguje aj školský server).
+8. **Skill `webte-tutor`** generovaný z obsahu, distribúcia cez `npx skills add` (predpokladá **verejný GitHub repozitár**).
+9. **WebMCP ovládanie lekcií** cez UI SDK bridge iba s navigačnými akciami.
+10. Navigačný sidebar je v lekcii **predvolene zbalený**, aby kód mohol byť vždy vľavo.
+11. **Simulované** sú: synchrónny XHR, merač pamäte a server „echo“ pre cookies. Všetko ostatné je skutočný prehliadač.
 
 ---
 
@@ -1293,13 +1355,9 @@ level: zaklad
 
 import { boxModel, ulLi } from "./05-box-model.steps"
 
-<Story who="bajt">
-  Kartičky s kávou sú nalepené na sebe. Chcem medzi nimi vzduch!
-</Story>
+Každý prvok je obdĺžnik zložený zo štyroch vrstiev. Sleduj, ako každá vrstva zmení jeho rozmery.
 
-Každý prvok na stránke je krabica. Poďme ju rozbaliť vrstvu po vrstve.
-
-<Scene id="a" title="Vrstvy krabice" scenario={boxModel} tabs={["css", "tailwind", "html"]} />
+<Scene id="a" title="Vrstvy prvku" scenario={boxModel} tabs={["css", "tailwind", "html"]} />
 
 <Scene id="b" title="ul a li" scenario={ulLi} />
 
@@ -1323,28 +1381,30 @@ Každý prvok na stránke je krabica. Poďme ju rozbaliť vrstvu po vrstve.
 import { cssScenario } from "@/lib/scenario/css"
 
 export const boxModel = cssScenario({
-  html: `<div class="karta">Espresso</div>\n<div class="karta">Cappuccino</div>`,
+  html: `<div class="karta">Obsah</div>\n<div class="karta">Obsah</div>`,
   overlay: "box-model",
+  watch: { selector: ".karta", props: ["width", "height", "padding", "border-width", "margin", "box-sizing"] },
   steps: [
     {
-      id: "obsah", title: "Len obsah", who: "ema",
+      id: "obsah", title: "Len obsah",
       css: `.karta { width: 200px; background: #dbeafe; }`,   // iframe je izolovaný: tokeny aplikácie (var(--…)) v ňom neexistujú
       tw: { ".karta": "w-[200px] bg-sky-100" },
-      say: "Toto je čistý obsah: 200 px široký.",
+      explain: "Šírka 200 px platí iba pre obsah prvku.",
     },
     {
       id: "padding", title: "Padding",
       css: `.karta { padding: 20px; }`,
       tw: { ".karta": "p-5" },
-      say: "Padding je bublinková fólia – krabica narástla na **240 px**.",
+      explain: "Padding sa pripočíta k obsahu z oboch strán, takže prvok je široký **240 px**.",
       math: "200 + 20 + 20 = 240",
+      // panel „Čo sa zmenilo“ sa vyráta sám: .karta šírka 200 → 240 px, padding 0 → 20px
     },
     {
       id: "kolaps", title: "Kolaps marginov",
       css: `.karta { margin: 16px 0; }`,
       tw: { ".karta": "my-4" },
-      say: "Medzera medzi kartami je 16 px, nie 32 – zvislé marginy sa zlúčili.",
-      predict: { question: "Aká bude medzera medzi kartami?", options: ["16 px", "32 px", "0 px"], answer: 0 },
+      explain: "Zvislé marginy susedných prvkov sa zlúčia: medzera je 16 px, nie 32 px.",
+      predict: { question: "Aká bude medzera medzi prvkami?", options: ["16 px", "32 px", "0 px"], answer: 0 },
     },
     // …
   ],
