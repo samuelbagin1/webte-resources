@@ -247,7 +247,7 @@ webte-resources/
 │  │  └─ canvas-stage/              # plátno s mriežkou, perom a nenakreslenou cestou
 │  └─ mdx/                          # mapovanie MDX komponentov (Scene, Quiz, Term, Cheatsheet, …)
 ├─ lib/
-│  ├─ content/                      # scan.ts (nájde súbory), schema.ts (validuje), tree.ts (skladá strom kapitol), slug.ts, types.ts
+│  ├─ content/                      # scan.ts (nájde súbory), load.ts (číta a validuje), schema.ts, tree.ts (skladá strom kapitol), slug.ts, types.ts, index.ts
 │  ├─ scenario/                     # css.ts, dom.ts, trace.ts, canvas.ts, types.ts (iba dáta: kroky → stavy, bez Reactu a iframe)
 │  ├─ diff/                         # style-diff.ts, dom-diff.ts, trace-diff.ts (čisté funkcie pre ChangeLog)
 │  ├─ sandbox/
@@ -1389,8 +1389,8 @@ Každá fáza končí funkčným stavom. Fázy 2–6 sa dajú čiastočne parale
 - [x] `npx shadcn@latest init --preset beEgoEQi --base ui-sdk --template next` v koreni repozitára.
 - [x] **Farby loblolly:** v `app/globals.css` zaregistrovať paletu (`@theme`) a prepísať tokeny `:root` a `.dark` podľa tabuľky v §6.12. `@layer ui-sdk;` musí zostať prvý riadok. Overiť svetlý aj tmavý režim a axe. *(Kontrasty overené výpočtom, build prešiel. Kontrola axe príde s nastavením Playwright a axe vo F1.)*
 - [x] `output: 'export'` a overenie, že `next build` prejde.
-- [ ] **Spike MDX:** `@next/mdx` s frontmatter pluginmi zapísanými ako reťazce (Turbopack), dynamický import `@/content/${…}.mdx` a `generateStaticParams`.
-- [ ] **Spike „nový súbor“:** v dev režime pridať `content/99-test/01-x.mdx` a overiť, či sa objaví v navigácii a na URL po refreshi, prípadne aj bez neho. Ak nie, nasadiť zálohu (generovaný index a watcher).
+- [x] **Spike MDX:** `@next/mdx` s frontmatter pluginmi zapísanými ako reťazce (Turbopack), dynamický import `@/content/${…}.mdx` a `generateStaticParams`. *(Hotovo: pluginy ako reťazce fungujú s Turbopackom, `lib/content` = scan → load → tree.)*
+- [x] **Spike „nový súbor“:** v dev režime pridať `content/99-test/01-x.mdx` a overiť, či sa objaví v navigácii a na URL po refreshi, prípadne aj bez neho. Ak nie, nasadiť zálohu (generovaný index a watcher). *(Výsledok: nový súbor aj priečinok sa v dev režime objaví bez reštartu, záloha nebola potrebná.)*
 - [ ] **Spike iframe:** `srcdoc` a `@tailwindcss/browser` zo `public/vendor` funguje offline a s `basePath`. Rozdiel `getComputedStyle` pred `patch-css` a po ňom vráti správne hodnoty.
 - [ ] **Spike Shiki** na klientovi (veľkosť balíka, lenivé načítanie).
 - [ ] ESLint pravidlá z §6.14 (hranice vrstiev, limity) a `eslint-plugin-jsdoc`.
