@@ -1392,7 +1392,7 @@ Každá fáza končí funkčným stavom. Fázy 2–6 sa dajú čiastočne parale
 - [x] **Spike MDX:** `@next/mdx` s frontmatter pluginmi zapísanými ako reťazce (Turbopack), dynamický import `@/content/${…}.mdx` a `generateStaticParams`. *(Hotovo: pluginy ako reťazce fungujú s Turbopackom, `lib/content` = scan → load → tree.)*
 - [x] **Spike „nový súbor“:** v dev režime pridať `content/99-test/01-x.mdx` a overiť, či sa objaví v navigácii a na URL po refreshi, prípadne aj bez neho. Ak nie, nasadiť zálohu (generovaný index a watcher). *(Výsledok: nový súbor aj priečinok sa v dev režime objaví bez reštartu, záloha nebola potrebná.)*
 - [x] **Spike iframe:** `srcdoc` a `@tailwindcss/browser` zo `public/vendor` funguje offline a s `basePath`. Rozdiel `getComputedStyle` pred `patch-css` a po ňom vráti správne hodnoty. *(Hotovo: runtime zbalený cez esbuild do `public/vendor/sandbox-runtime.js`, offline aj s `basePath`, panel ukázal šírku boxu 200 → 240 px. Demo `/spike/sandbox/`.)*
-- [ ] **Spike Shiki** na klientovi (veľkosť balíka, lenivé načítanie).
+- [x] **Spike Shiki** na klientovi (veľkosť balíka, lenivé načítanie). *(Hotovo: Shiki sa načíta až pri prvom zvýraznení, jadro ~40 KB gzip, jazyky po ~12 KB. Fira Code s latin-ext. Pozor na F8: domovská stránka má už teraz ~180 KB gzip JS.)*
 - [ ] ESLint pravidlá z §6.14 (hranice vrstiev, limity) a `eslint-plugin-jsdoc`.
 - [ ] Kostra dokumentácie: `README.md`, `docs/dizajn.md` a ADR 0001–0005 (MDX a steps, iframe, trace s overením, objavovanie obsahu podľa výsledku spiku, paleta loblolly).
 - **Hotovo, keď:** prázdna lekcia z `content/` sa zobrazí v statickom builde, dev režim zachytí nový súbor a README popisuje, ako projekt spustiť.
