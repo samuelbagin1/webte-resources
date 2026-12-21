@@ -7,8 +7,34 @@ level: zaklad
 tags: [css]
 ---
 
-import { tabulka } from "./07-tabulka.steps"
+import { tabulka, finalCss, kviz, povodnaUkazka } from "./07-tabulka.steps"
 
-Lekcia sa pripravuje. Zatiaľ je tu iba ukážka scény.
+Jedenásť CSS pravidiel s pseudotriedami postupne zmení surovú HTML tabuľku na prehľadný súpis tovaru. Pred každým pravidlom bliknú bunky, ktoré selektor vyberie, a pri `nth-*` selektoroch sa nad riadkami a bunkami zobrazí ich poradie.
 
 <Scene id="a" title="Tabuľka krok po kroku" scenario={tabulka} />
+
+[Pôvodná ukážka]({povodnaUkazka}) prof. Žákovej (STU FEI).
+
+## Vyskúšaj
+
+Zadaj vzorec `an+b` a vyber pseudotriedu. Selektor je `p:…` nad súrodencami `p` a `h4`, preto `nth-child` a `nth-of-type` vyberú iné prvky.
+
+<NthPlayground />
+
+## Tailwind
+
+Záložka Tailwind zapisuje rovnaké pravidlá ako triedy. Jednoduché stavy sú krátke: `last:font-bold` na `tr` a `even:bg-[#F3F3F3]` aj `odd:bg-[#ddd]` sú o niečo dlhšie ako CSS, ale zrozumiteľné. `even:` je v Tailwinde `:nth-child(even)`; pri riadkoch `tr` dá rovnaký výsledok ako `:nth-of-type(even)`.
+
+Zložené štrukturálne selektory sú v Tailwinde dlhšie. Pravidlo `td:nth-child(n+2)` sa zapisuje ako arbitrárny variant `[&_td:nth-child(n+2)]:text-right` na rodiča `table` a `tr:nth-last-child(-n+3) td` ako `[&_tr:nth-last-child(-n+3)_td]:text-right`. Pri takýchto pravidlách je čisté CSS kratšie a čitateľnejšie. Slajd P11 s. 9 hovorí, že Tailwind vyžaduje dobrú znalosť natívneho CSS, a tu je to vidieť: trieda sa nakoniec prekladá na ten istý selektor.
+
+## Zhrnutie
+
+- `:nth-child(an+b)` vyberie súrodencov s poradím `a·n + b` pre `n = 0, 1, 2…`; poradie sa čísluje od 1.
+- `odd` je `2n+1`, `even` je `2n`, `n+2` je „od druhého ďalej“ a `-n+3` je „prvé tri“.
+- `:nth-last-child` čísluje od konca, `:last-child` je to isté ako `:nth-last-child(1)`.
+- `nth-of-type` počíta iba súrodencov rovnakej značky, `nth-child` všetkých.
+- Selektory sa dajú skladať: `tr:last-child td:last-child` vyberie jedinú bunku.
+
+<Quiz id="tabulka" questions={kviz} />
+
+<Cheatsheet>{finalCss}</Cheatsheet>

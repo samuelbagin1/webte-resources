@@ -13,6 +13,8 @@ import { Predict } from "./predict"
 export type SceneResultProps = {
   /** Iframe náhľadu (vyrába ho `Scene`). */
   preview: ReactNode
+  /** Voliteľný vizualizér pod náhľadom (napr. `NthRuler`). */
+  visual?: ReactNode
   step: StepMeta
   /** Výsledok kroku je skrytý, kým používateľ neodpovie alebo nepreskočí. */
   gated: boolean
@@ -29,6 +31,7 @@ export type SceneResultProps = {
  */
 export function SceneResult({
   preview,
+  visual,
   step,
   gated,
   resolved,
@@ -39,6 +42,7 @@ export function SceneResult({
   return (
     <div className="flex flex-col gap-3">
       {preview}
+      {visual}
       {error && (
         <p role="alert" className="text-sm text-destructive">
           {error}

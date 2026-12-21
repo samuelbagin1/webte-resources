@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest"
 
 import { normalizeColors } from "@/lib/diff/color"
 import { propLabel } from "@/lib/diff/prop-labels"
-import { toChangeRows, type ChangeItem } from "@/lib/diff/style-diff"
+import { roundPx, toChangeRows, type ChangeItem } from "@/lib/diff/style-diff"
 
 const it_ = (
   prop: string,
@@ -147,11 +147,74 @@ describe("propLabel a normalizeColors", () => {
 })
 
 describe("toChangeRows: rovnaká zmena viacerých prvkov", () => {
-  it("sa ukáže raz", () => {
-    const { rows } = toChangeRows([
-      it_("width", "0px", "10px", "td"),
-      it_("width", "0px", "10px", "td"),
-    ])
+  it("sa ukáže raz s počtom prvkov", () => {
+    const { rows } = toChangeRows(
+      Array.from({ length: 4 }, () => it_("text-align", "left", "right", "td"))
+    )
     expect(rows).toHaveLength(1)
+    expect(rows[0]).toMatchObject({ selector: "td", count: 4 })
+  })
+
+  it("rôzne hodnoty ostávajú samostatné riadky", () => {
+    const { rows } = toChangeRows([
+      it_("width", "10px", "20px", "td"),
+      it_("width", "10px", "20px", "td"),
+      it_("width", "30px", "40px", "td"),
+    ])
+    expect(rows.map((r) => r.count)).toEqual([2, 1])
+  })
+
+  it("zlúči strany aj pri viacerých prvkoch", () => {
+    const items = [
+      ...sides("padding", "0px", "4px"),
+      ...sides("padding", "0px", "4px"),
+    ]
+    const { rows } = toChangeRows(items)
+    expect(rows).toHaveLength(1)
+    expect(rows[0]).toMatchObject({ prop: "padding", count: 2 })
+  })
+})
+
+describe("toChangeRows: zaokrúhlenie px", () => {
+  it("najviac 1 desatinné miesto bez koncovej .0", () => {
+    const { rows } = toChangeRows([
+      it_("width", "84.6875px", "100.04px"),
+      it_("padding-left", "0.25px", "12.96px"),
+    ])
+    expect(rows.map((r) => [r.before, r.after])).toEqual([
+      ["84.7px", "100px"],
+      ["0.3px", "13px"],
+    ])
+  })
+  it("zloženú hodnotu a mínus nuly", () => {
+    expect(roundPx("1.55px 2px -0.04px")).toBe("1.6px 2px 0px")
+  })
+})
+
+describe("toChangeRows: šírka a šírka boxu", () => {
+  it("box sa skryje, keď má rovnakú zmenu ako vypočítaná hodnota", () => {
+    const { rows } = toChangeRows([
+      it_("width", "100px", "120.0px"),
+      it_("box-width", "100px", "120px"),
+      it_("height", "20px", "40px"),
+      it_("box-height", "20px", "40px"),
+    ])
+    expect(rows.map((r) => r.prop)).toEqual(["width", "height"])
+  })
+  it("box sa ukáže, keď sa líši od vypočítanej hodnoty", () => {
+    const { rows } = toChangeRows([
+      it_("width", "200px", "200px"),
+      it_("box-width", "200px", "240px"),
+      it_("height", "20px", "20px"),
+      it_("box-height", "20px", "60px"),
+    ])
+    expect(rows.map((r) => r.label)).toEqual(["šírka boxu", "výška boxu"])
+  })
+  it("ukáže obe, keď sa líšia", () => {
+    const { rows } = toChangeRows([
+      it_("width", "100px", "120px"),
+      it_("box-width", "100px", "140px"),
+    ])
+    expect(rows.map((r) => r.prop)).toEqual(["width", "box-width"])
   })
 })

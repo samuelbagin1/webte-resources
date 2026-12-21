@@ -16,14 +16,19 @@ export type ChangeLogProps = {
 
 /** Text riadku pre čítače obrazovky a aria-live (`.karta šírka 200px → 240px`). */
 export function rowText(row: ChangeRow): string {
-  return `${row.selector} ${row.label} ${row.before} → ${row.after}`
+  return `${selectorText(row)} ${row.label} ${row.before} → ${row.after}`
+}
+
+/** Selektor s počtom prvkov, ak sa zmena stala na viacerých: `td (4×)`. */
+function selectorText({ selector, count }: ChangeRow): string {
+  return count > 1 ? `${selector} (${count}×)` : selector
 }
 
 function Row({ row }: { row: ChangeRow }) {
   return (
     <li className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm">
       <span className="font-mono text-xs text-muted-foreground">
-        {row.selector}
+        {selectorText(row)}
       </span>
       <span className="font-medium">{row.label}</span>
       <Badge variant="outline" className="bg-diff-removed font-mono">
@@ -57,7 +62,7 @@ export function ChangeLog({ rows, more = 0, isEmpty, math }: ChangeLogProps) {
       ) : (
         <ul className="flex flex-col gap-1.5">
           {rows.map((row) => (
-            <Row key={`${row.selector}|${row.prop}`} row={row} />
+            <Row key={`${row.selector}|${row.prop}|${row.before}`} row={row} />
           ))}
         </ul>
       )}

@@ -61,7 +61,14 @@ export interface CssStep extends StepBase {
 /** Vstup buildera `cssScenario`. */
 export interface CssScenarioOptions {
   html: string
-  /** Názov prekrytia (napr. `box-model`) pre vizualizér nad iframe. */
+  /**
+   * Východiskový vzhľad náhľadu (napr. surová tabuľka s okrajmi), ktorý nie je
+   * krokom lekcie a v kóde sa neukazuje. Musí byť v `@layer base { … }`:
+   * pravidlá krokov (bez vrstvy) ho prebijú a v režime Tailwind ho
+   * prebijú utility, takže obe záložky vychádzajú z rovnakého stavu.
+   */
+  base?: string
+  /** Názov prekrytia (`box-model`, `nth`) pre vizualizér nad iframe. */
   overlay?: string
   /** Predvolené sledovanie pre kroky, ktoré nemajú vlastné `watch`. */
   watch?: Watch
@@ -93,6 +100,7 @@ export interface CssScenarioCode {
 export interface CssScenario {
   kind: "css"
   html: string
+  base?: string
   overlay?: string
   steps: StepMeta[]
   /** `css[n]`: kumulatívne CSS krokov 0..n. */

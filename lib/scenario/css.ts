@@ -154,7 +154,7 @@ function checkTailwindSelectors(html: string, history: TwEntry[]): void {
 /** Zostaví CSS scenár; pri chybnom vstupe vyhodí `ScenarioError`. */
 export function cssScenario(options: CssScenarioOptions): CssScenario {
   validateOptions(options)
-  const { html, overlay, steps } = options
+  const { html, base, overlay, steps } = options
   const parsed = steps.map((s) => parseCss(s.css, `krok „${s.id}“`))
   parsed.forEach((rules, i) => {
     if (rules.length === 0) {
@@ -170,6 +170,7 @@ export function cssScenario(options: CssScenarioOptions): CssScenario {
   return deepFreeze({
     kind: "css" as const,
     html,
+    base,
     overlay,
     steps: steps.map(stepMeta),
     css: steps.map((_, n) => renderCssAt(rules, n)),

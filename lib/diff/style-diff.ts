@@ -30,6 +30,8 @@ export interface ChangeRow {
   label: string
   before: string
   after: string
+  /** Na koľkých prvkoch zhodných so selektorom sa zmena stala (rovnaká zmena = jeden riadok). */
+  count: number
 }
 
 /** Výsledok `toChangeRows`. */
@@ -76,31 +78,70 @@ function watchIndex(prop: string, watch: DiffWatch): number {
   return watch.props.findIndex((w) => matchesWatchProp(prop, w))
 }
 
-function normalize(item: ChangeItem): ChangeItem {
-  return {
-    ...item,
-    before: normalizeColors(item.before.trim()) || "—",
-    after: normalizeColors(item.after.trim()) || "—",
-  }
+/** Zaokrúhli čísla pred `px` na najviac 1 desatinné miesto bez koncovej `.0` (`84.6875px` → `84.7px`). */
+export function roundPx(value: string): string {
+  return value.replace(/(-?\d*\.\d+)px/g, (_, n: string) => {
+    const rounded = Math.round(parseFloat(n) * 10) / 10
+    return `${Object.is(rounded, -0) ? 0 : rounded}px`
+  })
 }
 
-/** Zlúči štyri strany s rovnakou zmenou do jedného riadku. */
-function collapseSides(items: ChangeItem[]): ChangeItem[] {
-  const out: ChangeItem[] = []
+function tidy(value: string): string {
+  return roundPx(normalizeColors(value.trim())) || "—"
+}
+
+function normalize(item: ChangeItem): ChangeItem {
+  return { ...item, before: tidy(item.before), after: tidy(item.after) }
+}
+
+/** Riadok s počtom prvkov, ktoré sa zmenili rovnako. */
+type Counted = ChangeItem & { count: number }
+
+const sameChange = (a: ChangeItem, b: ChangeItem) =>
+  a.selector === b.selector && a.before === b.before && a.after === b.after
+
+/** Rovnaká zmena tej istej vlastnosti na viacerých prvkoch (napr. 4 bunky `td`) sa spojí do jedného riadku s počtom. */
+function aggregate(items: ChangeItem[]): Counted[] {
+  const out: Counted[] = []
+  for (const item of items) {
+    const same = out.find((o) => o.prop === item.prop && sameChange(o, item))
+    if (same) same.count += 1
+    else out.push({ ...item, count: 1 })
+  }
+  return out
+}
+
+/**
+ * `box-width` (rozmer border boxu) sa zobrazí iba vtedy, keď sa líši od
+ * vypočítanej `width` (rovnaké pred a po): inak by sa ten istý údaj ukázal
+ * dvakrát („šírka“ aj „šírka boxu“). To isté pre výšku.
+ */
+function dropRedundantBox(items: Counted[]): Counted[] {
+  return items.filter((item) => {
+    const computed = /^box-(width|height)$/.exec(item.prop)?.[1]
+    if (!computed) return true
+    return !items.some((o) => o.prop === computed && sameChange(o, item))
+  })
+}
+
+/** Zlúči štyri strany s rovnakou zmenou (a rovnakým počtom prvkov) do jedného riadku. */
+function collapseSides(items: Counted[]): Counted[] {
+  const out: Counted[] = []
   const done = new Set<string>()
   for (const item of items) {
     const fam = family(item.prop)
     const key = `${item.selector}|${fam}`
-    if (fam === item.prop || done.has(key)) {
-      if (fam === item.prop) out.push(item)
+    if (fam === item.prop) {
+      out.push(item)
       continue
     }
+    if (done.has(key)) continue
     const group = items.filter(
       (o) => o.selector === item.selector && family(o.prop) === fam
     )
     const sides = new Set(group.map((o) => o.prop))
     const same = group.every(
-      (o) => o.before === item.before && o.after === item.after
+      (o) => sameChange(o, item) && o.count === item.count
     )
     if (sides.size === 4 && same) {
       done.add(key)
@@ -108,17 +149,6 @@ function collapseSides(items: ChangeItem[]): ChangeItem[] {
     } else out.push(item)
   }
   return out
-}
-
-/** Rovnaká zmena na viacerých prvkoch (napr. dve bunky `td`) sa ukáže raz. */
-function dedupe(items: ChangeItem[]): ChangeItem[] {
-  const seen = new Set<string>()
-  return items.filter((i) => {
-    const key = [i.selector, i.prop, i.before, i.after].join("|")
-    if (seen.has(key)) return false
-    seen.add(key)
-    return true
-  })
 }
 
 function select(items: ChangeItem[], watch?: DiffWatch): ChangeItem[] {
@@ -133,13 +163,16 @@ function select(items: ChangeItem[], watch?: DiffWatch): ChangeItem[] {
 
 /**
  * Z surových zmien vyrobí riadky panelu: vyberie sledované vlastnosti,
- * zjednotí farby, zlúči štyri strany, vynechá nezmenené a obmedzí počet.
+ * zjednotí farby, zaokrúhli px, spojí rovnaké zmeny viacerých prvkov do
+ * riadku s počtom, vynechá zdvojenú šírku a výšku boxu, zlúči štyri strany,
+ * vynechá nezmenené a obmedzí počet.
  */
 export function toChangeRows(
   items: ChangeItem[],
   { watch, max = 5 }: ChangeRowsOptions = {}
 ): ChangeRows {
-  const rows = dedupe(collapseSides(select(items.map(normalize), watch)))
+  const picked = select(items.map(normalize), watch)
+  const rows = collapseSides(dropRedundantBox(aggregate(picked)))
     .filter((i) => i.before !== i.after)
     .map((i) => ({ ...i, label: propLabel(i.prop) }))
   return {

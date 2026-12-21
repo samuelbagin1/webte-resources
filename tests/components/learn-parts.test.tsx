@@ -21,6 +21,7 @@ const row = {
   selector: ".karta",
   prop: "width",
   label: "šírka",
+  count: 1,
   before: "200px",
   after: "240px",
 }
@@ -33,6 +34,10 @@ describe("ChangeLog", () => {
     expect(screen.getByText("240px")).toBeTruthy()
     expect(screen.getByText("+2 ďalšie")).toBeTruthy()
     expect(screen.getByText("200 + 40 = 240")).toBeTruthy()
+  })
+  it("pri viacerých prvkoch pridá počet k selektoru", () => {
+    render(<ChangeLog rows={[{ ...row, selector: "td", count: 4 }]} />)
+    expect(screen.getByText("td (4×)")).toBeTruthy()
   })
   it("prázdny stav: Bez viditeľnej zmeny", () => {
     render(<ChangeLog rows={[]} isEmpty />)

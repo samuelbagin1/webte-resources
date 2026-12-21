@@ -47,6 +47,11 @@ export type CssSceneState = {
 const wait = (ms: number) =>
   ms > 0 ? new Promise<void>((r) => setTimeout(r, ms)) : Promise.resolve()
 
+/** Východiskové CSS scenára pred CSS krokov (ak ho scenár má). */
+function withBase(base: string | undefined, css: string): string {
+  return base ? `${base}\n${css}` : css
+}
+
 function stateAt(o: CssSceneOptions, step: number) {
   const { scenario, tailwind } = o
   const last = scenario.steps.length - 1
@@ -77,7 +82,7 @@ async function applyStep(
   const { css, map } = stateAt(o, step)
   const items = tailwind
     ? await client.setClasses(map, watch)
-    : await client.patchCss(css, watch)
+    : await client.patchCss(withBase(scenario.base, css), watch)
   if (!live()) return null
   // Ručne zadané zmeny majú prednosť pred vypočítanými.
   const manual = scenario.steps[step].changes
@@ -119,7 +124,7 @@ export function useCssScene(options: CssSceneOptions): CssSceneState {
           const before = stateAt(o, applied - 1)
           await client.render(
             scenario.html,
-            tailwind ? "" : before.css,
+            withBase(scenario.base, tailwind ? "" : before.css),
             tailwind
           )
           if (tailwind) await client.setClasses(before.map)
