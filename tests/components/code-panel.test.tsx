@@ -173,6 +173,7 @@ describe("CodePanel", () => {
     render(<CodePanel tabs={[css]} step={0} label="Kód" />)
     fireEvent.click(screen.getByRole("button", { name: "Kopírovať kód" }))
     await waitFor(() => expect(toastMock).toHaveBeenCalledWith("Skopírované"))
-    expect(writeText).toHaveBeenCalledWith(css.code.lines.join("\n"))
+    // V kroku 0 platí iba prázdne pravidlo, ostatné riadky pribudnú neskôr.
+    expect(writeText).toHaveBeenCalledWith(".k {\n}")
   })
 })

@@ -4,7 +4,7 @@
  * alebo zmenený v správnom kroku.
  */
 
-import type { CodeVersions } from "@/lib/code/line-marks"
+import type { CodeVersions, LineVersion } from "@/lib/code/line-marks"
 
 import { elementMatches, scanElements, type HtmlElement } from "./html-match"
 import { mergeClasses, type ClassEntry } from "./tailwind-merge"
@@ -16,6 +16,8 @@ interface Line {
   text: string
   introducedAt: number
   changedAt: number[]
+  previous?: LineVersion[]
+  removedAt?: number
 }
 
 function classEntries(el: HtmlElement, history: TwEntry[]): ClassEntry[] {
@@ -36,6 +38,8 @@ function emitTag(el: HtmlElement, history: TwEntry[], lines: Line[]): void {
       cls,
       introducedAt: 0,
       changedAt: [] as number[],
+      previous: [],
+      removedAt: undefined,
     })),
     ...merged,
   ]
@@ -44,6 +48,11 @@ function emitTag(el: HtmlElement, history: TwEntry[], lines: Line[]): void {
       text: `${indent}  ${m.cls}`,
       introducedAt: m.introducedAt,
       changedAt: m.changedAt,
+      previous: m.previous.map((p) => ({
+        until: p.until,
+        text: `${indent}  ${p.cls}`,
+      })),
+      removedAt: m.removedAt,
     })
   }
   lines.push({ text: `${indent}">`, introducedAt: 0, changedAt: [] })
@@ -86,6 +95,8 @@ export function tailwindCodeVersions(
     lines: lines.map((l) => l.text),
     introducedAt: lines.map((l) => l.introducedAt),
     changedAt: lines.map((l) => l.changedAt),
+    previous: lines.map((l) => l.previous ?? []),
+    removedAt: lines.map((l) => l.removedAt ?? null),
   }
 }
 

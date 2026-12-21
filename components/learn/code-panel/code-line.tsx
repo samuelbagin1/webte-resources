@@ -8,10 +8,19 @@ import { cn } from "@/lib/utils"
 
 import { CodeLineContent } from "./code-block"
 
-const GLYPH = { new: "+", changed: "~", dim: "", plain: "" } as const
+const GLYPH = {
+  new: "+",
+  changed: "~",
+  removed: "−",
+  gone: "",
+  dim: "",
+  plain: "",
+} as const
 const LABEL = {
   new: "Nový riadok",
   changed: "Zmenený riadok",
+  removed: "Odstránený riadok",
+  gone: "Už neplatí",
   dim: "Pribudne neskôr",
   plain: "",
 } as const
@@ -40,6 +49,8 @@ function lineClasses({ mark, focus }: LineState, interactive: boolean) {
     "grid w-full grid-cols-[1.25rem_2.5rem_1fr] border-l-2 text-left whitespace-pre",
     mark === "new" && "bg-diff-added",
     mark === "changed" && "bg-diff-changed",
+    mark === "removed" && "bg-diff-removed line-through",
+    mark === "gone" && "line-through [&_span]:text-muted-foreground!",
     // Stlmené riadky sú jednofarebné `muted-foreground` (kontrast aspoň 4,5 : 1), nie priehľadné.
     mark === "dim" && "[&_span]:text-muted-foreground!",
     focus ? "border-(--accent)" : "border-transparent",

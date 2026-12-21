@@ -4,7 +4,7 @@
  * každý upraviteľný riadok vie, ktorému pravidlu patrí.
  */
 
-import type { CodeVersions } from "@/lib/code/line-marks"
+import { codeAt, type CodeVersions } from "@/lib/code/line-marks"
 
 import { editedRules, editKey, isOff, type Edits } from "./edits"
 
@@ -35,9 +35,9 @@ interface Line {
 const HEADER = /^(\S[^{]*?)\s*\{\s*$/
 const DECL = /^\s*([\w-]+):\s*(.*);\s*$/
 
-function toLines(code: CodeVersions): Line[] {
+function toLines(code: CodeVersions, step: number): Line[] {
   let selector = ""
-  return code.lines.map((text, i) => {
+  return codeAt(code, step).map((text, i) => {
     const header = HEADER.exec(text)
     if (header) selector = header[1]
     const decl = DECL.exec(text)
@@ -118,9 +118,9 @@ function markState(lines: Line[], edits: Edits, step: number): void {
   }
 }
 
-function copyText(lines: readonly Line[]): string {
+function copyText(lines: readonly Line[], step: number): string {
   return lines
-    .filter((l) => !l.ref?.off)
+    .filter((l) => l.introducedAt <= step && !l.ref?.off)
     .map((l) => l.text)
     .join("\n")
 }
@@ -132,7 +132,7 @@ export function editCode(
   step: number,
   edits: Edits
 ): EditedCode {
-  const lines = toLines(code)
+  const lines = toLines(code, step)
   for (const rule of editedRules(css, edits)) {
     for (const decl of rule.declarations)
       place(lines, rule.selector, decl, step)
@@ -149,6 +149,6 @@ export function editCode(
       ),
     },
     refs: lines.map((l) => l.ref),
-    copy: copyText(lines),
+    copy: copyText(lines, step),
   }
 }

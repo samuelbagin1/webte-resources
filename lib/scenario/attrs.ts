@@ -3,7 +3,7 @@
  * iframe a kód záložky HTML, v ktorom má každý pridaný atribút vlastný riadok.
  */
 
-import type { CodeVersions } from "@/lib/code/line-marks"
+import type { CodeVersions, LineVersion } from "@/lib/code/line-marks"
 
 import { ScenarioError } from "./errors"
 import {
@@ -102,6 +102,7 @@ interface Line {
   text: string
   introducedAt: number
   changedAt: number[]
+  previous?: LineVersion[]
 }
 
 /** Otvárací tag rozpísaný na riadky: pridané atribúty majú každý svoj riadok. */
@@ -120,10 +121,17 @@ function emitTag(el: HtmlElement, own: Entry[], lines: Line[]): void {
   for (const name of names) {
     const history = own.filter((e) => e.name === name)
     const original = sourceAttr(el.otherAttrs, name)
+    const text = (value: string) => `${indent}  ${name}="${escape(value)}"`
+    const changes = history.slice(original === null ? 1 : 0)
+    const first = original ?? history[0].value
     lines.push({
-      text: `${indent}  ${name}="${escape(history.at(-1)!.value)}"`,
+      text: text(history.at(-1)!.value),
       introducedAt: original === null ? history[0].step : 0,
-      changedAt: history.slice(original === null ? 1 : 0).map((e) => e.step),
+      changedAt: changes.map((e) => e.step),
+      previous: changes.map((e, n) => ({
+        until: e.step,
+        text: text(n === 0 ? first : changes[n - 1].value),
+      })),
     })
   }
   lines.push({ text: `${indent}>`, introducedAt: 0, changedAt: [] })
@@ -157,5 +165,6 @@ export function attrsCodeVersions(
     lines: lines.map((l) => l.text),
     introducedAt: lines.map((l) => l.introducedAt),
     changedAt: lines.map((l) => l.changedAt),
+    previous: lines.map((l) => l.previous ?? []),
   }
 }

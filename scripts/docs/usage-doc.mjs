@@ -31,6 +31,9 @@ export const VISUALIZERS = [
   "FileTabs",
   "GeneratedCss",
   "SelectorGolf",
+  "SpecificityCalculator",
+  "WhichWins",
+  "LinkStates",
 ]
 
 /** Čo `<Scene>` skladá vnútri, takže ho lekcia používa sprostredkovane. */

@@ -30,6 +30,7 @@ Hodnoty sú čísla odtieňov loblolly. Mapovanie je v `app/globals.css` v bloku
 | `--muted-foreground` | 600 | 400 | 600 na 50 má 6.6 : 1, 400 na 950 má 8.2 : 1. Odtieň 500 nestačí (4.3 : 1 < 4.5 : 1). |
 | `--border` | 200 | 800 | dekoratívne oddeľovače |
 | `--input` | 500 | 500 | okraj poľa musí mať aspoň 3 : 1 (4.3 : 1 a 4.4 : 1). Odtieň 300 má iba 1.7 : 1. |
+| `--input-fill` | 200 | 800 | výplň poľa: `bg-input/*` ju berie cez `--background-color-input` v `@theme inline`. Štýl `luma` má okraj poľa priehľadný, preto ho `globals.css` v `@layer utilities` nastaví na `--input`. |
 | `--ring` | 500 | 500 | focus aspoň 3 : 1 v oboch režimoch |
 | `--sidebar` | 100 | 900 | odlíšenie od plochy |
 | `--sidebar-foreground`, `--sidebar-primary*`, `--sidebar-ring` | ako hlavné tokeny | ako hlavné tokeny | |
@@ -46,13 +47,13 @@ Pozadia riadkov a farby konceptov sú v `app/globals.css` (`:root` aj `.dark`) a
 | --- | --- | --- | --- |
 | `--diff-added` | `oklch(0.93 0.07 150)` | `oklch(0.34 0.08 150)` | pozadie nového riadku (`+`) |
 | `--diff-changed` | `oklch(0.94 0.08 90)` | `oklch(0.36 0.07 90)` | pozadie zmeneného riadku (`~`) |
-| `--diff-removed` | `oklch(0.93 0.06 25)` | `oklch(0.34 0.09 25)` | pozadie odstráneného riadku (zatiaľ nepoužité) |
+| `--diff-removed` | `oklch(0.93 0.06 25)` | `oklch(0.34 0.09 25)` | pozadie odstráneného riadku (`−`) |
 | `--html` | `oklch(0.58 0.19 40)` | `oklch(0.72 0.16 45)` | koncept HTML, ľavý okraj zvýrazneného riadku |
 | `--css` | `oklch(0.55 0.18 260)` | `oklch(0.72 0.13 255)` | koncept CSS a Tailwind |
 | `--js` | `oklch(0.58 0.14 85)` | `oklch(0.82 0.14 90)` | koncept JavaScript |
 | `--dom` | `oklch(0.55 0.15 150)` | `oklch(0.75 0.15 150)` | koncept DOM a HTTP |
 
-Pozadia sú svetlé (svetlý režim) alebo tmavé (tmavý režim) a text zostáva v `--foreground` a farbách Shiki, takže kontrast textu sa nemení. Farby konceptov sú len okraje a akcenty (nie text), potrebujú aspoň 3 : 1 voči pozadiu (vypočítané: svetlý režim 4.2 až 4.8 : 1, tmavý 7.5 až 11.3 : 1). Stav riadku nikdy nenesie iba farba: `+`, `~`, `▶` a skrytý popis pre čítače obrazovky (`sr-only`); stlmený riadok má 40 % nepriehľadnosť.
+Pozadia sú svetlé (svetlý režim) alebo tmavé (tmavý režim) a text zostáva v `--foreground` a farbách Shiki, takže kontrast textu sa nemení. Farby konceptov sú len okraje a akcenty (nie text), potrebujú aspoň 3 : 1 voči pozadiu (vypočítané: svetlý režim 4.2 až 4.8 : 1, tmavý 7.5 až 11.3 : 1). Stav riadku nikdy nenesie iba farba: `+`, `~`, `−`, `▶`, prečiarknutie a skrytý popis pre čítače obrazovky (`sr-only`); stlmený riadok má 40 % nepriehľadnosť.
 
 ## Tokeny box modelu
 

@@ -120,19 +120,23 @@ Klávesy fungujú, keď je fokus v scéne alebo na `body`; na `body` patria napo
 | `onLineClick` | `(index) => void` | klik na riadok |
 | `onLineHover` | `(index \| null) => void` | prechod myšou alebo fokus |
 
-`CodeVersions` (`lib/code/line-marks.ts`): `lines` (finálny kód), `introducedAt[i]` (krok vzniku riadku), `changedAt[i]` (kroky úprav), `focusAt[n]` (riadky zvýraznené v kroku n). Všetky indexy sú od 0.
+`CodeVersions` (`lib/code/line-marks.ts`): `lines` (finálny kód), `introducedAt[i]` (krok vzniku riadku), `changedAt[i]` (kroky úprav), `previous[i]` (staršie texty riadku, každý platí pred krokom `until`), `removedAt[i]` (krok, od ktorého riadok neplatí), `focusAt[n]` (riadky zvýraznené v kroku n). Všetky indexy sú od 0.
+
+Panel má v každom kroku rovnaké riadky na rovnakých miestach. Text riadku je ten, ktorý platí v aktuálnom kroku (`codeAt`), takže hodnota prepísaná neskorším krokom sa neukáže skôr. Riadok, ktorý ešte nepribudol, ukazuje svoju prvú hodnotu.
 
 | Stav riadku | Kedy | Zobrazenie |
 |---|---|---|
 | `dim` | riadok pribudne neskôr | stlmený |
 | `new` | pribudol v tomto kroku | pozadie a `+` |
 | `changed` | upravil sa v tomto kroku | pozadie a `~` |
+| `removed` | prestal platiť v tomto kroku (trieda nahradená skratkou) | pozadie, prečiarknutie a `−` |
+| `gone` | prestal platiť v skoršom kroku | prečiarknutý |
 | `plain` | platí a nemení sa | bez značky |
 | `focus` | je vo `focusAt` | ľavý okraj vo farbe jazyka, bez inej značky aj `▶` |
 
 Stav opisuje aj skrytý text pre čítače, nie iba farba. Klik na riadok vo vnútri `StepPlayer` skočí na krok, v ktorom riadok pribudol. Záložka môže mať `edit` (políčka a ťahateľné čísla). Riadok s číslom nie je tlačidlo (tlačidlo v tlačidle nie je platné), na krok skáče číslo riadku alebo klik myšou. Číslo je `spinbutton`: šípky nemenia krok scény. Ťahá sa vodorovne (`touch-action: pan-y`), zvislý ťah posúva stránku. V kóde je jedna zastávka `Tab`, medzi riadkami sa chodí `↑`, `↓`, `Home` a `End`.
 
-Zvolená záložka sa pamätá v `localStorage` pod kľúčom `webte:code-tab` a platí pre všetky panely na stránke. Ak ju panel nemá, ukáže prvú svoju. Tlačidlo „Kopírovať“ skopíruje celý kód záložky.
+Zvolená záložka sa pamätá v `localStorage` pod kľúčom `webte:code-tab` a platí pre všetky panely na stránke. Ak ju panel nemá, ukáže prvú svoju. Tlačidlo „Kopírovať“ skopíruje iba riadky platné v aktuálnom kroku (`copyTextAt`): bez budúcich, odstránených a vypnutých riadkov.
 
 ## ChangeLog
 

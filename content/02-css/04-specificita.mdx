@@ -1,0 +1,59 @@
+---
+title: Špecificita a kaskáda
+description: Ktorá deklarácia vyhrá, keď viac pravidiel nastavuje tú istú vlastnosť toho istého prvku
+lecture: [3]
+slides: "P03 s. 7–9"
+level: stredne
+tags: [css, selektory, kaskada]
+---
+
+import { nadpis, nula, poradie, kola, utility, kviz, tahak } from "./04-specificita.steps"
+
+Keď viac pravidiel nastavuje tú istú vlastnosť, prehliadač vyberie jedno. Najprv rozhoduje `!important`, potom atribút `style`, potom špecificita selektora a až nakoniec poradie v kóde.
+
+## Kto nastaví farbu
+
+Pod náhľadom sú karty pravidiel zoradené podľa sily so skóre (ID, trieda, prvok).
+
+<Scene id="a" title="Súboj o farbu nadpisu" scenario={nadpis} />
+
+## Poradie pri remíze
+
+Dve triedy majú rovnakú špecificitu. Šípkami zmeň ich poradie v kóde.
+
+<SpecificityBoard property="color" element="h1.title.nadpis" rules={poradie} reorderable />
+
+## Nulová váha
+
+<Scene id="b" title=":where, :is, * a kombinátory" scenario={nula} />
+
+## Kalkulačka špecificity
+
+Napíš selektor a sleduj, do ktorého stĺpca patrí každá jeho časť.
+
+<SpecificityCalculator />
+
+## Ktoré vyhrá?
+
+Obe pravidlá vyberajú ten istý prvok. Pravidlo A je v kóde pred pravidlom B.
+
+<WhichWins rounds={kola} />
+
+## Tailwind
+
+Scény vyššie nemajú záložku Tailwind: triedy sú takmer všetky selektory s jednou triedou `(0,1,0)`, takže sa na nich nedá ukázať rozdiel medzi prvkom, triedou a ID. Pri dvoch utility triedach tej istej vlastnosti rozhoduje poradie pravidiel v štýlovom hárku, nie poradie v atribúte `class`. Tlačidlo ukáže vygenerované CSS: pravidlo `.text-red-700` je za `.text-blue-700`, preto sú oba odseky červené.
+
+<GeneratedCss html={utility} />
+
+Na vynútenie sa pridáva `!` za triedu, napríklad `text-blue-700!`, čo vygeneruje `!important`.
+
+## Zhrnutie
+
+- Poradie síl: `!important`, atribút `style`, špecificita, poradie v kóde.
+- Špecificita je trojica (ID, trieda, prvok) a porovnáva sa zľava.
+- Neskoršie pravidlo vyhráva iba pri rovnakej špecificite.
+- `:where()`, `*` a kombinátory majú nulu, `:is()` preberá najsilnejší argument.
+
+<Quiz id="specificita" questions={kviz} />
+
+<Cheatsheet>{tahak}</Cheatsheet>

@@ -18,6 +18,9 @@ const SECTIONS = [
   "FileTabs",
   "GeneratedCss",
   "SelectorGolf",
+  "SpecificityCalculator",
+  "WhichWins",
+  "LinkStates",
 ]
 
 test.describe("katalóg vizualizérov", () => {

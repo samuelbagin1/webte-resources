@@ -1,0 +1,45 @@
+---
+title: Box model
+description: Ako width, padding, border, margin a box-sizing menia veľkosť prvku a priestor okolo neho
+lecture: [2]
+slides: "P02 s. 13"
+level: zaklad
+tags: [css, rozlozenie]
+---
+
+import { vrstvy, zoznam, ihrisko, kviz, tahak } from "./05-box-model.steps"
+
+Každý prvok je obdĺžnik zo štyroch vrstiev: obsah, `padding`, `border` a `margin`. Náhľad ich farebne vyznačí a diagram pod ním ukáže ich rozmery.
+
+## Vrstvy boxu
+
+Čísla v kóde sa dajú ťahať vodorovne.
+
+<Scene id="a" title="Vrstvy boxu" scenario={vrstvy} />
+
+### Margin rodiča a dieťaťa
+
+Zvislé marginy sa zlučujú aj medzi rodičom a prvým alebo posledným dieťaťom, ak medzi nimi nie je okraj, padding ani obsah. Margin dieťaťa sa vtedy prejaví nad rodičom, nie vnútri neho. Zabráni tomu napríklad `padding-top` na rodičovi alebo `display: flow-root`. Vizualizér tento prípad nekreslí, kolaps vypíše iba medzi susednými prvkami.
+
+## Zoznam a položky
+
+<Scene id="b" title="ul a li" scenario={zoznam} />
+
+## Vyskúšaj
+
+<Playground title="Box model" scenario={ihrisko} />
+
+## Tailwind
+
+`w-[200px] p-5 border-[5px] m-4 box-border` zapisuje rovnaké hodnoty. Číselná škála má jednotku `0.25rem`, pri predvolenej veľkosti písma 4 px: `p-5` je `1.25rem`, teda 20 px. Preflight nastavuje všetkým prvkom `box-sizing: border-box`.
+
+## Zhrnutie
+
+- Pri `content-box` sa padding a okraj pripočítajú k `width`.
+- Pri `border-box` sú súčasťou `width` a obsah sa zúži.
+- `margin` je mimo prvku a nemá pozadie.
+- Zvislé marginy susedných blokov sa zlúčia na väčší z nich.
+
+<Quiz id="box-model" questions={kviz} />
+
+<Cheatsheet>{tahak}</Cheatsheet>

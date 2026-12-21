@@ -20,6 +20,9 @@ import {
   GeneratedCssSection,
   RuleAnatomySection,
   SelectorGolfSection,
+  SpecificityCalculatorSection,
+  WhichWinsSection,
+  LinkStatesSection,
 } from "./lesson-sections"
 
 export const metadata: Metadata = {
@@ -55,6 +58,9 @@ export default function KatalogPage() {
       <FileTabsSection />
       <GeneratedCssSection />
       <SelectorGolfSection />
+      <SpecificityCalculatorSection />
+      <WhichWinsSection />
+      <LinkStatesSection />
     </div>
   )
 }

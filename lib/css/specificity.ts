@@ -91,15 +91,26 @@ function token(text: string, at: number): Token {
   return { value, end: at + m[0].length }
 }
 
-/** Špecificita jedného selektora (bez čiarok najvyššej úrovne). */
-export function specificityOf(selector: string): Specificity {
-  let total = ZERO
+/** Časť selektora a jej váha; kombinátory a medzery majú nulu. */
+export interface SpecificityPart {
+  text: string
+  value: Specificity
+}
+
+/** Rozloží selektor na časti v poradí zápisu. */
+export function specificityParts(selector: string): SpecificityPart[] {
+  const parts: SpecificityPart[] = []
   for (let at = 0; at < selector.length;) {
     const next = token(selector, at)
-    total = add(total, next.value)
+    parts.push({ text: selector.slice(at, next.end), value: next.value })
     at = next.end
   }
-  return total
+  return parts
+}
+
+/** Špecificita jedného selektora (bez čiarok najvyššej úrovne). */
+export function specificityOf(selector: string): Specificity {
+  return specificityParts(selector).reduce((sum, p) => add(sum, p.value), ZERO)
 }
 
 /** Zápis `(0,1,0)`. */

@@ -1,6 +1,7 @@
 import { Cheatsheet } from "@/components/learn/cheatsheet"
 import { FileTabs } from "@/components/learn/file-tabs"
 import { GeneratedCss } from "@/components/learn/generated-css"
+import { LinkStates } from "@/components/learn/link-states"
 import { SelectorGolf } from "@/components/learn/golf/selector-golf"
 import { Playground } from "@/components/learn/playground"
 import { Quiz } from "@/components/learn/quiz"
@@ -8,13 +9,16 @@ import { RuleAnatomy } from "@/components/learn/rule-anatomy"
 import { NthPlayground } from "@/components/learn/nth/nth-playground"
 import { Scene } from "@/components/learn/scene"
 import { SpecificityBoard } from "@/components/learn/specificity/specificity-board"
+import { SpecificityCalculator } from "@/components/learn/specificity/specificity-calculator"
+import { WhichWins } from "@/components/learn/specificity/which-wins"
 
 import { prose } from "./prose"
 
 /**
  * Komponenty dostupné v každej MDX lekcii bez importu: `Scene`, `Quiz`,
  * `Playground`, `Cheatsheet`, `NthPlayground`, `RuleAnatomy`, `FileTabs`,
- * `GeneratedCss`, `SelectorGolf`, `SpecificityBoard` a štýl prózy (h2, h3, p, ul, ol, li, code, a).
+ * `GeneratedCss`, `SelectorGolf`, `SpecificityBoard`, `SpecificityCalculator`,
+ * `WhichWins`, `LinkStates` a štýl prózy (h2, h3, p, ul, ol, li, code, a).
  */
 export const mdxComponents = {
   ...prose,
@@ -28,4 +32,7 @@ export const mdxComponents = {
   FileTabs,
   GeneratedCss,
   SelectorGolf,
+  SpecificityCalculator,
+  WhichWins,
+  LinkStates,
 }

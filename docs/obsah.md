@@ -218,7 +218,7 @@ export const flexIhrisko = cssPlayground({
 ### Obmedzenia CSS
 
 - Iba ploché pravidlá `selektor { vlastnosť: hodnota; }`. At-pravidlá (`@media`, `@keyframes`) a vnorenie scenár odmietne. Komentáre sa zahodia.
-- Rovnaký selektor vo viacerých krokoch sa v kóde zlúči do jedného bloku. Rovnaká vlastnosť sa prepíše na pôvodnom riadku a riadok je označený ako zmenený.
+- Rovnaký selektor vo viacerých krokoch sa v kóde zlúči do jedného bloku. Rovnaká vlastnosť sa prepíše na pôvodnom riadku: do kroku prepisu panel ukazuje starú hodnotu, od neho novú a riadok je označený ako zmenený.
 - V `base` at-pravidlá povolené sú, lebo sa neparsuje.
 
 ### Obmedzenia `tw`
@@ -228,7 +228,7 @@ export const flexIhrisko = cssPlayground({
 - `html` píš tak, ako ho vidí prehliadač: v tabuľke uveď `<tbody>` a neuzavreté značky nenechávaj. Triedy sa do náhľadu posielajú podľa polohy prvku v zdrojovom HTML.
 - Triedy krokov sa sčítavajú. **Konflikt:** novšia trieda nahradí staršiu, ak pri rovnakom variante nastavuje tú istú skupinu vlastností: `p-5` → `p-8`, `px-4` → `p-2`, `bg-sky-100` → `bg-black`, `text-[24px]` → `text-lg`.
 - Triedy rôznych skupín ostanú vedľa seba: `border-4` a `border-[#ccc]` (šírka a farba), `text-[24px]`, `text-black` a `text-right` (veľkosť, farba, zarovnanie), `flex` a `flex-1`, `even:…` a `odd:…`.
-- Skratka po jednotlivej strane ju nahradí (`px-4`, potom `p-2`); jednotlivá strana po skratke ostane spolu s ňou (`p-4 px-2`).
+- Skratka po jednotlivej strane ju nahradí (`px-4`, potom `p-2`); jednotlivá strana po skratke ostane spolu s ňou (`p-4 px-2`). Ak novšia trieda nahradí viac starších, zaberie riadok prvej a ostatné riadky ostanú prečiarknuté.
 - `border-none` nastaví štýl okraja, nie šírku. Po ňom pridaj k šírke aj štýl (`border-4 border-solid`).
 - Skupiny pozná `twMerge` z balíka `cn` ([ADR 0007](rozhodnutia/0007-konflikty-tailwind-tried.md)).
 
@@ -262,6 +262,9 @@ Tieto komponenty sú v každej lekcii bez importu. Nadpisy, odseky, zoznamy, `co
 | `<FileTabs>` | `label`, `tabs` (`{ id, label, note, files }[]`) |
 | `<GeneratedCss>` | `html` s Tailwind triedami |
 | `<SelectorGolf>` | `html`, `challenges` (`{ task, solution }[]`) |
+| `<SpecificityCalculator />` | žiadne |
+| `<WhichWins>` | `rounds` (`{ a, b }[]`: selektory, A je v kóde pred B) |
+| `<LinkStates />` | žiadne |
 | `<SpecificityBoard>` | `property`, `rules` (`{ selector, value, inline? }[]` v poradí kódu, `value` smie končiť `!important`), `element`, `reorderable` (tlačidlá poradia) |
 
 V otázkach, možnostiach a vysvetleniach `Quiz` a `predict` platí `**tučné**` a `` `kód` ``. `Cheatsheet` dostane text cez premennú (`<Cheatsheet>{tahak}</Cheatsheet>`). Výraz v `{}` sa v cieli Markdown odkazu nevyhodnotí, takže `[text]({premenna})` dá nefunkčný odkaz; adresu napíš priamo do zátvorky.

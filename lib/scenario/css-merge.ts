@@ -10,7 +10,7 @@
  * nezlučujú: ide o rôzne riadky, v poradí zápisu platí kaskáda ako v CSS.
  */
 
-import type { CodeVersions } from "@/lib/code/line-marks"
+import type { CodeVersions, LineVersion } from "@/lib/code/line-marks"
 
 import type { ParsedRule } from "./css-parse"
 
@@ -79,28 +79,37 @@ export function renderCssAt(rules: MergedRule[], step: number): string {
   return blocks.join("\n\n")
 }
 
-/** Kód záložky CSS: finálne riadky s `introducedAt` a `changedAt` na riadok. */
+/** Kód záložky CSS: finálne riadky s `introducedAt`, `changedAt` a staršími textami. */
 export function cssCodeVersions(rules: MergedRule[]): CodeVersions {
   const lines: string[] = []
   const introducedAt: number[] = []
   const changedAt: number[][] = []
-  const push = (text: string, at: number, changes: number[] = []) => {
+  const previous: LineVersion[][] = []
+  const push = (
+    text: string,
+    at: number,
+    changes: number[] = [],
+    older: LineVersion[] = []
+  ) => {
     lines.push(text)
     introducedAt.push(at)
     changedAt.push(changes)
+    previous.push(older)
   }
   rules.forEach((rule, i) => {
     if (i > 0) push("", rule.firstStep)
     push(`${rule.selector} {`, rule.firstStep)
     for (const d of rule.decls) {
-      const final = d.history[d.history.length - 1].value
+      const text = (value: string) => `  ${d.prop}: ${value};`
+      const changes = d.history.slice(1).map((h) => h.step)
       push(
-        `  ${d.prop}: ${final};`,
+        text(d.history[d.history.length - 1].value),
         d.history[0].step,
-        d.history.slice(1).map((h) => h.step)
+        changes,
+        changes.map((until, n) => ({ until, text: text(d.history[n].value) }))
       )
     }
     push("}", rule.firstStep)
   })
-  return { lines, introducedAt, changedAt }
+  return { lines, introducedAt, changedAt, previous }
 }

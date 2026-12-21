@@ -9,7 +9,12 @@ import {
 } from "react"
 
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { computeLineMarks, type CodeVersions } from "@/lib/code/line-marks"
+import {
+  codeAt,
+  computeLineMarks,
+  copyTextAt,
+  type CodeVersions,
+} from "@/lib/code/line-marks"
 import { lineToStep } from "@/lib/code/line-to-step"
 import type { CodeTabId } from "@/lib/code/tabs"
 import type { HighlightLang } from "@/lib/highlight"
@@ -69,9 +74,9 @@ const ACCENT: Record<CodeTabId, string> = {
 }
 
 /**
- * Panel kódu so záložkami. Ukazuje finálny kód scény; riadky, ktoré ešte
- * nepribudli, sú stlmené, nové a zmenené majú glyf `+` a `~`. Zvolená
- * záložka sa pamätá globálne (`localStorage`).
+ * Panel kódu so záložkami. Má riadky finálneho kódu scény s textom platným v
+ * aktuálnom kroku; riadky, ktoré ešte nepribudli, sú stlmené, nové, zmenené a
+ * odstránené majú glyf `+`, `~` a `−`. Zvolená záložka sa pamätá globálne (`localStorage`).
  */
 export function CodePanel({
   tabs,
@@ -106,7 +111,7 @@ export function CodePanel({
             ))}
           </TabsList>
           <CopyButton
-            text={activeTab.copy ?? activeTab.code.lines.join("\n")}
+            text={activeTab.copy ?? copyTextAt(activeTab.code, current)}
           />
         </div>
         {tabs.map((t) => (
@@ -171,10 +176,11 @@ function useRovingLines(targets: readonly (number | null)[]) {
 function CodeTabBody(props: BodyProps) {
   const { tab, step, stepCount, canJump, onLineClick, onLineHover } = props
   const { code, id, edit } = tab
-  const text = useMemo(() => code.lines.join("\n"), [code.lines])
+  const lines = useMemo(() => codeAt(code, step), [code, step])
+  const text = useMemo(() => lines.join("\n"), [lines])
   const tokens = useHighlightedLines(text, LANG[id])
   const states = useMemo(() => computeLineMarks(code, step), [code, step])
-  const targets = code.lines.map((_, i) =>
+  const targets = lines.map((_, i) =>
     canJump ? lineToStep(code.introducedAt, i, stepCount) : null
   )
   const { root, rovingLine, setRoving, onKeyDown } = useRovingLines(targets)
@@ -186,7 +192,7 @@ function CodeTabBody(props: BodyProps) {
       onMouseLeave={() => onLineHover?.(null)}
       className={`overflow-x-auto py-3 font-mono text-sm leading-6 ${TOKEN_COLORS}`}
     >
-      {code.lines.map((line, i) => {
+      {lines.map((line, i) => {
         const jump = targets[i] !== null
         const row = (
           <CodeLine

@@ -1,0 +1,59 @@
+---
+title: Text pred CSS a po ňom
+description: Ako textové vlastnosti postupne menia neštýlovaný HTML článok, odkazy a blok kódu
+lecture: [1, 2]
+slides: "P02 s. 11, 18–19, 23"
+level: zaklad
+tags: [css, text]
+---
+
+import { pismo, bloky } from "./06-text.steps"
+import { jednotky, fontFace, kviz, tahak } from "./06-text.doplnky"
+
+Náhľad začína so štýlmi, aké používa prehliadač sám. Každý krok pridá jednu vlastnosť a políčkami pri pravidlách ju môžeš kedykoľvek vypnúť.
+
+## Písmo a odseky
+
+<Scene id="a" title="Písmo a odseky" scenario={pismo} />
+
+Pre súvislý text sa bežne odporúča riadok s 45 až 75 znakmi, napríklad `max-width: 65ch`. V ukážke je `40ch`, aby bol rozdiel viditeľný aj v úzkom náhľade.
+
+## Odkazy, kód a kartička
+
+<Scene id="b" title="Odkazy, kód a kartička" scenario={bloky} />
+
+## Stavy odkazu
+
+Pravidlá `a:link`, `a:visited`, `a:focus-visible`, `a:hover` a `a:active` majú rovnakú špecificitu `(0,1,1)`, preto rozhoduje ich poradie v kóde. Zapni `:hover` a posuň `a:link` pod `a:hover`: farba pod myšou prestane fungovať.
+
+<LinkStates />
+
+Štýly navštíveného odkazu prehliadač z dôvodu súkromia neprezradí skriptom a `a:visited` smie meniť iba farby. Preto ich táto lekcia simuluje.
+
+## Jednotky px a rem
+
+Posuvník mení veľkosť písma koreňa `html`. Text v `rem` sa zmení, text v `px` nie. Veľkosti v `rem` preto rešpektujú väčšie písmo nastavené v prehliadači.
+
+<Playground title="px a rem" scenario={jednotky} />
+
+## Vlastné písmo
+
+Vlastný font sa pripojí pravidlom `@font-face`:
+
+<Cheatsheet title="@font-face">{fontFace}</Cheatsheet>
+
+## Tailwind
+
+Triedy pribúdajú na prvkoch: `text-[#27272a]`, `leading-[1.6]`, `max-w-[40ch]`, stavy majú predponu `hover:`. Tailwind načíta preflight, ktorý ruší predvolené štýly prehliadača: `h1` má bez tried rovnakú veľkosť ako `p` a zoznam nemá odrážky. Ukážky v tejto lekcii predvolené štýly obnovujú, aby obe záložky začínali rovnako.
+
+## Zhrnutie
+
+- `font-family`, `color` a `line-height` nastavené na obale článku zdedia potomkovia.
+- Hodnota `line-height` bez jednotky je násobok veľkosti písma.
+- Stavy odkazu sa zapisujú v poradí L-V-F-H-A.
+- `rem` sa riadi veľkosťou písma koreňa, `px` nie.
+- `overflow-x: auto` drží dlhý riadok vnútri bloku.
+
+<Quiz id="text" questions={kviz} />
+
+<Cheatsheet>{tahak}</Cheatsheet>

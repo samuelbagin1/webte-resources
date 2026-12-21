@@ -1,3 +1,6 @@
+import { LinkStates } from "@/components/learn/link-states"
+import { SpecificityCalculator } from "@/components/learn/specificity/specificity-calculator"
+import { WhichWins } from "@/components/learn/specificity/which-wins"
 import { FileTabs } from "@/components/learn/file-tabs"
 import { GeneratedCss } from "@/components/learn/generated-css"
 import { SelectorGolf } from "@/components/learn/golf/selector-golf"
@@ -70,6 +73,55 @@ export function SelectorGolfSection() {
     >
       <CatalogState title="Dve výzvy" props={golfFixture}>
         <SelectorGolf {...golfFixture} />
+      </CatalogState>
+    </CatalogSection>
+  )
+}
+
+/** Sekcia katalógu: SpecificityCalculator. */
+export function SpecificityCalculatorSection() {
+  return (
+    <CatalogSection
+      id="specificity-calculator"
+      name="SpecificityCalculator"
+      purpose="Rozloží napísaný selektor na časti a spočíta špecificitu."
+      source="components/learn/specificity/specificity-calculator.tsx"
+    >
+      <CatalogState title="Predvyplnený selektor" props={{}}>
+        <SpecificityCalculator />
+      </CatalogState>
+    </CatalogSection>
+  )
+}
+
+/** Sekcia katalógu: WhichWins. */
+export function WhichWinsSection() {
+  const props = { rounds: [{ a: "#menu", b: ".a.b.c" }] }
+  return (
+    <CatalogSection
+      id="which-wins"
+      name="WhichWins"
+      purpose="Hra: ktoré z dvoch pravidiel vyhrá."
+      source="components/learn/specificity/which-wins.tsx"
+    >
+      <CatalogState title="Jedno kolo" props={props}>
+        <WhichWins {...props} />
+      </CatalogState>
+    </CatalogSection>
+  )
+}
+
+/** Sekcia katalógu: LinkStates. */
+export function LinkStatesSection() {
+  return (
+    <CatalogSection
+      id="link-states"
+      name="LinkStates"
+      purpose="Stavy odkazu a vplyv poradia pravidiel."
+      source="components/learn/link-states.tsx"
+    >
+      <CatalogState title="Poradie L-V-F-H-A" props={{}}>
+        <LinkStates />
       </CatalogState>
     </CatalogSection>
   )

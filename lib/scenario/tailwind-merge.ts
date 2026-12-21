@@ -15,6 +15,10 @@ export interface MergedClass {
   cls: string
   introducedAt: number
   changedAt: number[]
+  /** Triedy, ktoré na tomto mieste boli skôr: platia pred krokom `until`. */
+  previous: { until: number; cls: string }[]
+  /** Krok, v ktorom triedu nahradila iná na inom mieste. */
+  removedAt?: number
 }
 
 /** Jeden zápis tried: krok a zoznam tried. */
@@ -43,18 +47,23 @@ export function splitClasses(value: string): string[] {
   return value.split(/\s+/).filter(Boolean)
 }
 
-/** Pridá triedu; nahradené triedy zmiznú a nová zaberie miesto prvej z nich. */
+/**
+ * Pridá triedu; nová zaberie miesto prvej nahradenej, ostatné nahradené si
+ * miesto nechajú s `removedAt`, aby sa riadky kódu neposúvali.
+ */
 function addClass(merged: MergedClass[], cls: string, step: number): void {
-  if (merged.some((m) => m.cls === cls)) return
-  const old = merged.filter((m) => overrides(cls, m.cls))
+  const live = merged.filter((m) => m.removedAt === undefined)
+  if (live.some((m) => m.cls === cls)) return
+  const old = live.filter((m) => overrides(cls, m.cls))
   if (old.length === 0) {
-    merged.push({ cls, introducedAt: step, changedAt: [] })
+    merged.push({ cls, introducedAt: step, changedAt: [], previous: [] })
     return
   }
   const [first, ...rest] = old
+  first.previous.push({ until: step, cls: first.cls })
   first.cls = cls
   first.changedAt.push(step)
-  for (const m of rest) merged.splice(merged.indexOf(m), 1)
+  for (const m of rest) m.removedAt = step
 }
 
 /** Zlúči zápisy v poradí krokov do jedného zoznamu tried s históriou. */
@@ -69,6 +78,7 @@ export function mergeClasses(entries: ClassEntry[]): MergedClass[] {
 /** Triedy platné po kroku `step` (zápisy novšie než `step` sa ignorujú). */
 export function classesUpTo(entries: ClassEntry[], step: number): string {
   return mergeClasses(entries.filter((e) => e.step <= step))
+    .filter((m) => m.removedAt === undefined)
     .map((m) => m.cls)
     .join(" ")
 }

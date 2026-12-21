@@ -116,10 +116,12 @@ Krok za krokom:
 - Čistá logika (orezanie indexu, tik autoplayu, formát hashu) je v `lib/step/` a testuje sa bez Reactu.
 - Deti čítajú aktuálny krok cez `useStep()`. Mimo `StepPlayer` vyhodí chybu.
 
-**CodePanel** vždy ukazuje finálny kód záložky a `CodeVersions` hovorí, ako sa riadky v krokoch správajú:
+**CodePanel** má v každom kroku riadky finálneho kódu záložky na rovnakých miestach, s textom platným v danom kroku. `CodeVersions` hovorí, ako sa riadky v krokoch správajú:
 
 - `introducedAt[i]`: krok, v ktorom riadok pribudol. Pred ním je riadok stlmený (`dim`), v ňom `new`.
 - `changedAt[i]`: kroky, v ktorých sa riadok upravil (`changed`). Zlučovanie rovnakého selektora robí `css-merge.ts`, takže prepis hodnoty ostáva na pôvodnom riadku.
+- `previous[i]`: staršie texty riadku; `codeAt(code, step)` vráti texty platné v kroku.
+- `removedAt[i]`: krok, od ktorého riadok neplatí (`removed`, neskôr `gone`), napríklad trieda nahradená skratkou.
 - `focusAt[n]`: riadky, na ktoré krok `n` upozorňuje (z poľa `focus` kroku). Stlmený riadok focus nemá.
 - Klik na riadok skočí na krok, v ktorom riadok pribudol (`lineToStep`). Mimo `StepPlayer` bez prop `step` panel ukazuje „hotovo“ a klik iba zavolá `onLineClick`.
 

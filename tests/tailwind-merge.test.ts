@@ -57,8 +57,21 @@ describe("konflikt tried podľa skupiny CSS vlastností", () => {
         { step: 1, classes: ["p-2"] },
       ])
     ).toEqual([
-      { cls: "p-2", introducedAt: 0, changedAt: [1] },
-      { cls: "font-bold", introducedAt: 0, changedAt: [] },
+      {
+        cls: "p-2",
+        introducedAt: 0,
+        changedAt: [1],
+        previous: [{ until: 1, cls: "px-4" }],
+      },
+      { cls: "font-bold", introducedAt: 0, changedAt: [], previous: [] },
+      // Nahradená trieda si nechá riadok, len prestane platiť.
+      {
+        cls: "py-1",
+        introducedAt: 0,
+        changedAt: [],
+        previous: [],
+        removedAt: 1,
+      },
     ])
   })
 

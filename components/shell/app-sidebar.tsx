@@ -32,7 +32,9 @@ export function AppSidebar({ chapters }: { chapters: NavChapter[] }) {
           <SidebarMenuItem>
             <SidebarMenuButton size="lg" tooltip="Domov" render={<Link href="/" />}>
               <GraduationCap />
-              <span className="font-semibold">WEBTE</span>
+              <span className="font-semibold group-data-[collapsible=icon]:sr-only">
+                WEBTE
+              </span>
             </SidebarMenuButton>
           </SidebarMenuItem>
         </SidebarMenu>
