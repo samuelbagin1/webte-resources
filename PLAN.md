@@ -36,6 +36,8 @@
 - **Obsah = súbory:** `content/<NN-kapitola>/<NN-lekcia>.mdx` plus voliteľný `<NN-lekcia>.steps.ts` so scenárom krokov.
 - **Jadro:** jeden `StepPlayer`, štyri typy scenárov (CSS, DOM, trace, canvas) a asi tucet vizualizérov, ktoré sa opakujú naprieč lekciami.
 - **AI:** skill `skills/webte-tutor` pre študentov a ich AI asistentov, `public/llms.txt` a ovládanie lekcií cez WebMCP (bridge `createAgent` z UI SDK).
+- **Kód a dokumentácia:** implementácia dodržiava **Single Responsibility Principle**: každý modul má jeden dôvod na zmenu, logika je oddelená od zobrazenia a hranice stráži ESLint ([§6.14](#614-zásady-implementácie-single-responsibility-principle)). Ku kódu patrí **písaná dokumentácia** v `docs/` a TSDoc. Časti, ktoré sa dajú vygenerovať z kódu, sa generujú a CI kontroluje, či sú aktuálne ([§6.15](#615-dokumentácia)).
+- **Postup pri tvorbe UI:** pri implementácii sa používajú skilly `/ui-research`, `/pick-ui-library`, `/animation-vocabulary`, `/animate`, `/apple-design` a `/emil-design-eng` a prompty z [aiforui.dev/prompts](https://aiforui.dev/prompts), každý v presne určenej chvíli ([§6.16](#616-postup-pri-tvorbe-ui-skilly-a-prompty)).
 - **Poradie práce:** najprv jeden prierez celým systémom (engine plus lekcia *Tabuľka*), potom kapitoly jedna po druhej.
 
 ---
@@ -91,7 +93,7 @@
 | Farby UI: paleta **loblolly** | Po `init` sa `zinc` z presetu nahradí paletou loblolly 50–950 v `app/globals.css` (mapovanie v [§6.12](#612-dizajn-systém)). Komponenty ďalej používajú iba semantické tokeny (`bg-background`, `text-muted-foreground`, …). |
 | Base `ui-sdk` | Platia pravidlá `shadcn/rules/ui-sdk.md`: `@layer ui-sdk;` musí byť prvý riadok CSS, `render` namiesto `asChild`, Slider dostáva pole hodnôt, toasty cez `toast()`, žiadne providery, a pre boolean `data-*` atribúty sa používa zápis `data-[x]:`. |
 | Slovenčina | UI, obsah aj komentáre v ukážkach sú po slovensky, ako v prednáškach. Identifikátory v kóde ukážok sú tiež slovenské (`kruh`, `uzol`, `zobrazVypis`), lebo prednášky to tak robia. |
-| Autorské práva | Slajdy neprepisujeme doslova a obrázky z nich nepreberáme (sú často prevzaté z quirksmode, medium a codeburst). Kódové príklady z prednášok používame s odkazom „Prednáška X, s. Y“ a odkazujeme aj na ukážky prof. Žákovej. |
+| Autorské práva | Slajdy neprepisujeme doslova a obrázky z nich nepreberáme (sú často prevzaté z quirksmode, medium a codeburst). Vsade daj odkaz alebo ako zdroj WEBTE1|
 
 ---
 
@@ -209,6 +211,7 @@ webte-resources/
 │  ├─ [chapter]/page.tsx            # prehľad kapitoly (karty lekcií)
 │  ├─ [chapter]/[lesson]/page.tsx   # lekcia: dynamický import MDX, generateStaticParams, dynamicParams = false
 │  ├─ glosar/page.tsx               # glosár pojmov
+│  ├─ katalog/page.tsx              # živý katalóg vizualizérov s fixtures (dokumentácia, noindex, nie je v navigácii)
 │  └─ not-found.tsx
 ├─ content/                         # ⇦ SÚBOROVÝ SYSTÉM = OBSAH
 │  ├─ _glossary.json
@@ -231,7 +234,7 @@ webte-resources/
 │  │  ├─ step-player/               # primitive.ts (UI SDK definePrimitive), parts.tsx, controls.tsx, use-step.ts
 │  │  ├─ scene.tsx                  # skladá CodePanel, Preview, ChangeLog, Explain, Controls
 │  │  ├─ code-panel/                # code-panel.tsx, scrub-number.tsx, line-link.ts
-│  │  ├─ sandbox/                   # sandbox.tsx (rodič), runtime.ts (beží v iframe), overlays/
+│  │  ├─ sandbox/                   # sandbox.tsx (iba <iframe> a jeho životný cyklus), use-sandbox.ts (hook nad lib/sandbox/bridge), overlays/
 │  │  ├─ change-log.tsx             # panel „Čo sa zmenilo“
 │  │  ├─ explain.tsx                # 1–2 vety vysvetlenia kroku
 │  │  ├─ dom-tree/                  # tree-view.tsx (UI SDK Tree), tree-graph.tsx (SVG + d3-hierarchy)
@@ -244,9 +247,13 @@ webte-resources/
 │  │  └─ canvas-stage/              # plátno s mriežkou, perom a nenakreslenou cestou
 │  └─ mdx/                          # mapovanie MDX komponentov (Scene, Quiz, Term, Cheatsheet, …)
 ├─ lib/
-│  ├─ content/                      # scan.ts (fs), schema.ts (zod), types.ts, slug.ts
-│  ├─ scenario/                     # css.ts, dom.ts, trace.ts, canvas.ts, types.ts
-│  ├─ diff/                         # style-diff.ts, dom-diff.ts, trace-diff.ts (pre ChangeLog)
+│  ├─ content/                      # scan.ts (nájde súbory), schema.ts (validuje), tree.ts (skladá strom kapitol), slug.ts, types.ts
+│  ├─ scenario/                     # css.ts, dom.ts, trace.ts, canvas.ts, types.ts (iba dáta: kroky → stavy, bez Reactu a iframe)
+│  ├─ diff/                         # style-diff.ts, dom-diff.ts, trace-diff.ts (čisté funkcie pre ChangeLog)
+│  ├─ sandbox/
+│  │  ├─ protocol.ts                # typy a zod schémy správ (jediný zdroj pravdy o protokole)
+│  │  ├─ bridge.ts                  # doručenie správy a odpovede na strane rodiča (id, timeout), bez Reactu
+│  │  └─ runtime/                   # beží v iframe: index.ts (dispatcher), handlers/<sprava>.ts (jeden súbor na správu)
 │  ├─ highlight.ts                  # lenivý Shiki
 │  ├─ specificity.ts, nth.ts        # čisté funkcie s unit testami
 │  ├─ icons.ts                      # whitelist lucide ikon pre frontmatter
@@ -261,13 +268,19 @@ webte-resources/
 │  ├─ new-lesson.mjs                # `npm run new -- css flex-wrap "Flex wrap"`
 │  ├─ check-content.mjs             # lint obsahu (vysvetlenie pri každom kroku, parita Tailwind, …)
 │  ├─ build-skill.mjs               # generuje skills/webte-tutor/references/*
-│  └─ build-llms.mjs
+│  ├─ build-llms.mjs
+│  └─ build-docs.mjs                # generuje časti docs/ z kódu (protokol, použitie vizualizérov); --check pre CI
+├─ docs/                            # písaná dokumentácia (pozri §6.15)
+│  ├─ architektura.md, obsah.md, engine.md, vizualizery.md, dizajn.md, testovanie.md, nasadenie.md, ai.md, postup-ui.md
+│  ├─ sandbox-protokol.md           # generovaný
+│  └─ rozhodnutia/                  # ADR: 0001-mdx-a-steps.md, 0002-iframe.md, …
 ├─ skills/webte-tutor/              # AI skill (pozri §8)
-├─ tests/ (unit/, components/, e2e/, fixtures/content/)
+├─ tests/ (unit/, components/, e2e/, fixtures/content/, fixtures/visualizers/)
 ├─ mdx-components.tsx               # @next/mdx ho vyžaduje v koreni projektu
 ├─ next.config.ts
-├─ AGENTS.md                        # návod pre prispievateľov a ich AI (ako pridať lekciu)
-└─ PLAN.md
+├─ README.md                        # čo to je, spustenie, build, testy, nasadenie, odkazy do docs/
+├─ AGENTS.md                        # krátky návod pre AI agentov v repozitári (príkazy, pravidlá, odkazy do docs/)
+└─ PLAN.md                          # pôvodný plán; po F1 je zdrojom pravdy docs/
 ```
 
 ### 6.3 Súborový systém = obsah
@@ -394,7 +407,7 @@ definePrimitive({
 
 ### 6.8 Engine: `Sandbox` (iframe a most)
 
-`<iframe sandbox="allow-scripts" srcdoc=…>` beží bez `allow-same-origin`, takže má nepriehľadný origin a nedostane sa k úložisku aplikácie. V iframe beží `runtime.ts` (malý skript vložený do `srcdoc`).
+`<iframe sandbox="allow-scripts" srcdoc=…>` beží bez `allow-same-origin`, takže má nepriehľadný origin a nedostane sa k úložisku aplikácie. V iframe beží runtime z `lib/sandbox/runtime/`: dispatcher a jeden handler na každý typ správy, zbalené do jedného skriptu vloženého do `srcdoc`. Typy správ definuje iba `lib/sandbox/protocol.ts`. Doručenie na strane rodiča rieši `lib/sandbox/bridge.ts` a React komponent `sandbox.tsx` iba drží `<iframe>`.
 
 **Rodič → iframe:**
 
@@ -566,6 +579,138 @@ type StepBase = {
 - Kontrast 4.5 : 1 pre text a 3 : 1 pre okraje vstupných polí, focus a stavy (preto `--muted-foreground` je loblolly 600 a `--input` je loblolly 500), kontroluje axe.
 - Výkon: Shiki a `tailwind-browser.js` sa načítajú lenivo (Tailwind iba po otvorení tabu), iframe sa recykluje a MDX sa rozdelí podľa routy.
 - Cieľ Lighthouse ≥ 95 vo všetkých kategóriách na domovskej stránke a vzorovej lekcii.
+
+### 6.14 Zásady implementácie: Single Responsibility Principle
+
+Každý modul (súbor, funkcia, komponent) má **jednu zodpovednosť, teda jeden dôvod na zmenu**. Test pri písaní aj review: *dá sa modul opísať jednou vetou bez „a“?* Cieľ je, aby sa obsah, engine a vizualizácie dali meniť nezávisle a aby nový vizualizér, typ scenára alebo správa pre iframe **pridal súbor, nie zmenil existujúce**.
+
+**Vrstvy a smer závislostí** (šípka znamená „smie importovať“):
+
+```
+app/  ──►  components/  ──►  lib/
+ │                            ▲
+ └──►  content/  ─────────────┘   (lekcie používajú iba buildery z lib/scenario a MDX komponenty)
+```
+
+| Vrstva | Jediná zodpovednosť | Smie importovať | Nesmie |
+|---|---|---|---|
+| `app/` | routy, načítanie lekcie, poskladanie layoutu | `components/`, `lib/` | obsahovať výpočty a parsovanie |
+| `components/learn/` vizualizéry | vykresliť stav, ktorý dostanú v props | `components/ui`, typy z `lib/` | sandbox, scenáre, `fs`, globálny stav |
+| `components/learn/scene.tsx` | poskladať časti scény a prepojiť ich cez hooky | ostatné časti `learn/`, hooky | počítať rozdiely, poznať protokol iframe |
+| hooky (`use-step`, `use-sandbox`) | prepojiť React so službou z `lib/` | `lib/` | renderovať UI |
+| `lib/` | čistá logika a dáta | iba `lib/` | React, `components/`, DOM aplikácie |
+| `lib/sandbox/runtime/` | vykonať jednu správu v iframe | `lib/sandbox/protocol.ts` | čokoľvek z aplikácie |
+| `content/` | obsah lekcií | buildery z `lib/scenario`, MDX komponenty | ostatný kód |
+
+**Rozdelenie zodpovedností v jadre:**
+
+| Modul | Robí | Nerobí |
+|---|---|---|
+| `lib/content/scan.ts` | nájde súbory kapitol a lekcií | nevaliduje, neskladá strom |
+| `lib/content/schema.ts` | overí frontmatter a vráti chybu s cestou | nečíta súbory |
+| `lib/content/tree.ts` | zoradí a poskladá kapitoly a lekcie | nepozná `fs` |
+| `lib/scenario/css.ts` | z krokov vyrobí stavy (CSS 1..N, mapovanie riadok → krok) | neposiela nič do iframe |
+| `lib/diff/style-diff.ts` | porovná dve snímky štýlov | nevie, odkiaľ snímky sú |
+| `lib/sandbox/protocol.ts` | definuje správy a ich tvar | neposiela ich |
+| `lib/sandbox/bridge.ts` | doručí správu a spáruje odpoveď | nepozná kroky ani lekcie |
+| `runtime/handlers/patch-css.ts` | vymení štýl a vráti zmenené hodnoty | nič iné |
+| `StepPlayer` | index kroku, prehrávanie, klávesy, hash v URL | nevie, čo krok obsahuje |
+| `CodePanel` | zobrazí kód a označenie riadkov | nepočíta, ktoré riadky sú nové (dostane to zo scenára) |
+| `ChangeLog` | zobrazí zoznam zmien | nepočíta zmeny |
+| vizualizéry (`DomTree`, `LaneBoard`, …) | props → SVG alebo HTML | nenačítavajú dáta, nemajú vedľajšie efekty |
+
+**Pravidlá:**
+
+- **Jeden exportovaný komponent alebo jedna hlavná funkcia na súbor.** Názov súboru zodpovedá exportu (`change-log.tsx` → `ChangeLog`).
+- **Logika mimo komponentov.** Čo sa dá otestovať bez Reactu, patrí do `lib/` a má unit test.
+- **Vizualizéry sú „hlúpe“:** dostanú stav a vrátia obraz. Preto sa dajú ukázať v `/katalog` s fixtures a testovať bez iframe.
+- **Rozširovanie pridaním:** nová správa pre iframe = záznam v `protocol.ts` a nový súbor v `handlers/`. Nový typ scenára = nový builder v `lib/scenario/`. Nový vizualizér = nový priečinok v `components/learn/`.
+- **Automatická kontrola** (ESLint):
+  - `no-restricted-imports`: `lib/` nesmie importovať `react` ani `components/` a vizualizéry nesmú importovať `lib/sandbox`.
+  - `max-lines` 250 na súbor, `max-lines-per-function` 60 a `complexity` 10, všetko ako varovanie. Prekročenie je signál, že súbor robí viac vecí, nie automatická chyba.
+- **Keep it simple:** SRP neznamená súbor na každý riadok ani abstrakcie „pre istotu“. Delí sa podľa dôvodu zmeny, nie podľa počtu riadkov. Rozhranie s jedinou implementáciou vzniká iba vtedy, keď ho treba na testy.
+
+### 6.15 Dokumentácia
+
+Dokumentácia je **súčasť hotovej práce**: píše sa v tom istom commite ako kód, ktorý popisuje, a je po slovensky. Čo sa dá vygenerovať z kódu, sa generuje, aby sa dokumentácia s kódom nerozišla.
+
+| Dokument | Pre koho | Obsah | Kedy vzniká |
+|---|---|---|---|
+| `README.md` | každý | čo to je, spustenie (`npm i`, `npm run dev`), build, testy, nasadenie, odkazy do `docs/` | F0, priebežne |
+| `docs/architektura.md` | vývojár | vrstvy a smer závislostí, tok dát (súbor → strom obsahu → scenár → sandbox → diff → vizualizér) s diagramom, pravidlá z §6.14 | F1 |
+| `docs/obsah.md` | autor lekcie | pravidlá súborov, frontmatter, typy scenárov s príkladmi, štýl `explain` (vecne: príčina → efekt), Definition of Done, `npm run new` | F1 |
+| `docs/engine.md` | vývojár | `Scene`, `StepPlayer`, `CodePanel`, `ChangeLog`: API, props, klávesy, hash v URL | F1 |
+| `docs/sandbox-protokol.md` | vývojár | všetky správy, polia a odpovede s príkladmi | **generuje** `scripts/build-docs.mjs` z `lib/sandbox/protocol.ts` |
+| `docs/vizualizery.md` | vývojár, autor | každý vizualizér: čo ukazuje, props, snímka a zoznam lekcií, ktoré ho používajú (zoznam sa generuje) | F1–F6 priebežne |
+| `docs/dizajn.md` | vývojár | paleta loblolly a mapovanie tokenov, farby konceptov, pohyb, prístupnosť | F0 |
+| `docs/testovanie.md` | vývojár | spúšťanie testov, písanie `verify` pre trace, E2E a agent testy | F1 |
+| `docs/nasadenie.md` | správca | GitHub Pages, `basePath`, školský server | F8 |
+| `docs/ai.md` | vývojár | skill `webte-tutor`, `llms.txt`, nástroje WebMCP | F7 |
+| `docs/postup-ui.md` | vývojár a jeho AI agent | kedy ktorý UI skill a prompt použiť, poradie krokov pri novom vizuálnom prvku (z §6.16) | F0 |
+| `docs/rozhodnutia/NNNN-nazov.md` (ADR) | vývojár | prečo sme vybrali X: kontext, zvážené možnosti, rozhodnutie, dôsledky. Prvé ADR: MDX a steps, iframe, trace s overením, objavovanie obsahu (výsledok spiku), paleta loblolly | F0 a pri každom väčšom rozhodnutí |
+| `AGENTS.md` | AI agenti v repozitári | stručne: príkazy, pravidlá SRP, kde čo je, odkazy na `docs/obsah.md` a `docs/postup-ui.md` | F1 |
+| TSDoc v kóde | vývojár, IDE | každý export v `lib/` a `components/learn/`: jedna veta, čo robí, parametre a pri netriviálnych príklad | spolu s kódom |
+| `/katalog` | vývojár, autor | živý katalóg vizualizérov s fixtures z `tests/fixtures/visualizers/` | F1, priebežne |
+
+**Pravidlá písania:**
+
+- Komentáre v kóde vysvetľujú **prečo**, nie čo (to má povedať názov a TSDoc).
+- Každý `docs/*.md` začína jednou vetou „čo tu nájdeš“ a končí sekciou „Súvisiace“.
+- Príklady v dokumentácii pochádzajú z testov alebo fixtures, takže sú overené.
+- `PLAN.md` je plán. Od F1 je zdrojom pravdy o skutočnom stave `docs/` a odchýlky od plánu sa zapisujú ako ADR.
+
+**Kontrola v CI:** `eslint-plugin-jsdoc` vyžaduje TSDoc pri exportoch v `lib/` a `components/learn/`, `scripts/build-docs.mjs --check` zlyhá, ak generované časti nie sú aktuálne, a kontroluje sa, či relatívne odkazy v `docs/` vedú na existujúce súbory.
+
+### 6.16 Postup pri tvorbe UI: skilly a prompty
+
+Pri implementácii používa AI agent šesť skillov z kolekcie `emilkowalski/skills` a prompty z [aiforui.dev/prompts](https://aiforui.dev/prompts). Rovnako to platí pre človeka, ktorý pracuje s AI. Cieľ je, aby rozhodnutia o vzhľade a pohybe mali podklad (prieskum a presné hodnoty), nie odhad. Postup je zapísaný aj v `docs/postup-ui.md` a `AGENTS.md` naň odkazuje, takže ho agenti v repozitári nájdu sami.
+
+**Inštalácia:** `npx skills@latest add emilkowalski/skills`. Na tomto počítači je kolekcia už nainštalovaná v `~/.agents/skills/` (overené 2026-12-21).
+
+**Skilly a kedy ich použiť:**
+
+| Skill | Kedy | Kde v projekte |
+|---|---|---|
+| `/ui-research` | pred stavbou nového vizualizéru alebo interakcie. Zistí, ako to riešia najlepšie produkty a knižnice, a vráti jedno odporúčanie s presnými hodnotami (stavy, klávesnica, pohyb, texty). | `StepPlayer` a časová os, prepojenie kód ↔ náhľad, `BoxOverlay` a `DomTree` (vzor: DevTools), `LaneBoard` (existujúce vizualizéry event loopu), stavebnica s drag and drop, posuvné čísla |
+| `/pick-ui-library` | keď treba knižnicu na úlohu, ktorú **nepokrýva shadcn ani UI SDK** | Najprv vždy `npx shadcn@latest search` a dokumentácia UI SDK (obmedzenie z §2). V F0 ním overiť aj už zvolené knižnice (`motion`, `d3-hierarchy`, `shiki`). |
+| `/animation-vocabulary` | keď treba pohybový efekt presne pomenovať v zadaní, prompte alebo dokumentácii | názvy efektov v `docs/vizualizery.md`: bliknutie zhôd selektora, presun karty medzi pruhmi, rast stromu, paket na drôte |
+| `/animate` | pri **každej** novej animácii: či animovať vôbec, účel, nástroj (CSS alebo `motion`), vlastnosti, krivka a trvanie, prerušenie, odchod | všetky pohyby podľa §4 bod 5 („animuje sa iba zmena“) s tokenmi trvania z §6.12 |
+| `/apple-design` | gestá, pružiny, ťahanie, prerušiteľné prechody, `prefers-reduced-motion` | stavebnica 1.2, úchyty gradientu 5.2, `Resizable` panely, ťahanie časovej osi a posuvných čísel |
+| `/emil-design-eng` | doladenie hotového komponentu: stavy stlačenia a hoveru, oneskorenie tooltipov, pôvod popoveru, transition vs keyframes. Výstup je tabuľka Pred / Po / Prečo. | ovládanie krokov, body na časovej osi, `CodePanel`, `ChangeLog`. Záverečný prechod v každej fáze. |
+
+**Poradie pri novom vizuálnom prvku:**
+
+1. Prompt *Make it verifiable*: dohodnúť, ako sa overí, že prvok funguje (test, snímka, agent test).
+2. `/ui-research` → jedno odporúčanie s presnými hodnotami.
+3. `/pick-ui-library`, iba ak shadcn a UI SDK nestačia.
+4. Implementácia podľa §6.14.
+5. `/animation-vocabulary` pomenuje efekt, `/animate` ho postaví, pri gestách a pružinách s `/apple-design`.
+6. `/emil-design-eng` doladí detaily.
+7. Prompt *Could this be simpler?*
+
+**Prompty z aiforui.dev/prompts.** Text promptu sa kopíruje zo stránky, kde sú uvedení aj autori. Tu je iba to, kedy ktorý prompt v projekte použiť:
+
+| Skupina | Prompt | Kedy v tomto projekte |
+|---|---|---|
+| Doladenie | **Polish pass** | koniec každej fázy na lekciách danej kapitoly: viac šírok, dotyk, pomalé 3G, snímky pred a po |
+| | **Fix layout shift** | F1 a F8: načítanie iframe, Shiki a Tailwindu nesmie posúvať stránku. Panel „Čo sa zmenilo“ s rôznym počtom riadkov nesmie posúvať ovládanie krokov (rezervovaná výška). |
+| | **Size skeletons to the real UI** | `Skeleton` pre lenivo načítaný kód, náhľad a vizualizéry |
+| | **Keyboard only** | F1 (ovládanie krokov, `CodePanel`, posuvné čísla), F3 (stavebnica), F8 (celý web) |
+| Uberanie | **Cut the extra words** | texty `explain`, popisky a úvodné vety lekcií (princíp 8: vecný jazyk) |
+| | **Remove the slop** | review každej lekcie: preč všetko, čo nepomáha vidieť efekt kódu |
+| | **Rebuild on a scale** | iba škála medzier a typografie. Limit 5 farieb tu **neplatí**, lebo farby konceptov, zmien a box modelu nesú význam (§6.12). |
+| Stav a architektúra | **Implicit state machines** | `StepPlayer` (hrá, pauza, koniec), sandbox (načítava, pripravený, chyba), `Predict` (otázka, odpoveď, odhalenie) |
+| | **Learn from last week's bugs** | na konci každej fázy, výstup ako ADR |
+| Výkon | **The missing 10x** | sandbox: „krok N = znova od nuly“ pri DOM a canvas scenároch, `patch-css` vs `render` |
+| | **A smaller first load** | F8 (cieľ Lighthouse ≥ 95): veľkosť JS a LCP pred a po |
+| | **Faster web fonts** | Inter a Fira Code: podmnožina znakov musí obsahovať **slovenskú diakritiku** (latin-ext: ľ, š, č, ť, ž, ô, ä, ĺ, ŕ …) |
+| Kontrola práce | **Make it verifiable** | pred každou úlohou z implementačného plánu |
+| | **Hand off the plan** | keď sa úloha odovzdá inému agentovi, napr. písanie lekcií podľa `docs/obsah.md` |
+| | **Everything that's broken** | koniec fázy, pred jej commitom |
+| | **Could this be simpler?** | po každej väčšej zmene, spolu s §6.14 |
+| | **A little delusional** | príležitostne pri výkone a veľkosti kódu. Výsledok vždy overiť testami. |
+
+Voliteľne v F8 je k dispozícii aj reťaz z [aiforui.dev/polish](https://aiforui.dev/polish) z tej istej kolekcie: `/break-ui` → `/fix-layout-shift` → `/mobile-native` → `/review-animations` → `/emil-design-eng`.
 
 ---
 
@@ -1142,6 +1287,7 @@ Pri každom kroku platí formát z [§5](#5-formát-vysvetlenia-kód--efekt): zm
 - [ ] Klávesnica (← → medzera R T), mobil, tmavý režim a `prefers-reduced-motion`.
 - [ ] axe bez chýb, žiadne chyby v konzole pri prekrokovaní všetkých krokov.
 - [ ] `npm run content:check` je zelený.
+- [ ] Ak lekcia priniesla nový vizualizér: má vlastný priečinok, fixture v `/katalog` a záznam v `docs/vizualizery.md`.
 
 ---
 
@@ -1214,8 +1360,10 @@ Web registruje nástroje (snapshot, query, act) cez UI SDK bridge. Vieš otvori�
 | Prístupnosť | `@axe-core/playwright` | Každá lekcia bez porušení |
 | Obsah | `scripts/check-content.mjs` | `explain` pri každom kroku, parita Tailwind, platné `lecture`, 4–9 krokov, existencia `verify` pri trace |
 | Typy a lint | `tsc -b`, ESLint | Pozor: pri `"files": []` treba `tsc -b` (poznámka zo skillu UI SDK) |
+| **Architektúra (SRP)** | ESLint `no-restricted-imports`, `max-lines`, `max-lines-per-function`, `complexity` | Hranice vrstiev z §6.14 (chyba). Limity veľkosti a zložitosti (varovanie). |
+| **Dokumentácia** | `eslint-plugin-jsdoc`, `scripts/build-docs.mjs --check`, kontrola odkazov | TSDoc pri exportoch, aktuálnosť generovaných častí, funkčné relatívne odkazy v `docs/` |
 
-CI (GitHub Actions): `lint → typecheck → unit → build → e2e (na out/) → deploy`.
+CI (GitHub Actions): `lint (vrátane hraníc vrstiev a TSDoc) → typecheck → unit → docs:check → build → e2e (na out/) → deploy`.
 
 ---
 
@@ -1230,11 +1378,14 @@ CI (GitHub Actions): `lint → typecheck → unit → build → e2e (na out/) �
 
 ## 11. Fázy implementácie
 
-Každá fáza končí funkčným stavom. Fázy 2–6 sa dajú čiastočne paralelizovať.
+Každá fáza končí funkčným stavom. Fázy 2–6 sa dajú čiastočne paralelizovať. **Fáza je hotová až vtedy, keď kód dodržiava §6.14 a dokumentácia podľa §6.15 je aktualizovaná** (nové moduly majú TSDoc, nové vizualizéry záznam v katalógu a v `docs/`, väčšie rozhodnutia ADR). Každý nový vizuálny prvok prejde poradím z §6.16 a každá fáza končí promptmi *Polish pass* a *Everything that's broken*.
 
 ### F0 · Základ a spike (overenie rizík)
 
 - [x] Skilly `shadcn` a `ui-sdk` sú už nainštalované v `~/.agents/skills/` (overené 2026-12-21).
+- [x] UI skilly z `emilkowalski/skills` (`ui-research`, `pick-ui-library`, `animation-vocabulary`, `animate`, `apple-design`, `emil-design-eng`) sú nainštalované v `~/.agents/skills/` (overené 2026-12-21).
+- [ ] `/pick-ui-library`: overiť voľbu `motion`, `d3-hierarchy` a `shiki` voči alternatívam. Výsledok zapísať do ADR.
+- [ ] `docs/postup-ui.md` podľa §6.16.
 - [ ] `npx shadcn@latest init --preset beEgoEQi --base ui-sdk --template next` v koreni repozitára.
 - [ ] **Farby loblolly:** v `app/globals.css` zaregistrovať paletu (`@theme`) a prepísať tokeny `:root` a `.dark` podľa tabuľky v §6.12. `@layer ui-sdk;` musí zostať prvý riadok. Overiť svetlý aj tmavý režim a axe.
 - [ ] `output: 'export'` a overenie, že `next build` prejde.
@@ -1242,19 +1393,23 @@ Každá fáza končí funkčným stavom. Fázy 2–6 sa dajú čiastočne parale
 - [ ] **Spike „nový súbor“:** v dev režime pridať `content/99-test/01-x.mdx` a overiť, či sa objaví v navigácii a na URL po refreshi, prípadne aj bez neho. Ak nie, nasadiť zálohu (generovaný index a watcher).
 - [ ] **Spike iframe:** `srcdoc` a `@tailwindcss/browser` zo `public/vendor` funguje offline a s `basePath`. Rozdiel `getComputedStyle` pred `patch-css` a po ňom vráti správne hodnoty.
 - [ ] **Spike Shiki** na klientovi (veľkosť balíka, lenivé načítanie).
-- **Hotovo, keď:** prázdna lekcia z `content/` sa zobrazí v statickom builde a dev režim zachytí nový súbor.
+- [ ] ESLint pravidlá z §6.14 (hranice vrstiev, limity) a `eslint-plugin-jsdoc`.
+- [ ] Kostra dokumentácie: `README.md`, `docs/dizajn.md` a ADR 0001–0005 (MDX a steps, iframe, trace s overením, objavovanie obsahu podľa výsledku spiku, paleta loblolly).
+- **Hotovo, keď:** prázdna lekcia z `content/` sa zobrazí v statickom builde, dev režim zachytí nový súbor a README popisuje, ako projekt spustiť.
 
 ### F1 · Engine a shell a vertikálny prierez *Tabuľka*
 
-- [ ] `lib/content/*` (scan, zod schéma) a `AppSidebar` generovaný zo stromu, `Breadcrumb`, `LessonPager`, ⌘K `Command`, téma.
+- [ ] `lib/content/*` (scan, schema, tree) a `AppSidebar` generovaný zo stromu, `Breadcrumb`, `LessonPager`, ⌘K `Command`, téma.
 - [ ] `StepPlayer` primitive (UI SDK) s klávesmi, hashom a autoplayom.
 - [ ] `CodePanel` (taby, zvýraznenie nových a zmenených riadkov, klik na riadok, kopírovanie).
-- [ ] `Sandbox` a `runtime.ts` (render, patch-css so `watch`, set-classes, highlight, query, measure).
+- [ ] `lib/sandbox/protocol.ts`, `bridge.ts` a runtime s handlermi (render, patch-css so `watch`, set-classes, highlight, query, measure), `sandbox.tsx` a `use-sandbox.ts`.
 - [ ] `ChangeLog`, `Explain`, `Predict`, `Quiz` a MDX mapovanie.
 - [ ] `cssScenario` builder a `lib/diff/style-diff.ts`.
 - [ ] **Lekcia 2.7 Tabuľka** úplne (vrátane Tailwind tabu, NthRuler a panelu zmien) ako referenčná lekcia.
-- [ ] Testy: scan, cssScenario, style-diff, StepPlayer, agent test, E2E pre 2.7.
-- **Hotovo, keď:** 2.7 je lepšia ako `tabulka.html` na desktope aj mobile a `npm run new` vytvorí ďalšiu lekciu, ktorá sa hneď zobrazí.
+- [ ] Testy: scan, schema, tree, cssScenario, style-diff, bridge, StepPlayer, agent test, E2E pre 2.7.
+- [ ] `/katalog` s prvými vizualizérmi (`ChangeLog`, `NthRuler`) a `scripts/build-docs.mjs` (generovaný `docs/sandbox-protokol.md`, `--check`).
+- [ ] Dokumentácia: `docs/architektura.md`, `docs/obsah.md`, `docs/engine.md`, `docs/testovanie.md`, `AGENTS.md`.
+- **Hotovo, keď:** 2.7 je lepšia ako `tabulka.html` na desktope aj mobile, `npm run new` vytvorí ďalšiu lekciu, ktorá sa hneď zobrazí, a nový autor podľa `docs/obsah.md` napíše lekciu bez čítania kódu enginu.
 
 ### F2 · Kapitola CSS
 
@@ -1287,13 +1442,15 @@ Každá fáza končí funkčným stavom. Fázy 2–6 sa dajú čiastočne parale
 
 - [ ] `scripts/build-skill.mjs`, `build-llms.mjs` a `SKILL.md`.
 - [ ] `lib/agent.ts` (WebMCP) a stránka „Pre AI asistentov“.
-- [ ] `AGENTS.md` (ako pridať lekciu: pravidlá súborov, scenáre, formát kód → efekt, Definition of Done).
+- [ ] `docs/ai.md` (skill, `llms.txt`, nástroje WebMCP) a odkaz z README a `AGENTS.md`.
 
 ### F8 · Doladenie a nasadenie
 
 - [ ] Domovská stránka (mapa kapitol, „pokračuj“), glosár, progres.
 - [ ] Prístupnosť (axe), výkon (Lighthouse), mobil a tmavý režim.
-- [ ] CI a deploy na GitHub Pages.
+- [ ] Prompty *Keyboard only*, *Fix layout shift*, *A smaller first load* a *Faster web fonts* na celom webe, voliteľne reťaz z aiforui.dev/polish (§6.16).
+- [ ] CI a deploy na GitHub Pages, `docs/nasadenie.md`.
+- [ ] Revízia dokumentácie: každý `docs/*.md` zodpovedá skutočnému stavu a odkazy fungujú.
 
 ---
 
@@ -1311,13 +1468,15 @@ Každá fáza končí funkčným stavom. Fázy 2–6 sa dajú čiastočne parale
 | `performance.memory` je neštandardné | Lekcia 3.8 | Vlastná inštrumentácia, poctivo označená |
 | Autorské práva k slajdom | Právne a etické | Parafrázovať, odkazovať, kresliť vlastné vizuály |
 | Rozsah (30 lekcií) | Čas | Vertikálny prierez najprv. Každá kapitola je samostatne nasaditeľná. |
+| SRP prerastie do prílišného rozdrobenia (veľa malých súborov, zbytočné abstrakcie) | Čitateľnosť | Deliť podľa dôvodu zmeny, nie podľa počtu riadkov. Limity sú iba varovania. Bez rozhraní s jedinou implementáciou. |
+| Dokumentácia zastará | Dôvera v `docs/` | Generované časti a `docs:check` v CI, dokumentácia v Definition of Done každej fázy, revízia v F8 |
 | **Rozsah C neskôr** (Sass, Bootstrap, TS, MPA/SPA, bundlery, …) | | Architektúra to unesie: nová kapitola je nový priečinok. Kapitola 06 „Moderný frontend“ môže použiť ten istý engine (napr. SPA vs MPA na časovej osi, waterfall bundlovania). |
 
 ---
 
 ## 13. Rozhodnutia na kontrolu
 
-**Rozhodnuté používateľom:** rozsah B; bez príbehu, postáv a metafor, iba vizuálna ukážka, čo kód robí a ako mení stránku; kód vždy vľavo s krokovaním; CSS aj Tailwind; stack shadcn, UI SDK, lucide a Tailwind; farby UI z palety loblolly 50–950; iba frontend; obsah zo súborového systému; AI skill.
+**Rozhodnuté používateľom:** rozsah B; bez príbehu, postáv a metafor, iba vizuálna ukážka, čo kód robí a ako mení stránku; kód vždy vľavo s krokovaním; CSS aj Tailwind; stack shadcn, UI SDK, lucide a Tailwind; farby UI z palety loblolly 50–950; implementácia podľa Single Responsibility Principle; písaná dokumentácia; pri tvorbe UI skilly `/ui-research`, `/pick-ui-library`, `/animation-vocabulary`, `/animate`, `/apple-design`, `/emil-design-eng` a prompty z aiforui.dev/prompts; iba frontend; obsah zo súborového systému; AI skill.
 
 Tieto voľby som urobil sám. Skontroluj ich pri čítaní:
 
@@ -1332,6 +1491,9 @@ Tieto voľby som urobil sám. Skontroluj ich pri čítaní:
 9. **WebMCP ovládanie lekcií** cez UI SDK bridge iba s navigačnými akciami.
 10. Navigačný sidebar je v lekcii **predvolene zbalený**, aby kód mohol byť vždy vľavo.
 11. **Simulované** sú: synchrónny XHR, merač pamäte a server „echo“ pre cookies. Všetko ostatné je skutočný prehliadač.
+12. **Konkrétna podoba SRP:** štyri vrstvy (`app` → `components` → `lib`, plus `content`), „hlúpe“ vizualizéry, jeden handler na každú správu pre iframe, hranice ako ESLint chyby a limity veľkosti (250 riadkov na súbor, 60 na funkciu) iba ako varovania.
+13. **Podoba dokumentácie:** `docs/` po slovensky (architektúra, obsah, engine, vizualizéry, dizajn, testovanie, nasadenie, AI), ADR pre rozhodnutia, TSDoc pri exportoch, živý `/katalog` vizualizérov. Protokol sandboxu a použitie vizualizérov sa generujú z kódu. Od F1 je zdrojom pravdy `docs/`, nie PLAN.md.
+14. **Kedy ktorý UI skill a prompt** (§6.16): poradie pri novom vizuálnom prvku, `/pick-ui-library` až po shadcn a UI SDK, z promptu *Rebuild on a scale* iba škála medzier a typografie (bez limitu 5 farieb) a pri *Faster web fonts* zachovať slovenskú diakritiku.
 
 ---
 
@@ -1431,5 +1593,6 @@ export const boxModel = cssScenario({
 
 - Prednášky WEBTE1 2026 (prof. Ing. Katarína Žáková, PhD.): `~/Desktop/WEBTE1_2026/` (P03–P11 sú skeny, text cez OCR).
 - Ukážky: `webte1.fei.stuba.sk/~zakova/ukazky/tabulka.html`, `…/kopie.html`.
+- Postup pri tvorbe UI: prompty [aiforui.dev/prompts](https://aiforui.dev/prompts), reťaz [aiforui.dev/polish](https://aiforui.dev/polish) a skilly `emilkowalski/skills`.
 - Pôvodná poznámka a obrázky zo slajdov: Obsidian `notes/webte/webte materialy.md`.
 - Dokumentácia: shadcn (`npx shadcn@latest docs <komponent>`), UI SDK (`node_modules/@ui-sdk/react/docs/llms.txt`), Next.js (MDX a static export), MDN.
