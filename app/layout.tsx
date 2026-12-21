@@ -1,7 +1,10 @@
 import { Fira_Code, Inter } from "next/font/google"
 
 import "./globals.css"
+import { AppShell } from "@/components/shell/app-shell"
 import { ThemeProvider } from "@/components/theme-provider"
+import { getContentTree } from "@/lib/content"
+import { toNavChapters } from "@/lib/content/nav"
 import { cn } from "@/lib/utils";
 
 const inter = Inter({subsets:['latin'],variable:'--font-sans'})
@@ -18,12 +21,14 @@ export default function RootLayout({
 }>) {
   return (
     <html
-      lang="en"
+      lang="sk"
       suppressHydrationWarning
       className={cn("antialiased", fontMono.variable, "font-sans", inter.variable)}
     >
       <body>
-        <ThemeProvider>{children}</ThemeProvider>
+        <ThemeProvider>
+          <AppShell chapters={toNavChapters(getContentTree())}>{children}</AppShell>
+        </ThemeProvider>
       </body>
     </html>
   )

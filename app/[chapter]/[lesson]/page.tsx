@@ -1,6 +1,10 @@
 import { notFound } from "next/navigation"
 
-import { getLesson, listLessons } from "@/lib/content"
+import { HeaderTools } from "@/components/shell/header-tools"
+import { LessonHeader } from "@/components/shell/lesson-header"
+import { LessonPager } from "@/components/shell/lesson-pager"
+import { getChapter, getLesson, listLessons } from "@/lib/content"
+import { getAdjacent } from "@/lib/content/nav"
 
 export const dynamicParams = false
 
@@ -15,15 +19,23 @@ export default async function Page({
 }) {
   const { chapter, lesson } = await params
   const entry = getLesson(chapter, lesson)
-  if (!entry) notFound()
+  const parent = getChapter(chapter)
+  if (!entry || !parent) notFound()
   const { default: Lesson } = await import(`@/content/${entry.dir}/${entry.file}`)
+  const adjacent = getAdjacent(listLessons(), chapter, lesson)
   return (
-    <main className="mx-auto max-w-2xl p-6">
-      <h1 className="text-2xl font-semibold text-foreground">{entry.title}</h1>
-      <p className="mt-2 text-muted-foreground">{entry.description}</p>
-      <article className="mt-6 text-foreground">
-        <Lesson />
-      </article>
-    </main>
+    <>
+      <LessonHeader chapter={parent} lesson={entry}>
+        <HeaderTools />
+      </LessonHeader>
+      <div className="mx-auto flex w-full max-w-3xl flex-col gap-4 p-6">
+        <h1 className="text-2xl font-semibold text-foreground">{entry.title}</h1>
+        <p className="text-muted-foreground">{entry.description}</p>
+        <article className="text-foreground">
+          <Lesson />
+        </article>
+        <LessonPager {...adjacent} />
+      </div>
+    </>
   )
 }

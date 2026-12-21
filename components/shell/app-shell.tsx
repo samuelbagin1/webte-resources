@@ -1,0 +1,32 @@
+"use client"
+
+import { usePathname } from "next/navigation"
+import { useState } from "react"
+
+import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar"
+import { parseRoute, type NavChapter } from "@/lib/content/nav"
+
+import { AppSidebar } from "./app-sidebar"
+
+/** Panel je v lekciách predvolene zbalený, na domovskej a kapitolových stránkach rozbalený. */
+function isOpenByDefault(pathname: string): boolean {
+  return parseRoute(pathname).kind !== "lesson"
+}
+
+/** Rám aplikácie: bočný panel + obsah. Pri prechode medzi typmi stránok obnoví predvolený stav panela. */
+export function AppShell({ chapters, children }: { chapters: NavChapter[]; children: React.ReactNode }) {
+  const pathname = usePathname()
+  const kind = parseRoute(pathname).kind
+  const [open, setOpen] = useState(isOpenByDefault(pathname))
+  const [lastKind, setLastKind] = useState(kind)
+  if (kind !== lastKind) {
+    setLastKind(kind)
+    setOpen(isOpenByDefault(pathname))
+  }
+  return (
+    <SidebarProvider open={open} onOpenChange={setOpen}>
+      <AppSidebar chapters={chapters} />
+      <SidebarInset>{children}</SidebarInset>
+    </SidebarProvider>
+  )
+}

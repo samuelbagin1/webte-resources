@@ -1399,7 +1399,7 @@ Každá fáza končí funkčným stavom. Fázy 2–6 sa dajú čiastočne parale
 
 ### F1 · Engine a shell a vertikálny prierez *Tabuľka*
 
-- [ ] `lib/content/*` (scan, schema, tree) a `AppSidebar` generovaný zo stromu, `Breadcrumb`, `LessonPager`, ⌘K `Command`, téma.
+- [x] `lib/content/*` (scan, schema, tree) a `AppSidebar` generovaný zo stromu, `Breadcrumb`, `LessonPager`, ⌘K `Command`, téma. *(Hotovo. Na doladenie: v zbalenom sidebare vytŕča orezaný text loga, chýba prechod `/emil-design-eng`, tlačidlo ⌘K sa ukazuje aj na dotykových zariadeniach.)*
 - [ ] `StepPlayer` primitive (UI SDK) s klávesmi, hashom a autoplayom.
 - [ ] `CodePanel` (taby, zvýraznenie nových a zmenených riadkov, klik na riadok, kopírovanie).
 - [ ] Zmenšiť `sandbox-runtime.js` (dnes ~455 KB kvôli celému zod): `zod/mini` alebo ľahšia validácia v runtime. Odstrániť demo `app/spike/`.

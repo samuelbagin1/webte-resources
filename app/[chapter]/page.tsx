@@ -1,7 +1,11 @@
 import Link from "next/link"
 import { notFound } from "next/navigation"
 
+import { HeaderTools } from "@/components/shell/header-tools"
+import { LessonHeader } from "@/components/shell/lesson-header"
+import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { getChapter, getContentTree } from "@/lib/content"
+import { lessonHref } from "@/lib/content/nav"
 
 export const dynamicParams = false
 
@@ -14,19 +18,28 @@ export default async function Page({ params }: { params: Promise<{ chapter: stri
   const chapter = getChapter(slug)
   if (!chapter) notFound()
   return (
-    <main className="mx-auto max-w-2xl p-6">
-      <h1 className="text-2xl font-semibold text-foreground">{chapter.title}</h1>
-      {chapter.description && <p className="mt-2 text-muted-foreground">{chapter.description}</p>}
-      <ul className="mt-6 flex flex-col gap-3">
-        {chapter.lessons.map((lesson) => (
-          <li key={lesson.slug}>
-            <Link href={`/${chapter.slug}/${lesson.slug}/`} className="font-medium text-foreground underline">
-              {lesson.title}
+    <>
+      <LessonHeader chapter={chapter}>
+        <HeaderTools />
+      </LessonHeader>
+      <div className="mx-auto flex w-full max-w-3xl flex-col gap-6 p-6">
+        <div className="flex flex-col gap-2">
+          <h1 className="text-2xl font-semibold text-foreground">{chapter.title}</h1>
+          {chapter.description && <p className="text-muted-foreground">{chapter.description}</p>}
+        </div>
+        <div className="grid gap-4">
+          {chapter.lessons.map((lesson) => (
+            <Link key={lesson.slug} href={lessonHref(chapter.slug, lesson.slug)}>
+              <Card className="transition-colors hover:bg-muted">
+                <CardHeader>
+                  <CardTitle>{lesson.title}</CardTitle>
+                  <CardDescription>{lesson.description}</CardDescription>
+                </CardHeader>
+              </Card>
             </Link>
-            <p className="text-sm text-muted-foreground">{lesson.description}</p>
-          </li>
-        ))}
-      </ul>
-    </main>
+          ))}
+        </div>
+      </div>
+    </>
   )
 }
