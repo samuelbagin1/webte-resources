@@ -1,0 +1,137 @@
+// @vitest-environment jsdom
+import { renderHook, waitFor } from "@testing-library/react"
+import { describe, expect, it, vi } from "vitest"
+
+import { useCssScene } from "@/components/learn/use-css-scene"
+import type { SandboxClient } from "@/lib/sandbox/client"
+import { cssScenario } from "@/lib/scenario/css"
+
+const scenario = cssScenario({
+  html: `<div class="karta">Obsah</div>`,
+  watch: { selector: ".karta", props: ["width", "padding"] },
+  steps: [
+    {
+      id: "sirka",
+      title: "Šírka",
+      explain: "x",
+      css: ".karta { width: 200px; }",
+      tw: { ".karta": "w-[200px]" },
+    },
+    {
+      id: "padding",
+      title: "Padding",
+      explain: "y",
+      css: ".karta { padding: 20px; }",
+      tw: { ".karta": "p-5" },
+    },
+  ],
+})
+
+function mockClient() {
+  const calls: string[] = []
+  const client: SandboxClient = {
+    render: vi.fn(async () => void calls.push("render")),
+    patchCss: vi.fn(async (css) => {
+      calls.push("patch")
+      return css.includes("padding")
+        ? [
+            {
+              selector: ".karta",
+              prop: "padding-top",
+              before: "0px",
+              after: "20px",
+            },
+          ]
+        : []
+    }),
+    setClasses: vi.fn(async () => {
+      calls.push("classes")
+      return []
+    }),
+    highlight: vi.fn(async () => {
+      calls.push("highlight")
+      return 1
+    }),
+    query: vi.fn(),
+    measure: vi.fn(),
+    on: () => () => {},
+  }
+  return { client, calls }
+}
+
+const opts = { scenario, ready: true, aimMs: 0, tailwind: false }
+
+describe("useCssScene", () => {
+  it("krok: najprv zacieli, potom patchne kumulatívne CSS a vyrobí riadky", async () => {
+    const { client, calls } = mockClient()
+    const { result } = renderHook(() =>
+      useCssScene({ ...opts, client, step: 1 })
+    )
+    await waitFor(() => expect(result.current.changes).not.toBeNull())
+    expect(calls).toEqual(["render", "highlight", "patch"])
+    expect(client.highlight).toHaveBeenCalledWith(".karta", "target", 400)
+    const css = vi.mocked(client.patchCss).mock.calls[0][0]
+    expect(css).toContain("width: 200px")
+    expect(css).toContain("padding: 20px")
+    expect(result.current.changes?.rows[0]).toMatchObject({
+      selector: ".karta",
+      prop: "padding-top",
+      before: "0px",
+      after: "20px",
+    })
+  })
+
+  it("spätný krok prepočíta kumulatívny stav", async () => {
+    const { client } = mockClient()
+    const { result, rerender } = renderHook(
+      ({ step }) => useCssScene({ ...opts, client, step }),
+      { initialProps: { step: 1 } }
+    )
+    await waitFor(() => expect(result.current.changes).not.toBeNull())
+    rerender({ step: 0 })
+    await waitFor(() =>
+      expect(vi.mocked(client.patchCss).mock.calls.length).toBe(2)
+    )
+    const css = vi.mocked(client.patchCss).mock.calls[1][0]
+    expect(css).toContain("width: 200px")
+    expect(css).not.toContain("padding")
+    expect(client.render).toHaveBeenCalledTimes(1)
+  })
+
+  it("režim Tailwind volá setClasses s pôvodnými triedami", async () => {
+    const { client } = mockClient()
+    const { result } = renderHook(() =>
+      useCssScene({ ...opts, client, tailwind: true, step: 0 })
+    )
+    await waitFor(() => expect(result.current.changes).not.toBeNull())
+    expect(client.patchCss).not.toHaveBeenCalled()
+    expect(client.render).toHaveBeenCalledWith(scenario.html, "", true)
+    const last = vi.mocked(client.setClasses).mock.calls.at(-1)!
+    expect(last[0]).toEqual({ "body > div:nth-child(1)": "karta w-[200px]" })
+  })
+
+  it("nový iframe (zmena generation) vykreslí scénu znova", async () => {
+    const { client } = mockClient()
+    const { result, rerender } = renderHook(
+      ({ generation }) => useCssScene({ ...opts, client, step: 0, generation }),
+      { initialProps: { generation: 1 } }
+    )
+    await waitFor(() => expect(result.current.changes).not.toBeNull())
+    rerender({ generation: 2 })
+    await waitFor(() => expect(client.render).toHaveBeenCalledTimes(2))
+  })
+
+  it("gated: náhľad ostane pred zmenou a nič sa neaplikuje", async () => {
+    const { client } = mockClient()
+    renderHook(() => useCssScene({ ...opts, client, step: 0, gated: true }))
+    await waitFor(() => expect(client.render).toHaveBeenCalled())
+    expect(client.patchCss).not.toHaveBeenCalled()
+    expect(client.highlight).not.toHaveBeenCalled()
+  })
+
+  it("neprichystaný iframe nevolá nič", () => {
+    const { client } = mockClient()
+    renderHook(() => useCssScene({ ...opts, client, ready: false, step: 0 }))
+    expect(client.render).not.toHaveBeenCalled()
+  })
+})

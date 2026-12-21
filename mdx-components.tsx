@@ -1,6 +1,8 @@
 import type { MDXComponents } from "mdx/types"
 
-/** Globálne MDX komponenty. Zatiaľ bez prepisov, pridajú sa vo F1. */
+import { mdxComponents } from "@/components/mdx"
+
+/** Globálne MDX komponenty (viď `components/mdx`); komponenty z volajúceho majú prednosť. */
 export function useMDXComponents(components: MDXComponents): MDXComponents {
-  return { ...components }
+  return { ...mdxComponents, ...components }
 }

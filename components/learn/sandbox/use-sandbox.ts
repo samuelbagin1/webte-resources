@@ -21,7 +21,7 @@ const offlineClient: SandboxClient = {
 
 /**
  * Hook, ktorý drží most k iframe. Vracia `iframeRef` a `srcdoc` pre `<Sandbox>`,
- * `ready` a typovaného `client`-a (`render`, `patchCss`, `setClasses`, `highlight`, `query`, `measure`, `on`).
+ * `ready`, `generation` (počet načítaní iframe; mení sa aj pri novom iframe s rovnakým srcdoc) a typovaného `client`-a (`render`, `patchCss`, `setClasses`, `highlight`, `query`, `measure`, `on`).
  */
 export function useSandbox(options: { tailwind: boolean }) {
   const iframeRef = useRef<HTMLIFrameElement>(null)
@@ -29,6 +29,8 @@ export function useSandbox(options: { tailwind: boolean }) {
   const srcdoc = buildSrcdoc({ tailwind: options.tailwind })
   // `ready` platí iba pre aktuálny srcdoc; po zmene srcdoc (iframe sa načíta znova) je opäť nepravdivé.
   const [readySrcdoc, setReadySrcdoc] = useState<string | null>(null)
+  // Každé `ready` z iframe zvýši počet: aj nový iframe s rovnakým srcdoc (zmena rozloženia) je „nový“.
+  const [generation, setGeneration] = useState(0)
   const srcdocRef = useRef(srcdoc)
   useEffect(() => {
     srcdocRef.current = srcdoc
@@ -38,7 +40,9 @@ export function useSandbox(options: { tailwind: boolean }) {
     const next = createBridge({
       target: () => iframeRef.current?.contentWindow ?? null,
       onEvent: (reply) => {
-        if (reply.type === "ready") setReadySrcdoc(srcdocRef.current)
+        if (reply.type !== "ready") return
+        setReadySrcdoc(srcdocRef.current)
+        setGeneration((n) => n + 1)
       },
     })
     setBridge(next)
@@ -55,5 +59,11 @@ export function useSandbox(options: { tailwind: boolean }) {
     [bridge]
   )
 
-  return { iframeRef, srcdoc, ready: readySrcdoc === srcdoc, client }
+  return {
+    iframeRef,
+    srcdoc,
+    ready: readySrcdoc === srcdoc,
+    generation,
+    client,
+  }
 }

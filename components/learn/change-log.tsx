@@ -1,0 +1,70 @@
+import { ArrowRightIcon } from "lucide-react"
+
+import { Badge } from "@/components/ui/badge"
+import type { ChangeRow } from "@/lib/diff/style-diff"
+
+/** Props panelu „Čo sa zmenilo“. */
+export type ChangeLogProps = {
+  rows: readonly ChangeRow[]
+  /** Počet ďalších zmien, ktoré sa nevošli (`toChangeRows().more`). */
+  more?: number
+  /** Krok nemá viditeľnú zmenu (zobrazí sa vysvetlenie namiesto zoznamu). */
+  isEmpty?: boolean
+  /** Výpočet kroku, napr. `200 + 20 + 20 = 240`. */
+  math?: string
+}
+
+/** Text riadku pre čítače obrazovky a aria-live (`.karta šírka 200px → 240px`). */
+export function rowText(row: ChangeRow): string {
+  return `${row.selector} ${row.label} ${row.before} → ${row.after}`
+}
+
+function Row({ row }: { row: ChangeRow }) {
+  return (
+    <li className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm">
+      <span className="font-mono text-xs text-muted-foreground">
+        {row.selector}
+      </span>
+      <span className="font-medium">{row.label}</span>
+      <Badge variant="outline" className="bg-diff-removed font-mono">
+        {row.before}
+      </Badge>
+      <ArrowRightIcon aria-label="zmenilo sa na" className="size-3.5" />
+      <Badge variant="outline" className="bg-diff-added font-mono">
+        {row.after}
+      </Badge>
+    </li>
+  )
+}
+
+/**
+ * Panel „Čo sa zmenilo“: riadky `selektor vlastnosť pred → po`, „+N ďalšie“
+ * a prázdny stav „Bez viditeľnej zmeny“ (v lekciách to býva poučné, napr.
+ * `width` na inline prvku). Iba zobrazuje; zmeny počíta `toChangeRows`.
+ */
+export function ChangeLog({ rows, more = 0, isEmpty, math }: ChangeLogProps) {
+  const empty = isEmpty ?? rows.length === 0
+  return (
+    <section
+      aria-label="Čo sa zmenilo"
+      className="flex flex-col gap-2 rounded-xl border bg-card p-3 text-card-foreground"
+    >
+      <h3 className="text-xs font-medium text-muted-foreground">
+        Čo sa zmenilo
+      </h3>
+      {empty ? (
+        <p className="text-sm text-muted-foreground">Bez viditeľnej zmeny</p>
+      ) : (
+        <ul className="flex flex-col gap-1.5">
+          {rows.map((row) => (
+            <Row key={`${row.selector}|${row.prop}`} row={row} />
+          ))}
+        </ul>
+      )}
+      {more > 0 && (
+        <p className="text-xs text-muted-foreground">+{more} ďalšie</p>
+      )}
+      {math && <p className="font-mono text-sm tabular-nums">{math}</p>}
+    </section>
+  )
+}

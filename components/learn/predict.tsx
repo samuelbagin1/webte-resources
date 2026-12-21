@@ -1,0 +1,81 @@
+"use client"
+
+import { useState } from "react"
+
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
+import { Button } from "@/components/ui/button"
+import type { Predict as PredictData } from "@/lib/scenario/types"
+
+import { ChoiceList } from "./choice-list"
+
+/** Props predpovede pred odhalením kroku. */
+export type PredictProps = {
+  predict: PredictData
+  /**
+   * Krok už bol odhalený (napr. pri návrate späť): otázka sa ukáže hneď
+   * s odpoveďou a `onResolve` sa nevolá znova.
+   */
+  resolved?: boolean
+  /** Volá sa po „Ukáž odpoveď“ aj po „Preskočiť“; rodič vtedy odhalí výsledok kroku. */
+  onResolve: (outcome: { skipped: boolean; correct: boolean }) => void
+}
+
+/**
+ * Predpoveď: otázka s možnosťami, „Ukáž odpoveď“ vyhodnotí tip a odhalí
+ * výsledok kroku, „Preskočiť“ ho odhalí bez tipu. Samotné skrývanie
+ * náhľadu a zmien rieši rodič (`Scene`) cez `onResolve`.
+ */
+export function Predict({ predict, resolved, onResolve }: PredictProps) {
+  const [choice, setChoice] = useState<number | null>(null)
+  const [checked, setChecked] = useState(false)
+  const shown = checked || !!resolved
+  const correct = choice === predict.answer
+
+  function reveal() {
+    setChecked(true)
+    onResolve({ skipped: false, correct })
+  }
+
+  return (
+    <section
+      aria-label="Predpoveď"
+      className="flex flex-col gap-3 rounded-xl border bg-card p-3"
+    >
+      <p className="text-sm font-medium">{predict.question}</p>
+      <ChoiceList
+        label={predict.question}
+        options={predict.options}
+        value={choice}
+        onChange={setChoice}
+        answer={predict.answer}
+        checked={shown}
+      />
+      {shown ? (
+        <Alert variant={choice === null || correct ? "default" : "destructive"}>
+          <AlertTitle>
+            {choice === null ? "Odpoveď" : correct ? "Správne" : "Nesprávne"}
+          </AlertTitle>
+          <AlertDescription>
+            Správna odpoveď: {predict.options[predict.answer]}
+          </AlertDescription>
+        </Alert>
+      ) : (
+        <div className="flex gap-2">
+          <Button size="sm" disabled={choice === null} onClick={reveal}>
+            Ukáž odpoveď
+          </Button>
+          <Button
+            size="sm"
+            variant="ghost"
+            onClick={() => {
+              setChecked(true)
+              onResolve({ skipped: true, correct: false })
+            }}
+          >
+            Preskočiť
+          </Button>
+        </div>
+      )}
+    </section>
+  )
+}

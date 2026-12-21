@@ -145,3 +145,13 @@ describe("propLabel a normalizeColors", () => {
     expect(normalizeColors("rgb(0 0 0 / 50%)")).toBe("rgba(0,0,0,0.5)")
   })
 })
+
+describe("toChangeRows: rovnaká zmena viacerých prvkov", () => {
+  it("sa ukáže raz", () => {
+    const { rows } = toChangeRows([
+      it_("width", "0px", "10px", "td"),
+      it_("width", "0px", "10px", "td"),
+    ])
+    expect(rows).toHaveLength(1)
+  })
+})

@@ -110,6 +110,17 @@ function collapseSides(items: ChangeItem[]): ChangeItem[] {
   return out
 }
 
+/** Rovnaká zmena na viacerých prvkoch (napr. dve bunky `td`) sa ukáže raz. */
+function dedupe(items: ChangeItem[]): ChangeItem[] {
+  const seen = new Set<string>()
+  return items.filter((i) => {
+    const key = [i.selector, i.prop, i.before, i.after].join("|")
+    if (seen.has(key)) return false
+    seen.add(key)
+    return true
+  })
+}
+
 function select(items: ChangeItem[], watch?: DiffWatch): ChangeItem[] {
   if (!watch) return items
   const picked = items
@@ -128,7 +139,7 @@ export function toChangeRows(
   items: ChangeItem[],
   { watch, max = 5 }: ChangeRowsOptions = {}
 ): ChangeRows {
-  const rows = collapseSides(select(items.map(normalize), watch))
+  const rows = dedupe(collapseSides(select(items.map(normalize), watch)))
     .filter((i) => i.before !== i.after)
     .map((i) => ({ ...i, label: propLabel(i.prop) }))
   return {
