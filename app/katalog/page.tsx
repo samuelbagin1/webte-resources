@@ -15,6 +15,7 @@ import {
   SelectorLensSection,
   SpecificityBoardSection,
 } from "./css-sections"
+import { LayoutSections } from "./layout-demos"
 import {
   FileTabsSection,
   GeneratedCssSection,
@@ -50,6 +51,7 @@ export default function KatalogPage() {
       <SpecificityBoardSection />
       <AxisOverlaySection />
       <PropertyControlsSection />
+      <LayoutSections />
       <ExplainSection />
       <PredictSection />
       <QuizSection />

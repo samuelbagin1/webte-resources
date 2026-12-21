@@ -15,6 +15,7 @@ import type { CodeVersions } from "@/lib/code/line-marks"
 import type { CodeTabId } from "@/lib/code/tabs"
 
 import { attrsByStep, attrsCodeVersions } from "./attrs"
+import { buildCounter, buildSwitch } from "./content"
 import { cssCodeVersions, mergeRules, renderCssAt } from "./css-merge"
 import { parseCss, type ParsedRule } from "./css-parse"
 import { ScenarioError } from "./errors"
@@ -35,6 +36,7 @@ import type {
 } from "./types"
 import { validateInteractions } from "./validate-interactions"
 import { validateOptions } from "./validate"
+import { validateViewport } from "./validate-viewport"
 
 export type {
   AttrsBySelector,
@@ -47,6 +49,9 @@ export type {
   CssScenario,
   CssScenarioOptions,
   CssStep,
+  CounterOption,
+  SwitchOption,
+  ViewportOptions,
   LineRange,
   Predict,
   StepBase,
@@ -121,8 +126,8 @@ function stepTarget(step: CssStep, rules: ParsedRule[]): string {
 }
 
 function stepMeta(step: CssStep): StepMeta {
-  const { id, title, explain, math, predict, changes } = step
-  return { id, title, explain, math, predict, changes }
+  const { id, title, explain, math, predict, changes, width } = step
+  return { id, title, explain, math, predict, changes, width }
 }
 
 /** Ručné zvýraznenie z `focus` krokov premení na `focusAt[n]`. */
@@ -139,6 +144,13 @@ function withFocus(
     return Array.from({ length: to - from + 1 }, (_, i) => from + i)
   })
   return { ...code, focusAt }
+}
+
+/** Skryté prvky počítadiel a prepínačov nesmie zobraziť `display` z lekcie. */
+function withHidden(options: CssScenarioOptions): string | undefined {
+  if (!options.switches?.length && !options.counters?.length) return options.base
+  const rule = "@layer base { [hidden] { display: none !important; } }"
+  return options.base ? `${options.base}\n${rule}` : rule
 }
 
 function deepFreeze<T>(value: T): T {
@@ -167,7 +179,7 @@ function checkTailwindSelectors(html: string, history: TwEntry[]): void {
 /** Zostaví CSS scenár; pri chybnom vstupe vyhodí `ScenarioError`. */
 export function cssScenario(options: CssScenarioOptions): CssScenario {
   validateOptions(options)
-  const { html, base, overlay, steps } = options
+  const { html, overlay, steps } = options
   const parsed = steps.map((s) => parseCss(s.css ?? "", `krok „${s.id}“`))
   parsed.forEach((rules, i) => {
     if (rules.length === 0 && !steps[i].attrs) {
@@ -183,11 +195,12 @@ export function cssScenario(options: CssScenarioOptions): CssScenario {
   const attrs = steps.map((s) => s.attrs)
   const css = steps.map((_, n) => renderCssAt(rules, n))
   validateInteractions(options, css)
+  validateViewport(options, parsed)
 
   return deepFreeze({
     kind: "css" as const,
     html,
-    base,
+    base: withHidden(options),
     overlay,
     steps: steps.map(stepMeta),
     css,
@@ -197,6 +210,9 @@ export function cssScenario(options: CssScenarioOptions): CssScenario {
     numbers: options.numbers ?? [],
     toggles: options.toggles ?? false,
     container: options.container,
+    switches: (options.switches ?? []).map((s) => buildSwitch(html, s)),
+    counters: (options.counters ?? []).map((c) => buildCounter(html, c)),
+    viewport: options.viewport,
     classes: classesByStep(history, steps.length),
     targets: steps.map((s, n) => stepTarget(s, parsed[n])),
     watches: steps.map((s) => s.watch ?? options.watch),

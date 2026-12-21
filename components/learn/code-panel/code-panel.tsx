@@ -189,6 +189,8 @@ function CodeTabBody(props: BodyProps) {
     <div
       ref={root}
       onKeyDown={onKeyDown}
+      // Bez riadkov s cieľom musí byť posuvná oblasť dostupná z klávesnice.
+      tabIndex={rovingLine < 0 ? 0 : undefined}
       onMouseLeave={() => onLineHover?.(null)}
       className={`overflow-x-auto py-3 font-mono text-sm leading-6 ${TOKEN_COLORS}`}
     >

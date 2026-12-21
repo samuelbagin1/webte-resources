@@ -14,6 +14,12 @@ export interface ChangeItem {
   prop: string
   before: string
   after: string
+  /** Zhodné časti zoznamu selektorov. */
+  label?: string
+  /** Počet prvkov sledovania. */
+  of?: number
+  /** Poradie prvku medzi nimi. */
+  at?: number
 }
 
 /** Sledovanie: selektor a vlastnosti v poradí zobrazenia. */
@@ -32,6 +38,12 @@ export interface ChangeRow {
   after: string
   /** Na koľkých prvkoch zhodných so selektorom sa zmena stala (rovnaká zmena = jeden riadok). */
   count: number
+  /** Z koľkých prvkov sledovania. */
+  of?: number
+  /** Časti zoznamu selektorov, ktorých sa zmena týka. */
+  labels?: string[]
+  /** Poradia zmenených prvkov (od 1). */
+  positions?: number[]
 }
 
 /** Výsledok `toChangeRows`. */
@@ -96,7 +108,11 @@ function normalize(item: ChangeItem): ChangeItem {
 }
 
 /** Riadok s počtom prvkov, ktoré sa zmenili rovnako. */
-type Counted = ChangeItem & { count: number }
+type Counted = ChangeItem & {
+  count: number
+  labels?: string[]
+  positions?: number[]
+}
 
 const sameChange = (a: ChangeItem, b: ChangeItem) =>
   a.selector === b.selector && a.before === b.before && a.after === b.after
@@ -106,10 +122,27 @@ function aggregate(items: ChangeItem[]): Counted[] {
   const out: Counted[] = []
   for (const item of items) {
     const same = out.find((o) => o.prop === item.prop && sameChange(o, item))
-    if (same) same.count += 1
-    else out.push({ ...item, count: 1 })
+    if (same) join(same, item)
+    else out.push(first(item))
   }
   return out
+}
+
+/** Riadok z prvého prvku so zmenou. */
+function first({ label, at, ...rest }: ChangeItem): Counted {
+  return {
+    ...rest,
+    count: 1,
+    ...(label && { labels: [label] }),
+    ...(at && { positions: [at] }),
+  }
+}
+
+/** Pripojí ďalší prvok s rovnakou zmenou k riadku. */
+function join(row: Counted, { label, at }: ChangeItem): void {
+  row.count += 1
+  if (label && !row.labels?.includes(label)) row.labels?.push(label)
+  if (at) row.positions?.push(at)
 }
 
 /**

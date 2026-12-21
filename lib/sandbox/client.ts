@@ -15,6 +15,8 @@ export type ApplyOptions<T> = {
   from?: T
   /** Atribúty prvkov podľa cesty. */
   attrs?: Attrs
+  /** Atribúty stavu `from`. */
+  fromAttrs?: Attrs
 }
 
 /** Typované volania nad mostom: každá metóda vráti presne to, čo daná správa odpovedá. */

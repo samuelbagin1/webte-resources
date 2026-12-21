@@ -2,9 +2,11 @@
 
 import { controlValue } from "@/lib/edit/controls"
 import { declaredValue } from "@/lib/edit/edits"
+import { mediaQueries } from "@/lib/css/media"
 import type { CssScenario } from "@/lib/scenario/types"
 
 import { rowText } from "./change-log"
+import { ContentControls } from "./controls/content-controls"
 import { CodePanel } from "./code-panel/code-panel"
 import { PropertyControls } from "./controls/property-controls"
 import { Overlay } from "./overlay/overlay"
@@ -32,12 +34,21 @@ function Controls({
       { values: edit.edits.values, off: [] }
     : edit.edits
   return (
-    <PropertyControls
-      controls={scenario.controls}
-      values={scenario.controls.map((c) => controlValue(c, css, edits))}
-      tailwind={tailwind}
-      onChange={(c, value) => edit.setValue(c.selector, c.prop, value)}
-    />
+    <>
+      <ContentControls
+        switches={scenario.switches}
+        counters={scenario.counters}
+        flags={edit.edits.flags ?? {}}
+        tailwind={tailwind}
+        onChange={edit.setFlag}
+      />
+      <PropertyControls
+        controls={scenario.controls}
+        values={scenario.controls.map((c) => controlValue(c, css, edits))}
+        tailwind={tailwind}
+        onChange={(c, value) => edit.setValue(c.selector, c.prop, value)}
+      />
+    </>
   )
 }
 
@@ -119,6 +130,8 @@ export function SceneBody({
   playground?: boolean
 }) {
   const { meta, sandbox, changes, overlay, error, gated, edit } = state
+  const { viewport } = state
+  const resized = viewport.userWidth !== undefined
   const edited = edit.active
     ? { changes: state.edited, onReset: edit.reset }
     : undefined
@@ -131,14 +144,22 @@ export function SceneBody({
             {({ layer, details }) => (
               <SceneResult
                 preview={
-                  <Preview sandbox={sandbox} title={title} layer={layer} />
+                  <Preview
+                    sandbox={sandbox}
+                    title={title}
+                    layer={layer}
+                    viewport={viewport}
+                    queries={mediaQueries(gated ? "" : overlay.css)}
+                  />
                 }
                 controls={
                   <Controls scenario={scenario} state={state} />
                 }
                 details={details}
-                step={meta}
+                // Výpočet kroku platí pre šírku kroku.
+                step={resized ? { ...meta, math: undefined } : meta}
                 gated={gated}
+                resized={resized}
                 resolved={state.resolved}
                 onResolve={state.resolve}
                 changes={changes}

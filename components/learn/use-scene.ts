@@ -5,7 +5,6 @@ import { useState } from "react"
 import type { CodeTabId } from "@/lib/code/tabs"
 import type { CssScenario } from "@/lib/scenario/css"
 
-import type { CodePanelTab } from "./code-panel/code-panel"
 import { useCodeTab } from "./code-panel/use-code-tab"
 import type { OverlayContext } from "./overlay/use-overlay-data"
 import { useSandbox } from "./sandbox/use-sandbox"
@@ -14,6 +13,7 @@ import { useEdits } from "./use-edits"
 import { useLineFlash } from "./use-line-flash"
 import { useReducedMotion } from "./use-reduced-motion"
 import { useSceneLinking } from "./use-scene-linking"
+import { useViewport } from "./use-viewport"
 
 /** Záložky kódu, ktoré CSS scéna vie ukázať. */
 export type SceneTabId = Extract<CodeTabId, "css" | "tailwind" | "html">
@@ -53,6 +53,7 @@ export function useScene(
   const reveal = useReveal(index, !!meta.predict)
   const edit = useEdits(scenario, index, tailwind, reveal.gated)
   const reducedMotion = useReducedMotion()
+  const viewport = useViewport(scenario, meta, index)
   const { changes, edited, error, drawn } = useCssScene({
     scenario,
     client: sandbox.client,
@@ -64,13 +65,11 @@ export function useScene(
     reducedMotion,
     quiet,
     override: edit.override,
+    userWidth: viewport.userWidth,
   })
   const { client, ready, generation } = sandbox
   const overlay: OverlayContext = {
-    client,
-    ready,
-    generation,
-    scenario,
+    ...{ client, ready, generation, scenario },
     step: index,
     css: edit.override?.css ?? css,
     gated: reveal.gated,
@@ -81,7 +80,7 @@ export function useScene(
   const cssLines = (edit.cssCode?.code ?? scenario.code.css).lines
   const linking = { client, ready, active, cssLines, flash }
   const { onLineHover } = useSceneLinking(linking)
-  const tabs: CodePanelTab[] = tabIds.map((id) => ({ id, code: scenario.code[id] }))
+  const tabs = tabIds.map((id) => ({ id, code: scenario.code[id] }))
   return {
     ...reveal,
     index,
@@ -93,6 +92,7 @@ export function useScene(
     changes,
     edited: edited ?? null,
     edit,
+    viewport,
     tailwind,
     overlay,
     error,

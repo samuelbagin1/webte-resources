@@ -5,6 +5,7 @@
  */
 
 import { codeAt, type CodeVersions } from "@/lib/code/line-marks"
+import { ruleKey } from "@/lib/scenario/css-parse"
 
 import { editedRules, editKey, isOff, type Edits } from "./edits"
 
@@ -32,14 +33,17 @@ interface Line {
   ref: LineRef | null
 }
 
-const HEADER = /^(\S[^{]*?)\s*\{\s*$/
+const HEADER = /^\s*([^\s@{][^{]*?)\s*\{\s*$/
+const AT = /^(@[^{]+?)\s*\{\s*$/
 const DECL = /^\s*([\w-]+):\s*(.*);\s*$/
 
 function toLines(code: CodeVersions, step: number): Line[] {
   let selector = ""
+  let at: string | undefined
   return codeAt(code, step).map((text, i) => {
+    at = AT.exec(text)?.[1] ?? (text === "}" ? undefined : at)
     const header = HEADER.exec(text)
-    if (header) selector = header[1]
+    if (header) selector = ruleKey({ selector: header[1], at })
     const decl = DECL.exec(text)
     const ref = header
       ? { selector, off: false }
@@ -96,7 +100,8 @@ function place(
     .slice(head, close)
     .findLast((l) => l.ref?.prop === prop)
   const ref = { selector, prop, value, off: false }
-  const text = `  ${prop}: ${value};`
+  const pad = /^\s*/.exec(lines[head].text)![0]
+  const text = `${pad}  ${prop}: ${value};`
   if (!found) return void lines.splice(close, 0, plain(text, step, ref))
   found.introducedAt = Math.min(found.introducedAt, step)
   Object.assign(found, { text, ref })
@@ -135,7 +140,7 @@ export function editCode(
   const lines = toLines(code, step)
   for (const rule of editedRules(css, edits)) {
     for (const decl of rule.declarations)
-      place(lines, rule.selector, decl, step)
+      place(lines, ruleKey(rule), decl, step)
   }
   markState(lines, edits, step)
   const steps = code.focusAt?.length ?? 0

@@ -1,6 +1,6 @@
 /** Čo sledovať pri úpravách: sledovanie kroku a upravené vlastnosti. */
 
-import { parseCss } from "@/lib/scenario/css-parse"
+import { parseCss, plainSelector, ruleKey } from "@/lib/scenario/css-parse"
 import type { Watch } from "@/lib/scenario/types"
 
 import { parseKey, type Edits } from "./edits"
@@ -11,7 +11,7 @@ function touched(css: string, edits: Edits) {
   return [...Object.keys(edits.values), ...edits.off].flatMap((key) => {
     const { selector, prop } = parseKey(key)
     if (prop) return [{ selector, prop }]
-    const rule = rules.find((r) => r.selector === selector)
+    const rule = rules.find((r) => ruleKey(r) === selector)
     return (rule?.declarations ?? []).map((d) => ({ selector, prop: d.prop }))
   })
 }
@@ -27,7 +27,8 @@ export function editWatches(css: string, edits: Edits, step?: Watch): Watch[] {
     if (!watch) watches.push((watch = { selector, props: [] }))
     if (!watch.props.includes(prop)) watch.props.push(prop)
   }
-  for (const { selector, prop } of touched(css, edits)) add(selector, prop)
+  for (const { selector, prop } of touched(css, edits))
+    add(plainSelector(selector), prop)
   if (step) for (const prop of step.props) add(step.selector, prop)
   return watches
 }

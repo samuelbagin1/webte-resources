@@ -12,9 +12,9 @@ export interface RuleRange {
   end: number
 }
 
-const HEADER = /^(\S[^{]*?)\s*\{\s*$/
+const HEADER = /^\s*([^\s@{][^{]*?)\s*\{\s*$/
 
-/** Nájde všetky pravidlá v riadkoch CSS kódu. */
+/** Nájde všetky pravidlá v riadkoch CSS kódu (aj vnorené v `@media`). */
 export function ruleRanges(lines: readonly string[]): RuleRange[] {
   const rules: RuleRange[] = []
   let open: { selector: string; start: number } | null = null

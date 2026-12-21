@@ -1,6 +1,12 @@
 /** Z úprav vyrobí to, čo sa pošle do náhľadu, a kód, ktorý sa pritom ukáže. */
 
 import type { CodeVersions } from "@/lib/code/line-marks"
+import {
+  contentAttrs,
+  contentClasses,
+  contentCss,
+  type PathAttrs,
+} from "@/lib/scenario/content"
 import { tailwindCodeVersions } from "@/lib/scenario/tailwind-html"
 import { splitClasses } from "@/lib/scenario/tailwind-merge"
 import type { CssScenario, Watch } from "@/lib/scenario/types"
@@ -14,6 +20,8 @@ export interface PreviewOverride {
   css: string
   classes: Record<string, string>
   watch: Watch[]
+  /** Atribúty prepínačov a počítadiel obsahu. */
+  attrs?: PathAttrs
 }
 
 /** `null`, ak nie sú žiadne úpravy. */
@@ -24,10 +32,19 @@ export function previewOverride(
 ): PreviewOverride | null {
   if (!hasEdits(edits)) return null
   const css = scenario.css[step]
+  const flags = edits.flags ?? {}
+  const classes = editClasses(scenario.controls, edits)
+  for (const [selector, value] of Object.entries(
+    contentClasses(scenario, flags)
+  ))
+    classes[selector] = [classes[selector], value].filter(Boolean).join(" ")
   return {
-    css: editedCss(css, edits),
-    classes: editClasses(scenario.controls, edits),
+    css: [editedCss(css, edits), contentCss(scenario, flags)]
+      .filter(Boolean)
+      .join("\n\n"),
+    classes,
     watch: editWatches(css, edits, scenario.watches[step]),
+    attrs: contentAttrs(scenario, flags),
   }
 }
 

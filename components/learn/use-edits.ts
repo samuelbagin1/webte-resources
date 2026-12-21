@@ -7,6 +7,7 @@ import {
   declaredValue,
   hasEdits,
   NO_EDITS,
+  setFlag,
   setValue,
   toggle,
   type Edits,
@@ -39,6 +40,8 @@ export function useEdits(
   const interactive =
     scenario.toggles ||
     scenario.numbers.length > 0 ||
+    scenario.switches.length > 0 ||
+    scenario.counters.length > 0 ||
     scenario.controls.length > 0
 
   const override = useMemo(
@@ -72,6 +75,8 @@ export function useEdits(
       ),
     toggle: (selector: string, prop?: string) =>
       update((e) => toggle(e, selector, prop)),
+    setFlag: (key: string, value: number, original: number) =>
+      update((e) => setFlag(e, key, value, original)),
     reset: () => update(() => NO_EDITS),
   }
 }

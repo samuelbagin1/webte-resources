@@ -34,8 +34,9 @@ export function contentRect(box: BoxMetrics): BoxRect {
   return {
     x: box.rect.x + box.border.left + box.padding.left,
     y: box.rect.y + box.border.top + box.padding.top,
-    w: box.content.w,
-    h: box.content.h,
+    // V skrytej záložke má iframe nulový rozmer a obsah by vyšiel záporný.
+    w: Math.max(0, box.content.w),
+    h: Math.max(0, box.content.h),
   }
 }
 

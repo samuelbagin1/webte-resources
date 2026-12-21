@@ -1420,14 +1420,15 @@ Každá fáza končí funkčným stavom. Fázy 2–6 sa dajú čiastočne parale
 - [x] Vizualizéry `AxisOverlay`, posuvné čísla, `PropertyControls` a checkboxy pravidiel. *(Hotovo: overlay `flex` a `grid`, `toggles`, `numbers`, `controls`, kroky s `attrs`, `<Playground>`, ADR 0008. Chýba: `@media` a meniteľná šírka náhľadu pre 2.10, pridávanie flex/grid položiek, mapovanie CSS ↔ Tailwind pri prejdení myšou.)*
 - [x] Lekcie 2.1–2.3. *(Hotovo, aj so selektorovým golfom a zmenšením širokého náhľadu. Odchýlky: 2.2 má 13 krokov; `ul li` a `ul > li` vyberú to isté, preto lekcia porovnáva `#ovocie li` a `#ovocie > li`; v 2.3 je `main` namiesto `body`; kvízy sú výberové.)*
 - [x] Lekcie 2.4–2.6. *(Hotovo, s kalkulačkou špecificity a hrou „čo vyhrá“. Panel kódu ukazuje v každom kroku hodnotu, ktorá v ňom platí. Odchýlky: 2.4 je iba v CSS; kolaps marginov rodiča a dieťaťa je vysvetlený textom; `@font-face` v 2.6 iba v ťaháku. Obmedzenie: riadok panelu zmien nesie celý sledovaný selektor, aj keď sa zmenil iba jeden prvok.)*
-- [ ] Lekcie 2.8–2.10.
+- [x] Lekcie 2.8–2.10. *(Hotovo, s podporou `@media`, meniteľnou šírkou náhľadu, prepínačmi obsahu a `<Timeline>`. Odchýlky: 2.8 má záložky namiesto posuvníka s rokmi, `meta viewport` je v 2.10 simulácia, Tailwind je v porovnaní ér iba pri flexboxe a gride. Kozmetické: menovky oblastí miestami prekrývajú text v náhľade.)*
 
 ### F3 · Kapitola HTML a úvod
 
 - [ ] Drag and drop stavebnica (`createTransfer`, `createReorder`) s validáciou.
 - [ ] Atlas tagov (dáta a karty).
 - [ ] `NetworkWire` a `WaterfallView` (zdieľané s F5).
-- [ ] Lekcie 0.1, 1.1–1.3.
+- [ ] Lekcie 1.1–1.3.
+- [ ] Lekcia 0.1.
 
 ### F4 · Kapitola Prehliadač a DOM
 

@@ -110,6 +110,8 @@ export function AxisFacts(props: AxisFactsProps) {
   return (
     <section
       aria-label={mode === "flex" ? "Osi flexboxu" : "Mriežka"}
+      // Na úzkom displeji sa tabuľka posúva, preto musí prijať fokus.
+      tabIndex={0}
       className="flex flex-col gap-2 overflow-x-auto rounded-xl border bg-card p-3 text-xs text-card-foreground"
     >
       <h3 className="font-medium text-muted-foreground">

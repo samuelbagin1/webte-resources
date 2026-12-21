@@ -62,7 +62,7 @@ const SAMPLERS = {
   enum: (d) => Object.values(d.entries)[0],
   array: (d, key) => (key === "paths" ? [SAMPLES.path] : [sample(d.element, key)]),
   record: (_d, key) => {
-    if (key === "attrs") return { [SAMPLES.path]: { style: "color: green" } }
+    if (key === "attrs" || key === "fromAttrs") return { [SAMPLES.path]: { style: "color: green" } }
     if (key === "styles") return { display: "flex" }
     return { [SAMPLES.selector]: "w-60 p-4" }
   },

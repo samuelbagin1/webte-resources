@@ -61,7 +61,9 @@ function lacksTailwind(s: CssScenario, i: number): boolean {
 /** Ak upraviteľná scéna má jediný krok, úpravy sa sledujú aj bez `watch`. */
 const editableOnly = (s: CssScenario) =>
   s.steps.length === 1 &&
-  (s.toggles || s.controls.length > 0 || s.numbers.length > 0)
+  (s.toggles ||
+    s.controls.length + s.numbers.length > 0 ||
+    s.switches.length + s.counters.length > 0)
 
 function checkStep(
   name: string,

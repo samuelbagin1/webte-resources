@@ -1,0 +1,55 @@
+---
+title: Grid a responzivita
+description: Ako grid rozdelí stránku na riadky a stĺpce a ako media queries menia rozloženie podľa šírky
+lecture: [3, 11]
+slides: "P03 s. 15–16, P11 s. 7"
+level: stredne
+tags: [css]
+---
+
+import { mriezka, responzivita, kviz, tahak } from "./10-grid.steps"
+import { karty } from "./10-grid.karty"
+import { meta } from "./10-grid.meta"
+
+Grid rozmiestňuje prvky v riadkoch aj stĺpcoch naraz. Prekrytie nad náhľadom ukazuje čiary s číslami a pomenované oblasti.
+
+## Mriežka
+
+<Scene id="a" title="Stĺpce, riadky a oblasti" scenario={mriezka} />
+
+## Počet stĺpcov podľa šírky
+
+<Scene id="b" title="repeat, auto-fit a minmax" scenario={karty} />
+
+## Media queries
+
+Šírku náhľadu meň posuvníkom. Pod ním je vidieť, ktorá podmienka `@media` práve platí.
+
+<Scene id="c" title="Rozloženie podľa šírky" scenario={responzivita} />
+
+## Viewport meta
+
+Telefón bez značky `<meta name="viewport" content="width=device-width, initial-scale=1">` rozloží stránku na širokej ploche, bežne 980 px, a celú ju zmenší na displej. Náhľad to **simuluje**: tlačidlá nastavia šírku rozloženia a zmenšia ju na šírku telefónu 360 px.
+
+<Playground title="Simulácia: s meta viewport a bez neho" scenario={meta} />
+
+## Breakpointy v knižniciach
+
+Predvolené hranice, od ktorých nahor platí predpona (`min-width`):
+
+- **Tailwind:** `sm` 640 px, `md` 768 px, `lg` 1024 px, `xl` 1280 px, `2xl` 1536 px. Zápis `md:grid-cols-3`; predpona `max-md:` platí pod hranicou.
+- **Bootstrap 5:** `sm` 576 px, `md` 768 px, `lg` 992 px, `xl` 1200 px, `xxl` 1400 px. Zápis `col-md-6` znamená 6 z 12 stĺpcov od 768 px.
+
+Lekcia používa hranicu 600 px; v Tailwinde ju zapisuje arbitrárny variant `max-[600px]:`, ktorý platí pre šírku menšiu ako 600 px, rovnako ako `max-width: 599px` pri celých pixeloch.
+
+## Zhrnutie
+
+- `grid-template-columns` a `grid-template-rows` určujú stopy, `fr` delí voľné miesto.
+- `grid-column` používa čísla čiar, `grid-template-areas` názvy oblastí.
+- `repeat(auto-fit, minmax(…))` mení počet stĺpcov bez media query.
+- `@media` pridá pravidlá iba pri splnenej podmienke.
+- Bez `meta viewport` sa media queries pre telefón neuplatnia.
+
+<Quiz id="grid" questions={kviz} />
+
+<Cheatsheet>{tahak}</Cheatsheet>

@@ -26,9 +26,20 @@ export function rowText(row: ChangeRow): string {
   return `${selectorText(row)} ${row.label} ${row.before} → ${row.after}`
 }
 
-/** Selektor s počtom prvkov, ak sa zmena stala na viacerých: `td (4×)`. */
-function selectorText({ selector, count }: ChangeRow): string {
-  return count > 1 ? `${selector} (${count}×)` : selector
+/**
+ * Čoho sa zmena týka: pri zozname selektorov zmenené časti, pri časti prvkov
+ * ich poradie `.karta č. 2` (pri mnohých počet `td (8 z 18)`), inak `td (4×)`.
+ */
+function selectorText(row: ChangeRow): string {
+  const { selector, count, of, labels, positions } = row
+  const times = count > 1 ? ` (${count}×)` : ""
+  if (labels) return `${labels.join(", ")}${times}`
+  if (of && count < of) {
+    return positions && count <= 3
+      ? `${selector} č. ${positions.join(", ")}`
+      : `${selector} (${count} z ${of})`
+  }
+  return `${selector}${times}`
 }
 
 function Row({ row }: { row: ChangeRow }) {

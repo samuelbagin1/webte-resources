@@ -99,6 +99,60 @@ export interface NumberRange {
   step?: number
 }
 
+/** Prepínač obsahu: atribúty (`hidden: null` prvok ukáže), CSS a Tailwind triedy. */
+export interface SwitchOption {
+  label: string
+  /** `selektor → atribút → hodnota`; `null` atribút odstráni. */
+  attrs?: Record<string, Record<string, string | null>>
+  /** CSS pridané po zapnutí. */
+  css?: string
+  /** Tailwind triedy pridané po zapnutí. */
+  tw?: Record<string, string>
+}
+
+/** Počítadlo prvkov: z prvkov `selector` ostane zobrazených zvolený počet. */
+export interface CounterOption {
+  label: string
+  selector: string
+  /** Predvolene 1. */
+  min?: number
+  /** Predvolene všetky. */
+  initial?: number
+}
+
+/** Prepínač preložený na cesty prvkov. */
+export interface ContentSwitch {
+  label: string
+  css?: string
+  tw?: Record<string, string>
+  on: Record<string, Record<string, string | null>>
+  off: Record<string, Record<string, string | null>>
+}
+
+/** Počítadlo preložené na cesty prvkov. */
+export interface ContentCounter {
+  label: string
+  min: number
+  initial: number
+  paths: string[]
+}
+
+/** Šírka náhľadu, ktorú môže meniť krok aj používateľ (skutočný viewport iframe). */
+export interface ViewportOptions {
+  /** Predvolená šírka v px; bez nej šírka panela. */
+  width?: number
+  /** Rozsah posuvníka, predvolene 280 – 1200 px. */
+  min?: number
+  max?: number
+  /** Výška náhľadu v px (predvolene 240). */
+  height?: number
+  /**
+   * Tlačidlá s hotovými šírkami. `screen` zmenší náhľad na danú šírku, ako keď
+   * telefón zmenší široké rozloženie.
+   */
+  presets?: { label: string; width: number; screen?: number }[]
+}
+
 /** Interaktívne časti scény, spoločné pre scenár aj ihrisko. */
 export interface InteractionOptions {
   /** Ovládače vlastností pod náhľadom. */
@@ -109,6 +163,12 @@ export interface InteractionOptions {
   toggles?: boolean
   /** Kontajner pre prekrytia `flex` a `grid`; predvolene `watch.selector`. */
   container?: string
+  /** Prepínače obsahu a pravidiel. */
+  switches?: SwitchOption[]
+  /** Počítadlá položiek (tlačidlá − a +). */
+  counters?: CounterOption[]
+  /** Nastaviteľná šírka náhľadu; povinná pri `@media` a `width` kroku. */
+  viewport?: ViewportOptions
 }
 
 /** Krok CSS scenára: pravidlá CSS a voliteľne Tailwind triedy toho istého kroku. */
@@ -121,6 +181,8 @@ export interface CssStep extends StepBase {
   tw?: Record<string, string>
   /** Na čo zamieriť pred aplikovaním kroku; predvolene selektory z `css`. */
   target?: string
+  /** Šírka náhľadu v tomto kroku (vyžaduje `viewport`). */
+  width?: number
 }
 
 /** Vstup buildera `cssScenario`. */
@@ -152,6 +214,7 @@ export interface StepMeta {
   math?: string
   predict?: Predict
   changes?: Change[]
+  width?: number
 }
 
 /** Kód troch záložiek, ktoré CSS scenár vie ukázať. */
@@ -184,6 +247,9 @@ export interface CssScenario {
   numbers: NumberRange[]
   toggles: boolean
   container?: string
+  switches: ContentSwitch[]
+  counters: ContentCounter[]
+  viewport?: ViewportOptions
   /** `targets[n]`: selektor, na ktorý sa zamieri pred krokom n. */
   targets: string[]
   /** `watches[n]`: sledovanie kroku n (vlastné alebo predvolené). */

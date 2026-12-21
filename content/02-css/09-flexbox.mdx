@@ -1,0 +1,44 @@
+---
+title: Flexbox
+description: Ako vlastnosti flex kontajnera a položiek rozmiestnia prvky v jednom smere
+lecture: [3]
+slides: "P03 s. 16"
+level: zaklad
+tags: [css]
+---
+
+import { kontajner, kviz, tahak } from "./09-flexbox.steps"
+import { zalamovanie, rast } from "./09-flexbox.polozky"
+import { ihrisko } from "./09-flexbox.ihrisko"
+
+Flexbox rozmiestňuje priame deti kontajnera po **hlavnej osi** a zarovnáva ich po **priečnej osi**. Prekrytie nad náhľadom ukazuje obe osi a poradie položiek.
+
+## Kontajner
+
+<Scene id="a" title="Osi a zarovnanie" scenario={kontajner} />
+
+## Zmenšovanie a zalamovanie
+
+<Scene id="b" title="Keď položkám nestačí miesto" scenario={zalamovanie} />
+
+## Voľné miesto
+
+<Scene id="c" title="flex-grow a flex-basis" scenario={rast} />
+
+## Vyskúšaj
+
+Meň vlastnosti kontajnera, počet položiek a `flex-grow` či `order` druhej položky.
+
+<Playground title="Ihrisko flexboxu" scenario={ihrisko} />
+
+## Zhrnutie
+
+- `flex-direction` určuje hlavnú os; `justify-content` pracuje po nej, `align-items` naprieč.
+- Položky sa predvolene zmenšujú (`flex-shrink: 1`), nie však pod šírku najdlhšieho obsahu.
+- `flex-wrap: wrap` dovolí ďalšie riadky.
+- `flex-grow` delí voľné miesto, `flex: 1` delí celé miesto rovnako.
+- `margin: auto` na položke pohltí voľné miesto.
+
+<Quiz id="flexbox" questions={kviz} />
+
+<Cheatsheet>{tahak}</Cheatsheet>

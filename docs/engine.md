@@ -27,6 +27,10 @@ Tu nájdeš verejné API a správanie častí, z ktorých je zložená scéna: `
 
 Poradie vo výsledku: náhľad, ovládače, predpoveď, panel zmien, vysvetlenie a až potom vizualizér prekrytia (vysoké diagramy tak neodsunú zmeny a vysvetlenie mimo obraz).
 
+**Nastaviteľná šírka.** So `scenario.viewport` má iframe zvolenú šírku (voľba používateľa, inak `width` kroku, inak `viewport.width`) a do panela sa zmenší celý (`preview.tsx`, `use-viewport.ts`, `viewport-controls.tsx`). Scéna pred meraním kroku počká 80 ms, kým iframe šírku prevezme.
+
+**Prepočet zmien** (`use-resize-diff.ts`): po zmene šírky používateľom a po zobrazení náhľadu, ktorý bol pri meraní v skrytej záložke (mobil), sa rozdiel kroku zmeria znova v jednej úlohe (`from` = stav N−1).
+
 **Široký obsah.** Ak je najmenšia šírka obsahu náhľadu (min-content, správa `size`) väčšia než panel, `Preview` dá iframe väčšiu šírku a zmenší ho cez `transform: scale()` aj s prekrytím (`use-fit-preview.ts`). V iframe ostávajú skutočné px, takže merania a zmeny sa nemenia. Najmenšia mierka je 0,6, zvyšok sa v náhľade posúva; mierka je vypísaná v rohu.
 
 Rozloženie: od šírky 768 px dva panely 40 : 60 s ťahateľným deličom (šírka sa pamätá v `localStorage`), pod ňou záložky „Kód“ a „Výsledok“.
@@ -63,9 +67,10 @@ Jeden model pre políčka, ťahateľné čísla a ovládače (`lib/edit/`, čist
 
 | Časť | Robí |
 |---|---|
-| `edits.ts` | `Edits` = prepísané hodnoty a vypnuté pravidlá či deklarácie; `editedCss(css, edits)` |
+| `edits.ts` | `Edits` = prepísané hodnoty, vypnuté pravidlá či deklarácie a stav prepínačov; `editedCss(css, edits)`. Pravidlo v `@media` má kľúč `ruleKey` |
 | `override.ts` | z úprav vyrobí CSS, Tailwind triedy a sledovania pre náhľad |
 | `code.ts` | kód záložky CSS s hodnotami kroku, pridanými riadkami a odkazmi na riadky |
+| `lib/scenario/content.ts` | prepínače a počítadlá obsahu: atribúty, CSS a triedy |
 | `controls.ts`, `numbers.ts`, `watch.ts` | hodnoty ovládačov, čísla v deklarácii, čo sledovať |
 
 `components/learn/use-edits.ts` drží stav pre dvojicu krok a záložka. Pri zmene ktorejkoľvek sa úpravy zahodia. `use-override.ts` ich aplikuje nad hotovým krokom bez zacielenia; zmeny ráta iframe voči stavu kroku (`from` v `patch-css` a `set-classes`) v jednej úlohe, takže sa medzistav nevykreslí. Po zrušení úprav sa náhľad vráti do stavu kroku a pri prechode na iný krok sa najprv obnoví stav N−1.
@@ -148,7 +153,7 @@ Pravidlá `toChangeRows`, v poradí:
 
 1. Farby `rgb()` a `rgba()` sa prepíšu na `#rrggbb`, resp. krátke `rgba()` a `transparent`. Pixely sa zaokrúhlia na 1 desatinné miesto. Prázdna hodnota je `—`.
 2. Pri `watch` ostanú iba zmeny sledovaného selektora a vlastností, v poradí z `props`.
-3. Rovnaká zmena na viacerých prvkoch je jeden riadok s počtom (`td (4×)`).
+3. Rovnaká zmena na viacerých prvkoch je jeden riadok s počtom (`td (4×)`). Štítok hovorí, čo sa naozaj zmenilo: pri zozname selektorov (`h1, p`) iba zmenené časti, pri časti prvkov ich poradie (`.karta č. 2`), pri viac ako troch počet (`td (8 z 18)`).
 4. Rozmer boxu (`box-width`, `box-height`, zobrazený ako „šírka boxu“ a „výška boxu“) sa vynechá, ak sa zhoduje s vypočítanou `width` alebo `height`. Líši sa napríklad pri `content-box`, keď sa k boxu pripočíta padding.
 5. Štyri strany s rovnakou zmenou sa zlúčia (`padding`, `margin`, `border-width`, `border-style`, `border-color`).
 6. Riadky s rovnakou hodnotou pred a po sa vynechajú.
@@ -184,7 +189,7 @@ Prehrávanie krokov sa nemení, lebo ho spúšťa používateľ.
 | `render(html, css, tailwind)` | úplný reset dokumentu |
 | `patchCss(css, watch?)` | vymení štýl lekcie; s `watch` vráti zmeny, inak `[]` |
 | `setClasses(map, watch?)` | nahradí atribút `class` prvkov; s `watch` vráti zmeny |
-| `patchCss(css, watch, { from, attrs })`, `setClasses(…)` | `watch` môže byť zoznam; `from` určí stav, voči ktorému sa rátajú zmeny; `attrs` nastaví atribúty podľa cesty |
+| `patchCss(css, watch, { from, attrs, fromAttrs })`, `setClasses(…)` | `watch` môže byť zoznam; `from` a `fromAttrs` určia stav, voči ktorému sa rátajú zmeny; `attrs` nastaví atribúty podľa cesty |
 | `highlight(selector, tone, ms)` | zvýrazní (`target` alebo `hover`) na `ms`, `0` zruší; vráti počet zhôd |
 | `query(selector)` | `{ count, paths }` |
 | `measure(selector, props?)` | box metriky každej zhody vrátane `box-sizing`; s `props` aj vypočítané vlastnosti |

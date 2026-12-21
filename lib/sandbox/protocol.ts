@@ -23,6 +23,12 @@ export const changeSchema = z.object({
   prop: z.string(),
   before: z.string(),
   after: z.string(),
+  /** Pri zozname selektorov časti, ktoré zmenený prvok vyberajú. */
+  label: z.optional(z.string()),
+  /** Počet prvkov sledovania. */
+  of: z.optional(z.number()),
+  /** Poradie zmeneného prvku medzi nimi (od 1). */
+  at: z.optional(z.number()),
 })
 export type Change = z.infer<typeof changeSchema>
 
@@ -81,6 +87,8 @@ export const requestSchema = z.discriminatedUnion("type", [
     /** Zmeny sa rátajú voči tomuto stavu (CSS, resp. triedy), nie voči zobrazenému. */
     from: z.optional(z.string()),
     attrs: z.optional(attrsSchema),
+    /** Atribúty stavu `from`. */
+    fromAttrs: z.optional(attrsSchema),
   }),
   z.object({
     type: z.literal("set-classes"),
@@ -90,6 +98,8 @@ export const requestSchema = z.discriminatedUnion("type", [
     /** Zmeny sa rátajú voči tomuto stavu (CSS, resp. triedy), nie voči zobrazenému. */
     from: z.optional(z.record(z.string(), z.string())),
     attrs: z.optional(attrsSchema),
+    /** Atribúty stavu `from`. */
+    fromAttrs: z.optional(attrsSchema),
   }),
   z.object({
     type: z.literal("highlight"),

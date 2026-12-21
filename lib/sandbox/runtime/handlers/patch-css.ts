@@ -8,9 +8,9 @@ export async function handlePatchCss(
 ) {
   const style = document.getElementById("lesson")
   if (!style) throw new Error('Chýba <style id="lesson"> (najprv render)')
-  const set = (css: string) => {
+  const set = (css: string, attrs = msg.attrs) => {
     style.textContent = css
-    applyAttrs(msg.attrs)
+    applyAttrs(attrs)
   }
   const { from } = msg
   await applyAndReport(
@@ -18,7 +18,8 @@ export async function handlePatchCss(
     msg.watch,
     {
       apply: () => set(msg.css),
-      from: from === undefined ? undefined : () => set(from),
+      from:
+        from === undefined ? undefined : () => set(from, msg.fromAttrs),
     },
     send
   )

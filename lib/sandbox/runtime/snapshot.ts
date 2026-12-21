@@ -4,6 +4,36 @@ import { selectAll } from "./select"
 /** Hodnoty po kľúči `sledovanie#prvok|vlastnosť`. */
 type Snapshot = Map<string, string>
 
+/** Položky zoznamu selektorov: čiarky mimo zátvoriek. */
+function selectorParts(selector: string): string[] {
+  const parts = [""]
+  let depth = 0
+  for (const ch of selector) {
+    depth += ch === "(" ? 1 : ch === ")" ? -1 : 0
+    if (ch === "," && depth === 0) parts.push("")
+    else parts[parts.length - 1] += ch
+  }
+  return parts.map((p) => p.trim())
+}
+
+/** Čo o prvku vedieť pre štítok riadku: zhodné časti zoznamu a počet zhôd sledovania. */
+type Who = { label?: string; of?: number; at?: number }
+
+function describe(watches: Watch[], key: string): Who {
+  const [w, i] = key.split("|")[0].split("#").map(Number)
+  const { selector } = watches[w]
+  const found = selectAll(selector)
+  const parts = selectorParts(selector)
+  const who: Who = {}
+  if (parts.length > 1)
+    who.label = parts.filter((p) => found[i]?.matches(p)).join(", ")
+  if (found.length > 1) {
+    who.of = found.length
+    who.at = i + 1
+  }
+  return who
+}
+
 /** Zachytí vypočítané hodnoty sledovaných vlastností a rozmery prvkov zhodných so selektorom. */
 export function snapshot(watches: Watch[]): Snapshot {
   const out: Snapshot = new Map()
@@ -32,7 +62,9 @@ export function diff(
     const a = after.get(key) ?? ""
     if (a === b) continue
     const { selector } = watches[parseInt(key, 10)]
-    items.push({ selector, prop: key.split("|")[1], before: b, after: a })
+    const prop = key.split("|")[1]
+    const who = describe(watches, key)
+    items.push({ selector, prop, before: b, after: a, ...who })
   }
   return items
 }

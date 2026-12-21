@@ -52,6 +52,7 @@ Rodič zisťuje, či runtime už beží (iframe sa môže načítať skôr, než
 | `watch` | `Watch \| Watch[]` | nie |  |
 | `from` | `string` | nie | Zmeny sa rátajú voči tomuto stavu (CSS, resp. triedy), nie voči zobrazenému. |
 | `attrs` | `Record<string, Record<string, string \| null>>` | nie |  |
+| `fromAttrs` | `Record<string, Record<string, string \| null>>` | nie | Atribúty stavu `from`. |
 
 ```json
 {
@@ -69,6 +70,11 @@ Rodič zisťuje, či runtime už beží (iframe sa môže načítať skôr, než
     "body > p:nth-child(1)": {
       "style": "color: green"
     }
+  },
+  "fromAttrs": {
+    "body > p:nth-child(1)": {
+      "style": "color: green"
+    }
   }
 }
 ```
@@ -82,6 +88,7 @@ Rodič zisťuje, či runtime už beží (iframe sa môže načítať skôr, než
 | `watch` | `Watch \| Watch[]` | nie |  |
 | `from` | `Record<string, string>` | nie | Zmeny sa rátajú voči tomuto stavu (CSS, resp. triedy), nie voči zobrazenému. |
 | `attrs` | `Record<string, Record<string, string \| null>>` | nie |  |
+| `fromAttrs` | `Record<string, Record<string, string \| null>>` | nie | Atribúty stavu `from`. |
 
 ```json
 {
@@ -100,6 +107,11 @@ Rodič zisťuje, či runtime už beží (iframe sa môže načítať skôr, než
     ".karta": "w-60 p-4"
   },
   "attrs": {
+    "body > p:nth-child(1)": {
+      "style": "color: green"
+    }
+  },
+  "fromAttrs": {
     "body > p:nth-child(1)": {
       "style": "color: green"
     }
@@ -261,7 +273,10 @@ Bez ďalších polí.
       "selector": ".karta",
       "prop": "width",
       "before": "200px",
-      "after": "240px"
+      "after": "240px",
+      "label": "…",
+      "of": 1,
+      "at": 1
     }
   ]
 }
@@ -348,6 +363,9 @@ Bez ďalších polí.
 | `prop` | `string` |
 | `before` | `string` |
 | `after` | `string` |
+| `label` | `string` |
+| `of` | `number` |
+| `at` | `number` |
 
 ### `Rect`
 

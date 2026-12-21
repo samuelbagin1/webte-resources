@@ -1,5 +1,5 @@
 // Generuje sekciu „Použitie v lekciách“ pre docs/vizualizery.md: ktoré lekcie používajú ktorý vizualizér.
-import { readFileSync, existsSync } from "node:fs"
+import { readFileSync, readdirSync } from "node:fs"
 import { join } from "node:path"
 
 import { loadTs } from "./load-ts.mjs"
@@ -25,6 +25,7 @@ export const VISUALIZERS = [
   "AxisOverlay",
   "PropertyControls",
   "Playground",
+  "Timeline",
   "Quiz",
   "Cheatsheet",
   "RuleAnatomy",
@@ -39,6 +40,13 @@ export const VISUALIZERS = [
 /** Čo `<Scene>` skladá vnútri, takže ho lekcia používa sprostredkovane. */
 const SCENE_PARTS = ["StepPlayer", "CodePanel", "ChangeLog", "Explain", "Predict"]
 
+/** Vizualizéry, ktoré značka používa sprostredkovane. */
+const PARTS = {
+  Scene: SCENE_PARTS,
+  Playground: ["CodePanel"],
+  Timeline: ["Playground", "CodePanel"],
+}
+
 /** Čo zapína `overlay` v scenári. */
 const OVERLAYS = {
   nth: ["NthRuler", "NthBadges"],
@@ -49,21 +57,27 @@ const OVERLAYS = {
   grid: ["AxisOverlay"],
 }
 
+/** Vizualizéry, ktoré zapínajú polia scenára. */
+function addFromSource(path, used) {
+  const source = readFileSync(path, "utf8")
+  for (const [, name] of source.matchAll(/overlay:\s*"([\w-]+)"/g)) {
+    OVERLAYS[name]?.forEach((v) => used.add(v))
+  }
+  if (/\bcontrols:/.test(source)) used.add("PropertyControls")
+}
+
 /** Zistí vizualizéry v jednej lekcii z MDX (značky) a z `.steps.ts` (hodnoty `overlay`). */
 export function scanLesson(dir, file) {
   const used = new Set()
   const mdx = readFileSync(join(dir, file), "utf8")
   for (const [, tag] of mdx.matchAll(/<([A-Z][A-Za-z]+)[\s/>]/g)) {
     if (VISUALIZERS.includes(tag)) used.add(tag)
-    if (tag === "Scene") SCENE_PARTS.forEach((p) => used.add(p))
-    if (tag === "Playground") used.add("CodePanel")
+    for (const part of PARTS[tag] ?? []) used.add(part)
   }
-  const steps = join(dir, file.replace(/\.mdx$/, ".steps.ts"))
-  if (existsSync(steps)) {
-    for (const [, name] of readFileSync(steps, "utf8").matchAll(/overlay:\s*"([\w-]+)"/g)) {
-      OVERLAYS[name]?.forEach((v) => used.add(v))
-    }
-    if (/\bcontrols:/.test(readFileSync(steps, "utf8"))) used.add("PropertyControls")
+  // Scenáre lekcie: `NN-slug.steps.ts` a ďalšie `NN-slug.*.ts`.
+  const prefix = file.replace(/mdx$/, "")
+  for (const name of readdirSync(dir)) {
+    if (name.startsWith(prefix) && name.endsWith(".ts")) addFromSource(join(dir, name), used)
   }
   return used
 }

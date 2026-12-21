@@ -8,6 +8,7 @@ import type { SandboxClient } from "@/lib/sandbox/client"
 
 import { push, stateAt, withBase } from "./css-scene-state"
 import { useOverride } from "./use-override"
+import { useResizeDiff } from "./use-resize-diff"
 import {
   targetAt,
   watchAt,
@@ -40,6 +41,8 @@ export type CssSceneOptions = {
   quiet?: boolean
   /** Úpravy používateľa nad stavom kroku; `null` = stav kroku. */
   override?: PreviewOverride | null
+  /** Šírka náhľadu zvolená používateľom. */
+  userWidth?: number
 }
 
 /** Výsledok hooku. */
@@ -52,6 +55,9 @@ export type CssSceneState = {
   /** Posledný dokončený beh; nová hodnota znamená, že sa náhľad prekreslil. */
   drawn?: unknown
 }
+
+/** Čas na prevzatie novej šírky iframe. */
+const RESIZE_MS = 80
 
 const wait = (ms: number) =>
   ms > 0 ? new Promise<void>((r) => setTimeout(r, ms)) : Promise.resolve()
@@ -149,12 +155,8 @@ export function useCssScene(options: CssSceneOptions): CssSceneState {
   useEffect(() => {
     latest.current = options
   })
-  const [drawn, setDrawn] = useState<Drawn>({
-    changes: null,
-    error: null,
-    step: -1,
-    tailwind,
-  })
+  const empty = { changes: null, error: null, step: -1, tailwind }
+  const [drawn, setDrawn] = useState<Drawn>(empty)
 
   useEffect(() => {
     shown.current = null
@@ -171,6 +173,8 @@ export function useCssScene(options: CssSceneOptions): CssSceneState {
     dirtyRef.current = false
     async function run() {
       try {
+        // Iframe musí prevziať šírku kroku skôr, než sa zmeria stav.
+        if (o.scenario.viewport) await wait(RESIZE_MS)
         if (shown.current === null) await renderBefore(o, applied - 1, shown)
         if (!live()) return
         const changes =
@@ -186,12 +190,14 @@ export function useCssScene(options: CssSceneOptions): CssSceneState {
     }
   }, [ready, generation, client, scenario, tailwind, applied])
 
-  const ready4edit =
-    ready && drawn.step === applied && drawn.tailwind === tailwind
+  const resize = { latest, step: applied, drawn, setDrawn }
+  useResizeDiff({ ...resize, userWidth: options.userWidth })
+
+  const settled = drawn.step === applied && drawn.tailwind === tailwind
   const override = useOverride({
     latest,
     dirtyRef,
-    ready: ready4edit,
+    ready: ready && settled,
     step: applied,
     drawn,
     override: options.override ?? null,

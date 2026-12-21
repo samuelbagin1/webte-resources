@@ -8,7 +8,7 @@ Tu nájdeš, ako napísať novú lekciu v `content/`: pravidlá súborov, frontm
 - [Súbory a priečinky](#súbory-a-priečinky)
 - [Frontmatter](#frontmatter)
 - [CSS scéna v `.steps.ts`](#css-scéna-v-stepsts)
-- [Úpravy používateľom a ihrisko](#úpravy-používateľom-a-ihrisko)
+- [Úpravy používateľom a ihrisko](#úpravy-používateľom-a-ihrisko) a [šírka náhľadu](#šírka-náhľadu-a-media)
 - [Ako písať `explain`](#ako-písať-explain)
 - [MDX komponenty](#mdx-komponenty)
 - [Úplný príklad](#úplný-príklad)
@@ -83,7 +83,7 @@ Schému definuje [lib/content/schema.ts](../lib/content/schema.ts).
 
 ## CSS scéna v `.steps.ts`
 
-Súbor smie importovať iba `@/lib/scenario/*` a `@/components/mdx/*` (stráži to ESLint). Scénu vyrobí `cssScenario`:
+Súbor smie importovať iba `@/lib/scenario/*` a `@/components/mdx/*` (stráži to ESLint). Dlhú lekciu rozdeľ do ďalších súborov `NN-slug.doplnky.ts` a podobne a importuj ich z `.mdx`. Scénu vyrobí `cssScenario`:
 
 ```ts
 import { cssScenario } from "@/lib/scenario/css"
@@ -101,6 +101,8 @@ export const mojaScena = cssScenario({ html, base, watch, steps })
 | `watch` | nie | predvolené sledovanie pre kroky bez vlastného `watch` |
 | `overlay` | nie | `"nth"`, `"box"`, `"selector"`, `"specificity"`, `"flex"` alebo `"grid"`, pozri [Prekrytia](#prekrytia); iná hodnota zastaví build |
 | `controls`, `numbers`, `toggles` | nie | čo smie používateľ meniť, pozri [Úpravy](#úpravy-používateľom-a-ihrisko) |
+| `switches`, `counters` | nie | prepínače obsahu a počítadlá položiek, pozri [Prepínače a počítadlá](#prepínače-a-počítadlá) |
+| `viewport` | pri `@media` a `width` | nastaviteľná šírka náhľadu, pozri [Šírka náhľadu a @media](#šírka-náhľadu-a-media) |
 | `container` | nie | selektor kontajnera pre `flex` a `grid`; predvolene `watch.selector` |
 
 ### Polia kroku
@@ -117,10 +119,37 @@ Krok N zobrazí pravidlá a triedy krokov 1 až N.
 | `tw` | nie | Tailwind triedy toho istého kroku: `{ "selektor": "triedy" }` |
 | `watch` | nie | `{ selector, props }`: ktorý selektor a ktoré vlastnosti ukáže panel „Čo sa zmenilo“ |
 | `target` | nie | selektor, ktorý sa pred zmenou zvýrazní; predvolene selektory z `css` |
+| `width` | nie | šírka náhľadu v px v tomto kroku (vyžaduje `viewport` scenára) |
 | `math` | nie | výpočet pod zoznamom zmien, napr. `200 + 20 + 20 = 240` |
 | `predict` | nie | `{ question, options, answer }`: otázka pred odhalením; `answer` je index od 0, možnosti aspoň 2 |
 | `changes` | nie | ručný zoznam `{ selector, prop, before, after }`, ktorý nahradí zmeny vypočítané v náhľade |
 | `focus` | nie | `{ css: [od, do] }` (aj `tailwind`, `html`): riadky finálneho kódu so zvýraznením, číslované od 0 |
+
+### Šírka náhľadu a @media
+
+`viewport` pridá nad náhľad posuvník „Šírka náhľadu“ s aktuálnou hodnotou. Mení skutočný viewport iframe, takže `@media` naň reaguje a merania ostávajú v skutočných px; náhľad širší než panel sa zmenší. Pod posuvníkom je pri každej podmienke `@media` z CSS „platí“ alebo „neplatí“ (pozná `min-width`, `max-width`, `width <` a `width >=` v px).
+
+| Pole `viewport` | Význam |
+|---|---|
+| `width` | predvolená šírka; bez nej šírka panela |
+| `min`, `max` | rozsah posuvníka, predvolene 280 a 1200 px |
+| `height` | výška náhľadu, predvolene 240 px |
+| `presets` | tlačidlá `{ label, width, screen? }`; `screen` zmenší náhľad na danú šírku (simulácia telefónu bez `meta viewport`) |
+
+Krok má vlastnú `width`, aby bol výsledok rovnaký na každom displeji. Voľba používateľa platí pre jeden krok; panel zmien sa prepočíta pre zvolenú šírku a `math` sa skryje. V `css` smie byť jedna úroveň `@media (…) { … }`:
+
+```ts
+cssScenario({
+  html, viewport: { width: 700 },
+  steps: [
+    { id: "mobil", title: "max-width", explain: "…", width: 400,
+      css: `@media (max-width: 599px) { .stranka { grid-template-columns: 1fr; } }`,
+      tw: { ".stranka": "max-[600px]:grid-cols-[1fr]" } },
+  ],
+})
+```
+
+`max-[600px]:` znamená `width < 600px`, pri celých pixeloch to isté ako `max-width: 599px`; `min-[900px]:` zodpovedá `min-width: 900px`. Bloky s rovnakou podmienkou sa zlúčia do jedného. Políčka (`toggles`) fungujú aj v `@media`, `numbers` a `controls` menia iba pravidlá mimo neho. `overlay: "specificity"` s `@media` sa nedá použiť.
 
 ### `watch` a panel zmien
 
@@ -213,11 +242,25 @@ export const flexIhrisko = cssPlayground({
 <Playground title="Vyskúšaj flexbox" scenario={flexIhrisko} />
 ```
 
-`cssPlayground` berie `html`, `css` a nepovinné `base`, `tw`, `controls`, `numbers`, `toggles`, `overlay`, `container`, `watch`, `explain`.
+`cssPlayground` berie `html`, `css` a nepovinné `base`, `tw`, `controls`, `numbers`, `toggles`, `switches`, `counters`, `viewport`, `overlay`, `container`, `watch`, `explain`.
+
+### Prepínače a počítadlá
+
+```ts
+switches: [
+  { label: "Dlhý text v paneli", attrs: { ".dlhy": { hidden: null } } },
+  { label: "Panel vľavo", css: `.panel { order: -1; }`, tw: { ".panel": "order-[-1]" } },
+],
+counters: [{ label: "Položky", selector: ".polozka", initial: 4 }],
+```
+
+- `switches`: zaškrtávacie políčko. `attrs` nastaví atribúty (`null` atribút odstráni), `css` pridá pravidlá na koniec, `tw` triedy. Prepínač s `css` bez `tw` je v záložke Tailwind neaktívny.
+- `counters`: tlačidlá − a +. Zobrazených ostane prvých N prvkov `selector`, ostatné dostanú `hidden`. `min` je predvolene 1, `initial` všetky; všetky položky musia byť v `html`.
+- Kód v záložkách sa prepínačmi nemení (okrem tried `tw`); čo sa zmenilo, ukáže panel podľa `watch`.
 
 ### Obmedzenia CSS
 
-- Iba ploché pravidlá `selektor { vlastnosť: hodnota; }`. At-pravidlá (`@media`, `@keyframes`) a vnorenie scenár odmietne. Komentáre sa zahodia.
+- Pravidlá `selektor { vlastnosť: hodnota; }`, prípadne v jednej úrovni `@media (…) { … }`. Ostatné at-pravidlá (`@keyframes`) a vnorenie scenár odmietne. Komentáre sa zahodia.
 - Rovnaký selektor vo viacerých krokoch sa v kóde zlúči do jedného bloku. Rovnaká vlastnosť sa prepíše na pôvodnom riadku: do kroku prepisu panel ukazuje starú hodnotu, od neho novú a riadok je označený ako zmenený.
 - V `base` at-pravidlá povolené sú, lebo sa neparsuje.
 
@@ -257,6 +300,7 @@ Tieto komponenty sú v každej lekcii bez importu. Nadpisy, odseky, zoznamy, `co
 | `<Quiz>` | `id` (povinné), `questions` (`{ question, options, answer, explain? }[]`), `title` (predvolene „Over si sa“) |
 | `<Cheatsheet>` | `children` (text s kódom), `lang` (`css`, `html`, `javascript`, `json`, `http`; predvolene `css`), `title` (predvolene „Ťahák“) |
 | `<Playground>` | `title` (povinné), `scenario` (z `cssPlayground`), `tabs` |
+| `<Timeline>` | `label`, `items` (`{ id, year, label, note, scenario }[]`): záložky s rokmi, každá s hodnotením a ihriskom |
 | `<NthPlayground />` | žiadne |
 | `<RuleAnatomy>` | `selector`, `declarations` (`{ prop, value }[]`) |
 | `<FileTabs>` | `label`, `tabs` (`{ id, label, note, files }[]`) |

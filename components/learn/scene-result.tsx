@@ -26,6 +26,8 @@ export type SceneResultProps = {
   onResolve: () => void
   changes: ChangeRows | null
   error: string | null
+  /** Používateľ zmenil šírku náhľadu oproti kroku. */
+  resized?: boolean
   /** Úpravy používateľa: riadky voči stavu kroku a návrat naň. */
   edited?: { changes: ChangeRows | null; onReset: () => void }
   /** Ihrisko: panel ukazuje iba úpravy, nie kroky. */
@@ -74,6 +76,26 @@ function Changes({
   )
 }
 
+/** Upozornenie, že vysvetlenie kroku neplatí pre zmenený stav. */
+function Caveats({ edited, resized, playground }: SceneResultProps) {
+  if (playground) return null
+  return (
+    <>
+      {edited && (
+        <p className="text-xs text-muted-foreground">
+          Vysvetlenie platí pre pôvodné hodnoty kroku.
+        </p>
+      )}
+      {resized && (
+        <p className="text-xs text-muted-foreground">
+          Vysvetlenie platí pre šírku náhľadu v kroku; panel zmien ukazuje
+          zvolenú šírku.
+        </p>
+      )}
+    </>
+  )
+}
+
 /**
  * Pravá strana scény: náhľad, ovládače, predpoveď (ak ju krok má), po jej
  * odhalení panel zmien s vysvetlením a na konci vizualizér prekrytia. Iba skladá
@@ -100,11 +122,7 @@ export function SceneResult(props: SceneResultProps) {
       )}
       {!gated && !error && <Changes {...props} />}
       {!gated && <Explain text={step.explain} />}
-      {!gated && props.edited && !props.playground && (
-        <p className="text-xs text-muted-foreground">
-          Vysvetlenie platí pre pôvodné hodnoty kroku.
-        </p>
-      )}
+      {!gated && <Caveats {...props} />}
       {details}
     </div>
   )

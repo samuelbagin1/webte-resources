@@ -1,0 +1,42 @@
+---
+title: Layout kedysi a dnes
+description: Ako sa rozloženie stránky stavalo tabuľkami, pozíciovaním a floatmi a ako dnes flexboxom a gridom
+lecture: [3]
+slides: "P03 s. 16"
+level: zaklad
+tags: [css]
+---
+
+import { floaty, pozicie, kviz, tahak } from "./08-layout.steps"
+import { ery } from "./08-layout.ery"
+
+Rozloženie stránky sa postupne presunulo od tabuliek a plávajúcich prvkov k flexboxu a gridu. Najprv dve scény ukazujú, ako sa správajú `float`, `clear`, `inline-block` a `position`.
+
+## Float a clear
+
+<Scene id="a" title="Float, clear a výška rodiča" scenario={floaty} />
+
+Starší spôsob, ako obklopiť floaty, je clearfix: `.obal::after { content: ""; display: block; clear: both; }`. `display: flow-root` robí to isté bez pseudoprvku.
+
+## inline-block a position
+
+<Scene id="b" title="inline-block a position" scenario={pozicie} />
+
+## Päť techník, jedno rozloženie
+
+Všetkých päť záložiek zobrazuje hlavičku, navigáciu, obsah, bočný panel a pätu. Zapni dlhý text v paneli, zmeň šírku náhľadu a porovnaj, čo sa rozpadne. Prepínač „Panel vľavo“ mení poradie iba v CSS; pri tabuľke sa bez úpravy HTML nedá, preto ho tá záložka nemá. Roky sú približné, označujú obdobie, keď sa technika bežne používala.
+
+Záložka Tailwind je iba pri flexboxe a gride. Staršie techniky sa v nových projektoch na rozloženie stránky nepoužívajú.
+
+<Timeline label="Obdobie" items={ery} />
+
+## Zhrnutie
+
+- `float` vyberie prvok z toku, text ho obteká a rodič sa o jeho výšku nezväčší.
+- `clear` posunie prvok pod floaty, `display: flow-root` ich obklopí rodičom.
+- `position: relative` si miesto v toku necháva, `absolute` nie a meria sa od najbližšieho pozicovaného predka.
+- Flexbox rozmiestňuje v jednom smere, grid v riadkoch aj stĺpcoch.
+
+<Quiz id="layout" questions={kviz} />
+
+<Cheatsheet>{tahak}</Cheatsheet>
