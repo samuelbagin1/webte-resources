@@ -1406,7 +1406,7 @@ Každá fáza končí funkčným stavom. Fázy 2–6 sa dajú čiastočne parale
 - [ ] Odstrániť demo stránky `app/spike/`, keď ich nahradí lekcia 2.7 a `/katalog`.
 - [x] `lib/sandbox/protocol.ts`, `bridge.ts` a runtime s handlermi (render, patch-css so `watch`, set-classes, highlight, query, measure), `sandbox.tsx` a `use-sandbox.ts`. *(Hotovo, pribudli `client.ts`, `click` a `size`. Pozor: `set-classes` čaká 80 ms, kým Tailwind vygeneruje CSS (`SETTLE_MS`).)*
 - [ ] `ChangeLog`, `Explain`, `Predict`, `Quiz` a MDX mapovanie.
-- [ ] `cssScenario` builder a `lib/diff/style-diff.ts`.
+- [x] `cssScenario` builder a `lib/diff/style-diff.ts`. *(Hotovo. Otvorené: `CodeVersions` ukazuje na každom riadku konečnú hodnotu, takže pri zmene hodnoty v neskoršom kroku (20px → 30px) vidí študent skôr 30px. Pred lekciami so zmenou hodnôt treba model rozšíriť o text riadku po krokoch.)*
 - [ ] **Lekcia 2.7 Tabuľka** úplne (vrátane Tailwind tabu, NthRuler a panelu zmien) ako referenčná lekcia.
 - [ ] Testy: scan, schema, tree, cssScenario, style-diff, bridge, StepPlayer, agent test, E2E pre 2.7.
 - [ ] `/katalog` s prvými vizualizérmi (`ChangeLog`, `NthRuler`) a `scripts/build-docs.mjs` (generovaný `docs/sandbox-protokol.md`, `--check`).

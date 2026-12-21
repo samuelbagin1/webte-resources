@@ -1,0 +1,56 @@
+/** Kontrola vstupu `cssScenario`: jasné chyby namiesto tichého zlého scenára. */
+
+import { ScenarioError } from "./errors"
+import type { CssScenarioOptions, CssStep, Predict } from "./types"
+
+/** Povolené id kroku: ide do URL, preto iba malé písmená, číslice a pomlčky. */
+export const STEP_ID = /^[a-z0-9]+(?:-[a-z0-9]+)*$/
+
+function checkPredict(predict: Predict, where: string): void {
+  const { options, answer } = predict
+  if (predict.question.trim() === "") {
+    throw new ScenarioError(`${where}: predict.question je prázdne.`)
+  }
+  if (options.length < 2) {
+    throw new ScenarioError(`${where}: predict potrebuje aspoň 2 možnosti.`)
+  }
+  if (!Number.isInteger(answer) || answer < 0 || answer >= options.length) {
+    throw new ScenarioError(
+      `${where}: predict.answer (${answer}) mimo možností 0–${options.length - 1}.`
+    )
+  }
+}
+
+const REQUIRED = [
+  ["title", "chýba title."],
+  ["explain", "chýba explain."],
+  ["css", "css je prázdne."],
+] as const
+
+function checkStep(step: CssStep, index: number, seen: Set<string>): void {
+  const where = `krok #${index + 1}${step.id ? ` „${step.id}“` : ""}`
+  if (!STEP_ID.test(step.id ?? "")) {
+    throw new ScenarioError(
+      `${where}: neplatné id „${step.id}“ (povolené sú malé písmená, číslice a pomlčky).`
+    )
+  }
+  if (seen.has(step.id)) {
+    throw new ScenarioError(`${where}: duplicitné id „${step.id}“.`)
+  }
+  seen.add(step.id)
+  for (const [field, label] of REQUIRED) {
+    if (!step[field]?.trim()) {
+      throw new ScenarioError(`${where}: ${label}`)
+    }
+  }
+  if (step.predict) checkPredict(step.predict, where)
+}
+
+/** Skontroluje celý vstup scenára; pri prvej chybe vyhodí `ScenarioError`. */
+export function validateOptions(options: CssScenarioOptions): void {
+  if (!options.html?.trim()) throw new ScenarioError("html je prázdne.")
+  if (!options.steps?.length)
+    throw new ScenarioError("scenár nemá žiadne kroky.")
+  const seen = new Set<string>()
+  options.steps.forEach((step, i) => checkStep(step, i, seen))
+}
