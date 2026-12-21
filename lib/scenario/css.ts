@@ -46,6 +46,7 @@ export type {
   Watch,
 } from "./types"
 export { ScenarioError } from "./errors"
+export { OVERLAY_KINDS, type OverlayKind } from "./overlay"
 
 function clamp(scenario: CssScenario, step: number): number {
   return Math.min(Math.max(Math.trunc(step), 0), scenario.steps.length - 1)

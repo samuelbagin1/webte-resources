@@ -72,6 +72,14 @@ describe("bridge odbery a klient", () => {
     expect(got).toEqual(["click", "size"])
   })
 
+  it("doručí aj scroll odberateľom", () => {
+    const { bridge, emit } = setup()
+    const got: string[] = []
+    bridge.subscribe((e) => got.push(e.type))
+    emit({ type: "scroll" })
+    expect(got).toEqual(["scroll"])
+  })
+
   it("klient vracia typované odpovede", async () => {
     const { bridge, sent, emit } = setup()
     const client = createClient(bridge)

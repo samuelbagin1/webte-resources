@@ -54,6 +54,11 @@ function checkScenario(name: string, s: CssScenario, out: Findings): void {
         `${name}: krok „${step.id}“ nepridáva žiadne Tailwind triedy (tw)`
       )
     }
+    if (s.overlay === "specificity" && !s.watches[i]?.props.length) {
+      out.errors.push(
+        `${name}: krok „${step.id}“ potrebuje watch (prvok a vlastnosti), inak tabuľa špecificity nemá čo porovnať`
+      )
+    }
     if (!s.watches[i] && !step.changes) {
       out.warnings.push(
         `${name}: krok „${step.id}“ nemá watch ani changes, panel zmien bude prázdny`

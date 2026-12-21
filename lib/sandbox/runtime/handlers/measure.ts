@@ -29,6 +29,7 @@ export function measureElement(el: Element): Box {
     border,
     margin: sides(cs, "margin"),
     rect: { x: r.x, y: r.y, w: r.width, h: r.height },
+    sizing: cs.boxSizing || "content-box",
   }
 }
 

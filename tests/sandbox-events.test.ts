@@ -26,4 +26,23 @@ describe("udalosti z iframe", () => {
     expect(click.defaultPrevented).toBe(true)
     expect(sent[1]).toEqual({ type: "click", path: "body > a:nth-child(2)" })
   })
+
+  it("posun dokumentu aj vnútorného prvku ohlási raz za snímku", () => {
+    vi.stubGlobal(
+      "ResizeObserver",
+      class {
+        observe() {}
+      }
+    )
+    const frames: (() => void)[] = []
+    vi.stubGlobal("requestAnimationFrame", (f: () => void) => frames.push(f))
+    document.body.innerHTML = "<div></div>"
+    const sent: Reply[] = []
+    installEvents((r) => sent.push(r))
+    const inner = document.querySelector("div")!
+    inner.dispatchEvent(new Event("scroll"))
+    inner.dispatchEvent(new Event("scroll"))
+    frames.forEach((f) => f())
+    expect(sent.filter((r) => r.type === "scroll")).toHaveLength(1)
+  })
 })

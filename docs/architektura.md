@@ -32,7 +32,7 @@ Závislosti idú iba zhora nadol. Spodná vrstva nepozná hornú.
     v
  lib/                čistá logika bez Reactu a Nextu:
     content, scenario, diff, code, step, sandbox (protocol, bridge, client, srcdoc),
-    highlight, text, nth*, asset
+    highlight, text, nth*, css, asset
     ^
     |  jediný import, ktorý smie runtime
  lib/sandbox/runtime/   beží v iframe; importuje iba lib/sandbox/protocol
@@ -105,7 +105,7 @@ Krok za krokom:
 5. **Zmeny.** Runtime porovná vypočítané štýly a rozmery sledovaných prvkov pred a po a vráti `changes.items`. Ručne zadané `changes` kroku majú prednosť pred vypočítanými.
 6. **toChangeRows.** Z `Change[]` vyrobí riadky panelu (pravidlá v [engine.md](engine.md#changelog)). `SceneResult` zobrazí `Predict`, `ChangeLog` a `Explain`; čítačom obrazovky povie krok a zmeny vizuálne skrytý `aria-live` odsek v `Scene`.
 7. **Prepojenie kódu a náhľadu.** `useSceneLinking`: prechod myšou alebo fokus na riadok v záložke CSS zvýrazní prvky jeho selektora (`highlight(..., "hover")`); klik na prvok v iframe (správa `click`) zablikne zodpovedajúce pravidlo (`useLineFlash`).
-8. **Prekrytie `nth`.** Ak má scenár `overlay: "nth"`, `useNthOverlay` cez `query` a `measure` zistí zhody a ich obdĺžniky; `NthBadges` kreslí odznaky nad iframe a `NthRuler` pás poradí pod ním.
+8. **Prekrytia.** `Overlay` vyberie podľa `scenario.overlay` modul z `components/learn/overlay/`. Jeho hook cez `query` a `measure` zistí zhody a obdĺžniky (aj znova po správach `size` a `scroll`) a vizualizér ich nakreslí nad iframe a pod ním ([engine.md](engine.md#prekrytia)).
 
 ## StepPlayer a CodePanel v toku
 
@@ -139,13 +139,14 @@ Zvolená záložka sa pamätá globálne v `localStorage` (`webte:code-tab`) cez
 | `lib/sandbox/protocol.ts` | zod schémy správ a z nich odvodené typy | nič nespúšťa |
 | `lib/sandbox/bridge.ts`, `client.ts` | `postMessage` s `id`, časový limit, typované metódy | nepozná React; nezostavuje HTML |
 | `lib/sandbox/runtime/*` | beží v iframe, obsluhuje správy a odpovedá | neimportuje nič okrem protokolu |
+| `lib/css/*` | špecificita, kaskáda, rozbor selektora, strom z HTML, výpočty box modelu | nepozná DOM ani iframe |
 | `lib/highlight.ts` | zvýrazní kód cez Shiki (lenivé načítanie) | nevykresľuje |
 | `lib/nth*.ts` | vzorec `an+b`, pozície odznakov, dáta ihriska | nepozná DOM |
 | `lib/text/inline-md.ts` | rozdelí text vysvetlenia, predpovede a kvízu na obyčajný, tučný a kód | nevkladá HTML |
 | `components/learn/scene.tsx`, `use-*` | skladajú stav scény zo sandboxu, krokov a scenára | nepočítajú diffy ani značky (robí `lib/`) |
 | `components/learn/step-player/*` | prehrávač krokov: klávesy, hash, autoplay, ovládanie | nepozná scenár ani sandbox |
 | `components/learn/code-panel/*` | záložky, riadky, značky, kopírovanie | nepozná sandbox ani scenár; klik a hover hlási nahor |
-| `components/learn/change-log.tsx`, `explain.tsx`, `predict.tsx`, `quiz.tsx`, `cheatsheet.tsx`, `nth/*` | vizualizéry: stav z props, výstup obraz | neimportujú `lib/sandbox`; nehovoria s iframe |
+| `components/learn/change-log.tsx`, `explain.tsx`, `predict.tsx`, `quiz.tsx`, `cheatsheet.tsx`, `nth/*`, `box/*`, `selector/*`, `specificity/*` | vizualizéry: stav z props, výstup obraz | neimportujú `lib/sandbox`; nehovoria s iframe |
 | `components/learn/sandbox/*` | `Sandbox` vykreslí iframe, `useSandbox` drží most | nevie nič o scenári |
 | `components/shell/*` | rám stránky, bočný panel, vyhľadávanie, téma | nepozná scény |
 | `components/mdx/*`, `mdx-components.tsx` | zoznam komponentov dostupných v MDX bez importu | neobsahuje logiku |
@@ -162,6 +163,12 @@ Zvolená záložka sa pamätá globálne v `localStorage` (`webte:code-tab`) cez
 3. V `lib/sandbox/client.ts` pridaj typovanú metódu do `SandboxClient` a `createClient`. V `components/learn/sandbox/use-sandbox.ts` doplň `offlineClient` (odmietnutá metóda).
 4. Pridaj testy (`tests/sandbox-runtime.test.ts`, `tests/sandbox-bridge.test.ts`, `tests/sandbox-protocol.test.ts`).
 5. Spusti `npm run vendor` (zbalí runtime) a `npm run docs` (prepíše [protokol sandboxu](sandbox-protokol.md)).
+
+### Nové prekrytie
+
+1. Pridaj hodnotu do `OVERLAY_KINDS` v `lib/scenario/overlay.ts`.
+2. V `components/learn/overlay/` napíš hook `use-<druh>-overlay.ts` (nad `useOverlayData`) a modul, ktorý dáta odovzdá vizualizéru.
+3. Zaregistruj modul v tabuľke `KINDS` v `overlay.tsx` a doplň `OVERLAYS` v `scripts/docs/usage-doc.mjs`.
 
 ### Nový druh scenára
 

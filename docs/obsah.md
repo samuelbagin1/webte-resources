@@ -98,7 +98,7 @@ export const mojaScena = cssScenario({ html, base, watch, steps })
 | `steps` | áno | kroky v poradí |
 | `base` | nie | východiskové CSS, ktoré sa v kóde neukazuje; píš ho do `@layer base { … }`, aby ho prebili pravidlá krokov aj Tailwind |
 | `watch` | nie | predvolené sledovanie pre kroky bez vlastného `watch` |
-| `overlay` | nie | `"nth"` zobrazí poradie prvkov pri cieľoch s `nth-*`, `first-child` a `last-child`; iná hodnota nemá účinok |
+| `overlay` | nie | `"nth"`, `"box"`, `"selector"` alebo `"specificity"`, pozri [Prekrytia](#prekrytia); iná hodnota zastaví build |
 
 ### Polia kroku
 
@@ -121,6 +121,32 @@ Krok N zobrazí pravidlá a triedy krokov 1 až N.
 ### `watch` a panel zmien
 
 Bez `watch` (v kroku ani v scenári) panel ukáže „Bez viditeľnej zmeny“. Vlastnosti v `props` sú názvy CSS (`padding`, `border-width`, `background-color`). `padding` zachytí aj strany `padding-left` a podobne. `width` a `height` sledujú aj skutočný rozmer boxu. Sleduje sa iba jeden selektor na krok. Panel zobrazí najviac 5 riadkov, pravidlá sú v [engine.md](engine.md#changelog).
+
+### Prekrytia
+
+| `overlay` | Čo ukáže | Ktoré prvky | Poznámka pre autora |
+|---|---|---|---|
+| `nth` | poradie súrodencov | cieľ kroku s `nth-*`, `first-child`, `last-child` | |
+| `box` | vrstvy box modelu s číslami, výpočet, `box-sizing`, medzery medzi prvkami | `watch.selector`, inak cieľ kroku (najviac 6 zhôd) | kolaps marginov sa ukáže, keď selektor vyberie dva prvky pod sebou |
+| `selector` | zhody selektora, strom prvkov, ktorá časť vybrala čo | `target` kroku, inak selektory z `css` | `html` musí byť zapísané ako v prehliadači (s `<tbody>`, bez neuzavretých značiek) |
+| `specificity` | súboj deklarácií sledovaných vlastností | prvý prvok `watch.selector`, vlastnosti `watch.props` | každý krok potrebuje `watch` (kontroluje `content:check`); iba záložka CSS |
+
+```ts
+// box: dve karty pod sebou
+cssScenario({ overlay: "box", html: `<div class="karta">1</div><div class="karta">2</div>`,
+  watch: { selector: ".karta", props: ["width", "padding", "margin"] }, steps })
+
+// selector: čo sa vyberie, určuje css kroku alebo `target`
+cssScenario({ overlay: "selector", html, steps: [
+  { id: "dieta", title: "Dieťa", explain: "…", css: "ul > li { color: red; }" },
+] })
+
+// specificity: prvok a vlastnosť z `watch`
+cssScenario({ overlay: "specificity", html: `<h1 id="header" class="title">Nadpis</h1>`,
+  watch: { selector: "h1", props: ["color"] }, steps })
+```
+
+Tabuľa špecificity porovnáva celé názvy vlastností: `background` a `background-color` sú pre ňu rôzne. Inline štýl číta z atribútu `style` v `html`; kroky ho pridať nevedia, na ukážku inline štýlu použi samostatnú scénu.
 
 ### Obmedzenia CSS
 
@@ -164,6 +190,7 @@ Tieto komponenty sú v každej lekcii bez importu. Nadpisy, odseky, zoznamy, `co
 | `<Quiz>` | `id` (povinné), `questions` (`{ question, options, answer, explain? }[]`), `title` (predvolene „Over si sa“) |
 | `<Cheatsheet>` | `children` (text s kódom), `lang` (`css`, `html`, `javascript`, `json`, `http`; predvolene `css`), `title` (predvolene „Ťahák“) |
 | `<NthPlayground />` | žiadne |
+| `<SpecificityBoard>` | `property`, `rules` (`{ selector, value, inline? }[]` v poradí kódu, `value` smie končiť `!important`), `element`, `reorderable` (tlačidlá poradia) |
 
 V otázkach, možnostiach a vysvetleniach `Quiz` a `predict` platí `**tučné**` a `` `kód` ``. `Cheatsheet` dostane text cez premennú (`<Cheatsheet>{tahak}</Cheatsheet>`). Výraz v `{}` sa v cieli Markdown odkazu nevyhodnotí, takže `[text]({premenna})` dá nefunkčný odkaz; adresu napíš priamo do zátvorky.
 

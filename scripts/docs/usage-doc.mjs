@@ -19,6 +19,9 @@ export const VISUALIZERS = [
   "NthRuler",
   "NthBadges",
   "NthPlayground",
+  "BoxOverlay",
+  "SelectorLens",
+  "SpecificityBoard",
   "Quiz",
   "Cheatsheet",
 ]
@@ -27,7 +30,12 @@ export const VISUALIZERS = [
 const SCENE_PARTS = ["StepPlayer", "CodePanel", "ChangeLog", "Explain", "Predict"]
 
 /** Čo zapína `overlay` v scenári. */
-const OVERLAYS = { nth: ["NthRuler", "NthBadges"] }
+const OVERLAYS = {
+  nth: ["NthRuler", "NthBadges"],
+  box: ["BoxOverlay"],
+  selector: ["SelectorLens"],
+  specificity: ["SpecificityBoard"],
+}
 
 /** Zistí vizualizéry v jednej lekcii z MDX (značky) a z `.steps.ts` (hodnoty `overlay`). */
 export function scanLesson(dir, file) {

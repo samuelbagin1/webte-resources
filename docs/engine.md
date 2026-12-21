@@ -34,7 +34,20 @@ Priebeh kroku (`use-css-scene.ts`):
 
 Kým sa zmena aplikuje, panel má `aria-busy="true"` a text „Aplikuje sa zmena…“. Riadky predchádzajúceho kroku sa tak neukážu vedľa nového vysvetlenia.
 
-Prepnutie medzi CSS a Tailwind načíta iframe znova a vykreslí rovnaký krok. Prechod myšou alebo fokus na riadku v záložke CSS zvýrazní v náhľade prvky jeho selektora. Klik na prvok v náhľade zablikne a posunie do výhľadu pravidlo, ktoré prvok vyberá. Pri `overlay: "nth"` sa nad prvkami zobrazia poradové čísla (`NthBadges`) a pod náhľadom `NthRuler`. Krok a zmeny sa oznámia čítačom obrazovky cez `aria-live`.
+Prepnutie medzi CSS a Tailwind načíta iframe znova a vykreslí rovnaký krok. Prechod myšou alebo fokus na riadku v záložke CSS zvýrazní v náhľade prvky jeho selektora. Klik na prvok v náhľade zablikne a posunie do výhľadu pravidlo, ktoré prvok vyberá. Prekrytie podľa `scenario.overlay` pridá vizualizér nad náhľad a pod neho ([Prekrytia](#prekrytia)). Krok a zmeny sa oznámia čítačom obrazovky cez `aria-live`.
+
+## Prekrytia
+
+`components/learn/overlay/`. `Overlay` vyberie podľa `scenario.overlay` jeden modul; bez `overlay` nekreslí nič.
+
+| `overlay` | Nad náhľadom | Pod náhľadom | Modul a hook |
+|---|---|---|---|
+| `nth` | `NthBadges` | `NthRuler` | `nth-overlay.tsx`, `use-nth-overlay.ts` |
+| `box` | `BoxOverlay` | `BoxModel` | `box-overlay-kind.tsx`, `use-box-overlay.ts` |
+| `selector` | `SelectorMarks` | `SelectorLens` | `selector-overlay-kind.tsx`, `use-selector-overlay.ts` |
+| `specificity` | nič | `SpecificityBoard` | `specificity-overlay-kind.tsx`, `use-specificity-overlay.ts` |
+
+Spoločné správanie (`use-overlay-data.ts`): dáta sa merajú po každom prekreslení náhľadu a znova pri správach `size` a `scroll` z iframe, takže prekrytia ostávajú na mieste aj po posune a zmene veľkosti. Počas neodhalenej predpovede sa nekreslí nič. Vrstva nad náhľadom je `PreviewLayer` (odsadená o 1 px okraja iframe, skrytá pre čítače).
 
 ## StepPlayer
 
@@ -129,7 +142,7 @@ Pri `prefers-reduced-motion: reduce`:
 - zacielenie pred zmenou nečaká, zvýraznenie sa ukáže naraz so zmenou,
 - obrys v iframe nepulzuje,
 - riadky kódu neblikajú a posun na ne je okamžitý,
-- odznaky poradia a body krokov sú bez prechodu.
+- odznaky poradia, vrstvy prekrytí a body krokov sú bez prechodu.
 
 Prehrávanie krokov sa nemení, lebo ho spúšťa používateľ.
 
@@ -144,8 +157,8 @@ Prehrávanie krokov sa nemení, lebo ho spúšťa používateľ.
 | `setClasses(map, watch?)` | nahradí atribút `class` prvkov; s `watch` vráti zmeny |
 | `highlight(selector, tone, ms)` | zvýrazní (`target` alebo `hover`) na `ms`, `0` zruší; vráti počet zhôd |
 | `query(selector)` | `{ count, paths }` |
-| `measure(selector)` | box metriky každej zhody |
-| `on(listener)` | odber `ready`, `click`, `size`; vráti odhlásenie |
+| `measure(selector)` | box metriky každej zhody vrátane `box-sizing` |
+| `on(listener)` | odber `ready`, `click`, `size`, `scroll`; vráti odhlásenie |
 
 Požiadavka bez odpovede zlyhá po 3 s. Neplatný selektor odmietne volanie s chybou. Správy, polia a príklady sú v generovanom [protokole sandboxu](sandbox-protokol.md).
 

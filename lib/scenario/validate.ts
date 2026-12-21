@@ -1,6 +1,7 @@
 /** Kontrola vstupu `cssScenario`: jasné chyby namiesto tichého zlého scenára. */
 
 import { ScenarioError } from "./errors"
+import { OVERLAY_KINDS } from "./overlay"
 import type { CssScenarioOptions, CssStep, Predict } from "./types"
 
 /** Povolené id kroku: ide do URL, preto iba malé písmená, číslice a pomlčky. */
@@ -51,6 +52,11 @@ export function validateOptions(options: CssScenarioOptions): void {
   if (!options.html?.trim()) throw new ScenarioError("html je prázdne.")
   if (!options.steps?.length)
     throw new ScenarioError("scenár nemá žiadne kroky.")
+  if (options.overlay && !OVERLAY_KINDS.includes(options.overlay)) {
+    throw new ScenarioError(
+      `neznámy overlay „${options.overlay}“ (povolené: ${OVERLAY_KINDS.join(", ")}).`
+    )
+  }
   const seen = new Set<string>()
   options.steps.forEach((step, i) => checkStep(step, i, seen))
 }

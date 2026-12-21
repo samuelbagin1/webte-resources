@@ -41,6 +41,8 @@ export const boxSchema = z.object({
   border: sidesSchema,
   margin: sidesSchema,
   rect: rectSchema,
+  /** Vypočítaná hodnota `box-sizing`. */
+  sizing: z.string(),
 })
 export type Box = z.infer<typeof boxSchema>
 
@@ -114,6 +116,8 @@ export const replySchema = z.discriminatedUnion("type", [
   z.object({ type: z.literal("click"), path: z.string() }),
   /** Rozmery dokumentu v iframe (pri načítaní a zmene veľkosti). */
   z.object({ type: z.literal("size"), w: z.number(), h: z.number() }),
+  /** Náhľad sa posunul (dokument alebo vnútorný prvok), polohy v prekrytí treba znova zmerať. */
+  z.object({ type: z.literal("scroll") }),
 ])
 export type Reply = z.infer<typeof replySchema>
 
@@ -121,7 +125,7 @@ export type Reply = z.infer<typeof replySchema>
 export type Response = Extract<Reply, { type: "result" | "changes" }>
 
 /** Správy iframe → rodič bez `id`, ktoré nie sú odpoveďou na požiadavku. */
-export type SandboxEvent = Extract<Reply, { type: "ready" | "click" | "size" }>
+export type SandboxEvent = Extract<Reply, { type: "ready" | "click" | "size" | "scroll" }>
 
 /** Typ požiadavky bez `id` (`id` doplní most). */
 export type RequestInput = Request extends infer R

@@ -86,6 +86,16 @@
     --css: oklch(0.55 0.18 260);
     --js: oklch(0.58 0.14 85);
     --dom: oklch(0.55 0.15 150);
+    /* box model: farby ako v DevTools; `-overlay` sú priesvitné nad náhľadom */
+    --box-margin: #f9cc9d;
+    --box-border: #fdeeba;
+    --box-padding: #c3ddb7;
+    --box-content: #a8cbe8;
+    --box-text: #111f27;
+    --box-margin-overlay: rgb(246 178 107 / 0.66);
+    --box-border-overlay: rgb(255 229 153 / 0.66);
+    --box-padding-overlay: rgb(147 196 125 / 0.55);
+    --box-content-overlay: rgb(111 168 220 / 0.66);
     /* loblolly: mapovanie tokenov, pozri docs/dizajn.md — `shadcn apply`/`init --force` to prepíše */
     --background: var(--color-loblolly-50);
     --foreground: var(--color-loblolly-950);

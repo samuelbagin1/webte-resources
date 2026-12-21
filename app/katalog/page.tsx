@@ -8,6 +8,11 @@ import {
   PredictSection,
   QuizSection,
 } from "./sections"
+import {
+  BoxOverlaySection,
+  SelectorLensSection,
+  SpecificityBoardSection,
+} from "./css-sections"
 
 export const metadata: Metadata = {
   title: "Katalóg vizualizérov",
@@ -29,6 +34,9 @@ export default function KatalogPage() {
       </header>
       <ChangeLogSection />
       <NthRulerSection />
+      <BoxOverlaySection />
+      <SelectorLensSection />
+      <SpecificityBoardSection />
       <ExplainSection />
       <PredictSection />
       <QuizSection />

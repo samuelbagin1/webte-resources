@@ -54,6 +54,10 @@ Pozadia riadkov a farby konceptov sú v `app/globals.css` (`:root` aj `.dark`) a
 
 Pozadia sú svetlé (svetlý režim) alebo tmavé (tmavý režim) a text zostáva v `--foreground` a farbách Shiki, takže kontrast textu sa nemení. Farby konceptov sú len okraje a akcenty (nie text), potrebujú aspoň 3 : 1 voči pozadiu (vypočítané: svetlý režim 4.2 až 4.8 : 1, tmavý 7.5 až 11.3 : 1). Stav riadku nikdy nenesie iba farba: `+`, `~`, `▶` a skrytý popis pre čítače obrazovky (`sr-only`); stlmený riadok má 40 % nepriehľadnosť.
 
+## Tokeny box modelu
+
+`--box-margin`, `--box-border`, `--box-padding`, `--box-content` (plné farby diagramu) a `--box-*-overlay` (priesvitné nad náhľadom, hodnoty zvýraznenia z Chrome DevTools). `--box-text` je text na diagrame. Sú rovnaké v oboch témach, lebo diagram má vlastné svetlé plochy a náhľad je vždy biely. Z rovnakého dôvodu odznaky `NthBadges` používajú pevné odtiene loblolly a obrysy `SelectorMarks` farbu `amber`.
+
 ## Pravidlá použitia
 
 - Komponenty a aplikácia používajú iba semantické tokeny (`bg-background`, `text-muted-foreground`, `border-border`). Utility `*-loblolly-*` slúžia len na miesta bez semantického slotu a vždy cez pomenovaný token.

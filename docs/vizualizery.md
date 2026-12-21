@@ -48,6 +48,49 @@ Pás poradí 1..N so zvýraznenými zhodami a tabuľka `n → an+b`. Pri `fromEn
 - Props: `badges` (`NthBadge[]` z `lib/nth-badges.ts`).
 - Kód: `components/learn/nth/nth-badges.tsx`.
 
+### BoxOverlay
+
+Margin, border, padding a obsah nad prvkami v náhľade (farby ako v DevTools) s číslami v px. Pod náhľadom `BoxModel`: diagram, prepínače vrstiev, výpočet celej šírky a výšky, porovnanie `content-box` a `border-box`, zvislé medzery a kolaps marginov susedných prvkov.
+
+- Props `BoxOverlay`: `boxes` (`BoxMetrics[]` z `measure`), `selected`, `visible`.
+- Props `BoxModel`: `selector`, `boxes`, `selected`, `onSelect`, `visible`, `onToggle`.
+- Scenár: `overlay: "box"`.
+- Kód: `components/learn/box/`; výpočty v `lib/css/box-model.ts`.
+- Katalóg: `/katalog#box-overlay`.
+- Obmedzenie: porovnanie `box-sizing` berie ako `width` práve nameranú hodnotu; pri `width: auto` je to šírka, ktorú prvok práve má. Kolaps sa hodnotí iba medzi susednými zhodami pod sebou, nie medzi rodičom a dieťaťom.
+
+### SelectorLens
+
+Selektor, počet zhôd, strom prvkov s očíslovanými zhodami a rozpis, ktorá časť selektora vybrala ktorý prvok. V náhľade majú zhody obrys a rovnaké čísla (`SelectorMarks`). Zhoda sa vyberá tlačidlom v strome.
+
+- Props: `selector`, `tree` (`domTree(html)`), `matches` (`{ path, why }[]`), `selected`, `onSelect`.
+- Scenár: `overlay: "selector"`.
+- Kód: `components/learn/selector/`; logika v `lib/css/selector.ts` a `lib/css/dom-tree.ts`.
+- Katalóg: `/katalog#selector-lens`.
+- Obmedzenie: `:hover` a pseudoprvky nemajú zhody, lebo ich `querySelectorAll` nevyberie.
+
+### SpecificityBoard
+
+Deklarácie jednej vlastnosti zoradené podľa sily: `!important`, inline štýl, špecificita (ID, trieda, prvok), poradie v kóde. Víťaz je označený textom a ikonou, porazené hodnoty sú prečiarknuté a každá karta má dôvod.
+
+- Props: `property`, `element`, `rules`, `reorderable`. Dá sa použiť aj priamo v MDX:
+
+```mdx
+<SpecificityBoard property="color" reorderable rules={remiza} />
+```
+
+```ts
+export const remiza = [
+  { selector: ".title", value: "red" },
+  { selector: ".nadpis", value: "teal" },
+]
+```
+
+- Scenár: `overlay: "specificity"` (tlačidlá poradia tam nie sú, lebo by sa nezhodovali s náhľadom).
+- Kód: `components/learn/specificity/`; výpočet v `lib/css/specificity.ts` a `lib/css/cascade.ts`.
+- Katalóg: `/katalog#specificity-board`.
+- Neráta: `@layer`, `@scope`, vlastnosti zdedené z rodiča a skratky (`background` vs `background-color`).
+
 ### NthPlayground
 
 Ihrisko: vzorec `an+b` a voľba `nth-child`, `nth-of-type` alebo `nth-last-child` rozsvieti zhodné prvky v ukážke osem súrodencov. Beží bez iframe.
@@ -122,6 +165,9 @@ Generované z `content/` príkazom `npm run docs`; neupravuj ručne.
 - **NthRuler**: [Tabuľka krok po kroku](/css/tabulka/) (`content/02-css/07-tabulka.mdx`)
 - **NthBadges**: [Tabuľka krok po kroku](/css/tabulka/) (`content/02-css/07-tabulka.mdx`)
 - **NthPlayground**: [Tabuľka krok po kroku](/css/tabulka/) (`content/02-css/07-tabulka.mdx`)
+- **BoxOverlay**: zatiaľ žiadna lekcia
+- **SelectorLens**: zatiaľ žiadna lekcia
+- **SpecificityBoard**: zatiaľ žiadna lekcia
 - **Quiz**: [Tabuľka krok po kroku](/css/tabulka/) (`content/02-css/07-tabulka.mdx`)
 - **Cheatsheet**: [Tabuľka krok po kroku](/css/tabulka/) (`content/02-css/07-tabulka.mdx`)
 <!-- END:generated-usage -->

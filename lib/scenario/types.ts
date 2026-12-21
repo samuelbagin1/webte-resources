@@ -6,6 +6,8 @@
 import type { CodeVersions } from "@/lib/code/line-marks"
 import type { CodeTabId } from "@/lib/code/tabs"
 
+import type { OverlayKind } from "./overlay"
+
 /** Čo sledovať pre panel „Čo sa zmenilo“: selektor a zoznam vlastností. */
 export interface Watch {
   selector: string
@@ -68,8 +70,11 @@ export interface CssScenarioOptions {
    * prebijú utility, takže obe záložky vychádzajú z rovnakého stavu.
    */
   base?: string
-  /** Názov prekrytia (`box-model`, `nth`) pre vizualizér nad iframe. */
-  overlay?: string
+  /**
+   * Vizualizér pri náhľade: `nth` (poradie súrodencov), `box` (box model),
+   * `selector` (zhody selektora) alebo `specificity` (súboj pravidiel).
+   */
+  overlay?: OverlayKind
   /** Predvolené sledovanie pre kroky, ktoré nemajú vlastné `watch`. */
   watch?: Watch
   steps: CssStep[]
@@ -101,7 +106,7 @@ export interface CssScenario {
   kind: "css"
   html: string
   base?: string
-  overlay?: string
+  overlay?: OverlayKind
   steps: StepMeta[]
   /** `css[n]`: kumulatívne CSS krokov 0..n. */
   css: string[]

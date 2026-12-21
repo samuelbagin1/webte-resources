@@ -43,8 +43,8 @@ export type CssSceneState = {
   /** Riadky panelu „Čo sa zmenilo“ pre zobrazený krok (`null`, kým nie sú vypočítané). */
   changes: ChangeRows | null
   error: string | null
-  /** Posledné vykreslené riadky; nová hodnota znamená, že sa náhľad prekreslil. */
-  drawn?: ChangeRows | null
+  /** Posledný dokončený beh; nová hodnota znamená, že sa náhľad prekreslil. */
+  drawn?: unknown
 }
 
 const wait = (ms: number) =>
@@ -134,7 +134,7 @@ function current(drawn: Drawn, step: number, tailwind: boolean) {
   return {
     changes: fresh ? drawn.changes : null,
     error: fresh ? drawn.error : null,
-    drawn: drawn.changes,
+    drawn,
   }
 }
 

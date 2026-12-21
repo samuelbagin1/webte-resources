@@ -66,7 +66,7 @@ function createPendingStore() {
 }
 
 const isEvent = (reply: Reply): reply is SandboxEvent =>
-  reply.type === "ready" || reply.type === "click" || reply.type === "size"
+  ["ready", "click", "size", "scroll"].includes(reply.type)
 
 /**
  * Vytvorí rodičovskú stranu mosta: posiela požiadavky do iframe a páruje odpovede podľa `id`.

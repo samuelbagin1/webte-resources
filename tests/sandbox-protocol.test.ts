@@ -96,6 +96,7 @@ describe("protocol nové správy", () => {
       border: sides,
       margin: sides,
       rect: { x: 0, y: 0, w: 1, h: 1 },
+      sizing: "border-box",
     }
     const ok = (m: unknown) => replySchema.safeParse(m).success
     expect(ok({ type: "result", id: "1", count: 2, paths: ["body"] })).toBe(

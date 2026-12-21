@@ -1,16 +1,16 @@
 "use client"
 
+import type { ReactNode } from "react"
+
 import { rowText } from "./change-log"
-import { NthBadges } from "./nth/nth-badges"
-import { NthRuler } from "./nth/nth-ruler"
 import { CodePanel } from "./code-panel/code-panel"
+import { Overlay } from "./overlay/overlay"
 import { Sandbox } from "./sandbox/sandbox"
 import { SceneLayout } from "./scene-layout"
 import { SceneResult } from "./scene-result"
 import { ShortcutsHelp } from "./shortcuts-help"
 import { StepPlayer } from "./step-player/step-player"
 import { useCodeToggleKey } from "./use-code-toggle-key"
-import type { NthOverlayState } from "./use-nth-overlay"
 import { useScene } from "./use-scene"
 import type { ChangeRows } from "@/lib/diff/style-diff"
 import type { SceneTabId } from "./use-scene"
@@ -49,11 +49,11 @@ function announcement(
 function Preview({
   sandbox,
   title,
-  badges,
+  layer,
 }: {
   sandbox: ReturnType<typeof useScene>["sandbox"]
   title: string
-  badges: NthOverlayState["badges"]
+  layer?: ReactNode
 }) {
   return (
     <div className="relative" data-sandbox-ready={sandbox.ready}>
@@ -63,20 +63,8 @@ function Preview({
         title={`Náhľad: ${title}`}
         className="h-72 w-full rounded-lg border bg-white"
       />
-      <NthBadges badges={badges} />
+      {layer}
     </div>
-  )
-}
-
-function NthVisual({ nth }: { nth: NthOverlayState }) {
-  if (!nth.spec) return null
-  return (
-    <NthRuler
-      formula={nth.spec.formula}
-      count={nth.count}
-      fromEnd={nth.spec.fromEnd}
-      source={nth.spec.source}
-    />
   )
 }
 
@@ -97,13 +85,14 @@ function SceneBody({
     root,
     onLineHover,
     changes,
-    nth,
+    overlay,
     error,
     gated,
     resolved,
     resolve,
   } = useScene(scenario, tabIds)
   const scene = useCodeToggleKey(tabIds)
+  const result = { step: meta, gated, resolved, changes, error }
   return (
     <div ref={scene} className="contents">
       <SceneLayout
@@ -117,18 +106,18 @@ function SceneBody({
           </div>
         }
         result={
-          <SceneResult
-            preview={
-              <Preview sandbox={sandbox} title={title} badges={nth.badges} />
-            }
-            visual={<NthVisual nth={nth} />}
-            step={meta}
-            gated={gated}
-            resolved={resolved}
-            onResolve={resolve}
-            changes={changes}
-            error={error}
-          />
+          <Overlay context={overlay}>
+            {({ layer, visual }) => (
+              <SceneResult
+                {...result}
+                preview={
+                  <Preview sandbox={sandbox} title={title} layer={layer} />
+                }
+                visual={visual}
+                onResolve={resolve}
+              />
+            )}
+          </Overlay>
         }
       />
       <p aria-live="polite" className="sr-only">

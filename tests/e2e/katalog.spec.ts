@@ -5,6 +5,9 @@ import { expectNoAxeViolationsBothThemes, trackErrors } from "./helpers"
 const SECTIONS = [
   "ChangeLog",
   "NthRuler",
+  "BoxOverlay",
+  "SelectorLens",
+  "SpecificityBoard",
   "Explain",
   "Predict",
   "Quiz",

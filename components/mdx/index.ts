@@ -2,12 +2,14 @@ import { Cheatsheet } from "@/components/learn/cheatsheet"
 import { Quiz } from "@/components/learn/quiz"
 import { NthPlayground } from "@/components/learn/nth/nth-playground"
 import { Scene } from "@/components/learn/scene"
+import { SpecificityBoard } from "@/components/learn/specificity/specificity-board"
 
 import { prose } from "./prose"
 
 /**
  * Komponenty dostupné v každej MDX lekcii bez importu: `Scene`, `Quiz`,
- * `Cheatsheet`, `NthPlayground` a štýl prózy (h2, h3, p, ul, ol, li, code, a).
+ * `Cheatsheet`, `NthPlayground`,
+ * `SpecificityBoard` a štýl prózy (h2, h3, p, ul, ol, li, code, a).
  */
 export const mdxComponents = {
   ...prose,
@@ -15,4 +17,5 @@ export const mdxComponents = {
   Quiz,
   Cheatsheet,
   NthPlayground,
+  SpecificityBoard,
 }

@@ -3,7 +3,7 @@ import { cssScenario } from "@/lib/scenario/css"
 /** Cieľová podoba zápisu z PLAN.md §14.1: dôkaz, že verejné API stačí. */
 export const boxModel = cssScenario({
   html: `<div class="karta">Obsah</div>\n<div class="karta">Obsah</div>`,
-  overlay: "box-model",
+  overlay: "box",
   watch: {
     selector: ".karta",
     props: [

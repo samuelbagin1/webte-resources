@@ -252,6 +252,6 @@ describe("fixture box-model (PLAN §14.1)", () => {
     expect(
       boxModel.code.tailwind.lines.filter((l) => l.includes('class="'))
     ).toHaveLength(2)
-    expect(boxModel.overlay).toBe("box-model")
+    expect(boxModel.overlay).toBe("box")
   })
 })

@@ -3,14 +3,14 @@
 import { useState } from "react"
 
 import type { CodeTabId } from "@/lib/code/tabs"
-import { targetAt, type CssScenario } from "@/lib/scenario/css"
+import type { CssScenario } from "@/lib/scenario/css"
 
 import type { CodePanelTab } from "./code-panel/code-panel"
 import { useCodeTab } from "./code-panel/use-code-tab"
+import type { OverlayContext } from "./overlay/use-overlay-data"
 import { useSandbox } from "./sandbox/use-sandbox"
 import { useStep } from "./step-player/use-step"
 import { useCssScene } from "./use-css-scene"
-import { useNthOverlay } from "./use-nth-overlay"
 import { useLineFlash } from "./use-line-flash"
 import { useReducedMotion } from "./use-reduced-motion"
 import { useSceneLinking } from "./use-scene-linking"
@@ -43,14 +43,16 @@ export function useScene(scenario: CssScenario, tabIds: readonly SceneTabId[]) {
     gated,
     reducedMotion,
   })
-  const nth = useNthOverlay({
+  const overlay: OverlayContext = {
     client: sandbox.client,
     ready: sandbox.ready,
     generation: sandbox.generation,
-    selector: targetAt(scenario, index),
-    enabled: scenario.overlay === "nth" && !gated,
+    scenario,
+    step: index,
+    gated,
+    tailwind,
     refresh: drawn,
-  })
+  }
   const { root, flash } = useLineFlash()
   const { onLineHover } = useSceneLinking({
     client: sandbox.client,
@@ -71,7 +73,7 @@ export function useScene(scenario: CssScenario, tabIds: readonly SceneTabId[]) {
     root,
     onLineHover,
     changes,
-    nth,
+    overlay,
     error,
     gated,
     resolved,

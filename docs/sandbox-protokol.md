@@ -196,7 +196,8 @@ Bez ďalších polí.
         "y": 1,
         "w": 1,
         "h": 1
-      }
+      },
+      "sizing": "…"
     }
   ]
 }
@@ -271,6 +272,18 @@ Rozmery dokumentu v iframe (pri načítaní a zmene veľkosti).
 }
 ```
 
+### `scroll`
+
+Náhľad sa posunul (dokument alebo vnútorný prvok), polohy v prekrytí treba znova zmerať.
+
+Bez ďalších polí.
+
+```json
+{
+  "type": "scroll"
+}
+```
+
 ## Spoločné typy
 
 ### `Box`
@@ -282,6 +295,7 @@ Rozmery dokumentu v iframe (pri načítaní a zmene veľkosti).
 | `border` | `Sides` |
 | `margin` | `Sides` |
 | `rect` | `Rect` |
+| `sizing` | `string` |
 
 ### `Change`
 
