@@ -14,6 +14,7 @@ Tu nájdeš zoznam architektonických rozhodnutí projektu a šablónu na ich p�
 | [0006](0006-kniznice-ui.md) | Knižnice nad rámec shadcn a UI SDK | prijaté |
 | [0007](0007-konflikty-tailwind-tried.md) | Konflikty Tailwind tried rieši `twMerge` z balíka `cn` | prijaté |
 | [0008](0008-upravy-nad-krokom.md) | Úpravy používateľa nad krokom a vlastné posuvné čísla | prijaté |
+| [0009](0009-html-kroky-a-stavebnica.md) | HTML kroky bez iframe a stavebnica iba nad `createTransfer` | prijaté |
 
 ## Kedy napísať ADR
 

@@ -21,6 +21,10 @@ const SECTIONS = [
   "SpecificityCalculator",
   "WhichWins",
   "LinkStates",
+  "HtmlScene",
+  "HtmlBuilder",
+  "TagAtlas",
+  "ElementTree",
 ]
 
 test.describe("katalóg vizualizérov", () => {

@@ -46,6 +46,7 @@ Na mobile je scéna v záložkách „Kód“ a „Výsledok“. Pomocníci `sho
 ### Špecifické testy
 
 - `tabulka.spec.ts`: odkaz `#krok-a-6` otvorí šiesty krok, šípka doprava posunie o krok a po prepnutí na záložku Tailwind majú bunky v poslednom kroku rovnaké vypočítané štýly ako v CSS. Ďalej: po skoku, návrate a odkaze na krok ukazuje panel zmien tie isté riadky ako pri prechode po poradí, počas zacielenia neukazuje riadky predchádzajúceho kroku a klávesy `T` a `?` fungujú (dialóg prejde axe).
+- `html.spec.ts`: stavebnica klávesnicou, ťahaním a cez ponuku, filter a detail atlasu a zhoda štítkov `display` s Chromiom. Scéna s `data-scene="html"` iframe nemá, preto ho `lessons.spec.ts` pri nej nečaká.
 - `pages.spec.ts`: domov a stránka kapitoly sa načítajú bez chýb, prejdú axe v oboch režimoch a Ctrl+K otvorí vyhľadávanie.
 
 ## Reporty

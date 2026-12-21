@@ -135,6 +135,8 @@ Zvolená záložka sa pamätá globálne v `localStorage` (`webte:code-tab`) cez
 | `lib/content/check*.ts`, `links.ts` | kontroly pre `npm run content:check`; `.steps.ts` načíta funkciou, ktorú dostanú | nezapisuje súbory |
 | `scripts/new-lesson.mjs`, `scripts/content/*` | vytvorí lekciu zo šablóny | neprepíše existujúce súbory |
 | `lib/scenario/*` | zostaví a overí scenár (`cssScenario`), zlúči CSS a Tailwind triedy, vyrobí `CodeVersions` a mapu tried pre iframe | nespúšťa CSS, nepozná iframe ani React |
+| `lib/html/*` | orientačné body, strom, pravidlá a porovnanie stavebnice, relatívne cesty, filter atlasu | nepozná DOM ani React |
+| `components/learn/{html-scene,builder,atlas}/` | HTML scéna, stavebnica (primitive nad `createTransfer`), atlas tagov | pravidlá nepočítajú (robí `lib/html/`) |
 | `lib/diff/*` | zmení surové zmeny na riadky panelu (výber, farby, px, zlúčenie) a pomenuje vlastnosti | nemeria prvky; vypočítané štýly dodáva iframe |
 | `lib/code/*` | značky riadkov, mapovanie riadok → krok, id záložiek | nezvýrazňuje syntax (to robí `lib/highlight.ts`) |
 | `lib/step/*` | index kroku, autoplay tik, formát a čítanie hashu | nepozná DOM ani `window` |
@@ -175,7 +177,7 @@ Zvolená záložka sa pamätá globálne v `localStorage` (`webte:code-tab`) cez
 
 ### Nový druh scenára
 
-Dnes existuje jediný druh, `kind: "css"`.
+Dnes existujú dva druhy. `kind: "css"` (`lib/scenario/css.ts`) aplikuje kroky v iframe. `kind: "html"` (`lib/scenario/html.ts`) nemá iframe: kroky sú stavy HTML a komponent `HtmlScene` z nich kreslí nákres. `domScenario` (JavaScript operácie nad DOM, skutočné snímky stromu) pribudne vo F4 ako tretí druh.
 
 1. Typy pridaj do `lib/scenario/types.ts` (zmrazené, serializovateľné dáta; spoločný základ je `StepBase`) a builder do `lib/scenario/<nazov>.ts` s validáciou, ktorá hlási chyby po slovensky cez `ScenarioError`.
 2. `StepMeta` nech zostane rovnaké, aby `StepPlayer` a `SceneResult` fungovali bez zmeny.

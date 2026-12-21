@@ -1,0 +1,51 @@
+---
+title: Kostra dokumentu a blokové prvky
+description: Ako vzniká HTML dokument a ako display určuje, či prvok zaberie celý riadok, alebo tečie v texte
+lecture: [1]
+slides: "P01 s. 11"
+level: zaklad
+tags: [html, display, kostra]
+---
+
+import { prvky, zobrazenie, ihrisko, kostraStrom, kviz, tahak } from "./01-kostra.steps"
+
+HTML dokument je strom prvkov. Zápis prvku tvorí otváracia značka, obsah a zatváracia značka, napríklad `<p>Text</p>`. Atribúty sa píšu do otváracej značky: `<html lang="sk">`.
+
+<ElementTree label="Kostra dokumentu: head a body sú dve vetvy pod html" html={kostraStrom} />
+
+## Prvky v dokumente
+
+Každý krok pridá prvok do `body`. Riadky, ktoré ešte nie sú v dokumente, sú stlmené.
+
+<Scene id="a" title="Prvky v dokumente" scenario={prvky} tabs={["html"]} />
+
+## display
+
+Či prvok zaberie celý riadok, určuje vlastnosť CSS `display`. Prehliadač má vlastný štýl, ktorý jednotlivým prvkom nastaví predvolenú hodnotu.
+
+<Scene id="b" title="Riadkový prvok a display" scenario={zobrazenie} />
+
+## display nie je to isté ako kategória obsahu
+
+HTML štandard delí prvky na kategórie obsahu, napríklad flow (väčšina prvkov v `body`) a phrasing (text a prvky v ňom). Kategória hovorí, čo smie byť v čom: do `p` patrí iba phrasing obsah, preto `div` v odseku nie je platný a prehliadač odsek pred ním ukončí. `display` mení iba vzhľad a tieto pravidlá nemení.
+
+## Vyskúšaj
+
+Vyber `display` pre tri prvky a sleduj, ktorý zaberie celý riadok.
+
+<Playground title="display troch prvkov" scenario={ihrisko} />
+
+## Tailwind
+
+`block`, `inline`, `inline-block` a `hidden` zapisujú rovnaké hodnoty `display`. Preflight Tailwindu vynuluje predvolené medzery a veľkosti písma (napríklad `h1` vyzerá ako text) a niektorým prvkom, napríklad `img`, nastaví `display: block`.
+
+## Zhrnutie
+
+- Dokument má `<!DOCTYPE html>` a prvok `html` s vetvami `head` a `body`.
+- `div` je predvolene blokový a `span` riadkový; oba nenesú význam.
+- `width` a `height` sa na riadkové prvky neuplatňujú, na `inline-block` a `block` áno.
+- `display` je CSS, kategórie obsahu sú pravidlá HTML.
+
+<Quiz id="kostra" questions={kviz} />
+
+<Cheatsheet lang="html">{tahak}</Cheatsheet>

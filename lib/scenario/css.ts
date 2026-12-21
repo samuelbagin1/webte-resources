@@ -37,6 +37,7 @@ import type {
 import { validateInteractions } from "./validate-interactions"
 import { validateOptions } from "./validate"
 import { validateViewport } from "./validate-viewport"
+import { framed, reveals } from "./reveal"
 
 export type {
   AttrsBySelector,
@@ -119,9 +120,8 @@ function classesByStep(history: TwEntry[], count: number) {
 /** Selektor, na ktorý sa zamieri, keď ho autor nezadá: pravidlá, inak prvky s atribútmi. */
 function stepTarget(step: CssStep, rules: ParsedRule[]): string {
   const fromCss = rules.map((r) => r.selector)
-  const selectors = [
-    ...new Set(fromCss.length ? fromCss : Object.keys(step.attrs ?? {})),
-  ]
+  const fromHtml = step.add ? [step.add] : Object.keys(step.attrs ?? {})
+  const selectors = [...new Set(fromCss.length ? fromCss : fromHtml)]
   return step.target ?? selectors.join(", ")
 }
 
@@ -148,7 +148,11 @@ function withFocus(
 
 /** Skryté prvky počítadiel a prepínačov nesmie zobraziť `display` z lekcie. */
 function withHidden(options: CssScenarioOptions): string | undefined {
-  if (!options.switches?.length && !options.counters?.length) return options.base
+  const hides =
+    options.switches?.length ||
+    options.counters?.length ||
+    options.steps.some((s) => s.add)
+  if (!hides) return options.base
   const rule = "@layer base { [hidden] { display: none !important; } }"
   return options.base ? `${options.base}\n${rule}` : rule
 }
@@ -176,23 +180,30 @@ function checkTailwindSelectors(html: string, history: TwEntry[]): void {
   }
 }
 
+/** Krok bez CSS musí meniť HTML (`attrs`, `add`) alebo mať ručné `changes`. */
+function checkRules(steps: CssStep[], parsed: ParsedRule[][]): void {
+  parsed.forEach((rules, i) => {
+    const { id, attrs, add, changes } = steps[i]
+    if (rules.length === 0 && !attrs && !add && !changes) {
+      throw new ScenarioError(
+        `krok „${id}“: css neobsahuje žiadnu deklaráciu.`
+      )
+    }
+  })
+}
+
 /** Zostaví CSS scenár; pri chybnom vstupe vyhodí `ScenarioError`. */
 export function cssScenario(options: CssScenarioOptions): CssScenario {
   validateOptions(options)
   const { html, overlay, steps } = options
   const parsed = steps.map((s) => parseCss(s.css ?? "", `krok „${s.id}“`))
-  parsed.forEach((rules, i) => {
-    if (rules.length === 0 && !steps[i].attrs) {
-      throw new ScenarioError(
-        `krok „${steps[i].id}“: css neobsahuje žiadnu deklaráciu.`
-      )
-    }
-  })
+  checkRules(steps, parsed)
   const rules = mergeRules(parsed)
   const history = twHistory(steps)
   checkTailwindSelectors(html, history)
 
   const attrs = steps.map((s) => s.attrs)
+  const reveal = reveals(html, steps)
   const css = steps.map((_, n) => renderCssAt(rules, n))
   validateInteractions(options, css)
   validateViewport(options, parsed)
@@ -204,7 +215,11 @@ export function cssScenario(options: CssScenarioOptions): CssScenario {
     overlay,
     steps: steps.map(stepMeta),
     css,
-    attrs: attrsByStep(html, attrs),
+    attrs: attrsByStep(html, attrs).map((own, n) => ({
+      ...own,
+      ...reveal.attrs[n],
+    })),
+    added: reveal.paths,
     tw: history,
     controls: options.controls ?? [],
     numbers: options.numbers ?? [],
@@ -226,7 +241,7 @@ export function cssScenario(options: CssScenarioOptions): CssScenario {
       html: withFocus(
         attrs.some(Boolean)
           ? attrsCodeVersions(html, attrs)
-          : htmlCodeVersions(html),
+          : framed(reveal.code(htmlCodeVersions(html)), options.frame),
         steps,
         "html"
       ),

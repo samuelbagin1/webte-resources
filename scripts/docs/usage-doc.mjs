@@ -35,6 +35,11 @@ export const VISUALIZERS = [
   "SpecificityCalculator",
   "WhichWins",
   "LinkStates",
+  "HtmlScene",
+  "HtmlBuilder",
+  "TagAtlas",
+  "ElementTree",
+  "PredictCard",
 ]
 
 /** Čo `<Scene>` skladá vnútri, takže ho lekcia používa sprostredkovane. */
@@ -45,6 +50,10 @@ const PARTS = {
   Scene: SCENE_PARTS,
   Playground: ["CodePanel"],
   Timeline: ["Playground", "CodePanel"],
+  HtmlScene: ["StepPlayer", "CodePanel", "ChangeLog", "Explain", "Predict"],
+  HtmlBuilder: ["CodePanel"],
+  TagAtlas: ["ChangeLog"],
+  PredictCard: ["Predict"],
 }
 
 /** Čo zapína `overlay` v scenári. */

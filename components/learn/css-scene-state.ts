@@ -68,7 +68,9 @@ function attrsBefore(scenario: CssScenario, step: number) {
       Object.fromEntries(
         Object.keys(values).map((name) => [
           name,
-          sourceAttrAt(scenario.html, path, name),
+          name === "hidden" && scenario.added.includes(path)
+            ? ""
+            : sourceAttrAt(scenario.html, path, name),
         ])
       ),
     ])

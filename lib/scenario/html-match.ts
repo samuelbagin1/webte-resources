@@ -18,6 +18,8 @@ export interface HtmlElement {
   end: number
   /** Predkovia od koreňa po rodiča. */
   ancestors: HtmlElement[]
+  /** Koniec uzatváracieho tagu; bez neho (void prvok) chýba. */
+  closeEnd?: number
 }
 
 const VOID = new Set(
@@ -41,6 +43,14 @@ function readAttrs(
   }
 }
 
+/** Uzavrie posledný otvorený prvok s názvom `name` (aj s neuzavretými v ňom). */
+function close(stack: HtmlElement[], name: string, end: number): void {
+  const at = stack.map((e) => e.name).lastIndexOf(name)
+  if (at < 0) return
+  stack[at].closeEnd = end
+  stack.length = at
+}
+
 /** Nájde všetky otváracie tagy v poradí dokumentu aj s predkami. */
 export function scanElements(html: string): HtmlElement[] {
   const found: HtmlElement[] = []
@@ -50,8 +60,7 @@ export function scanElements(html: string): HtmlElement[] {
     const name = rawName.toLowerCase()
     if (!rawName) continue
     if (closing) {
-      const at = stack.map((e) => e.name).lastIndexOf(name)
-      if (at >= 0) stack.length = at
+      close(stack, name, (m.index ?? 0) + whole.length)
       continue
     }
     const start = m.index ?? 0

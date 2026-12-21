@@ -1424,10 +1424,10 @@ Každá fáza končí funkčným stavom. Fázy 2–6 sa dajú čiastočne parale
 
 ### F3 · Kapitola HTML a úvod
 
-- [ ] Drag and drop stavebnica (`createTransfer`, `createReorder`) s validáciou.
-- [ ] Atlas tagov (dáta a karty).
+- [x] Drag and drop stavebnica (`createTransfer`, `createReorder`) s validáciou. *(Hotovo cez `createTransfer`, ADR 0009, ovládateľná aj klávesnicou a z menu. Dotykové ťahanie na skutočnom zariadení a čítačka obrazovky nie sú vyskúšané.)*
+- [x] Atlas tagov (dáta a karty). *(Hotovo: 74 tagov s ukážkou, filtrom a detailom, plus zastarané tagy.)*
 - [ ] `NetworkWire` a `WaterfallView` (zdieľané s F5).
-- [ ] Lekcie 1.1–1.3.
+- [x] Lekcie 1.1–1.3. *(Hotovo. Odchýlky: 1.1 má dve scény po 4 krokoch, 1.2 kreslí schému namiesto iframe.)*
 - [ ] Lekcia 0.1.
 
 ### F4 · Kapitola Prehliadač a DOM

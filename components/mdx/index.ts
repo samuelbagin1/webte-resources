@@ -1,3 +1,8 @@
+import { TagAtlas } from "@/components/learn/atlas/tag-atlas"
+import { HtmlBuilder } from "@/components/learn/builder/builder"
+import { ElementTree } from "@/components/learn/element-tree"
+import { HtmlScene } from "@/components/learn/html-scene/html-scene"
+import { PredictCard } from "@/components/learn/predict-card"
 import { Cheatsheet } from "@/components/learn/cheatsheet"
 import { FileTabs } from "@/components/learn/file-tabs"
 import { GeneratedCss } from "@/components/learn/generated-css"
@@ -19,7 +24,7 @@ import { prose } from "./prose"
  * Komponenty dostupné v každej MDX lekcii bez importu: `Scene`, `Quiz`,
  * `Playground`, `Cheatsheet`, `NthPlayground`, `RuleAnatomy`, `FileTabs`,
  * `GeneratedCss`, `SelectorGolf`, `SpecificityBoard`, `SpecificityCalculator`,
- * `WhichWins`, `LinkStates`, `Timeline` a štýl prózy (h2, h3, p, ul, ol, li, code, a).
+ * `WhichWins`, `LinkStates`, `Timeline`, `HtmlScene`, `HtmlBuilder`, `TagAtlas`, `ElementTree`, `PredictCard` a štýl prózy (h2, h3, p, ul, ol, li, code, a).
  */
 export const mdxComponents = {
   ...prose,
@@ -37,4 +42,9 @@ export const mdxComponents = {
   WhichWins,
   LinkStates,
   Timeline,
+  HtmlScene,
+  HtmlBuilder,
+  TagAtlas,
+  ElementTree,
+  PredictCard,
 }

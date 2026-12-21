@@ -15,3 +15,9 @@ export {
   generatedCssFixture,
   golfFixture,
 } from "./lesson-parts"
+export {
+  atlasFixture,
+  builderChallengeFixture,
+  elementTreeFixture,
+  htmlSceneFixture,
+} from "./html"

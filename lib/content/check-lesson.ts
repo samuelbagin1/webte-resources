@@ -44,7 +44,7 @@ const isScenario = (value: unknown): value is CssScenario =>
 
 /** Parita Tailwind a neprázdny panel zmien v každom kroku. */
 function checkScenario(name: string, s: CssScenario, out: Findings): void {
-  if (!s.hasTailwind) {
+  if (!s.hasTailwind && s.css.some(Boolean)) {
     out.warnings.push(`${name}: scenár nemá Tailwind triedy (tw)`)
   }
   s.steps.forEach((_, i) => checkStep(name, s, i, out))
@@ -72,7 +72,9 @@ function checkStep(
   out: Findings
 ): void {
   const step = s.steps[i]
-  if (lacksTailwind(s, i)) {
+  // Krok bez nového CSS (napr. nový prvok v HTML) triedy pridávať nemusí.
+  const changesCss = s.css[i] !== (i === 0 ? "" : s.css[i - 1])
+  if (changesCss && lacksTailwind(s, i)) {
     out.errors.push(
       `${name}: krok „${step.id}“ nepridáva žiadne Tailwind triedy (tw)`
     )

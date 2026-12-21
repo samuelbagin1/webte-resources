@@ -1,0 +1,33 @@
+---
+title: Atlas HTML tagov
+description: Bežné tagy na jednom mieste, každý so živou ukážkou a predvoleným štýlom, ktorý mu dá prehliadač
+lecture: [1]
+slides: "P01 s. 12"
+level: zaklad
+tags: [html, tagy, atribúty]
+---
+
+import { tagy, zastarane } from "./03-atlas-tagov.tags"
+import { tip, kviz, tahak } from "./03-atlas-tagov.steps"
+
+Párový prvok má otváraciu aj zatváraciu značku. Prázdny (nepárový) prvok, napríklad `img` alebo `br`, obsah ani zatváraciu značku nemá. Štítok `display` na karte ukazuje predvolený štýl prehliadača; CSS ho môže zmeniť.
+
+<PredictCard predict={tip} />
+
+## Tagy
+
+Ukážky na kartách nemajú žiadne CSS. Detail ukáže, v čom sa predvolený štýl prvku líši od `div`, jeho atribúty a kategórie obsahu. Pri prvku `a` je tam aj diagram ciest.
+
+<TagAtlas tags={tagy} obsolete={zastarane} />
+
+## Zhrnutie
+
+- Tag vyberaj podľa významu obsahu, vzhľad nastav v CSS.
+- `strong` a `em` nesú význam; `b` a `i` text iba odlišujú.
+- Prázdne prvky nemajú zatváraciu značku.
+- Relatívna adresa sa počíta od priečinka aktuálnej stránky, `../` vedie o priečinok vyššie.
+- `img` má mať `alt`; pri ozdobnom obrázku prázdny.
+
+<Quiz id="atlas-tagov" questions={kviz} />
+
+<Cheatsheet lang="html">{tahak}</Cheatsheet>

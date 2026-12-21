@@ -177,6 +177,12 @@ export interface CssStep extends StepBase {
   css?: string
   /** Atribúty pridané prvkom v tomto kroku (napr. inline `style`); `class` a `on…` nie. */
   attrs?: AttrsBySelector
+  /**
+   * Selektor prvkov, ktoré v tomto kroku pribudnú. Pred krokom sú v náhľade
+   * skryté (`hidden`) a ich riadky v záložke HTML sú stlmené. Nekombinuje sa
+   * s `tw` a `attrs`.
+   */
+  add?: string
   /** Tailwind triedy pridané v tomto kroku podľa selektora. */
   tw?: Record<string, string>
   /** Na čo zamieriť pred aplikovaním kroku; predvolene selektory z `css`. */
@@ -203,6 +209,8 @@ export interface CssScenarioOptions extends InteractionOptions {
   overlay?: OverlayKind
   /** Predvolené sledovanie pre kroky, ktoré nemajú vlastné `watch`. */
   watch?: Watch
+  /** Riadky dokumentu pred a po `html`, iba v záložke HTML (napr. `<!DOCTYPE html>` a `<head>`). */
+  frame?: { before: string; after: string }
   steps: CssStep[]
 }
 
@@ -241,6 +249,8 @@ export interface CssScenario {
   classes: Record<string, string>[]
   /** `attrs[n]`: atribúty (cesta prvku → meno → hodnota, `null` = odstrániť) po kroku n. */
   attrs: Record<string, Record<string, string | null>>[]
+  /** Cesty prvkov, ktoré pridáva niektorý krok (`add`). */
+  added: string[]
   /** Zápisy Tailwind tried všetkých krokov (na prepis tried pri úpravách). */
   tw: TwEntry[]
   controls: Control[]

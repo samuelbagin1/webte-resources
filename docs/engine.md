@@ -198,6 +198,12 @@ Prehrávanie krokov sa nemení, lebo ho spúšťa používateľ.
 
 Požiadavka bez odpovede zlyhá po 3 s. Neplatný selektor odmietne volanie s chybou. Správy, polia a príklady sú v generovanom [protokole sandboxu](sandbox-protokol.md).
 
+## HtmlScene a stavebnica
+
+`HtmlScene` (`components/learn/html-scene/`) používa ten istý `StepPlayer`, `CodePanel`, `ChangeLog`, `Predict` a `Explain` ako `Scene`, ale bez sandboxu. Kým predpoveď kroku nie je odhalená, nákres a orientačné body ostávajú v stave predchádzajúceho kroku.
+
+Stavebnica (`components/learn/builder/`) má vlastný primitive nad `createTransfer`: jeden zoznam na paletu, `body` a každý blok. Strom drží React a primitive hlási iba dokončený presun (`onMove`). `createTransfer` pri ukazovateli nad vnorenými zoznamami vyberie prvý prihlásený, preto ich `nested-lists.ts` po každej zmene prihlási od najhlbšieho.
+
 ## Súvisiace
 
 - [Pravidlá pre autorov lekcií](obsah.md)

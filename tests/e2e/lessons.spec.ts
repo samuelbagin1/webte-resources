@@ -26,8 +26,12 @@ for (const { path, title } of lessons) {
         await scene.scrollIntoViewIfNeeded()
         // Na mobile má každá scéna vlastné záložky.
         await showResult(scene)
-        await waitSandboxReady(page)
-        await expect(scene.locator("iframe")).toBeVisible()
+        // HTML scéna kreslí nákres bez iframe.
+        const sketch = await scene.locator("xpath=..").getAttribute("data-scene")
+        if (sketch !== "html") {
+          await waitSandboxReady(page)
+          await expect(scene.locator("iframe")).toBeVisible()
+        }
 
         const stepCount = await scene.getByRole("button", { name: /^Krok \d+:/ }).count()
         expect(stepCount).toBeGreaterThan(0)

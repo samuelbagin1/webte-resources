@@ -15,6 +15,7 @@ import {
   SelectorLensSection,
   SpecificityBoardSection,
 } from "./css-sections"
+import { HtmlSections } from "./html-sections"
 import { LayoutSections } from "./layout-demos"
 import {
   FileTabsSection,
@@ -63,6 +64,7 @@ export default function KatalogPage() {
       <SpecificityCalculatorSection />
       <WhichWinsSection />
       <LinkStatesSection />
+      <HtmlSections />
     </div>
   )
 }

@@ -49,8 +49,16 @@ function checkContentOf(step: CssStep, where: string): void {
       throw new ScenarioError(`${where}: ${label}`)
     }
   }
-  if (!step.css?.trim() && !step.attrs) {
+  if (!step.css?.trim() && !step.attrs && !step.add && !step.changes) {
     throw new ScenarioError(`${where}: css je prázdne.`)
+  }
+}
+
+/** `add` mení HTML, preto sa nedá miešať s triedami a atribútmi. */
+function checkAdd(steps: CssStep[]): void {
+  if (!steps.some((s) => s.add)) return
+  if (steps.some((s) => s.tw || s.attrs)) {
+    throw new ScenarioError("add sa nedá kombinovať s tw ani attrs.")
   }
 }
 
@@ -66,4 +74,5 @@ export function validateOptions(options: CssScenarioOptions): void {
   }
   const seen = new Set<string>()
   options.steps.forEach((step, i) => checkStep(step, i, seen))
+  checkAdd(options.steps)
 }

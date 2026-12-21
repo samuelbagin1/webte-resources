@@ -6,7 +6,12 @@ export function trackErrors(page: Page): string[] {
   const errors: string[] = []
   page.on("pageerror", (e) => errors.push(`pageerror: ${e.message}`))
   page.on("console", (m) => {
-    if (m.type() === "error") errors.push(`console: ${m.text()}`)
+    // Axe vkladá skript aj do iframe so `sandbox=""` (ukážky atlasu), ktorý
+    // skripty zámerne nespúšťa; hlásenie nie je chyba stránky.
+    const expected = m
+      .text()
+      .startsWith("Blocked script execution in 'about:srcdoc'")
+    if (m.type() === "error" && !expected) errors.push(`console: ${m.text()}`)
   })
   return errors
 }
@@ -17,7 +22,8 @@ export async function expectNoAxeViolations(page: Page): Promise<void> {
     .withTags(["wcag2a", "wcag2aa"])
     .analyze()
   const summary = violations.map(
-    (v) => `${v.id}: ${v.help} (${v.nodes.map((n) => n.target.join(" ")).join(" | ")})`
+    (v) =>
+      `${v.id}: ${v.help} (${v.nodes.map((n) => n.target.join(" ")).join(" | ")})`
   )
   expect(summary).toEqual([])
 }
@@ -26,7 +32,9 @@ export async function expectNoAxeViolations(page: Page): Promise<void> {
  * Axe sken vo svetlom aj tmavom režime. Téma je predvolene „system“, preto ju
  * mení emulácia `prefers-color-scheme`; trieda `dark` na `<html>` to potvrdí.
  */
-export async function expectNoAxeViolationsBothThemes(page: Page): Promise<void> {
+export async function expectNoAxeViolationsBothThemes(
+  page: Page
+): Promise<void> {
   for (const scheme of ["light", "dark"] as const) {
     await page.emulateMedia({ colorScheme: scheme })
     const html = page.locator("html")
@@ -57,7 +65,9 @@ export async function showResult(scope: Page | Locator): Promise<void> {
 
 /** Počká, kým je iframe náhľadu načítaný a most pripravený (`data-sandbox-ready`). */
 export async function waitSandboxReady(page: Page): Promise<void> {
-  await expect(page.locator('[data-sandbox-ready="true"]').first()).toBeAttached()
+  await expect(
+    page.locator('[data-sandbox-ready="true"]').first()
+  ).toBeAttached()
 }
 
 /** Na mobile prepne scénu na záložku „Kód“. Na desktope nerobí nič. */

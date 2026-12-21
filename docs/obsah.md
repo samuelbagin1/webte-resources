@@ -9,6 +9,7 @@ Tu nájdeš, ako napísať novú lekciu v `content/`: pravidlá súborov, frontm
 - [Frontmatter](#frontmatter)
 - [CSS scéna v `.steps.ts`](#css-scéna-v-stepsts)
 - [Úpravy používateľom a ihrisko](#úpravy-používateľom-a-ihrisko) a [šírka náhľadu](#šírka-náhľadu-a-media)
+- [Kroky, ktoré menia HTML](#kroky-ktoré-menia-html) a [stavebnica a atlas](#stavebnica-a-atlas-tagov)
 - [Ako písať `explain`](#ako-písať-explain)
 - [MDX komponenty](#mdx-komponenty)
 - [Úplný príklad](#úplný-príklad)
@@ -23,7 +24,7 @@ npm run new -- css flex-wrap "Flex wrap"   # číslo sa doplní (najvyššie + 1
 npm run content:check
 ```
 
-`npm run new` vytvorí v existujúcej kapitole (`css` alebo `02-css`) dvojicu `NN-slug.mdx` a `NN-slug.steps.ts`: funkčnú scénu so štyrmi krokmi, predpoveď, kvíz, zhrnutie a ťahák. Lekcia sa dá hneď zobraziť; miesta označené `TODO` prepíš. Príkaz nič neprepíše: odmietne existujúci súbor a číslo alebo slug, ktoré v kapitole už sú. Novú kapitolu vytvor ručne ako priečinok `NN-slug`. Dnes existuje jediný druh scény, CSS (HTML, ku ktorému kroky pridávajú CSS pravidlá a Tailwind triedy).
+`npm run new` vytvorí v existujúcej kapitole (`css` alebo `02-css`) dvojicu `NN-slug.mdx` a `NN-slug.steps.ts`: funkčnú scénu so štyrmi krokmi, predpoveď, kvíz, zhrnutie a ťahák. Lekcia sa dá hneď zobraziť; miesta označené `TODO` prepíš. Príkaz nič neprepíše: odmietne existujúci súbor a číslo alebo slug, ktoré v kapitole už sú. Novú kapitolu vytvor ručne ako priečinok `NN-slug`. Scéna je buď CSS (`cssScenario`: HTML, ku ktorému kroky pridávajú CSS pravidlá, Tailwind triedy alebo prvky), alebo HTML (`htmlScenario`: kroky menia samotné HTML).
 
 `npm run content:check` skontroluje celý `content/` vrátane konceptov; beží aj v CI.
 
@@ -97,6 +98,7 @@ export const mojaScena = cssScenario({ html, base, watch, steps })
 |---|---|---|
 | `html` | áno | HTML náhľadu (obsah `<body>`), ukáže sa v záložke HTML |
 | `steps` | áno | kroky v poradí |
+| `frame` | nie | `{ before, after }`: riadky dokumentu okolo `html`, iba v záložke HTML |
 | `base` | nie | východiskové CSS, ktoré sa v kóde neukazuje; píš ho do `@layer base { … }`, aby ho prebili pravidlá krokov aj Tailwind |
 | `watch` | nie | predvolené sledovanie pre kroky bez vlastného `watch` |
 | `overlay` | nie | `"nth"`, `"box"`, `"selector"`, `"specificity"`, `"flex"` alebo `"grid"`, pozri [Prekrytia](#prekrytia); iná hodnota zastaví build |
@@ -114,8 +116,9 @@ Krok N zobrazí pravidlá a triedy krokov 1 až N.
 | `id` | áno | jedinečné v scéne; malé písmená, číslice, pomlčky |
 | `title` | áno | krátky názov na časovej osi |
 | `explain` | áno | 1–2 vety, pozri [štýl](#ako-písať-explain); povolené je `**tučné**` a `` `kód` `` |
-| `css` | áno, ak krok nemá `attrs` | aspoň jedna deklarácia v plochom pravidle `selektor { … }` |
+| `css` | áno, ak krok nemá `attrs`, `add` ani `changes` | aspoň jedna deklarácia v plochom pravidle `selektor { … }` |
 | `attrs` | nie | atribúty, ktoré krok nastaví prvkom: `{ "h1": { style: "color: green" } }`. Selektor ako v `tw`; `class` a `on…` sú zakázané. V záložke HTML má atribút vlastný riadok. |
+| `add` | nie | selektor prvkov, ktoré v kroku pribudnú, pozri [Kroky, ktoré menia HTML](#kroky-ktoré-menia-html) |
 | `tw` | nie | Tailwind triedy toho istého kroku: `{ "selektor": "triedy" }` |
 | `watch` | nie | `{ selector, props }`: ktorý selektor a ktoré vlastnosti ukáže panel „Čo sa zmenilo“ |
 | `target` | nie | selektor, ktorý sa pred zmenou zvýrazní; predvolene selektory z `css` |
@@ -278,6 +281,71 @@ counters: [{ label: "Položky", selector: ".polozka", initial: 4 }],
 ### Zhoda záložiek CSS a Tailwind
 
 V záložke Tailwind sa načíta aj preflight Tailwindu (napr. `box-sizing: border-box`, nulové okraje prvkov). Aby obe záložky vyzerali rovnako, nastav v `base` to, na čom ukážka závisí (`box-sizing`, `margin`, `padding` pre `body`). Po napísaní prejdi všetky kroky v oboch záložkách a porovnaj panel zmien.
+
+## Kroky, ktoré menia HTML
+
+### Pribúdajúce prvky (`add`)
+
+Krok s `add` ukáže prvky, ktoré boli dovtedy v náhľade skryté (`hidden`). V záložke HTML sú ich riadky pred krokom stlmené a v kroku označené ako nové. `frame` doplní okolo `html` riadky celého dokumentu.
+
+```ts
+cssScenario({
+  frame: { before: "<body>", after: "</body>" },
+  html: `  <div id="prvy">Prvý</div>
+  <div id="druhy">Druhý</div>`,
+  steps: [
+    { id: "prvy", title: "Prvý div", add: "#prvy",
+      watch: { selector: "#prvy", props: ["display", "box-width"] }, explain: "…" },
+    { id: "druhy", title: "Druhý div", add: "#druhy", explain: "…" },
+  ],
+})
+```
+
+Pridávaný prvok píš na vlastné riadky. `add` sa nedá kombinovať s `tw` a `attrs` v tom istom scenári. Scénu s jedinou zmysluplnou záložkou zapíš ako `tabs={["html"]}`.
+
+### Zmena HTML (`htmlScenario`)
+
+Keď kroky menia značky, nie CSS, každý krok dá **celý stav HTML** s rovnakým počtom riadkov. Zmenené riadky kódu, zmenené značky a orientačné body (landmarks) sa vyrátajú z rozdielu susedných stavov. Vpravo je nákres blokov, nie iframe. HTML sa nespúšťa; scenár pre JavaScript operácie nad DOM (`domScenario`) pribudne neskôr.
+
+```ts
+import { htmlScenario } from "@/lib/scenario/html"
+
+export const semantika = htmlScenario({
+  steps: [
+    { id: "div", title: "div", html: `<div id="nav">Odkazy</div>`, explain: "…" },
+    { id: "nav", title: "nav", html: `<nav>Odkazy</nav>`, explain: "…",
+      math: "Vzhľad: bez zmeny" },
+  ],
+})
+```
+
+```mdx
+<HtmlScene id="a" title="Z div na sémantiku" scenario={semantika} />
+```
+
+Krok má polia `id`, `title`, `explain`, `html` a voliteľne `math` a `predict`.
+
+## Stavebnica a atlas tagov
+
+| Komponent | Props | Význam |
+|---|---|---|
+| `<HtmlBuilder>` | `challenge` (nepovinné, HTML cieľa) | stavebnica s kontrolou pravidiel; výzva porovná stromy značiek |
+| `<TagAtlas>` | `tags`, `obsolete` | karty tagov s filtrom a detailom |
+| `<ElementTree>` | `html`, `label` | strom prvkov z HTML textu |
+| `<PredictCard>` | `predict` (`{ question, options, answer }`) | predpoveď mimo scény |
+
+Značky ponúkané stavebnicou sú v `lib/html/builder.ts`, pravidlá vnárania a poradia v `lib/html/rules.ts`. Atlas má dáta v `NN-slug.tags.ts`; nový tag je jeden objekt:
+
+```ts
+import { tagAtlas } from "@/lib/scenario/tags"
+
+export const tagy = tagAtlas([
+  { name: "p", group: "Text", display: "block", categories: ["flow"],
+    purpose: "Odsek textu.", demo: `<p>Text</p>` },
+])
+```
+
+`tagAtlas` zastaví build pri duplicitnej značke a pri ukážke, ktorá prvok neobsahuje. Prvok, ktorý sa nezobrazuje, má namiesto `demo` pole `code`. `display` je predvolená hodnota v prehliadači; E2E ju porovná s Chromiom pre karty s ukážkou. Prázdne prvky (nepárové) pozná `lib/scenario/tags.ts`.
 
 ## Ako písať `explain`
 

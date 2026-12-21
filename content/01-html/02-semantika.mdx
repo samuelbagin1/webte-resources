@@ -1,0 +1,35 @@
+---
+title: Sémantické tagy a stavebnica
+description: Výmena div za významové prvky nezmení vzhľad, ale zmení, čo o stránke vie prehliadač a čítačka
+lecture: [1]
+slides: "P01 s. 17"
+level: zaklad
+tags: [html, semantika, pristupnost]
+---
+
+import { semantika, ciel, kviz, tahak } from "./02-semantika.steps"
+
+Sémantický prvok svojím názvom hovorí, čo jeho obsah znamená. Vľavo je stránka zapísaná iba pomocou `div`, vpravo jej nákres a orientačné body, medzi ktorými sa dá v čítačke obrazovky preskakovať.
+
+## Z div na sémantiku
+
+<HtmlScene id="a" title="Z div na sémantiku" scenario={semantika} />
+
+`main` v tejto stránke chýba. Je určený pre hlavný obsah a tvorí orientačný bod `main`.
+
+## Stavebnica
+
+Poskladaj stránku z blokov. Blok pridáš kliknutím na kartu, presunieš ťahaním za štítok, alebo klávesnicou: medzera blok uchopí, šípky hore a dole menia poradie, šípky vľavo a vpravo kontajner, medzera blok pustí. Tlačidlá na bloku robia to isté bez ťahania. Pod plátnom sa vypíše, ktoré pravidlo stránka porušuje a prečo.
+
+<HtmlBuilder challenge={ciel} />
+
+## Zhrnutie
+
+- Významové prvky vyzerajú predvolene ako `div`, líšia sa významom.
+- `header`, `nav`, `main`, `aside` a `footer` tvoria orientačné body; `header` a `footer` iba mimo sekcií.
+- `header` a `footer` sa do seba nevnárajú a `main` je na stránke iba jeden.
+- `article` a `section` majú mať nadpis a úrovne nadpisov sa nepreskakujú.
+
+<Quiz id="semantika" questions={kviz} />
+
+<Cheatsheet lang="html">{tahak}</Cheatsheet>

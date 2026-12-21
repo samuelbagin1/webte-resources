@@ -1,7 +1,5 @@
 "use client"
 
-import { useState } from "react"
-
 import type { CodeTabId } from "@/lib/code/tabs"
 import type { CssScenario } from "@/lib/scenario/css"
 
@@ -12,6 +10,7 @@ import { useCssScene } from "./use-css-scene"
 import { useEdits } from "./use-edits"
 import { useLineFlash } from "./use-line-flash"
 import { useReducedMotion } from "./use-reduced-motion"
+import { useReveal } from "./use-reveal"
 import { useSceneLinking } from "./use-scene-linking"
 import { useViewport } from "./use-viewport"
 
@@ -21,17 +20,6 @@ export type SceneTabId = Extract<CodeTabId, "css" | "tailwind" | "html">
 /** Predvolené záložky: `css`, `tailwind` (ak ho scenár má) a `html`. */
 export function defaultTabs(scenario: CssScenario): SceneTabId[] {
   return scenario.hasTailwind ? ["css", "tailwind", "html"] : ["css", "html"]
-}
-
-/** Ktoré predpovede sú odhalené. */
-function useReveal(index: number, predicted: boolean) {
-  const [revealed, setRevealed] = useState<ReadonlySet<number>>(new Set())
-  const resolved = revealed.has(index)
-  return {
-    resolved,
-    gated: predicted && !resolved,
-    resolve: () => setRevealed((s) => new Set(s).add(index)),
-  }
 }
 
 /**
