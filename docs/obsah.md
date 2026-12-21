@@ -258,6 +258,10 @@ Tieto komponenty sú v každej lekcii bez importu. Nadpisy, odseky, zoznamy, `co
 | `<Cheatsheet>` | `children` (text s kódom), `lang` (`css`, `html`, `javascript`, `json`, `http`; predvolene `css`), `title` (predvolene „Ťahák“) |
 | `<Playground>` | `title` (povinné), `scenario` (z `cssPlayground`), `tabs` |
 | `<NthPlayground />` | žiadne |
+| `<RuleAnatomy>` | `selector`, `declarations` (`{ prop, value }[]`) |
+| `<FileTabs>` | `label`, `tabs` (`{ id, label, note, files }[]`) |
+| `<GeneratedCss>` | `html` s Tailwind triedami |
+| `<SelectorGolf>` | `html`, `challenges` (`{ task, solution }[]`) |
 | `<SpecificityBoard>` | `property`, `rules` (`{ selector, value, inline? }[]` v poradí kódu, `value` smie končiť `!important`), `element`, `reorderable` (tlačidlá poradia) |
 
 V otázkach, možnostiach a vysvetleniach `Quiz` a `predict` platí `**tučné**` a `` `kód` ``. `Cheatsheet` dostane text cez premennú (`<Cheatsheet>{tahak}</Cheatsheet>`). Výraz v `{}` sa v cieli Markdown odkazu nevyhodnotí, takže `[text]({premenna})` dá nefunkčný odkaz; adresu napíš priamo do zátvorky.

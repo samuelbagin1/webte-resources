@@ -1,0 +1,52 @@
+---
+title: Selektory
+description: Ktoré prvky stránky vyberie selektor, ukázané v náhľade aj v strome prvkov
+lecture: [2, 3]
+slides: "P02 s. 10, P03 s. 2–6"
+level: zaklad
+tags: [css, selektory]
+---
+
+import { selektory, html, kviz, tahak } from "./02-selektory.steps"
+import { golf } from "./02-selektory.golf"
+
+Selektor určuje, na ktoré prvky sa pravidlo použije. V scéne má každý krok vlastnú vlastnosť, takže vidno, čo pribudlo; pod vysvetlením je zoznam zhôd v strome prvkov.
+
+<Scene id="a" title="Selektory krok po kroku" scenario={selektory} />
+
+## Vyskúšaj: selektorový golf
+
+Napíš selektor, ktorý vyberie presne požadované prvky. Zhody sa ukazujú v strome. Za selektor nie dlhší než vzorový dostaneš hviezdičku.
+
+<SelectorGolf html={html} challenges={golf} />
+
+## Pseudoprvky
+
+Pseudoprvok vyberá časť prvku, nie celý prvok. `p::first-line` štýluje prvý riadok odseku a `p::first-letter` prvé písmeno. `::before` a `::after` s vlastnosťou `content` pridajú pred obsah alebo zaň vygenerovaný text. V CSS2 sa písali s jednou dvojbodkou (`:before`).
+
+Ďalšie atribútové selektory: `[att="v"]` presná hodnota, `[att~="v"]` slovo v zozname oddelenom medzerami, `[att|="v"]` hodnota `v` alebo začínajúca na `v-`, `[att*="v"]` obsahuje, `[att$="v"]` končí na.
+
+## Tailwind
+
+Triedy sa píšu priamo na prvky. Selektor, ktorý opisuje vzťah medzi prvkami, sa zapisuje variantom:
+
+- `#ovocie li` → `[&_li]:italic` na zozname
+- `ul > li` → `[&>li]:…` na zozname
+- `h2 + p` → `[&+p]:…` na nadpise, `h2 ~ p` → `[&~p]:…`
+- `li:first-child` → `first:`, `li:nth-child(odd)` → `odd:`, `a:hover` → `hover:`
+- `[data-akcia]` → `data-akcia:`, `:not(.vypredane)` → `not-[.vypredane]:`
+- stav rodiča → `group-hover:`, stav predchádzajúceho súrodenca → `peer-checked:`
+
+`hover:` v Tailwinde 4 platí iba na zariadeniach, ktoré vedia prejsť myšou nad prvok (`@media (hover: hover)`).
+
+## Zhrnutie
+
+- `p`, `.trieda`, `#id` a `*` vyberajú podľa značky, triedy, identifikátora alebo všetko.
+- Medzera vyberá potomkov na každej úrovni, `>` iba priame deti.
+- `+` vyberá hneď nasledujúceho súrodenca, `~` všetkých nasledujúcich.
+- `[atribút]` a `^=`, `$=`, `*=` vyberajú podľa atribútov.
+- Pseudotriedy (`:first-child`, `:nth-child`, `:not`, `:hover`) vyberajú podľa polohy alebo stavu.
+
+<Quiz id="selektory" questions={kviz} />
+
+<Cheatsheet>{tahak}</Cheatsheet>

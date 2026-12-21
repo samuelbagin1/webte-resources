@@ -26,7 +26,7 @@ export function AppShell({ chapters, children }: { chapters: NavChapter[]; child
   return (
     <SidebarProvider open={open} onOpenChange={setOpen}>
       <AppSidebar chapters={chapters} />
-      <SidebarInset>{children}</SidebarInset>
+      <SidebarInset className="min-w-0">{children}</SidebarInset>
     </SidebarProvider>
   )
 }

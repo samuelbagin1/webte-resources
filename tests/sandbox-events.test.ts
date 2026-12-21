@@ -27,6 +27,20 @@ describe("udalosti z iframe", () => {
     expect(sent[1]).toEqual({ type: "click", path: "body > a:nth-child(2)" })
   })
 
+  it("rozmer hlási znova iba po zmene", () => {
+    vi.stubGlobal(
+      "ResizeObserver",
+      class {
+        observe() {}
+      }
+    )
+    document.body.innerHTML = "<p>a</p>"
+    const sent: Reply[] = []
+    const report = installEvents((r) => sent.push(r))
+    report()
+    expect(sent).toHaveLength(1)
+  })
+
   it("posun dokumentu aj vnútorného prvku ohlási raz za snímku", () => {
     vi.stubGlobal(
       "ResizeObserver",

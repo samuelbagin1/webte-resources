@@ -26,8 +26,8 @@ export function LessonHeader({ chapter, lesson, children }: LessonHeaderProps) {
     <header className="flex h-14 shrink-0 items-center gap-2 border-b px-4">
       <SidebarTrigger aria-label="Prepnúť bočný panel" />
       <Separator orientation="vertical" className="data-vertical:h-4 data-vertical:self-center" />
-      <Breadcrumb>
-        <BreadcrumbList>
+      <Breadcrumb className="min-w-0">
+        <BreadcrumbList className="flex-nowrap">
           <BreadcrumbItem>
             <BreadcrumbLink render={<Link href="/" />}>Domov</BreadcrumbLink>
           </BreadcrumbItem>
@@ -48,15 +48,17 @@ export function LessonHeader({ chapter, lesson, children }: LessonHeaderProps) {
           {lesson && (
             <>
               <BreadcrumbSeparator />
-              <BreadcrumbItem>
-                <BreadcrumbPage>{lesson.title}</BreadcrumbPage>
+              <BreadcrumbItem className="min-w-0">
+                <BreadcrumbPage className="truncate">
+                  {lesson.title}
+                </BreadcrumbPage>
               </BreadcrumbItem>
             </>
           )}
         </BreadcrumbList>
       </Breadcrumb>
       {lesson?.lecture?.map((n) => (
-        <Badge key={n} variant="secondary">
+        <Badge key={n} variant="secondary" className="hidden md:inline-flex">
           Prednáška {n}
         </Badge>
       ))}

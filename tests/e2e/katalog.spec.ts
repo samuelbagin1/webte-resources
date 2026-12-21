@@ -14,6 +14,10 @@ const SECTIONS = [
   "Predict",
   "Quiz",
   "CodePanel",
+  "RuleAnatomy",
+  "FileTabs",
+  "GeneratedCss",
+  "SelectorGolf",
 ]
 
 test.describe("katalóg vizualizérov", () => {

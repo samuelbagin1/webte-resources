@@ -9,3 +9,9 @@ export { lensHtml, selectorLensFixtures } from "./selector-lens"
 export { specificityFixtures } from "./specificity"
 export { axisFixtures } from "./axis"
 export { controlsFixture } from "./controls"
+export {
+  anatomyFixture,
+  fileTabsFixture,
+  generatedCssFixture,
+  golfFixture,
+} from "./lesson-parts"

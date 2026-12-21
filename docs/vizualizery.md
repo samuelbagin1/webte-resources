@@ -178,28 +178,65 @@ Zloží scénu lekcie: prehrávač krokov, panel kódu, náhľad v sandboxe, „
 - Props: `id`, `title`, `scenario`, `tabs`.
 - Kód: `components/learn/scene.tsx` a hooky `use-scene.ts`, `use-css-scene.ts`.
 
+### RuleAnatomy
+
+Rozklad CSS pravidla: tlačidlá a prechod myšou zvýraznia selektor, blok, deklaráciu, vlastnosť alebo hodnotu a ukážu vetu o význame.
+
+- Props: `selector`, `declarations` (`{ prop, value }[]`). MDX komponent.
+- Kód: `components/learn/rule-anatomy.tsx`.
+- Katalóg: `/katalog#rule-anatomy`.
+
+### FileTabs
+
+Záložky so súbormi (napríklad inline, interný a externý štýl), každá s vetou a blokmi kódu.
+
+- Props: `label`, `tabs` (`{ id, label, note, files: { name, lang, code }[] }[]`). MDX komponent.
+- Kód: `components/learn/file-tabs.tsx`.
+- Katalóg: `/katalog#file-tabs`.
+
+### GeneratedCss
+
+Tlačidlo „Ukáž vygenerované CSS“: v pomocnom iframe s `@tailwindcss/browser` vykreslí HTML a prečíta pravidlá vrstvy `utilities` správou `utilities`.
+
+- Props: `html` (HTML s Tailwind triedami). MDX komponent.
+- Kód: `components/learn/generated-css.tsx`, hook `use-generated-css.ts`.
+- Katalóg: `/katalog#generated-css`.
+
+### SelectorGolf
+
+Výzvy na napísanie selektora. Zhody sa rátajú v rodičovi cez `DOMParser`, ukazujú sa v strome prvkov; neplatný zápis má hlášku. Výzva je splnená pri rovnakej množine prvkov ako referenčný selektor, hviezdička pri zápise nie dlhšom než referenčný.
+
+- Props: `html`, `challenges` (`{ task, solution }[]`). MDX komponent.
+- Kód: `components/learn/golf/selector-golf.tsx`; porovnanie v `lib/css/golf.ts`.
+- Katalóg: `/katalog#selector-golf`.
+- Obmedzenie: pseudotriedy stavu (`:hover`) a pseudoprvky nemajú zhody.
+
 <!-- BEGIN:generated-usage -->
 ## Použitie v lekciách
 
 Generované z `content/` príkazom `npm run docs`; neupravuj ručne.
 
-- **Scene**: [Tabuľka krok po kroku](/css/tabulka/) (`content/02-css/07-tabulka.mdx`)
-- **StepPlayer**: [Tabuľka krok po kroku](/css/tabulka/) (`content/02-css/07-tabulka.mdx`)
-- **CodePanel**: [Tabuľka krok po kroku](/css/tabulka/) (`content/02-css/07-tabulka.mdx`)
-- **ChangeLog**: [Tabuľka krok po kroku](/css/tabulka/) (`content/02-css/07-tabulka.mdx`)
-- **Explain**: [Tabuľka krok po kroku](/css/tabulka/) (`content/02-css/07-tabulka.mdx`)
-- **Predict**: [Tabuľka krok po kroku](/css/tabulka/) (`content/02-css/07-tabulka.mdx`)
+- **Scene**: [Anatómia pravidla, pripojenie CSS a Tailwind](/css/anatomia/) (`content/02-css/01-anatomia.mdx`), [Selektory](/css/selektory/) (`content/02-css/02-selektory.mdx`), [Dedičnosť, hromadná a kontextová deklarácia](/css/dedicnost/) (`content/02-css/03-dedicnost.mdx`), [Tabuľka krok po kroku](/css/tabulka/) (`content/02-css/07-tabulka.mdx`)
+- **StepPlayer**: [Anatómia pravidla, pripojenie CSS a Tailwind](/css/anatomia/) (`content/02-css/01-anatomia.mdx`), [Selektory](/css/selektory/) (`content/02-css/02-selektory.mdx`), [Dedičnosť, hromadná a kontextová deklarácia](/css/dedicnost/) (`content/02-css/03-dedicnost.mdx`), [Tabuľka krok po kroku](/css/tabulka/) (`content/02-css/07-tabulka.mdx`)
+- **CodePanel**: [Anatómia pravidla, pripojenie CSS a Tailwind](/css/anatomia/) (`content/02-css/01-anatomia.mdx`), [Selektory](/css/selektory/) (`content/02-css/02-selektory.mdx`), [Dedičnosť, hromadná a kontextová deklarácia](/css/dedicnost/) (`content/02-css/03-dedicnost.mdx`), [Tabuľka krok po kroku](/css/tabulka/) (`content/02-css/07-tabulka.mdx`)
+- **ChangeLog**: [Anatómia pravidla, pripojenie CSS a Tailwind](/css/anatomia/) (`content/02-css/01-anatomia.mdx`), [Selektory](/css/selektory/) (`content/02-css/02-selektory.mdx`), [Dedičnosť, hromadná a kontextová deklarácia](/css/dedicnost/) (`content/02-css/03-dedicnost.mdx`), [Tabuľka krok po kroku](/css/tabulka/) (`content/02-css/07-tabulka.mdx`)
+- **Explain**: [Anatómia pravidla, pripojenie CSS a Tailwind](/css/anatomia/) (`content/02-css/01-anatomia.mdx`), [Selektory](/css/selektory/) (`content/02-css/02-selektory.mdx`), [Dedičnosť, hromadná a kontextová deklarácia](/css/dedicnost/) (`content/02-css/03-dedicnost.mdx`), [Tabuľka krok po kroku](/css/tabulka/) (`content/02-css/07-tabulka.mdx`)
+- **Predict**: [Anatómia pravidla, pripojenie CSS a Tailwind](/css/anatomia/) (`content/02-css/01-anatomia.mdx`), [Selektory](/css/selektory/) (`content/02-css/02-selektory.mdx`), [Dedičnosť, hromadná a kontextová deklarácia](/css/dedicnost/) (`content/02-css/03-dedicnost.mdx`), [Tabuľka krok po kroku](/css/tabulka/) (`content/02-css/07-tabulka.mdx`)
 - **NthRuler**: [Tabuľka krok po kroku](/css/tabulka/) (`content/02-css/07-tabulka.mdx`)
 - **NthBadges**: [Tabuľka krok po kroku](/css/tabulka/) (`content/02-css/07-tabulka.mdx`)
 - **NthPlayground**: [Tabuľka krok po kroku](/css/tabulka/) (`content/02-css/07-tabulka.mdx`)
 - **BoxOverlay**: zatiaľ žiadna lekcia
-- **SelectorLens**: zatiaľ žiadna lekcia
+- **SelectorLens**: [Selektory](/css/selektory/) (`content/02-css/02-selektory.mdx`), [Dedičnosť, hromadná a kontextová deklarácia](/css/dedicnost/) (`content/02-css/03-dedicnost.mdx`)
 - **SpecificityBoard**: zatiaľ žiadna lekcia
 - **AxisOverlay**: zatiaľ žiadna lekcia
-- **PropertyControls**: zatiaľ žiadna lekcia
-- **Playground**: zatiaľ žiadna lekcia
-- **Quiz**: [Tabuľka krok po kroku](/css/tabulka/) (`content/02-css/07-tabulka.mdx`)
-- **Cheatsheet**: [Tabuľka krok po kroku](/css/tabulka/) (`content/02-css/07-tabulka.mdx`)
+- **PropertyControls**: [Anatómia pravidla, pripojenie CSS a Tailwind](/css/anatomia/) (`content/02-css/01-anatomia.mdx`), [Dedičnosť, hromadná a kontextová deklarácia](/css/dedicnost/) (`content/02-css/03-dedicnost.mdx`)
+- **Playground**: [Anatómia pravidla, pripojenie CSS a Tailwind](/css/anatomia/) (`content/02-css/01-anatomia.mdx`), [Dedičnosť, hromadná a kontextová deklarácia](/css/dedicnost/) (`content/02-css/03-dedicnost.mdx`)
+- **Quiz**: [Anatómia pravidla, pripojenie CSS a Tailwind](/css/anatomia/) (`content/02-css/01-anatomia.mdx`), [Selektory](/css/selektory/) (`content/02-css/02-selektory.mdx`), [Dedičnosť, hromadná a kontextová deklarácia](/css/dedicnost/) (`content/02-css/03-dedicnost.mdx`), [Tabuľka krok po kroku](/css/tabulka/) (`content/02-css/07-tabulka.mdx`)
+- **Cheatsheet**: [Anatómia pravidla, pripojenie CSS a Tailwind](/css/anatomia/) (`content/02-css/01-anatomia.mdx`), [Selektory](/css/selektory/) (`content/02-css/02-selektory.mdx`), [Dedičnosť, hromadná a kontextová deklarácia](/css/dedicnost/) (`content/02-css/03-dedicnost.mdx`), [Tabuľka krok po kroku](/css/tabulka/) (`content/02-css/07-tabulka.mdx`)
+- **RuleAnatomy**: [Anatómia pravidla, pripojenie CSS a Tailwind](/css/anatomia/) (`content/02-css/01-anatomia.mdx`)
+- **FileTabs**: [Anatómia pravidla, pripojenie CSS a Tailwind](/css/anatomia/) (`content/02-css/01-anatomia.mdx`)
+- **GeneratedCss**: [Anatómia pravidla, pripojenie CSS a Tailwind](/css/anatomia/) (`content/02-css/01-anatomia.mdx`)
+- **SelectorGolf**: [Selektory](/css/selektory/) (`content/02-css/02-selektory.mdx`)
 <!-- END:generated-usage -->
 
 ## Súvisiace

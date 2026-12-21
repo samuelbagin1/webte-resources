@@ -146,11 +146,10 @@ describe("inline kód a tučné písmo v Predict a Quiz", () => {
       <Predict predict={question} resolved onResolve={() => {}} />
     )
     expect(container.textContent).not.toContain("`")
-    expect(codes(container)).toEqual(["td", "th", "th"])
+    // Vyhodnotená predpoveď je kompaktná: otázka a správna odpoveď, bez volieb.
+    expect(codes(container)).toEqual(["td", "th"])
     expect(container.querySelector("strong")?.textContent).toBe("naraz")
-    expect(
-      screen.getByRole("radiogroup", { name: "Čo vyberie td naraz?" })
-    ).toBeTruthy()
+    expect(screen.queryByRole("radiogroup")).toBeNull()
   })
 
   it("Quiz", () => {

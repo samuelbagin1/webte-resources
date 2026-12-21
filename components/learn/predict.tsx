@@ -2,7 +2,6 @@
 
 import { useState } from "react"
 
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import type { Predict as PredictData } from "@/lib/scenario/types"
 
@@ -37,6 +36,12 @@ export function Predict({ predict, resolved, onResolve }: PredictProps) {
     onResolve({ skipped: false, correct })
   }
 
+  if (shown) {
+    return (
+      <Verdict predict={predict} choice={choice} correct={correct} />
+    )
+  }
+
   return (
     <section
       aria-label="Predpoveď"
@@ -51,35 +56,61 @@ export function Predict({ predict, resolved, onResolve }: PredictProps) {
         value={choice}
         onChange={setChoice}
         answer={predict.answer}
-        checked={shown}
+        checked={false}
       />
-      {shown ? (
-        <Alert variant={choice === null || correct ? "default" : "destructive"}>
-          <AlertTitle>
-            {choice === null ? "Odpoveď" : correct ? "Správne" : "Nesprávne"}
-          </AlertTitle>
-          <AlertDescription>
-            Správna odpoveď:{" "}
-            <InlineText text={predict.options[predict.answer]} />
-          </AlertDescription>
-        </Alert>
-      ) : (
-        <div className="flex gap-2">
-          <Button size="sm" disabled={choice === null} onClick={reveal}>
-            Ukáž odpoveď
-          </Button>
-          <Button
-            size="sm"
-            variant="ghost"
-            onClick={() => {
-              setChecked(true)
-              onResolve({ skipped: true, correct: false })
-            }}
-          >
-            Preskočiť
-          </Button>
-        </div>
-      )}
+      <div className="flex gap-2">
+        <Button size="sm" disabled={choice === null} onClick={reveal}>
+          Ukáž odpoveď
+        </Button>
+        <Button
+          size="sm"
+          variant="ghost"
+          onClick={() => {
+            setChecked(true)
+            onResolve({ skipped: true, correct: false })
+          }}
+        >
+          Preskočiť
+        </Button>
+      </div>
+    </section>
+  )
+}
+
+/** Vyhodnotená predpoveď v dvoch riadkoch, aby zmeny a vysvetlenie ostali na obrazovke. */
+function Verdict({
+  predict,
+  choice,
+  correct,
+}: {
+  predict: PredictData
+  choice: number | null
+  correct: boolean
+}) {
+  const wrong = choice !== null && !correct
+  return (
+    <section
+      aria-label="Predpoveď"
+      className="rounded-xl border bg-card px-3 py-2 text-sm"
+    >
+      <p className="text-muted-foreground">
+        <InlineText text={predict.question} />
+      </p>
+      <p>
+        <strong className={wrong ? "text-destructive" : undefined}>
+          {choice === null ? "Odpoveď" : correct ? "Správne" : "Nesprávne"}
+        </strong>
+        {". "}
+        <span>
+          Správna odpoveď: <InlineText text={predict.options[predict.answer]} />
+        </span>
+        {wrong && (
+          <>
+            {" "}
+            · Tvoj tip: <InlineText text={predict.options[choice]} />
+          </>
+        )}
+      </p>
     </section>
   )
 }

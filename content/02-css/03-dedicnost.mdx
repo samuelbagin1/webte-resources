@@ -1,0 +1,51 @@
+---
+title: Dedičnosť, hromadná a kontextová deklarácia
+description: Ktoré hodnoty sa šíria z rodiča na potomkov a ako čiarka a medzera v selektore menia výber prvkov
+lecture: [2]
+slides: "P02 s. 12"
+level: zaklad
+tags: [css, selektory]
+---
+
+import { sirenie, zoznamy, ihrisko, apply, kviz, tahak } from "./03-dedicnost.steps"
+
+Niektoré hodnoty prvok prevezme od rodiča, iné nie. Druhá časť lekcie ukazuje, ako sa výber prvkov mení podľa toho, či sú selektory oddelené čiarkou alebo medzerou.
+
+## Šírenie hodnoty stromom
+
+<Scene id="a" title="Čo sa dedí" scenario={sirenie} />
+
+**Dedia sa** napríklad `color`, `font-family`, `font-size`, `font-weight`, `line-height`, `letter-spacing`, `text-align`, `visibility` a `list-style`.
+
+**Nededia sa** napríklad `margin`, `padding`, `border`, `background`, `width`, `height` a `display`.
+
+Odkaz má v prehliadači vlastnú farbu z predvoleného štýlu, preto farbu rodiča nezdedí. Ak ju má prevziať, nastav `a { color: inherit; }`.
+
+## Čiarka a medzera
+
+<Scene id="b" title="Čiarka a medzera v selektore" scenario={zoznamy} />
+
+## Vyskúšaj
+
+Vypni deklaráciu `color` pri `aside` a sleduj, od koho jeho text zdedí farbu.
+
+<Playground title="Dedenie farby" scenario={ihrisko} />
+
+## Tailwind
+
+Dedičnosť funguje rovnako: trieda `text-amber-900` na rodičovi zafarbí text potomkov. Hromadnú deklaráciu ako zápis Tailwind nemá, triedy sa opakujú na každom prvku. Opakovaniu sa dá predísť komponentom alebo vlastnou triedou s `@apply`:
+
+<Cheatsheet title="Vlastná trieda cez @apply">{apply}</Cheatsheet>
+
+Kontextovú deklaráciu zapíš variantom na rodičovi, napríklad `[&_a]:font-bold` na `li`.
+
+## Zhrnutie
+
+- Textové vlastnosti sa dedia, rozmery, odsadenia a okraje nie.
+- Vlastná deklarácia prvku má prednosť pred zdedenou hodnotou.
+- `inherit` vynúti prevzatie hodnoty rodiča.
+- Čiarka v selektore znamená „aj“, medzera znamená „vnútri“ a záleží na poradí.
+
+<Quiz id="dedicnost" questions={kviz} />
+
+<Cheatsheet>{tahak}</Cheatsheet>

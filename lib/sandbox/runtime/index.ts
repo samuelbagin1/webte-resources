@@ -7,6 +7,7 @@ import { handlePatchCss } from "./handlers/patch-css"
 import { handleQuery } from "./handlers/query"
 import { handleRender } from "./handlers/render"
 import { handleSetClasses } from "./handlers/set-classes"
+import { handleUtilities } from "./handlers/utilities"
 
 type Send = (reply: Reply) => void
 
@@ -27,6 +28,7 @@ const handlers: {
   highlight: handleHighlight,
   query: handleQuery,
   measure: handleMeasure,
+  utilities: handleUtilities,
 }
 
 const send: Send = (reply) => parent.postMessage(reply, "*")
@@ -46,6 +48,7 @@ async function dispatch(msg: Request) {
       message: err instanceof Error ? err.message : String(err),
     })
   }
+  reportSize()
 }
 
 window.addEventListener("message", (e: MessageEvent) => {
@@ -55,4 +58,4 @@ window.addEventListener("message", (e: MessageEvent) => {
 })
 
 send({ type: "ready" })
-installEvents(send)
+const reportSize = installEvents(send)

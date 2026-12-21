@@ -39,6 +39,8 @@ export type SandboxClient = {
   query(selector: string): Promise<{ count: number; paths: string[] }>
   /** Box metriky každej zhody. */
   measure(selector: string, props?: readonly string[]): Promise<Box[]>
+  /** Pravidlá, ktoré Tailwind vygeneroval pre triedy v dokumente. */
+  utilities(): Promise<string>
   /** Odber nepožadovaných správ (`ready`, `click`, `size`). */
   on(listener: (event: SandboxEvent) => void): () => void
 }
@@ -86,6 +88,10 @@ export function createClient(bridge: Bridge): SandboxClient {
         })
       )
       return r.boxes ?? []
+    },
+    async utilities() {
+      const r = resultOf(await bridge.request({ type: "utilities" }))
+      return r.css ?? ""
     },
     on: (listener) => bridge.subscribe(listener),
   }

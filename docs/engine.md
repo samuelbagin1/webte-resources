@@ -27,6 +27,8 @@ Tu nájdeš verejné API a správanie častí, z ktorých je zložená scéna: `
 
 Poradie vo výsledku: náhľad, ovládače, predpoveď, panel zmien, vysvetlenie a až potom vizualizér prekrytia (vysoké diagramy tak neodsunú zmeny a vysvetlenie mimo obraz).
 
+**Široký obsah.** Ak je najmenšia šírka obsahu náhľadu (min-content, správa `size`) väčšia než panel, `Preview` dá iframe väčšiu šírku a zmenší ho cez `transform: scale()` aj s prekrytím (`use-fit-preview.ts`). V iframe ostávajú skutočné px, takže merania a zmeny sa nemenia. Najmenšia mierka je 0,6, zvyšok sa v náhľade posúva; mierka je vypísaná v rohu.
+
 Rozloženie: od šírky 768 px dva panely 40 : 60 s ťahateľným deličom (šírka sa pamätá v `localStorage`), pod ňou záložky „Kód“ a „Výsledok“.
 
 Priebeh kroku (`use-css-scene.ts`):
@@ -154,6 +156,8 @@ Ručné `changes` kroku nahradia vypočítané a nefiltrujú sa podľa `watch`. 
 
 Props: `predict` (`question`, `options`, `answer`), `resolved`, `onResolve`. V otázke a možnostiach platí `**tučné**` a `` `kód` `` (rovnako v `Quiz`, aj vo vysvetlení otázky).
 
+Po odhalení sa zobrazí kompaktne: otázka, „Správne“ alebo „Nesprávne“ a správna odpoveď (pri chybe aj tip), bez zoznamu možností.
+
 Kým používateľ neklikne na „Ukáž odpoveď“ (po voľbe možnosti) alebo „Preskočiť“, `Scene` drží náhľad v stave predchádzajúceho kroku a skrýva panel zmien, vysvetlenie, odznaky poradia a `NthRuler`. Panel kódu skrytý nie je. Prechod na iný krok je povolený. Odhalené kroky si scéna pamätá do obnovenia stránky.
 
 ## Obmedzený pohyb
@@ -180,6 +184,7 @@ Prehrávanie krokov sa nemení, lebo ho spúšťa používateľ.
 | `highlight(selector, tone, ms)` | zvýrazní (`target` alebo `hover`) na `ms`, `0` zruší; vráti počet zhôd |
 | `query(selector)` | `{ count, paths }` |
 | `measure(selector, props?)` | box metriky každej zhody vrátane `box-sizing`; s `props` aj vypočítané vlastnosti |
+| `utilities()` | CSS, ktoré Tailwind vygeneroval pre triedy v dokumente |
 | `on(listener)` | odber `ready`, `click`, `size`, `scroll`; vráti odhlásenie |
 
 Požiadavka bez odpovede zlyhá po 3 s. Neplatný selektor odmietne volanie s chybou. Správy, polia a príklady sú v generovanom [protokole sandboxu](sandbox-protokol.md).

@@ -15,6 +15,12 @@ import {
   SelectorLensSection,
   SpecificityBoardSection,
 } from "./css-sections"
+import {
+  FileTabsSection,
+  GeneratedCssSection,
+  RuleAnatomySection,
+  SelectorGolfSection,
+} from "./lesson-sections"
 
 export const metadata: Metadata = {
   title: "Katalóg vizualizérov",
@@ -45,6 +51,10 @@ export default function KatalogPage() {
       <PredictSection />
       <QuizSection />
       <CodePanelSection />
+      <RuleAnatomySection />
+      <FileTabsSection />
+      <GeneratedCssSection />
+      <SelectorGolfSection />
     </div>
   )
 }

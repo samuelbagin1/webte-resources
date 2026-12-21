@@ -99,6 +99,8 @@ export const requestSchema = z.discriminatedUnion("type", [
     ms: z.number(),
   }),
   z.object({ type: z.literal("query"), id: z.string(), selector: z.string() }),
+  /** CSS, ktoré Tailwind vygeneroval pre triedy v dokumente (vrstva `utilities`). */
+  z.object({ type: z.literal("utilities"), id: z.string() }),
   z.object({
     type: z.literal("measure"),
     id: z.string(),
@@ -121,6 +123,8 @@ export const replySchema = z.discriminatedUnion("type", [
     paths: z.optional(z.array(z.string())),
     /** Box metriky zhodných prvkov (`measure`). */
     boxes: z.optional(z.array(boxSchema)),
+    /** Vygenerované CSS (`utilities`). */
+    css: z.optional(z.string()),
   }),
   z.object({
     type: z.literal("changes"),
@@ -134,7 +138,7 @@ export const replySchema = z.discriminatedUnion("type", [
   }),
   /** Používateľ klikol na prvok v náhľade (stabilná CSS cesta). */
   z.object({ type: z.literal("click"), path: z.string() }),
-  /** Rozmery dokumentu v iframe (pri načítaní a zmene veľkosti). */
+  /** Potrebná šírka obsahu (min-content) a výška `<body>` v iframe, po zmene. */
   z.object({ type: z.literal("size"), w: z.number(), h: z.number() }),
   /** Náhľad sa posunul (dokument alebo vnútorný prvok), polohy v prekrytí treba znova zmerať. */
   z.object({ type: z.literal("scroll") }),

@@ -30,7 +30,7 @@ Rodič zisťuje, či runtime už beží (iframe sa môže načítať skôr, než
 |---|---|---|---|
 | `id` | `string` | áno |  |
 | `html` | `string` | áno |  |
-| `css` | `string` | áno |  |
+| `css` | `string` | áno | Vygenerované CSS (`utilities`). |
 | `tailwind` | `boolean` | áno |  |
 
 ```json
@@ -48,7 +48,7 @@ Rodič zisťuje, či runtime už beží (iframe sa môže načítať skôr, než
 | Pole | Typ | Povinné | Poznámka |
 |---|---|---|---|
 | `id` | `string` | áno |  |
-| `css` | `string` | áno |  |
+| `css` | `string` | áno | Vygenerované CSS (`utilities`). |
 | `watch` | `Watch \| Watch[]` | nie |  |
 | `from` | `string` | nie | Zmeny sa rátajú voči tomuto stavu (CSS, resp. triedy), nie voči zobrazenému. |
 | `attrs` | `Record<string, Record<string, string \| null>>` | nie |  |
@@ -141,6 +141,21 @@ Rodič zisťuje, či runtime už beží (iframe sa môže načítať skôr, než
 }
 ```
 
+### `utilities`
+
+CSS, ktoré Tailwind vygeneroval pre triedy v dokumente (vrstva `utilities`).
+
+| Pole | Typ | Povinné | Poznámka |
+|---|---|---|---|
+| `id` | `string` | áno |  |
+
+```json
+{
+  "type": "utilities",
+  "id": "r1"
+}
+```
+
 ### `measure`
 
 | Pole | Typ | Povinné | Poznámka |
@@ -180,6 +195,7 @@ Bez ďalších polí.
 | `count` | `number` | nie | Počet zhôd (`highlight`, `query`, `measure`). |
 | `paths` | `string[]` | nie | Cesty zhodných prvkov (`query`). |
 | `boxes` | `Box[]` | nie | Box metriky zhodných prvkov (`measure`). |
+| `css` | `string` | nie | Vygenerované CSS (`utilities`). |
 
 ```json
 {
@@ -224,7 +240,8 @@ Bez ďalších polí.
         "display": "flex"
       }
     }
-  ]
+  ],
+  "css": ".karta { width: 240px; }"
 }
 ```
 
@@ -282,7 +299,7 @@ Používateľ klikol na prvok v náhľade (stabilná CSS cesta).
 
 ### `size`
 
-Rozmery dokumentu v iframe (pri načítaní a zmene veľkosti).
+Potrebná šírka obsahu (min-content) a výška `<body>` v iframe, po zmene.
 
 | Pole | Typ | Povinné | Poznámka |
 |---|---|---|---|

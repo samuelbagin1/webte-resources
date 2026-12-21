@@ -54,6 +54,7 @@ function mockClient() {
     }),
     query: vi.fn(),
     measure: vi.fn(),
+    utilities: vi.fn(async () => ""),
     on: () => () => {},
   }
   return { client, calls }

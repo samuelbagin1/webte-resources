@@ -27,6 +27,10 @@ export const VISUALIZERS = [
   "Playground",
   "Quiz",
   "Cheatsheet",
+  "RuleAnatomy",
+  "FileTabs",
+  "GeneratedCss",
+  "SelectorGolf",
 ]
 
 /** Čo `<Scene>` skladá vnútri, takže ho lekcia používa sprostredkovane. */

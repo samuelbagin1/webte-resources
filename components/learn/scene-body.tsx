@@ -1,7 +1,5 @@
 "use client"
 
-import type { ReactNode } from "react"
-
 import { controlValue } from "@/lib/edit/controls"
 import { declaredValue } from "@/lib/edit/edits"
 import type { CssScenario } from "@/lib/scenario/types"
@@ -10,7 +8,7 @@ import { rowText } from "./change-log"
 import { CodePanel } from "./code-panel/code-panel"
 import { PropertyControls } from "./controls/property-controls"
 import { Overlay } from "./overlay/overlay"
-import { Sandbox } from "./sandbox/sandbox"
+import { Preview } from "./preview"
 import { SceneLayout } from "./scene-layout"
 import { SceneResult } from "./scene-result"
 import { useDebounced } from "./use-debounced"
@@ -18,28 +16,6 @@ import type { useScene } from "./use-scene"
 
 /** Stav scény z `useScene`. */
 type State = ReturnType<typeof useScene>
-
-function Preview({
-  sandbox,
-  title,
-  layer,
-}: {
-  sandbox: State["sandbox"]
-  title: string
-  layer?: ReactNode
-}) {
-  return (
-    <div className="relative" data-sandbox-ready={sandbox.ready}>
-      <Sandbox
-        iframeRef={sandbox.iframeRef}
-        srcdoc={sandbox.srcdoc}
-        title={`Náhľad: ${title}`}
-        className="h-60 w-full rounded-lg border bg-white"
-      />
-      {layer}
-    </div>
-  )
-}
 
 function Controls({
   scenario,

@@ -16,6 +16,7 @@ const offlineClient: SandboxClient = {
   highlight: notReady,
   query: notReady,
   measure: notReady,
+  utilities: notReady,
   on: () => () => {},
 }
 
