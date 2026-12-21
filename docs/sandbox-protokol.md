@@ -1,0 +1,323 @@
+# Protokol sandboxu
+
+<!-- Generované: neupravuj ručne. Zdroj je lib/sandbox/protocol.ts. -->
+> Generované — neupravuj ručne, spusti `npm run docs`.
+
+Náhľad v lekciách beží v iframe a s rodičovskou stránkou sa dorozumieva správami (`postMessage`). Správy validujú schémy zod v `lib/sandbox/protocol.ts`; tento súbor sa z nich generuje, takže nemôže zaostať za kódom.
+
+Každá požiadavka rodiča nesie `id`. Iframe odpovedá správou `result`, `changes` alebo `error` s tým istým `id`. Správy `ready`, `click` a `size` posiela iframe sám.
+
+## Rodič → iframe (požiadavky)
+
+### `ping`
+
+Rodič zisťuje, či runtime už beží (iframe sa môže načítať skôr, než sa hydratuje React).
+
+| Pole | Typ | Povinné | Poznámka |
+|---|---|---|---|
+| `id` | `string` | áno |  |
+
+```json
+{
+  "type": "ping",
+  "id": "r1"
+}
+```
+
+### `render`
+
+| Pole | Typ | Povinné | Poznámka |
+|---|---|---|---|
+| `id` | `string` | áno |  |
+| `html` | `string` | áno |  |
+| `css` | `string` | áno |  |
+| `tailwind` | `boolean` | áno |  |
+
+```json
+{
+  "type": "render",
+  "id": "r1",
+  "html": "<p class=\"karta\">Ahoj</p>",
+  "css": ".karta { width: 240px; }",
+  "tailwind": true
+}
+```
+
+### `patch-css`
+
+| Pole | Typ | Povinné | Poznámka |
+|---|---|---|---|
+| `id` | `string` | áno |  |
+| `css` | `string` | áno |  |
+| `watch` | `Watch` | nie |  |
+
+```json
+{
+  "type": "patch-css",
+  "id": "r1",
+  "css": ".karta { width: 240px; }",
+  "watch": {
+    "selector": ".karta",
+    "props": [
+      "width"
+    ]
+  }
+}
+```
+
+### `set-classes`
+
+| Pole | Typ | Povinné | Poznámka |
+|---|---|---|---|
+| `id` | `string` | áno |  |
+| `map` | `Record<string, string>` | áno |  |
+| `watch` | `Watch` | nie |  |
+
+```json
+{
+  "type": "set-classes",
+  "id": "r1",
+  "map": {
+    ".karta": "w-60 p-4"
+  },
+  "watch": {
+    "selector": ".karta",
+    "props": [
+      "width"
+    ]
+  }
+}
+```
+
+### `highlight`
+
+| Pole | Typ | Povinné | Poznámka |
+|---|---|---|---|
+| `id` | `string` | áno |  |
+| `selector` | `string` | áno |  |
+| `tone` | `Tone` | áno |  |
+| `ms` | `number` | áno |  |
+
+```json
+{
+  "type": "highlight",
+  "id": "r1",
+  "selector": ".karta",
+  "tone": "target",
+  "ms": 600
+}
+```
+
+### `query`
+
+| Pole | Typ | Povinné | Poznámka |
+|---|---|---|---|
+| `id` | `string` | áno |  |
+| `selector` | `string` | áno |  |
+
+```json
+{
+  "type": "query",
+  "id": "r1",
+  "selector": ".karta"
+}
+```
+
+### `measure`
+
+| Pole | Typ | Povinné | Poznámka |
+|---|---|---|---|
+| `id` | `string` | áno |  |
+| `selector` | `string` | áno |  |
+
+```json
+{
+  "type": "measure",
+  "id": "r1",
+  "selector": ".karta"
+}
+```
+
+## Iframe → rodič (odpovede a udalosti)
+
+### `ready`
+
+Bez ďalších polí.
+
+```json
+{
+  "type": "ready"
+}
+```
+
+### `result`
+
+| Pole | Typ | Povinné | Poznámka |
+|---|---|---|---|
+| `id` | `string` | áno |  |
+| `count` | `number` | nie | Počet zhôd (`highlight`, `query`, `measure`). |
+| `paths` | `string[]` | nie | Cesty zhodných prvkov (`query`). |
+| `boxes` | `Box[]` | nie | Box metriky zhodných prvkov (`measure`). |
+
+```json
+{
+  "type": "result",
+  "id": "r1",
+  "count": 1,
+  "paths": [
+    "body > p:nth-child(1)"
+  ],
+  "boxes": [
+    {
+      "content": {
+        "w": 1,
+        "h": 1
+      },
+      "padding": {
+        "top": 1,
+        "right": 1,
+        "bottom": 1,
+        "left": 1
+      },
+      "border": {
+        "top": 1,
+        "right": 1,
+        "bottom": 1,
+        "left": 1
+      },
+      "margin": {
+        "top": 1,
+        "right": 1,
+        "bottom": 1,
+        "left": 1
+      },
+      "rect": {
+        "x": 1,
+        "y": 1,
+        "w": 1,
+        "h": 1
+      }
+    }
+  ]
+}
+```
+
+### `changes`
+
+| Pole | Typ | Povinné | Poznámka |
+|---|---|---|---|
+| `id` | `string` | áno |  |
+| `items` | `Change[]` | áno |  |
+
+```json
+{
+  "type": "changes",
+  "id": "r1",
+  "items": [
+    {
+      "selector": ".karta",
+      "prop": "width",
+      "before": "200px",
+      "after": "240px"
+    }
+  ]
+}
+```
+
+### `error`
+
+| Pole | Typ | Povinné | Poznámka |
+|---|---|---|---|
+| `id` | `string` | nie |  |
+| `message` | `string` | áno |  |
+
+```json
+{
+  "type": "error",
+  "id": "r1",
+  "message": "Neplatný selektor"
+}
+```
+
+### `click`
+
+Používateľ klikol na prvok v náhľade (stabilná CSS cesta).
+
+| Pole | Typ | Povinné | Poznámka |
+|---|---|---|---|
+| `path` | `string` | áno |  |
+
+```json
+{
+  "type": "click",
+  "path": "body > p:nth-child(1)"
+}
+```
+
+### `size`
+
+Rozmery dokumentu v iframe (pri načítaní a zmene veľkosti).
+
+| Pole | Typ | Povinné | Poznámka |
+|---|---|---|---|
+| `w` | `number` | áno |  |
+| `h` | `number` | áno |  |
+
+```json
+{
+  "type": "size",
+  "w": 1,
+  "h": 1
+}
+```
+
+## Spoločné typy
+
+### `Box`
+
+| Pole | Typ |
+|---|---|
+| `content` | `object` |
+| `padding` | `Sides` |
+| `border` | `Sides` |
+| `margin` | `Sides` |
+| `rect` | `Rect` |
+
+### `Change`
+
+| Pole | Typ |
+|---|---|
+| `selector` | `string` |
+| `prop` | `string` |
+| `before` | `string` |
+| `after` | `string` |
+
+### `Rect`
+
+| Pole | Typ |
+|---|---|
+| `x` | `number` |
+| `y` | `number` |
+| `w` | `number` |
+| `h` | `number` |
+
+### `Sides`
+
+| Pole | Typ |
+|---|---|
+| `top` | `number` |
+| `right` | `number` |
+| `bottom` | `number` |
+| `left` | `number` |
+
+### `Watch`
+
+| Pole | Typ |
+|---|---|
+| `selector` | `string` |
+| `props` | `string[]` |
+
+## Súvisiace
+
+- [Zdrojový kód protokolu](../lib/sandbox/protocol.ts)
+- [Testovanie](testovanie.md)

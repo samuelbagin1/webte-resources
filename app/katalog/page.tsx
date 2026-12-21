@@ -1,0 +1,38 @@
+import type { Metadata } from "next"
+
+import {
+  ChangeLogSection,
+  CodePanelSection,
+  ExplainSection,
+  NthRulerSection,
+  PredictSection,
+  QuizSection,
+} from "./sections"
+
+export const metadata: Metadata = {
+  title: "Katalóg vizualizérov",
+  description: "Živý katalóg vizualizérov s ukážkami stavov a props.",
+  robots: { index: false },
+}
+
+/** Živý katalóg vizualizérov (dokumentácia pre vývojárov, mimo navigácie). */
+export default function KatalogPage() {
+  return (
+    <div className="mx-auto flex max-w-3xl flex-col gap-8 p-4 md:p-8">
+      <header className="flex flex-col gap-2">
+        <h1 className="text-2xl font-semibold">Katalóg vizualizérov</h1>
+        <p className="text-sm text-muted-foreground">
+          Vizualizéry dostanú stav v props a vrátia obraz. Tu je každý v
+          stavoch z <code className="font-mono">tests/fixtures/visualizers/</code>.
+          Podrobnosti sú v <code className="font-mono">docs/vizualizery.md</code>.
+        </p>
+      </header>
+      <ChangeLogSection />
+      <NthRulerSection />
+      <ExplainSection />
+      <PredictSection />
+      <QuizSection />
+      <CodePanelSection />
+    </div>
+  )
+}

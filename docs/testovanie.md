@@ -9,6 +9,7 @@ Tu nájdeš, ako spustiť unit, komponentové a E2E testy, ako E2E nachádza lek
 | Unit a komponenty (Vitest, jsdom) | `npm test` | `tests/*.test.ts`, `tests/components/` |
 | Typy | `npm run typecheck` | |
 | Lint | `npm run lint` | |
+| Aktuálnosť generovanej dokumentácie a odkazov v `docs/` | `npm run docs:check` | `scripts/build-docs.mjs` |
 | E2E a prístupnosť (Playwright, Chromium) | `npm run build` a potom `npm run e2e` | `tests/e2e/` |
 | Build a E2E naraz | `npm run e2e:full` | |
 
@@ -51,9 +52,16 @@ Pri lokálnom behu sa vypisuje iba zoznam. V CI vznikne HTML report v `playwrigh
 
 ## CI
 
-Workflow `.github/workflows/ci.yml` beží pri každom pushi a pull requeste: Node 22 s cache npm, `npm ci`, `npm run lint`, `npm run typecheck`, `npm run test`, `npm run build`, inštalácia Chromia, `npm run e2e`. Pri zlyhaní nahrá `playwright-report/` a `test-results/` ako artefakt. Nasadenie zatiaľ nie je súčasťou workflow.
+Workflow `.github/workflows/ci.yml` beží pri každom pushi a pull requeste: Node 22 s cache npm, `npm ci`, `npm run lint`, `npm run typecheck`, `npm run test`, `npm run docs:check`, `npm run build`, inštalácia Chromia, `npm run e2e`. Pri zlyhaní nahrá `playwright-report/` a `test-results/` ako artefakt. Nasadenie zatiaľ nie je súčasťou workflow.
+
+## Dokumentácia
+
+`npm run docs` prepíše generované súbory: `docs/sandbox-protokol.md` (zo schém v `lib/sandbox/protocol.ts`) a sekciu „Použitie v lekciách“ v `docs/vizualizery.md`. `npm run docs:check` nič nezapisuje; zlyhá, ak sa súbory líšia od kódu, alebo ak relatívny odkaz v `docs/`, `README.md` či `AGENTS.md` vedie na neexistujúci súbor. Dokument, ktorý ešte nie je napísaný, uveď ako obyčajný text bez odkazu.
 
 ## Súvisiace
+
+- [Katalóg vizualizérov](vizualizery.md) (živá verzia na `/katalog`)
+- [Protokol sandboxu](sandbox-protokol.md)
 
 - [README](../README.md)
 - [PLAN.md](../PLAN.md), kapitola 9 (Testovanie a kvalita)

@@ -17,6 +17,8 @@ Interaktívny študijný web k predmetu WEBTE: ku každej téme (HTML, CSS, DOM,
 | `npm run test` | testy (Vitest) |
 | `npm run lint` | ESLint (hranice vrstiev, limity veľkosti, TSDoc pri exportoch) |
 | `npm run typecheck` | kontrola typov (`tsc --noEmit`) |
+| `npm run docs` | prepíše generované časti `docs/` (protokol sandboxu, použitie vizualizérov) |
+| `npm run docs:check` | skontroluje, či sú generované časti aktuálne a relatívne odkazy v `docs/` fungujú |
 | `npm run vendor` | skopíruje `@tailwindcss/browser` a zbalí runtime sandboxu (esbuild) do `public/vendor/` |
 
 Ak web nasadzuješ pod podadresár (napr. GitHub Pages), nastav `NEXT_PUBLIC_BASE_PATH`, napríklad `NEXT_PUBLIC_BASE_PATH=/webte npm run build`. Cesty k súborom vo `public/` idú cez `lib/asset.ts`.
@@ -33,7 +35,7 @@ Príkaz `npm run format` (Prettier) nespúšťaj na celý repozitár, preformát
 | `lib/content/` | objavovanie obsahu: scan, load, schema, tree |
 | `lib/sandbox/` | iframe sandbox: protokol, most, runtime |
 | `content/` | lekcie v MDX, kapitoly sú priečinky |
-| `scripts/` | skripty pre `npm run vendor` |
+| `scripts/` | skripty pre `npm run vendor` a `npm run docs` |
 | `tests/` | testy a fixtures |
 | `docs/` | dokumentácia a ADR |
 

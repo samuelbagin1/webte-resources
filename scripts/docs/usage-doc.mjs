@@ -1,0 +1,75 @@
+// Generuje sekciu „Použitie v lekciách“ pre docs/vizualizery.md: ktoré lekcie používajú ktorý vizualizér.
+import { readFileSync, existsSync } from "node:fs"
+import { join } from "node:path"
+
+import { loadTs } from "./load-ts.mjs"
+
+/** Značka sekcie v docs/vizualizery.md, ktorú skript prepisuje. */
+export const BEGIN = "<!-- BEGIN:generated-usage -->"
+export const END = "<!-- END:generated-usage -->"
+
+/** Vizualizéry, ktoré sa sledujú, v poradí zobrazenia. */
+export const VISUALIZERS = [
+  "Scene",
+  "StepPlayer",
+  "CodePanel",
+  "ChangeLog",
+  "Explain",
+  "Predict",
+  "NthRuler",
+  "NthBadges",
+  "NthPlayground",
+  "Quiz",
+  "Cheatsheet",
+]
+
+/** Čo `<Scene>` skladá vnútri, takže ho lekcia používa sprostredkovane. */
+const SCENE_PARTS = ["StepPlayer", "CodePanel", "ChangeLog", "Explain", "Predict"]
+
+/** Čo zapína `overlay` v scenári. */
+const OVERLAYS = { nth: ["NthRuler", "NthBadges"] }
+
+/** Zistí vizualizéry v jednej lekcii z MDX (značky) a z `.steps.ts` (hodnoty `overlay`). */
+export function scanLesson(dir, file) {
+  const used = new Set()
+  const mdx = readFileSync(join(dir, file), "utf8")
+  for (const [, tag] of mdx.matchAll(/<([A-Z][A-Za-z]+)[\s/>]/g)) {
+    if (VISUALIZERS.includes(tag)) used.add(tag)
+    if (tag === "Scene") SCENE_PARTS.forEach((p) => used.add(p))
+  }
+  const steps = join(dir, file.replace(/\.mdx$/, ".steps.ts"))
+  if (existsSync(steps)) {
+    for (const [, name] of readFileSync(steps, "utf8").matchAll(/overlay:\s*"([\w-]+)"/g)) {
+      OVERLAYS[name]?.forEach((v) => used.add(v))
+    }
+  }
+  return used
+}
+
+/** Vráti Markdown sekcie (bez značiek). */
+export async function buildUsageSection() {
+  ;(process.env).NODE_ENV = "production" // bez konceptov, rovnako ako build
+  const { listLessons } = await loadTs("lib/content/index.ts")
+  const usage = new Map(VISUALIZERS.map((v) => [v, []]))
+  for (const lesson of listLessons()) {
+    const used = scanLesson(join(process.cwd(), "content", lesson.dir), lesson.file)
+    for (const v of used) {
+      usage.get(v).push(`[${lesson.title}](/${lesson.chapterSlug}/${lesson.slug}/) (\`content/${lesson.dir}/${lesson.file}\`)`)
+    }
+  }
+  const lines = ["## Použitie v lekciách", "", "Generované z `content/` príkazom `npm run docs`; neupravuj ručne.", ""]
+  for (const [name, lessons] of usage) {
+    lines.push(`- **${name}**: ${lessons.length ? lessons.join(", ") : "zatiaľ žiadna lekcia"}`)
+  }
+  return lines.join("\n")
+}
+
+/** Vloží `section` medzi značky v `text`; vyhodí chybu, ak značky chýbajú. */
+export function injectUsage(text, section) {
+  const start = text.indexOf(BEGIN)
+  const end = text.indexOf(END)
+  if (start < 0 || end < start) {
+    throw new Error(`docs/vizualizery.md: chýbajú značky ${BEGIN} a ${END}`)
+  }
+  return `${text.slice(0, start + BEGIN.length)}\n${section}\n${text.slice(end)}`
+}

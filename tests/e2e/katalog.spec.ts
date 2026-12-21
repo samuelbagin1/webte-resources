@@ -1,0 +1,40 @@
+import { expect, test } from "@playwright/test"
+
+import { expectNoAxeViolations, trackErrors } from "./helpers"
+
+const SECTIONS = [
+  "ChangeLog",
+  "NthRuler",
+  "Explain",
+  "Predict",
+  "Quiz",
+  "CodePanel",
+]
+
+test.describe("katalóg vizualizérov", () => {
+  test("načíta sa bez chýb a bez porušení axe", async ({ page }) => {
+    const errors = trackErrors(page)
+    const response = await page.goto("/katalog/")
+    expect(response?.status()).toBe(200)
+    await expect(page.locator("h1")).toHaveText("Katalóg vizualizérov")
+    await expectNoAxeViolations(page)
+    expect(errors).toEqual([])
+  })
+
+  test("každý vizualizér má sekciu so stavmi a props", async ({ page }) => {
+    await page.goto("/katalog/")
+    for (const name of SECTIONS) {
+      const section = page.getByRole("region", { name, exact: true })
+      await expect(section).toBeVisible()
+      await expect(section.locator("details").first()).toBeAttached()
+    }
+  })
+
+  test("nie je indexovaný", async ({ page }) => {
+    await page.goto("/katalog/")
+    await expect(page.locator('meta[name="robots"]')).toHaveAttribute(
+      "content",
+      /noindex/
+    )
+  })
+})
