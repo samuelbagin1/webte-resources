@@ -1386,9 +1386,9 @@ Každá fáza končí funkčným stavom. Fázy 2–6 sa dajú čiastočne parale
 - [x] UI skilly z `emilkowalski/skills` (`ui-research`, `pick-ui-library`, `animation-vocabulary`, `animate`, `apple-design`, `emil-design-eng`) sú nainštalované v `~/.agents/skills/` (overené 2026-12-21).
 - [ ] `/pick-ui-library`: overiť voľbu `motion`, `d3-hierarchy` a `shiki` voči alternatívam. Výsledok zapísať do ADR.
 - [ ] `docs/postup-ui.md` podľa §6.16.
-- [ ] `npx shadcn@latest init --preset beEgoEQi --base ui-sdk --template next` v koreni repozitára.
+- [x] `npx shadcn@latest init --preset beEgoEQi --base ui-sdk --template next` v koreni repozitára.
 - [ ] **Farby loblolly:** v `app/globals.css` zaregistrovať paletu (`@theme`) a prepísať tokeny `:root` a `.dark` podľa tabuľky v §6.12. `@layer ui-sdk;` musí zostať prvý riadok. Overiť svetlý aj tmavý režim a axe.
-- [ ] `output: 'export'` a overenie, že `next build` prejde.
+- [x] `output: 'export'` a overenie, že `next build` prejde.
 - [ ] **Spike MDX:** `@next/mdx` s frontmatter pluginmi zapísanými ako reťazce (Turbopack), dynamický import `@/content/${…}.mdx` a `generateStaticParams`.
 - [ ] **Spike „nový súbor“:** v dev režime pridať `content/99-test/01-x.mdx` a overiť, či sa objaví v navigácii a na URL po refreshi, prípadne aj bez neho. Ak nie, nasadiť zálohu (generovaný index a watcher).
 - [ ] **Spike iframe:** `srcdoc` a `@tailwindcss/browser` zo `public/vendor` funguje offline a s `basePath`. Rozdiel `getComputedStyle` pred `patch-css` a po ňom vráti správne hodnoty.
