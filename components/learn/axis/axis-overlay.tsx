@@ -140,7 +140,7 @@ function Flex({ container, items }: Omit<AxisOverlayProps, "mode">) {
           x={item.rect.x + 3}
           y={item.rect.y}
           text={String(i + 1)}
-          color="#111f27"
+          color="#21201c"
         />
       ))}
       <Chip
@@ -202,7 +202,7 @@ function Grid({ container }: Pick<AxisOverlayProps, "container">) {
           x={a.rect.x + a.rect.w / 2}
           y={a.rect.y + a.rect.h / 2}
           text={a.name}
-          color="#111f27"
+          color="#21201c"
         />
       ))}
     </>

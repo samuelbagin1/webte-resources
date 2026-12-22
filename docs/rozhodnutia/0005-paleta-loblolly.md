@@ -1,6 +1,6 @@
 # 0005 · Paleta loblolly namiesto zinc
 
-Dátum: 2026-12-21 · Stav: prijaté
+Dátum: 2026-12-21 · Stav: nahradené ADR [0024](0024-paleta-modra-a-tepla-siva.md)
 
 ## Kontext
 

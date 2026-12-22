@@ -32,7 +32,7 @@
 - **Bez príbehu a postáv.** Vysvetlením je samotný vizuál: zvýraznená zmena v kóde, zvýraznený efekt na stránke, panel **„Čo sa zmenilo“** (napr. `šírka: 200 → 240 px`) a jedna až dve vecné vety.
 - **Rozloženie:** kód je **vždy vľavo** a dá sa klikať po krokoch, živý výsledok vpravo, ovládanie krokov dole. Pri CSS je vždy prepínač **CSS ↔ Tailwind** s rovnakými krokmi.
 - **Príklady** preberáme priamo z prednášok, kde existujú (tabuľka z P02, `student` z P05, `<p>Prvý odsek…` z P06, Code 1–3 z P07, `fetchData()` z P08). Inde je neutrálny obsah (Lorem ipsum, generické položky).
-- **Stack:** Next.js (App Router, `output: 'export'`) zo šablóny `shadcn init --preset beEgoEQi --base ui-sdk --template next`, Tailwind v4, shadcn/ui nad UI SDK, ikony lucide-react, MDX na obsah, Shiki na zvýrazňovanie syntaxe a `motion` na animácie. Farby UI sú z palety **loblolly** (50–950), ktorá nahrádza `zinc` z presetu ([§6.12](#612-dizajn-systém)).
+- **Stack:** Next.js (App Router, `output: 'export'`) zo šablóny `shadcn init --preset beEgoEQi --base ui-sdk --template next`, Tailwind v4, shadcn/ui nad UI SDK, ikony lucide-react, MDX na obsah, Shiki na zvýrazňovanie syntaxe a `motion` na animácie. Farby UI sú z vlastnej palety (teplá sivá a modrá), ktorá nahrádza `zinc` z presetu ([§6.12](#612-dizajn-systém)).
 - **Obsah = súbory:** `content/<NN-kapitola>/<NN-lekcia>.mdx` plus voliteľný `<NN-lekcia>.steps.ts` so scenárom krokov.
 - **Jadro:** jeden `StepPlayer`, štyri typy scenárov (CSS, DOM, trace, canvas) a asi tucet vizualizérov, ktoré sa opakujú naprieč lekciami.
 - **AI:** skill `skills/webte-tutor` pre študentov a ich AI asistentov, `public/llms.txt` a ovládanie lekcií cez WebMCP (bridge `createAgent` z UI SDK).
@@ -90,7 +90,7 @@
 | Obsah zo súborového systému | Lekcie sa objavujú podľa súborov v `content/`. Načítajú sa pri builde, v dev režime po obnovení stránky (overí sa v spike, pozri [§12](#12-riziká-a-otvorené-body)). |
 | Všetky ovládacie prvky cez shadcn / UI SDK | Tlačidlá, slidery, taby, stromy, drag and drop aj dialógy sú shadcn komponenty nad UI SDK. **Vlastné sú iba vizualizácie** (SVG diagramy, plátna) a aj tie používajú na ovládanie shadcn časti. |
 | Preset `beEgoEQi` | style `luma`, base color a theme `zinc`, ikony `lucide`, font `inter`, radius `default`. Overené cez `npx shadcn@latest preset decode beEgoEQi`. |
-| Farby UI: paleta **loblolly** | Po `init` sa `zinc` z presetu nahradí paletou loblolly 50–950 v `app/globals.css` (mapovanie v [§6.12](#612-dizajn-systém)). Komponenty ďalej používajú iba semantické tokeny (`bg-background`, `text-muted-foreground`, …). |
+| Farby UI: teplá sivá a modrá (ADR 0024) | Po `init` sa `zinc` z presetu nahradí vlastnou paletou v `app/globals.css` (mapovanie v [§6.12](#612-dizajn-systém)). Komponenty ďalej používajú iba semantické tokeny (`bg-background`, `text-muted-foreground`, …). |
 | Base `ui-sdk` | Platia pravidlá `shadcn/rules/ui-sdk.md`: `@layer ui-sdk;` musí byť prvý riadok CSS, `render` namiesto `asChild`, Slider dostáva pole hodnôt, toasty cez `toast()`, žiadne providery, a pre boolean `data-*` atribúty sa používa zápis `data-[x]:`. |
 | Slovenčina | UI, obsah aj komentáre v ukážkach sú po slovensky, ako v prednáškach. Identifikátory v kóde ukážok sú tiež slovenské (`kruh`, `uzol`, `zobrazVypis`), lebo prednášky to tak robia. |
 | Autorské práva | Slajdy neprepisujeme doslova a obrázky z nich nepreberáme (sú často prevzaté z quirksmode, medium a codeburst). Vsade daj odkaz alebo ako zdroj WEBTE1|
@@ -501,57 +501,28 @@ type StepBase = {
 
 ### 6.12 Dizajn systém
 
-- **Základ:** preset `luma` / `inter`, ale farby UI sú z palety **loblolly** (chladná modrosivá) namiesto `zinc`. Je neutrálna, tichá a kontrastná, aby farby konceptov a zvýraznené zmeny vynikli.
+- **Základ:** preset `luma` / `inter`, ale farby UI sú z vlastnej palety (teplá sivá a modrá `#0071DD`) namiesto `zinc`. Pôvodnú paletu loblolly nahradil používateľ 2026-12-22 (ADR 0024).
 
-**Paleta loblolly** (zadaná používateľom). Zaregistruje sa v `app/globals.css` ako Tailwind farby, takže vzniknú aj utility `bg-loblolly-100` a podobne. Hex hodnoty zostávajú, nekonvertujú sa na OKLCH.
+**Paleta** (zadaná používateľom) a jej mapovanie na shadcn tokeny:
 
-```css
-@layer ui-sdk;            /* musí zostať prvý riadok súboru (pravidlo UI SDK) */
-@import "tailwindcss";
-/* … ostatné importy zo šablóny … */
-
-@theme {
-  --color-loblolly-50:  #f9fbfb;
-  --color-loblolly-100: #f3f5f6;
-  --color-loblolly-200: #e5e9eb;
-  --color-loblolly-300: #bac5c9;
-  --color-loblolly-400: #9ca9af;
-  --color-loblolly-500: #6b7980;
-  --color-loblolly-600: #4b5d63;
-  --color-loblolly-700: #374a51;
-  --color-loblolly-800: #1f3137;
-  --color-loblolly-900: #111f27;
-  --color-loblolly-950: #030c12;
-}
-
-:root {
-  --background: var(--color-loblolly-50);
-  --foreground: var(--color-loblolly-950);
-  /* … ďalšie tokeny podľa tabuľky nižšie; .dark { … } rovnako … */
-}
-```
-
-**Mapovanie na shadcn tokeny** (prepíšu sa hodnoty `zinc`, ktoré vygeneruje `init`; bloky `@theme inline` zo šablóny zostávajú):
-
-| Token | Svetlý | Tmavý | Poznámka |
+| Rola | Svetlý | Tmavý | Tokeny |
 |---|---|---|---|
-| `--background` | 50 | 950 | |
-| `--foreground`, `--card-foreground`, `--popover-foreground` | 950 | 50 | kontrast 19 : 1 |
-| `--card`, `--popover` | 50 | 900 | v svetlom režime oddelené okrajom a tieňom |
-| `--primary` / `--primary-foreground` | 900 / 50 | 200 / 900 | 16.2 : 1 / 13.8 : 1 |
-| `--secondary`, `--muted`, `--accent` | 100 | 800 | |
-| `--secondary-foreground`, `--accent-foreground` | 900 | 50 | |
-| `--muted-foreground` | **600** | 400 | 600 na 50 má 6.6 : 1. **500 nestačí** (4.3 : 1 < 4.5 : 1). V tmavom 400 na 950 má 8.2 : 1. |
-| `--border` | 200 | 800 | dekoratívne oddeľovače |
-| `--input` | **500** | **500** | okraj poľa musí mať ≥ 3 : 1 (4.3 : 1 a 4.4 : 1). 300 by mal iba 1.7 : 1. |
-| `--ring` | 500 | 500 | focus ≥ 3 : 1 v oboch režimoch |
-| `--sidebar` | 100 | 900 | odlíšenie od plochy |
-| `--sidebar-foreground`, `--sidebar-primary*`, `--sidebar-ring` | ako hlavné tokeny | ako hlavné tokeny | |
-| `--sidebar-accent` / `--sidebar-border` | 200 / 200 | 800 / 800 | |
-| `--destructive` | z presetu | z presetu | červená zostáva, nie je to neutrálna farba |
+| Brand blue | `#0071DD` | `#0071DD` | `--primary`, `--sidebar-primary` (výplne tlačidiel a stavov, text na nej je biely, 4,8 : 1) |
+| Background | `#FDFDFC` | `#111110` | `--background`; vo svetlom režime aj `--popover` |
+| Surface | `#F9F9F8` | `#191918` | `--card`, `--sidebar` |
+| Elevated surface | `#F1F0EF` | `#222221` | `--muted`, `--secondary`; v tmavom režime aj `--popover` |
+| Hover surface | `#E9E9E7` | `#2A2A28` | `--accent`, `--sidebar-accent`, `--input-fill` |
+| Subtle border | `#E2E1DE` | `#31312E` | `--sidebar-border` |
+| Default border | `#DAD9D6` | `#3B3A37` | `--border` |
+| Muted text | `#82827C` | `#7C7B74` | `--input` (okraj poľa, 3,8 : 1 a 4,5 : 1). Na text nestačí, ten potrebuje 4,5 : 1 na každej ploche. |
+| Secondary text | `#43423D` | `#B5B3AD` | `--muted-foreground`, `--node-comment` (najmenej 8,3 : 1 a 6,9 : 1) |
+| Primary text | `#21201C` | `#FFFFFF` | `--foreground` a všetky `*-foreground` okrem `--muted-foreground` a `--primary-foreground` |
+| Heading | `#000000` | `#FFFFFF` | `--heading` (`h1` až `h6`, utilita `text-heading`) |
+| Accent blue | `#0D74CE` | `#70B8FF` | `--link`, farba odkazov (`text-primary`) |
+| Focus ring | `#349DFE` | `#349DFE` | `--ring`, `--sidebar-ring` (vo svetlom režime 2,8 : 1, v tmavom 6,7 : 1) |
 
-- Komponenty a aplikácia používajú **iba semantické tokeny**. Utility `*-loblolly-*` slúžia len na miesta bez semantického slotu (napr. výplne pozadia vo vizualizéroch) a vždy cez pomenovaný token.
-- **Ukážky v iframe** (Tailwind tab v lekciách) používajú štandardnú paletu Tailwindu (`text-zinc-800`, `bg-sky-100`), aby sa dal kód skopírovať do akéhokoľvek projektu. Loblolly je farba aplikácie, nie obsahu lekcií.
+- Komponenty a aplikácia používajú **iba semantické tokeny**.
+- **Ukážky v iframe** (Tailwind tab v lekciách) používajú štandardnú paletu Tailwindu (`text-zinc-800`, `bg-sky-100`), aby sa dal kód skopírovať do akéhokoľvek projektu. Paleta je farba aplikácie, nie obsahu lekcií.
 - Kontrasty sú vypočítané podľa WCAG z hex hodnôt. Po `init` ich ešte overí axe.
 - **Mono font:** `Fira Code` (cez `next/font`, rovnako ako v ukážkach prof. Žákovej).
 - **Farby konceptov** ako vlastné tokeny v `globals.css` (`@theme inline`), nikdy surové farby v komponentoch aplikácie:
@@ -576,7 +547,7 @@ type StepBase = {
 
 - Každá vizualizácia má textovú alternatívu (`role="img"` s `aria-label` súhrnom stavu). Panel „Čo sa zmenilo“ je zároveň textová podoba efektu a oznamuje sa cez `aria-live`.
 - Všetko sa dá ovládať klávesnicou vrátane drag and drop (behaviory UI SDK to podporujú) a posuvných čísel.
-- Kontrast 4.5 : 1 pre text a 3 : 1 pre okraje vstupných polí, focus a stavy (preto `--muted-foreground` je loblolly 600 a `--input` je loblolly 500), kontroluje axe.
+- Kontrast 4.5 : 1 pre text a 3 : 1 pre okraje vstupných polí, focus a stavy (preto `--muted-foreground` je „Secondary text“ a `--input` je „Muted text“), kontroluje axe.
 - Výkon: Shiki a `tailwind-browser.js` sa načítajú lenivo (Tailwind iba po otvorení tabu), iframe sa recykluje a MDX sa rozdelí podľa routy.
 - Cieľ Lighthouse ≥ 95 vo všetkých kategóriách na domovskej stránke a vzorovej lekcii.
 
@@ -642,7 +613,7 @@ Dokumentácia je **súčasť hotovej práce**: píše sa v tom istom commite ako
 | `docs/engine.md` | vývojár | `Scene`, `StepPlayer`, `CodePanel`, `ChangeLog`: API, props, klávesy, hash v URL | F1 |
 | `docs/sandbox-protokol.md` | vývojár | všetky správy, polia a odpovede s príkladmi | **generuje** `scripts/build-docs.mjs` z `lib/sandbox/protocol.ts` |
 | `docs/vizualizery.md` | vývojár, autor | každý vizualizér: čo ukazuje, props, snímka a zoznam lekcií, ktoré ho používajú (zoznam sa generuje) | F1–F6 priebežne |
-| `docs/dizajn.md` | vývojár | paleta loblolly a mapovanie tokenov, farby konceptov, pohyb, prístupnosť | F0 |
+| `docs/dizajn.md` | vývojár | paleta a mapovanie tokenov, farby konceptov, pohyb, prístupnosť | F0 |
 | `docs/testovanie.md` | vývojár | spúšťanie testov, písanie `verify` pre trace, E2E a agent testy | F1 |
 | `docs/nasadenie.md` | správca | GitHub Pages, `basePath`, školský server | F8 |
 | `docs/ai.md` | vývojár | skill `webte-tutor`, `llms.txt`, nástroje WebMCP | F7 |
@@ -1466,6 +1437,7 @@ Každá fáza končí funkčným stavom. Fázy 2–6 sa dajú čiastočne parale
 - [x] Prompty *Keyboard only*, *Fix layout shift*, *A smaller first load* a *Faster web fonts* na celom webe, voliteľne reťaz z aiforui.dev/polish (§6.16).
 - [x] Známe drobnosti *(opravené, ADR 0021: na mobile je ovládanie krokov nad obsahom)*: ovládanie krokov sa na mobile posúva podľa výšky panela (dvakrát pri preťaženom počítači zlyhal test kliknutia na bodku kroku); v 4.6 pri kroku s cookie na okamih blikne „odstránený“; `/katalog` pretečie na 375 px o 1 px; odkaz s hashom kroku nastaví krok, ale neposunie stránku na scénu.
 - [ ] CI a deploy na GitHub Pages, `docs/nasadenie.md`. *(Pripravené, ADR 0023: `deploy.yml` beží po zelenom CI na `main`. Čaká na používateľa: zapnúť Pages a zlúčiť do `main`; potom doplniť `SITE_URL`.)*
+- [x] Nová paleta zadaná používateľom: teplá sivá a modrá `#0071DD` namiesto loblolly. *(ADR 0024.)*
 - [x] Revízia dokumentácie: každý `docs/*.md` zodpovedá skutočnému stavu a odkazy fungujú.
 
 ---
@@ -1479,7 +1451,7 @@ Každá fáza končí funkčným stavom. Fázy 2–6 sa dajú čiastočne parale
 | Panel „Čo sa zmenilo“ ukáže priveľa šumu (desiatky zmenených vlastností) | Zrozumiteľnosť | Sledovať iba vlastnosti z `watch` kroku, max. 5 riadkov, zvyšok pod „ďalšie“ |
 | UI SDK je mladá knižnica | Chyby v komponentoch | Postup zo skillu: obísť chybu, dokončiť úlohu a ponúknuť nahlásenie (nikdy bez súhlasu) |
 | Veľkosť `@tailwindcss/browser` | Výkon | Načítať až po otvorení Tailwind tabu, cache |
-| `npx shadcn apply …` alebo `init --force` prepíše tokeny späť na `zinc` | Farby | Mapovanie loblolly je v `globals.css` v jednom označenom bloku. Po každej zmene presetu ho skontrolovať (`git diff app/globals.css`). |
+| `npx shadcn apply …` alebo `init --force` prepíše tokeny späť na `zinc` | Farby | Mapovanie palety je v `globals.css` v jednom označenom bloku. Po každej zmene presetu ho skontrolovať (`git diff app/globals.css`). |
 | Simulácie (event loop, sync XHR, pamäť) zavádzajú | Dôvera | `Badge` „simulácia“ a overovacie testy trace |
 | `performance.memory` je neštandardné | Lekcia 3.8 | Vlastná inštrumentácia, poctivo označená |
 | Autorské práva k slajdom | Právne a etické | Parafrázovať, odkazovať, kresliť vlastné vizuály |
@@ -1492,7 +1464,7 @@ Každá fáza končí funkčným stavom. Fázy 2–6 sa dajú čiastočne parale
 
 ## 13. Rozhodnutia na kontrolu
 
-**Rozhodnuté používateľom:** rozsah B; bez príbehu, postáv a metafor, iba vizuálna ukážka, čo kód robí a ako mení stránku; kód vždy vľavo s krokovaním; CSS aj Tailwind; stack shadcn, UI SDK, lucide a Tailwind; farby UI z palety loblolly 50–950; implementácia podľa Single Responsibility Principle; písaná dokumentácia; pri tvorbe UI skilly `/ui-research`, `/pick-ui-library`, `/animation-vocabulary`, `/animate`, `/apple-design`, `/emil-design-eng` a prompty z aiforui.dev/prompts; iba frontend; obsah zo súborového systému; AI skill.
+**Rozhodnuté používateľom:** rozsah B; bez príbehu, postáv a metafor, iba vizuálna ukážka, čo kód robí a ako mení stránku; kód vždy vľavo s krokovaním; CSS aj Tailwind; stack shadcn, UI SDK, lucide a Tailwind; farby UI z palety v §6.12 (najprv loblolly, od 2026-12-22 teplá sivá a modrá); implementácia podľa Single Responsibility Principle; písaná dokumentácia; pri tvorbe UI skilly `/ui-research`, `/pick-ui-library`, `/animation-vocabulary`, `/animate`, `/apple-design`, `/emil-design-eng` a prompty z aiforui.dev/prompts; iba frontend; obsah zo súborového systému; AI skill.
 
 Tieto voľby som urobil sám. Skontroluj ich pri čítaní:
 

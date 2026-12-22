@@ -33,7 +33,7 @@ export default function Page() {
       </LessonHeader>
       <div className="mx-auto flex w-full max-w-3xl min-w-0 flex-col gap-8 p-6">
         <div className="flex flex-col gap-3">
-          <h1 className="text-2xl font-semibold text-foreground">WEBTE Interaktívne</h1>
+          <h1 className="text-2xl font-semibold text-heading">WEBTE Interaktívne</h1>
           <p className="leading-7">
             Lekcie z webových technológií: HTML, CSS, DOM, JavaScript a grafika. Lekcie krok po kroku ukazujú kód a
             jeho účinok.

@@ -61,7 +61,7 @@ export function Handle({ size, label, mark, x, y, onMove }: HandleProps) {
       aria-valuenow={x}
       aria-valuetext={`x ${x}, y ${y}`}
       style={percentOf(size, x, y)}
-      className="absolute z-10 flex size-7 -translate-x-1/2 -translate-y-1/2 cursor-grab touch-none items-center justify-center rounded-full border-2 border-[#1d4ed8] bg-white/90 font-mono text-[0.625rem] font-bold text-[#1d4ed8] select-none focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-[#030c12]"
+      className="absolute z-10 flex size-7 -translate-x-1/2 -translate-y-1/2 cursor-grab touch-none items-center justify-center rounded-full border-2 border-[#1d4ed8] bg-white/90 font-mono text-[0.625rem] font-bold text-[#1d4ed8] select-none focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-[#21201c]"
       onPointerDown={(event) => {
         event.currentTarget.setPointerCapture?.(event.pointerId)
         event.currentTarget.focus()

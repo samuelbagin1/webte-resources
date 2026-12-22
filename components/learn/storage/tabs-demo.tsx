@@ -43,7 +43,7 @@ export function TabsDemo({ path = asset("/") }: TabsDemoProps) {
           </Button>
         </Box>
         <Box title="Všetky taby: localStorage" note="Jedna hodnota pre všetky taby tohto pôvodu. Ostáva aj po zatvorení prehliadača.">
-          <p data-card className={cn("rounded-lg border-2 p-3 text-sm font-medium", dark ? "border-loblolly-700 bg-loblolly-950 text-loblolly-50" : "bg-loblolly-50 text-loblolly-950")}>
+          <p data-card className={cn("rounded-lg border-2 p-3 text-sm font-medium", dark ? "border-ink-soft bg-ink text-paper" : "bg-paper text-ink")}>
             Ukážková karta: {dark ? "tmavá téma" : "svetlá téma"}
           </p>
           <Button size="sm" className="w-fit" disabled={!demo.ready} onClick={demo.toggle}>

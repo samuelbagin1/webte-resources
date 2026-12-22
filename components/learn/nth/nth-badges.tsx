@@ -38,8 +38,8 @@ export function NthBadges({ badges }: NthBadgesProps) {
             "absolute flex size-3.5 items-center justify-center rounded-full border font-mono text-[9px] leading-none tabular-nums shadow-sm",
             "animate-in duration-150 fade-in motion-reduce:animate-none",
             b.matched
-              ? "border-loblolly-900 bg-loblolly-900 text-loblolly-50"
-              : "border-loblolly-300 bg-loblolly-50/90 text-loblolly-600"
+              ? "border-ink bg-ink text-paper"
+              : "border-paper-line bg-paper/90 text-ink-soft"
           )}
         >
           {b.order}

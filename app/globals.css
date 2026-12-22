@@ -6,18 +6,12 @@
 
 @custom-variant dark (&:is(.dark *));
 
+/* Pevné farby na bielych náhľadoch: v tmavom režime sa nemenia. */
 @theme {
-    --color-loblolly-50: #f9fbfb;
-    --color-loblolly-100: #f3f5f6;
-    --color-loblolly-200: #e5e9eb;
-    --color-loblolly-300: #bac5c9;
-    --color-loblolly-400: #9ca9af;
-    --color-loblolly-500: #6b7980;
-    --color-loblolly-600: #4b5d63;
-    --color-loblolly-700: #374a51;
-    --color-loblolly-800: #1f3137;
-    --color-loblolly-900: #111f27;
-    --color-loblolly-950: #030c12;
+    --color-paper: #fdfdfc;
+    --color-paper-line: #dad9d6;
+    --color-ink: #21201c;
+    --color-ink-soft: #43423d;
 }
 
 @theme inline {
@@ -51,6 +45,9 @@
     /* `bg-input/*` (luma) je výplň poľa: svetlá. `--input` je okraj s kontrastom 3 : 1. */
     --background-color-input: var(--input-fill);
     --color-border: var(--border);
+    --color-heading: var(--heading);
+    /* Odkazy (`text-primary`): modrá výplní nemá v tmavom režime kontrast textu. */
+    --text-color-primary: var(--link);
     --color-destructive: var(--destructive);
     --color-accent-foreground: var(--accent-foreground);
     --color-accent: var(--accent);
@@ -92,45 +89,48 @@
     --js: oklch(0.58 0.14 85);
     --node-element: oklch(0.54 0.18 25);
     --node-text: oklch(0.51 0.14 255);
-    --node-comment: var(--color-loblolly-600);
+    --node-comment: #43423d;
     --dom: oklch(0.55 0.15 150);
     /* box model: farby ako v DevTools; `-overlay` sú priesvitné nad náhľadom */
     --box-margin: #f9cc9d;
     --box-border: #fdeeba;
     --box-padding: #c3ddb7;
     --box-content: #a8cbe8;
-    --box-text: #111f27;
+    --box-text: #21201c;
     --box-margin-overlay: rgb(246 178 107 / 0.66);
     --box-border-overlay: rgb(255 229 153 / 0.66);
     --box-padding-overlay: rgb(147 196 125 / 0.55);
     --box-content-overlay: rgb(111 168 220 / 0.66);
-    /* loblolly: mapovanie tokenov, pozri docs/dizajn.md — `shadcn apply`/`init --force` to prepíše */
-    --background: var(--color-loblolly-50);
-    --foreground: var(--color-loblolly-950);
-    --card: var(--color-loblolly-50);
-    --card-foreground: var(--color-loblolly-950);
-    --popover: var(--color-loblolly-50);
-    --popover-foreground: var(--color-loblolly-950);
-    --primary: var(--color-loblolly-900);
-    --primary-foreground: var(--color-loblolly-50);
-    --secondary: var(--color-loblolly-100);
-    --secondary-foreground: var(--color-loblolly-900);
-    --muted: var(--color-loblolly-100);
-    --muted-foreground: var(--color-loblolly-600);
-    --accent: var(--color-loblolly-100);
-    --accent-foreground: var(--color-loblolly-900);
-    --border: var(--color-loblolly-200);
-    --input: var(--color-loblolly-500);
-    --input-fill: var(--color-loblolly-200);
-    --ring: var(--color-loblolly-500);
-    --sidebar: var(--color-loblolly-100);
-    --sidebar-foreground: var(--color-loblolly-950);
-    --sidebar-primary: var(--color-loblolly-900);
-    --sidebar-primary-foreground: var(--color-loblolly-50);
-    --sidebar-accent: var(--color-loblolly-200);
-    --sidebar-accent-foreground: var(--color-loblolly-900);
-    --sidebar-border: var(--color-loblolly-200);
-    --sidebar-ring: var(--color-loblolly-500);
+    /* paleta: mapovanie tokenov, pozri docs/dizajn.md — `shadcn apply`/`init --force` to prepíše */
+    --background: #fdfdfc;
+    --foreground: #21201c;
+    --heading: #000000;
+    --card: #f9f9f8;
+    --card-foreground: #21201c;
+    --popover: #fdfdfc;
+    --popover-foreground: #21201c;
+    --primary: #0071dd;
+    --primary-hover: #0062c0;
+    --primary-foreground: #ffffff;
+    --link: #0d74ce;
+    --secondary: #f1f0ef;
+    --secondary-foreground: #21201c;
+    --muted: #f1f0ef;
+    --muted-foreground: #43423d;
+    --accent: #e9e9e7;
+    --accent-foreground: #21201c;
+    --border: #dad9d6;
+    --input: #82827c;
+    --input-fill: #e9e9e7;
+    --ring: #349dfe;
+    --sidebar: #f9f9f8;
+    --sidebar-foreground: #21201c;
+    --sidebar-primary: #0071dd;
+    --sidebar-primary-foreground: #ffffff;
+    --sidebar-accent: #e9e9e7;
+    --sidebar-accent-foreground: #21201c;
+    --sidebar-border: #e2e1de;
+    --sidebar-ring: #349dfe;
 }
 
 .dark {
@@ -148,35 +148,38 @@
     --js: oklch(0.82 0.14 90);
     --node-element: oklch(0.75 0.14 25);
     --node-text: oklch(0.75 0.12 255);
-    --node-comment: var(--color-loblolly-400);
+    --node-comment: #b5b3ad;
     --dom: oklch(0.75 0.15 150);
-    /* loblolly: mapovanie tokenov, pozri docs/dizajn.md — `shadcn apply`/`init --force` to prepíše */
-    --background: var(--color-loblolly-950);
-    --foreground: var(--color-loblolly-50);
-    --card: var(--color-loblolly-900);
-    --card-foreground: var(--color-loblolly-50);
-    --popover: var(--color-loblolly-900);
-    --popover-foreground: var(--color-loblolly-50);
-    --primary: var(--color-loblolly-200);
-    --primary-foreground: var(--color-loblolly-900);
-    --secondary: var(--color-loblolly-800);
-    --secondary-foreground: var(--color-loblolly-50);
-    --muted: var(--color-loblolly-800);
-    --muted-foreground: var(--color-loblolly-400);
-    --accent: var(--color-loblolly-800);
-    --accent-foreground: var(--color-loblolly-50);
-    --border: var(--color-loblolly-800);
-    --input: var(--color-loblolly-500);
-    --input-fill: var(--color-loblolly-800);
-    --ring: var(--color-loblolly-500);
-    --sidebar: var(--color-loblolly-900);
-    --sidebar-foreground: var(--color-loblolly-50);
-    --sidebar-primary: var(--color-loblolly-200);
-    --sidebar-primary-foreground: var(--color-loblolly-900);
-    --sidebar-accent: var(--color-loblolly-800);
-    --sidebar-accent-foreground: var(--color-loblolly-50);
-    --sidebar-border: var(--color-loblolly-800);
-    --sidebar-ring: var(--color-loblolly-500);
+    /* paleta: mapovanie tokenov, pozri docs/dizajn.md — `shadcn apply`/`init --force` to prepíše */
+    --background: #111110;
+    --foreground: #ffffff;
+    --heading: #ffffff;
+    --card: #191918;
+    --card-foreground: #ffffff;
+    --popover: #222221;
+    --popover-foreground: #ffffff;
+    --primary: #0071dd;
+    --primary-hover: #0062c0;
+    --primary-foreground: #ffffff;
+    --link: #70b8ff;
+    --secondary: #222221;
+    --secondary-foreground: #ffffff;
+    --muted: #222221;
+    --muted-foreground: #b5b3ad;
+    --accent: #2a2a28;
+    --accent-foreground: #ffffff;
+    --border: #3b3a37;
+    --input: #7c7b74;
+    --input-fill: #2a2a28;
+    --ring: #349dfe;
+    --sidebar: #191918;
+    --sidebar-foreground: #ffffff;
+    --sidebar-primary: #0071dd;
+    --sidebar-primary-foreground: #ffffff;
+    --sidebar-accent: #2a2a28;
+    --sidebar-accent-foreground: #ffffff;
+    --sidebar-border: #31312e;
+    --sidebar-ring: #349dfe;
 }
 
 @layer base {
@@ -188,6 +191,9 @@
     }
   html {
     @apply font-sans;
+    }
+  h1, h2, h3, h4, h5, h6 {
+    color: var(--heading);
     }
 }
 
@@ -207,6 +213,10 @@
             [data-slot="radio"]
         ):where(:not(:focus-visible, [aria-invalid="true"], [data-checked])) {
         border-color: var(--input);
+    }
+    /* Tlačidlo pod kurzorom stmavne; zosvetlenie zo shadcn by bralo bielemu textu kontrast. */
+    :root .bg-primary.hover\:bg-primary\/80:hover {
+        background-color: var(--primary-hover);
     }
     /* Jazdec je 24 × 16 px; neviditeľný presah robí zásah aspoň 24 px vysoký. */
     :root [data-slot="slider-thumb"]::before {

@@ -39,7 +39,7 @@ export default async function Page({
         <HeaderTools />
       </LessonHeader>
       <div className="mx-auto flex w-full max-w-5xl flex-col gap-4 p-6">
-        <h1 className="text-2xl font-semibold text-foreground">{entry.title}</h1>
+        <h1 className="text-2xl font-semibold text-heading">{entry.title}</h1>
         <p className="text-muted-foreground">{entry.description}</p>
         <article className="text-foreground">
           <Lesson />

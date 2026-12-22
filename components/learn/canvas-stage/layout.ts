@@ -11,8 +11,8 @@ export const MARGIN = { left: 30, top: 20, right: 20, bottom: 10 }
 
 /** Farby prekrytia; „papier“ je v oboch témach biely, preto sa nemenia. */
 export const INK = {
-  grid: "#d5dde0",
-  axis: "#374a51",
+  grid: "#dad9d6",
+  axis: "#43423d",
   path: "#a21caf",
   guide: "#1d4ed8",
 }

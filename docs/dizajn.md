@@ -1,41 +1,34 @@
 # Dizajn systém
 
-Tu nájdeš paletu loblolly, jej mapovanie na shadcn tokeny a pravidlá, ako farby používať.
+Tu nájdeš paletu, jej mapovanie na shadcn tokeny a pravidlá, ako farby používať.
 
-## Paleta loblolly
+## Paleta a tokeny
 
-Paleta nahrádza `zinc` z presetu `beEgoEQi`. Je zaregistrovaná v `app/globals.css` v bloku `@theme` ako `--color-loblolly-50` až `--color-loblolly-950`, takže existujú aj utility `bg-loblolly-100` a podobne. Hodnoty sú hex, nekonvertujú sa na OKLCH.
+Paleta nahrádza `zinc` z presetu `beEgoEQi`: teplá neutrálna sivá a modrá. Hodnoty sú v `app/globals.css` v bloku označenom komentárom `paleta: mapovanie tokenov` v `:root` aj `.dark`.
 
-| Odtieň | Hex | Odtieň | Hex |
+| Rola | Svetlý | Tmavý | Tokeny |
 |---|---|---|---|
-| 50 | `#f9fbfb` | 600 | `#4b5d63` |
-| 100 | `#f3f5f6` | 700 | `#374a51` |
-| 200 | `#e5e9eb` | 800 | `#1f3137` |
-| 300 | `#bac5c9` | 900 | `#111f27` |
-| 400 | `#9ca9af` | 950 | `#030c12` |
-| 500 | `#6b7980` | | |
+| Brand blue | `#0071DD` | `#0071DD` | `--primary`, `--sidebar-primary` (výplne tlačidiel a stavov, text na nej je biely, 4,8 : 1) |
+| Background | `#FDFDFC` | `#111110` | `--background`; vo svetlom režime aj `--popover` |
+| Surface | `#F9F9F8` | `#191918` | `--card`, `--sidebar` |
+| Elevated surface | `#F1F0EF` | `#222221` | `--muted`, `--secondary`; v tmavom režime aj `--popover` |
+| Hover surface | `#E9E9E7` | `#2A2A28` | `--accent`, `--sidebar-accent`, `--input-fill` |
+| Subtle border | `#E2E1DE` | `#31312E` | `--sidebar-border` |
+| Default border | `#DAD9D6` | `#3B3A37` | `--border` |
+| Muted text | `#82827C` | `#7C7B74` | `--input` (okraj poľa, 3,8 : 1 a 4,5 : 1). Na text nestačí, ten potrebuje 4,5 : 1 na každej ploche. |
+| Secondary text | `#43423D` | `#B5B3AD` | `--muted-foreground`, `--node-comment` (najmenej 8,3 : 1 a 6,9 : 1) |
+| Primary text | `#21201C` | `#FFFFFF` | `--foreground` a všetky `*-foreground` okrem `--muted-foreground` a `--primary-foreground` |
+| Heading | `#000000` | `#FFFFFF` | `--heading` (`h1` až `h6`, utilita `text-heading`) |
+| Accent blue | `#0D74CE` | `#70B8FF` | `--link`, farba odkazov (`text-primary`) |
+| Focus ring | `#349DFE` | `#349DFE` | `--ring`, `--sidebar-ring` (vo svetlom režime 2,8 : 1, v tmavom 6,7 : 1) |
 
-## Mapovanie na shadcn tokeny
+K tomu patrí:
 
-Hodnoty sú čísla odtieňov loblolly. Mapovanie je v `app/globals.css` v bloku označenom komentárom `loblolly: mapovanie tokenov` v `:root` aj `.dark`.
-
-| Token | Svetlý | Tmavý | Poznámka |
-|---|---|---|---|
-| `--background` | 50 | 950 | |
-| `--foreground`, `--card-foreground`, `--popover-foreground` | 950 | 50 | kontrast 19 : 1 |
-| `--card`, `--popover` | 50 | 900 | v svetlom režime oddelené okrajom a tieňom |
-| `--primary` / `--primary-foreground` | 900 / 50 | 200 / 900 | 16.2 : 1 / 13.8 : 1 |
-| `--secondary`, `--muted`, `--accent` | 100 | 800 | |
-| `--secondary-foreground`, `--accent-foreground` | 900 | 50 | |
-| `--muted-foreground` | 600 | 400 | 600 na 50 má 6.6 : 1, 400 na 950 má 8.2 : 1. Odtieň 500 nestačí (4.3 : 1 < 4.5 : 1). |
-| `--border` | 200 | 800 | dekoratívne oddeľovače |
-| `--input` | 500 | 500 | okraj poľa musí mať aspoň 3 : 1 (4.3 : 1 a 4.4 : 1). Odtieň 300 má iba 1.7 : 1. |
-| `--input-fill` | 200 | 800 | výplň poľa: `bg-input/*` ju berie cez `--background-color-input` v `@theme inline`. Štýl `luma` má okraj poľa priehľadný, preto ho `globals.css` v `@layer utilities` nastaví na `--input`. |
-| `--ring` | 500 | 500 | focus aspoň 3 : 1 v oboch režimoch |
-| `--sidebar` | 100 | 900 | odlíšenie od plochy |
-| `--sidebar-foreground`, `--sidebar-primary*`, `--sidebar-ring` | ako hlavné tokeny | ako hlavné tokeny | |
-| `--sidebar-accent` / `--sidebar-border` | 200 / 200 | 800 / 800 | |
-| `--destructive` | z presetu | z presetu | červená zostáva |
+- **`text-primary` je farba odkazov, nie výplne.** `--text-color-primary` v `@theme inline` ho nasmeruje na `--link`, lebo `#0071DD` má ako text v tmavom režime iba 4 : 1. `bg-primary` a `border-primary` ostávajú modré `--primary`. Odkaz nedávaj na `bg-muted` ani `bg-accent`: vo svetlom režime tam má 4,2 : 1 a menej.
+- **`--primary-hover`** (`#0062C0`) je tlačidlo pod kurzorom. Shadcn ho zosvetľuje, čím by biely text stratil kontrast.
+- **`--input-fill`** je výplň poľa: `bg-input/*` ju berie cez `--background-color-input`. Štýl `luma` má okraj poľa priehľadný, preto ho `globals.css` v `@layer utilities` nastaví na `--input`.
+- **`paper`, `paper-line`, `ink`, `ink-soft`** sú pevné farby pre prvky nad bielym náhľadom. V tmavom režime sa nemenia.
+- **`--destructive`** ostáva z presetu.
 
 Kontrasty sú vypočítané podľa WCAG z hex hodnôt.
 
@@ -57,7 +50,7 @@ Pozadia sú svetlé (svetlý režim) alebo tmavé (tmavý režim) a text zostáv
 
 ## Tokeny box modelu
 
-`--box-margin`, `--box-border`, `--box-padding`, `--box-content` (plné farby diagramu) a `--box-*-overlay` (priesvitné nad náhľadom, hodnoty zvýraznenia z Chrome DevTools). `--box-text` je text na diagrame. Sú rovnaké v oboch témach, lebo diagram má vlastné svetlé plochy a náhľad je vždy biely. Z rovnakého dôvodu odznaky `NthBadges` používajú pevné odtiene loblolly a obrysy `SelectorMarks` farbu `amber`.
+`--box-margin`, `--box-border`, `--box-padding`, `--box-content` (plné farby diagramu) a `--box-*-overlay` (priesvitné nad náhľadom, hodnoty zvýraznenia z Chrome DevTools). `--box-text` je text na diagrame. Sú rovnaké v oboch témach, lebo diagram má vlastné svetlé plochy a náhľad je vždy biely. Z rovnakého dôvodu odznaky `NthBadges` používajú pevné farby `paper` a `ink` a obrysy `SelectorMarks` farbu `amber`.
 
 ## Písma a vynútené farby
 
@@ -67,13 +60,13 @@ Vo vynútených farbách (`forced-colors`) systém nahradí pozadia. Stav, ktor�
 
 ## Pravidlá použitia
 
-- Komponenty a aplikácia používajú iba semantické tokeny (`bg-background`, `text-muted-foreground`, `border-border`). Utility `*-loblolly-*` slúžia len na miesta bez semantického slotu a vždy cez pomenovaný token.
-- Ukážky v iframe (Tailwind tab v lekciách) používajú štandardnú paletu Tailwindu (`text-zinc-800`, `bg-sky-100`), aby sa dal kód skopírovať do iného projektu. Loblolly je farba aplikácie, nie obsahu lekcií.
+- Komponenty a aplikácia používajú iba semantické tokeny (`bg-background`, `text-muted-foreground`, `border-border`).
+- Ukážky v iframe (Tailwind tab v lekciách) používajú štandardnú paletu Tailwindu (`text-zinc-800`, `bg-sky-100`), aby sa dal kód skopírovať do iného projektu. Paleta vyššie je farba aplikácie, nie obsahu lekcií.
 - Farba nikdy nie je jediný nosič informácie: vždy je pri nej text alebo ikona.
 
 ## Pozor na `shadcn apply`
 
-Príkazy `shadcn apply` a `shadcn init --force` prepíšu hodnoty tokenov v `app/globals.css` späť na hodnoty presetu (`zinc`). Po každej zmene presetu skontroluj blok `loblolly: mapovanie tokenov` v `:root` aj `.dark` a v prípade potreby ho obnov podľa tabuľky vyššie. `@layer ui-sdk;` musí zostať prvý riadok súboru.
+Príkazy `shadcn apply` a `shadcn init --force` prepíšu hodnoty tokenov v `app/globals.css` späť na hodnoty presetu (`zinc`). Po každej zmene presetu skontroluj blok `paleta: mapovanie tokenov` v `:root` aj `.dark` a v prípade potreby ho obnov podľa tabuľky vyššie. `@layer ui-sdk;` musí zostať prvý riadok súboru.
 
 ## Súvisiace
 

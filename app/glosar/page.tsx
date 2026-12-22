@@ -35,7 +35,7 @@ export default function Page() {
         <HeaderTools />
       </LessonHeader>
       <div className="mx-auto flex w-full max-w-3xl min-w-0 flex-col gap-4 p-6">
-        <h1 className="text-2xl font-semibold text-foreground">{TITLE}</h1>
+        <h1 className="text-2xl font-semibold text-heading">{TITLE}</h1>
         <GlossaryList terms={terms} />
       </div>
     </>

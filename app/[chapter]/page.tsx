@@ -30,7 +30,7 @@ export default async function Page({ params }: { params: Promise<{ chapter: stri
       </LessonHeader>
       <div className="mx-auto flex w-full max-w-3xl flex-col gap-6 p-6">
         <div className="flex flex-col gap-2">
-          <h1 className="text-2xl font-semibold text-foreground">{chapter.title}</h1>
+          <h1 className="text-2xl font-semibold text-heading">{chapter.title}</h1>
           {chapter.description && <p className="text-muted-foreground">{chapter.description}</p>}
         </div>
         <div className="grid gap-4">

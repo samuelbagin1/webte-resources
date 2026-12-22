@@ -10,7 +10,7 @@ export const prose = {
   h2: ({ className, ...p }: P<"h2">) => (
     <h2
       className={cn(
-        "mt-10 mb-3 text-xl font-semibold text-foreground",
+        "mt-10 mb-3 text-xl font-semibold text-heading",
         className
       )}
       {...p}
@@ -19,7 +19,7 @@ export const prose = {
   h3: ({ className, ...p }: P<"h3">) => (
     <h3
       className={cn(
-        "mt-6 mb-2 text-lg font-semibold text-foreground",
+        "mt-6 mb-2 text-lg font-semibold text-heading",
         className
       )}
       {...p}
