@@ -1,4 +1,4 @@
-import { expect, test, type Page } from "@playwright/test"
+import { expect, test, type Page } from "./test"
 
 import { builtPageExists, lessonTargets } from "./content"
 import { expectNoAxeViolationsBothThemes, trackErrors, waitSandboxReady } from "./helpers"

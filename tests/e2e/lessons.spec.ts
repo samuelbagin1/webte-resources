@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test"
+import { expect, test } from "./test"
 
 import { builtPageExists, lessonTargets } from "./content"
 import { expectNoAxeViolationsBothThemes, showResult, trackErrors } from "./helpers"

@@ -1,5 +1,5 @@
 /** Regresie drobných chýb: poloha ovládania krokov, cookie v 4.6, šírka katalógu a omrviniek. */
-import { expect, test, type Locator, type Page } from "@playwright/test"
+import { expect, test, type Locator, type Page } from "./test"
 
 const overflow = (page: Page) =>
   page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
