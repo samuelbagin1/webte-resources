@@ -21,6 +21,8 @@ export function ArrowLayer({ arrows }: { arrows: Arrow[] }) {
           data-fresh={arrow.fresh}
           d={arrow.path}
           fill="none"
+          data-dashed={arrow.dashed || undefined}
+          strokeDasharray={arrow.dashed ? "4 3" : undefined}
           markerEnd={`url(#${head})`}
           className={cn(
             "stroke-muted-foreground",

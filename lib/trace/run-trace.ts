@@ -19,8 +19,8 @@ const FILE = "lekcia.js"
  * Za posledný riadok kroku doplní sondu. Píše sa na začiatok ďalšieho riadku,
  * takže čísla riadkov sa nemenia a komentár ju nevypne.
  */
-function instrument({ code, declarations, steps }: TraceData): string {
-  const getters = Object.keys(declarations).map((n) => `${n}:()=>${n}`).join()
+function instrument({ code, declarations, steps }: TraceData, roots: readonly string[]): string {
+  const getters = [...roots, ...Object.keys(declarations)].map((n) => `${n}:()=>${n}`).join()
   const lines = [...code.lines, ""]
   steps.forEach((step, i) => {
     const at = Math.max(...step.lines)
@@ -98,17 +98,23 @@ function hostFor(output: TraceOutput[], events: RunEvent[], errors: unknown[]) {
 }
 
 /** Vykoná zobrazený kód v poradí ako prehliadač (pozri `event-loop.ts`). */
-export function runTrace(scenario: TraceData, probes: boolean, record = false): TraceRun {
+export function runTrace(
+  scenario: TraceData,
+  probes: boolean,
+  record = false,
+  roots: readonly string[] = []
+): TraceRun {
   const output: TraceOutput[] = []
   const events: RunEvent[] = []
   const snapshots: TraceSnapshot[] = []
   const errors: unknown[] = []
   const host = hostFor(output, events, errors)
   const globals: Record<string, unknown> = { structuredClone, __probe: recorder(snapshots) }
+  for (const name of roots) globals[name] = {}
   const loop = eventLoop(globals)
   globals.__host = { ...host, timer: loop.timer }
   loop.run(prelude(record), PRELUDE_FILE)
-  loop.run(probes ? instrument(scenario) : scenario.source, FILE)
+  loop.run(probes ? instrument(scenario, roots) : scenario.source, FILE)
   loop.drain()
   if (errors.length) throw errors[0]
   return { console: output, snapshots, events }
@@ -119,8 +125,8 @@ export function verifyTrace<S>(scenario: TraceScenario<S>): string[] {
   const { verify, ...data } = scenario
   if (!verify) return ["trace nemá verify"]
   try {
-    const plain = runTrace(data, false, verify.events)
-    const probed = verify.snapshots ? runTrace(data, true) : plain
+    const plain = runTrace(data, false, verify.events, verify.roots)
+    const probed = verify.snapshots ? runTrace(data, true, false, verify.roots) : plain
     return verify(data, { ...plain, snapshots: probed.snapshots })
   } catch (error) {
     return [`kód sa nevykonal: ${(error as Error).message}`]

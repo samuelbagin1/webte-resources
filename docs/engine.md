@@ -227,11 +227,12 @@ Prototypy a udalosti sa prenášajú ako voliteľné údaje `snapshot.prototype`
 
 ## Trace scéna
 
-`traceScenario` (`lib/scenario/trace.ts`) skladá kroky z vopred napísaných stavov. Engine stav nečíta: porovnanie dodáva pohľad `TraceView` (`kind`, `empty`, `diff`) a komponent sa vyberá podľa `kind` v `components/learn/trace/trace-visual.tsx`. Pohľady sú `memoryView`, `scopeView`, `lanesView` a `chainView`; riadky panelu počítajú `lib/diff/trace-diff.ts`, `lane-diff.ts` a `chain-diff.ts`. Úryvok v `TraceSnippets` smie mať `order` (`orderQuestion`): nad scénou sa zobrazí predpoveď poradia výpisov.
+`traceScenario` (`lib/scenario/trace.ts`) skladá kroky z vopred napísaných stavov. Engine stav nečíta: porovnanie dodáva pohľad `TraceView` (`kind`, `empty`, `diff`) a komponent sa vyberá podľa `kind` v `components/learn/trace/trace-visual.tsx`. Pohľady sú `memoryView`, `scopeView`, `lanesView`, `chainView` a `reachView`; riadky panelu počítajú `lib/diff/trace-diff.ts`, `lane-diff.ts`, `chain-diff.ts` a `reach-diff.ts`. Úryvok v `TraceSnippets` smie mať `order` (`orderQuestion`): nad scénou sa zobrazí predpoveď poradia výpisov.
 
 - `TraceScene` a `TraceSnippets` sú serverové komponenty. Do prehliadača pošlú dáta bez funkcie `verify`.
 - Pri nezodpovedanej predpovedi ostáva vizuál a konzola v stave pred krokom; panel zmien a vysvetlenie sa zobrazia po odhalení.
 - StepPlayer, klávesy a hash sú rovnaké ako pri ostatných scénach.
+- `verify.roots` vymenuje globálne objekty (`window`), ktoré beh nahradí prázdnym objektom a zapíše do snímok.
 
 Nový pohľad: súbor s pohľadom v `lib/scenario/`, porovnanie v `lib/diff/`, komponent v `components/learn/` a jedna položka v `VISUALS`.
 

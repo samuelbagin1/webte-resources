@@ -21,6 +21,7 @@ import { HtmlSections } from "./html-sections"
 import { DomSections } from "./dom-sections"
 import { TraceSections } from "./trace-sections"
 import { AsyncSections } from "./async-sections"
+import { MemorySections } from "./memory-sections"
 import { RequestSections } from "./request-sections"
 import { LayoutSections } from "./layout-demos"
 import {
@@ -75,6 +76,7 @@ export default function KatalogPage() {
       <DomSections />
       <RenderingSections />
       <TraceSections />
+      <MemorySections />
       <AsyncSections />
       <RequestSections />
     </div>

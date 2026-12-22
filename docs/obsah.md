@@ -500,6 +500,7 @@ Tieto komponenty sú v každej lekcii bez importu. Nadpisy, odseky, zoznamy, `co
 | `<ModelScene>`, `<ModelSnippets>` | `id`, `title`, `scenario` alebo `snippets` z `modelScenario` |
 | `<StorageScene>` | `id`, `title`, `scenario` z `storageScenario` |
 | `<TabsDemo />` | `path` (nepovinné) |
+| `<LeakDemo />` | bez props |
 | `<RealRequest>` | `api` (`fetch` alebo `xhr`) |
 | `<JsonXml>` | `json`, `xml` |
 | `<JsonParseDemo />` | žiadne |

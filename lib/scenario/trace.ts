@@ -87,6 +87,8 @@ export interface TraceVerify<S = unknown> {
   snapshots?: boolean
   /** Beh má zaznamenať plánovanie a spúšťanie callbackov. */
   events?: boolean
+  /** Globálne objekty (`window`), ktoré beh nahradí prázdnym objektom a zapíše do snímok. */
+  roots?: readonly string[]
 }
 
 /** Trace scenár tak, ako ho exportuje `.steps.ts`. */

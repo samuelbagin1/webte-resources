@@ -29,8 +29,8 @@ async function contentTraces(): Promise<[string, TraceScenario][]> {
 const traces = await contentTraces()
 
 describe("trace scenáre obsahu", () => {
-  it("lekcie 4.1 až 4.4 majú všetky scény", () => {
-    expect(traces).toHaveLength(19)
+  it("lekcie 4.1 až 4.4 a 3.8 majú všetky scény", () => {
+    expect(traces).toHaveLength(20)
   })
 
   it.each(traces)("%s zodpovedá skutočnému behu", (_, scenario) => {

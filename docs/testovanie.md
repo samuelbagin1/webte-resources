@@ -67,12 +67,17 @@ Trace je ručne napísaný model ([ADR 0003](rozhodnutia/0003-trace-s-overenim.m
 | `verifyLanes` | navyše poradie naplánovania a spustenia callbackov po krokoch, druh frontu, FIFO a výpisy | rámce na stacku bez callbacku, okamih presunu z Web APIs do Task Queue, fázu event loopu, pokračovanie po `await` |
 | `verifyChain` | navyše pre články s `line` vstup, návratovú hodnotu alebo chybu, preskočenie a poradie; hodnotu `finally` nie | zdrojový článok bez `line` |
 | `verifyMemory` | navyše po každom kroku mená premenných deklarovaných na najvyššej úrovni, primitívne hodnoty, kľúče objektov a identitu objektov (rovnaké číslo = ten istý objekt, iné číslo = iný objekt) | kde engine hodnoty ukladá, garbage collection, premenné vnútri funkcií a blokov |
+| `verifyReach` | to isté ako `verifyMemory` pre dosiahnuteľnú časť stavu a pre `window` (náhradný objekt); v modeli navyše, že objekty zmiznú iba vo fáze sweep a práve nedosiahnuteľné | kedy a či engine pamäť uvoľní |
 
 Pri `verifyMemory` musí krok končiť na hranici príkazu na najvyššej úrovni, lebo za jeho posledný riadok sa vkladá sonda. Kroky sa musia vykonávať v poradí. Chybu, ktorú má lekcia ukázať, zachyť v kóde cez `try` a `catch` a vypíš `chyba.name`: text správy sa medzi enginmi líši.
 
 ## Asynchrónne ukážky
 
 `tests/async-lessons.test.ts` spustí zdroje z `lib/async/` a porovná predpovede poradia so skutočným behom. `tests/e2e/async.spec.ts` overuje pruhy, kartu Promise, kombinátory a zablokované vlákno v prehliadači; presné FPS ani časy netestuje.
+
+## Úniky pamäte
+
+`tests/memory-lesson.test.ts` overuje graf dosiahnuteľnosti, spúšťa všetky zdroje únikov v `iframe` (počty z inštrumentácie, hornú hranicu, riadky panelu) a kontroluje, že kód po skopírovaní beží. `tests/e2e/memory.spec.ts` overuje to isté v prehliadači, odstránenie `iframe` po prepnutí a odchode, neprítomnosť `window.data` na stránke a `ReferenceError` v prísnom režime.
 
 ## Požiadavky a úložiská
 

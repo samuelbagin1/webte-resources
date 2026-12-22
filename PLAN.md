@@ -1446,7 +1446,7 @@ Každá fáza končí funkčným stavom. Fázy 2–6 sa dajú čiastočne parale
 - [x] Lekcie 4.1, 4.2. *(Hotovo.)*
 - [x] Lekcie 4.3, 4.4. *(Hotovo. Blokovanie vlákna trvá 2 s, delenie na kúsky používa `setTimeout`.)*
 - [x] Lekcie 4.5, 4.6. *(Hotovo. Skutočné sú požiadavky cez `fetch` a XHR a celé úložisko v 4.6; cesta požiadavky, jQuery, Axios a server sú označené modely.)*
-- [ ] Lekcia 3.8.
+- [x] Lekcia 3.8. *(Hotovo, ADR 0017. Kód únikov sa naozaj spúšťa v skrytom iframe; mark a sweep sú označený model. Vyskúšané iba v Chromiu, Firefox a Safari treba overiť ručne.)*
 
 ### F6 · Grafika
 

@@ -1,0 +1,58 @@
+---
+title: Memory leaks
+description: Prečo objekt s cestou odkazov od koreňa ostáva v pamäti a ako takú cestu nechajú štyri časté chyby
+lecture: [4]
+slides: "P04 s. 10–15"
+level: stredne
+tags: [dom, javascript, pamat, garbage-collection, devtools]
+---
+
+import { dosiahnutelnost, kviz, tahak } from "./08-memory-leaks.steps"
+
+Pamäť po objektoch uvoľňuje garbage collector (GC). Uvoľniť smie iba objekt, ku ktorému od koreňov nevedie cesta odkazov. Koreňmi sú napríklad `window` a premenné, ktoré kód ešte môže použiť. Únik pamäte je objekt, ktorý aplikácia už nepotrebuje, ale cesta k nemu ostala.
+
+## A · Dosiahnuteľnosť
+
+Mark a sweep sú fázy modelu. Kód GC nespustí a nevie, kedy prebehne: rozhoduje o tom engine a používa zložitejšie varianty tohto postupu, napríklad generačný a inkrementálny zber. Graf po každom riadku kódu je overený spustením; obe fázy sú iba znázornenie.
+
+<TraceScene id="a" title="Dosiahnuteľnosť od koreňa" scenario={dosiahnutelnost} />
+
+## B · Štyri úniky
+
+Zobrazený kód sa naozaj spúšťa v skrytom `iframe` s vlastným `window`. Globálna premenná, poslucháče, intervaly aj prvky tak vzniknú tam, nie na tejto stránke. Po prepnutí záložky alebo variantu a po odchode zo stránky sa okno odstráni. Jedno okno vykoná najviac 100 volaní.
+
+<LeakDemo />
+
+## Čo ešte platí
+
+- Prvok odstránený zo stránky sa neuvoľní, kým naň odkazuje premenná, pole alebo closure.
+- Poslucháč na samotnom prvku únik nespôsobí, keď sa prvok stane nedosiahnuteľným.
+- Čakajúci `setInterval` drží callback aj jeho closure. Rovnako `setTimeout`, kým neprebehne.
+- `WeakMap` drží kľúče slabo, hodnoty drží, kým žije kľúč. Kľúč musí byť samotný objekt, ktorého údaje ukladáš.
+- `WeakRef` a `FinalizationRegistry` nezaručujú, kedy sa objekt uvoľní, ani že sa callback zavolá.
+
+## Heap snapshot v DevTools
+
+V Chrome:
+
+1. Otvor DevTools, panel **Memory**, zvoľ **Heap snapshot** a stlač **Take snapshot**.
+2. Vykonaj v aplikácii akciu, ktorú podozrievaš, a vráť ju späť (otvor a zatvor dialóg).
+3. Vytvor druhý snapshot a v rozbaľovacom zozname pohľadov vyber **Comparison**.
+4. Do poľa **Class filter** napíš `Detached`: zobrazia sa odpojené stromy DOM.
+5. Po kliknutí na objekt ukáže sekcia **Retainers**, čo ho drží.
+
+Vo Firefoxe otvor panel **Memory** a stlač **Take snapshot**. Ak panel chýba, zapni ho v nastaveniach DevTools. Dva snapshoty porovnáš tlačidlom so znakom Vennovho diagramu vedľa ikony fotoaparátu. Filter na odpojené prvky dokumentácia Firefoxu neuvádza.
+
+Zdroje: [heap snapshots v Chrome](https://developer.chrome.com/docs/devtools/memory-problems/heap-snapshots), [problémy s pamäťou v Chrome](https://developer.chrome.com/docs/devtools/memory-problems), [Memory tool vo Firefoxe](https://source.firefox.dev/docs/devtools-user/memory/basic_operations/index.html).
+
+## Zhrnutie
+
+- GC smie uvoľniť iba objekt nedosiahnuteľný od koreňov. Cyklus bez cesty od koreňa uvoľniť smie.
+- Poslucháč na `window` zruš, napríklad cez `AbortController`.
+- Interval zruš cez `clearInterval`.
+- Odstránené prvky nedrž v poliach a premenných; údaje k nim ulož do `WeakMap`.
+- Premenné deklaruj cez `let` a `const`; prísny režim a moduly zápis bez deklarácie odmietnu.
+
+<Quiz id="memory-leaks" questions={kviz} />
+
+<Cheatsheet lang="javascript">{tahak}</Cheatsheet>

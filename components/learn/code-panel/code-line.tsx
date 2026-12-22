@@ -43,8 +43,13 @@ type CodeLineProps = {
   off?: boolean
 } & Omit<HTMLAttributes<HTMLElement>, "children" | "content">
 
+/** Sivá farba komentára nemá na zvýraznenom pozadí kontrast 4,5 : 1. */
+function isMarkedComment(text: string, { mark }: LineState) {
+  return text.trimStart().startsWith("//") && (mark === "new" || mark === "changed")
+}
+
 /** Triedy riadku podľa stavu; pozadie a okraj nikdy nie sú jediný nosič informácie. */
-function lineClasses({ mark, focus }: LineState, interactive: boolean) {
+function lineClasses({ mark, focus }: LineState, interactive: boolean, comment: boolean) {
   return cn(
     "grid w-full grid-cols-[1.25rem_2.5rem_1fr] border-l-2 text-left whitespace-pre",
     mark === "new" && "bg-diff-added",
@@ -53,6 +58,7 @@ function lineClasses({ mark, focus }: LineState, interactive: boolean) {
     mark === "gone" && "line-through [&_span]:text-muted-foreground!",
     // Stlmené riadky sú jednofarebné `muted-foreground` (kontrast aspoň 4,5 : 1), nie priehľadné.
     mark === "dim" && "[&_span]:text-muted-foreground!",
+    comment && "[&_span]:text-foreground!",
     focus ? "border-(--accent)" : "border-transparent",
     interactive &&
       "cursor-pointer hover:bg-foreground/5 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
@@ -147,7 +153,7 @@ export function CodeLine({
 }: CodeLineProps) {
   const blank = text.trim() === ""
   const common = {
-    className: cn(lineClasses(state, interactive), className),
+    className: cn(lineClasses(state, interactive, isMarkedComment(text, state)), className),
     style: { "--accent": accent } as CSSProperties,
     "data-mark": state.mark,
     "data-focus": state.focus || undefined,

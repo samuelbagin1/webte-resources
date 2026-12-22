@@ -82,6 +82,10 @@ export const VISUALIZERS = [
   "StorageScene",
   "StorageInspector",
   "TabsDemo",
+  "ReachDiagram",
+  "LeakDemo",
+  "HolderPath",
+  "RetainedMeter",
 ]
 
 /** Čo `<Scene>` skladá vnútri, takže ho lekcia používa sprostredkovane. */
@@ -112,6 +116,7 @@ const PARTS = {
   StorageScene: [...SCENE_PARTS, "StorageInspector"],
   TabsDemo: ["ChangeLog"],
   JsonXml: ["JsonViewer"],
+  LeakDemo: ["HolderPath", "RetainedMeter", "ChangeLog", "Explain"],
 }
 
 /** Vizualizéry, ktoré zapína pohľad scény nad modelom. */
@@ -153,6 +158,7 @@ function addFromSource(path, used) {
   if (/\bscopeView\b/.test(source)) used.add("ScopeDiagram")
   if (/\blanesView\b/.test(source)) used.add("LaneBoard")
   if (/\bchainView\b/.test(source)) used.add("ChainPipeline")
+  if (/\breachView\b/.test(source)) used.add("ReachDiagram")
   if (/\bcontrols:/.test(source)) used.add("PropertyControls")
 }
 
