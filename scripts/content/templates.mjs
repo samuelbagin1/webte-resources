@@ -21,7 +21,7 @@ TODO: úvodná veta, ktorý kód a aký účinok lekcia ukazuje.
 - TODO: druhý bod.
 - TODO: tretí bod.
 
-<Quiz id="${name}" questions={kviz} />
+<Quiz id="${name.replace(/^\d+-/, "")}" questions={kviz} />
 
 <Cheatsheet>{tahak}</Cheatsheet>
 `

@@ -35,6 +35,7 @@ describe("npm run new", () => {
     const made = scaffold("css", "11-animacie", 'Animácie: "prvé"')
     expect(made.status, made.stderr).toBe(0)
     expect(readFileSync(file("11-animacie.mdx"), "utf8")).toContain("<Scene")
+    expect(readFileSync(file("11-animacie.mdx"), "utf8")).toContain('<Quiz id="animacie"')
     expect(existsSync(file("11-animacie.steps.ts"))).toBe(true)
     const result = check()
     expect(result.status, result.stderr).toBe(0)

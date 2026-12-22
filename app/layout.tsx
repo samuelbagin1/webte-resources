@@ -6,6 +6,7 @@ import { AppShell } from "@/components/shell/app-shell"
 import { ThemeProvider } from "@/components/theme-provider"
 import { Toaster } from "@/components/ui/toast"
 import { getContentTree } from "@/lib/content"
+import { asset } from "@/lib/asset"
 import { toNavChapters } from "@/lib/content/nav"
 import { TESTING_SCRIPT } from "@/lib/testing"
 import { cn } from "@/lib/utils";
@@ -47,6 +48,8 @@ export default function RootLayout({
       <head>
         {/* Pred prvým vykreslením, aby skrytý kvíz neblikol. */}
         <script dangerouslySetInnerHTML={{ __html: TESTING_SCRIPT }} />
+        {/* Agent nájde textový opis webu aj z HTML ktorejkoľvek stránky. */}
+        <link rel="alternate" type="text/plain" title="llms.txt" href={asset("/llms.txt")} />
       </head>
       <body>
         <ThemeProvider>

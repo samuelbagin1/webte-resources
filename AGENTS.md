@@ -30,6 +30,7 @@ Statický web (Next.js, shadcn/ui na UI SDK, MDX). Dokumentácia je po slovensky
 
 ### Kde čo je
 
+- [skills/webte-author/SKILL.md](skills/webte-author/SKILL.md): postup pri pridávaní lekcie, kapitoly, témy, scény alebo vizualizéra. Pred takou úlohou ho prečítaj.
 - [docs/obsah.md](docs/obsah.md): ako napísať lekciu.
 - [docs/engine.md](docs/engine.md): `Scene`, `StepPlayer`, `CodePanel`, panel zmien, sandbox.
 - [docs/testovanie.md](docs/testovanie.md): unit, E2E, axe, CI.

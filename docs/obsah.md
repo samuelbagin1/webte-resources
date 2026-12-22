@@ -4,7 +4,7 @@ Tu nájdeš, ako napísať novú lekciu v `content/`: pravidlá súborov, frontm
 
 ## Čo tu nájdeš
 
-- [Nová lekcia](#nová-lekcia)
+- [Nová lekcia](#nová-lekcia), [nová kapitola](#nová-kapitola) a [zdroje a autorské práva](#zdroje-a-autorské-práva)
 - [Súbory a priečinky](#súbory-a-priečinky)
 - [Frontmatter](#frontmatter)
 - [CSS scéna v `.steps.ts`](#css-scéna-v-stepsts)
@@ -42,6 +42,25 @@ Po zmene lekcie spusti `npm run docs`: prepíšu sa aj referencie skillu pre AI 
 | krok bez nových Tailwind tried, hoci iné kroky ich majú | |
 | otázka kvízu s menej ako 2 možnosťami alebo `answer` mimo rozsahu | |
 | odkaz s `{…}` v cieli, import na neexistujúci súbor, opakované `<Scene id>` | |
+
+## Nová kapitola
+
+1. Vytvor priečinok `content/NN-slug/`, kde `NN` je o jedno vyššie ako posledná kapitola. Slug nesmie byť `glosar`, `katalog` ani `pre-ai-asistentov`, lebo to sú iné stránky webu.
+2. Pridaj `_meta.json` s poľami `title`, `description` a `icon` ([povolené ikony](#súbory-a-priečinky)).
+3. Pridaj prvú lekciu (`npm run new`). Kapitola bez publikovanej lekcie sa na webe zobrazí prázdna.
+4. Spusti `npm run docs`: vznikne `skills/webte-tutor/references/<slug>.md`.
+5. Ručne doplň miesta, ktoré kapitoly vymenúvajú: zoznam súborov v `skills/webte-tutor/SKILL.md` (stráži ho `npm run test`) a popis v jeho frontmatteri, `eyebrow` a `lead` v `app/page.tsx` a `SUMMARY` v `lib/ai/llms.ts`.
+
+Navigácia, domovská stránka, vyhľadávanie, `llms.txt` a E2E testy novú kapitolu nájdu samy.
+
+## Zdroje a autorské práva
+
+Slajdy z prednášok sú chránené. Text, obrázky, dáta ukážok a kresby z nich neprepisuj ani nepreberaj (sú často prevzaté od tretích strán).
+
+- Tému vysvetli vlastnými slovami a na vlastných ukážkových dátach. Vizualizáciu nakresli sám.
+- Do frontmatteru zapíš `lecture` (číslo prednášky) a `slides` (napríklad `"P02 s. 13"`), teda iba odkaz na miesto.
+- Tvrdenia o správaní prehliadača over v špecifikácii alebo na MDN a odkaz uveď na konci lekcie.
+- Ak číslo prednášky ani slajdu nepoznáš, obe polia vynechaj a povedz to používateľovi. Nevymýšľaj ich.
 
 ## Súbory a priečinky
 
@@ -672,7 +691,7 @@ import { karta, kviz, tahak } from "./99-priklad.steps"
 
 ## Hotová lekcia
 
-- [ ] Frontmatter prejde schémou a má `lecture` a `slides`.
+- [ ] Frontmatter prejde schémou a má `lecture` a `slides` (ak téma vychádza z prednášky, pozri [zdroje](#zdroje-a-autorské-práva)).
 - [ ] `description` jednou vetou hovorí, čo lekcia ukazuje.
 - [ ] Scéna má 4–9 krokov (referenčná lekcia má 11, lebo ukážka má 11 pravidiel). Každý krok mení jednu vec, má `explain` a v paneli „Čo sa zmenilo“ aspoň jeden riadok, ak zmena má byť viditeľná.
 - [ ] Každý krok má `tw` a záložky CSS a Tailwind dávajú rovnaký výsledok.

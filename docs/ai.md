@@ -1,6 +1,6 @@
 # AI asistenti
 
-Tu nájdeš, ako vzniká skill `webte-tutor` a súbory `llms.txt`, čo smie agent v prehliadači cez WebMCP a ako sa nastaví adresa webu.
+Tu nájdeš, ako vzniká skill `webte-tutor`, na čo je skill `webte-author`, ako vznikajú súbory `llms.txt`, čo smie agent v prehliadači cez WebMCP a ako sa nastaví adresa webu.
 
 ## Skill webte-tutor
 
@@ -18,18 +18,28 @@ skills/webte-tutor/
 
 Inštalácia: `npx skills add samuelbagin1/webte-resources --skill webte-tutor`. Repozitár musí byť verejný a skill musí byť vo vetve `main`. Syntax je z [dokumentácie nástroja skills](https://github.com/vercel-labs/skills).
 
+## Skill webte-author
+
+`skills/webte-author/SKILL.md` je postup pre agenta, ktorý pridáva obsah: rozhodnutia (kapitola, druh scény), poradie práce, kontroly a časté chyby ([ADR 0027](rozhodnutia/0027-pomoc-pre-agentov-a-autorov.md)). Je celý písaný ručne a pravidlá neopakuje, iba na ne odkazuje do `docs/`. Potrebuje naklonovaný repozitár, lebo odkazy sú relatívne. Agent pracujúci v repozitári ho nájde cez `AGENTS.md`. Inštalovať sa dá rovnako ako skill pre študentov, keď je vo vetve `main`:
+
+```bash
+npx skills add samuelbagin1/webte-resources --skill webte-author
+```
+
+`tests/author-skill.test.ts` overuje, že cesty, príkazy `npm`, komponenty a buildery scén uvedené v skille existujú. Odkazy a kotvy kontroluje `npm run docs:check`.
+
 ## Adresa webu
 
 Adresa webu je na jednom mieste, `SITE_URL` v `lib/site.ts`: celá adresa koreňa vrátane podadresára, bez koncovej lomky. Po jej doplnení spusti `npm run docs`; vyplní sa blok v `SKILL.md`. Referencie obsahujú iba cesty, preto sa nemenia.
 
 ## llms.txt
 
-`npm run llms` vytvorí `public/llms.txt` (formát [llmstxt.org](https://llmstxt.org/)) a `public/llms-full.txt`. Súbory nie sú v gite, lebo odkazy závisia od nastavenia buildu; `npm run dev` a `npm run build` ich vytvoria samy.
+`npm run llms` vytvorí `public/llms.txt` (formát [llmstxt.org](https://llmstxt.org/)) a `public/llms-full.txt`. `llms.txt` má pre agenta, ktorý web nepozná, opis webu, tvar odkazu na krok, nástroje WebMCP (mená a popisy z `lib/agent.ts`), hranice, zoznam lekcií a odkazy na skilly; text je v `lib/ai/llms-guide.ts`. Stránky webu ho ohlasujú v hlavičke cez `<link rel="alternate" type="text/plain">`. Súbory nie sú v gite, lebo odkazy závisia od nastavenia buildu; `npm run dev` a `npm run build` ich vytvoria samy.
 
 | Premenná | Vplyv na odkazy |
 |---|---|
-| žiadna | cesty od koreňa, napríklad `/css/box-model/` |
-| `NEXT_PUBLIC_BASE_PATH` | cesty s podadresárom |
+| žiadna | úplné adresy z `SITE_URL`; pri prázdnej `SITE_URL` cesty od koreňa, napríklad `/css/box-model/` |
+| `NEXT_PUBLIC_BASE_PATH` | musí byť koncom adresy webu; pri prázdnej adrese cesty s podadresárom |
 | `NEXT_PUBLIC_SITE_URL` | úplné adresy; prepíše `SITE_URL` a musí sa končiť hodnotou `NEXT_PUBLIC_BASE_PATH` |
 
 ## Glosár
@@ -69,7 +79,7 @@ Kde to je: `lib/agent.ts` (nástroje), `lib/agent-steps.ts` (bridge), `component
 
 ## Ako to overiť
 
-`tests/glossary.test.ts`, `tests/ai-content.test.ts`, `tests/agent.test.ts`, `tests/components/ai-page.test.tsx` a `tests/e2e/ai.spec.ts`. E2E nahrádza `document.modelContext` vlastným objektom a otvorí z hashu posledný krok každej scény.
+`tests/glossary.test.ts`, `tests/ai-content.test.ts`, `tests/agent.test.ts`, `tests/author-skill.test.ts`, `tests/components/ai-page.test.tsx` a `tests/e2e/ai.spec.ts`. E2E nahrádza `document.modelContext` vlastným objektom a otvorí z hashu posledný krok každej scény.
 
 ## Súvisiace
 

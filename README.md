@@ -56,7 +56,8 @@ Príkaz `npm run format` (Prettier) nespúšťaj na celý repozitár, preformát
 | `lib/scenario/` | buildery scén, ktoré používajú lekcie |
 | `lib/diff/` | riadky panelu „Čo sa zmenilo“ |
 | `lib/ai/` | údaje a šablóny pre skill a `llms.txt` |
-| `skills/webte-tutor/` | skill pre AI asistentov |
+| `skills/webte-tutor/` | skill pre AI asistentov študentov |
+| `skills/webte-author/` | skill na pridávanie obsahu |
 | `lib/sandbox/` | iframe sandbox: protokol, most, runtime |
 | `content/` | lekcie v MDX, kapitoly sú priečinky |
 | `public/` | statické súbory, napríklad ukážkové `api/` |
@@ -67,7 +68,7 @@ Príkaz `npm run format` (Prettier) nespúšťaj na celý repozitár, preformát
 
 ## Ako pridať lekciu
 
-Lekcia je súbor `.mdx` v priečinku kapitoly v `content/` (napr. `content/02-css/07-tabulka.mdx`). Poradie určuje číselná predpona, kapitola má `_meta.json`. V dev režime sa nový súbor objaví po obnovení stránky. Podrobný postup, frontmatter a zápis scény sú v [docs/obsah.md](docs/obsah.md).
+Lekcia je súbor `.mdx` v priečinku kapitoly v `content/` (napr. `content/02-css/07-tabulka.mdx`). Poradie určuje číselná predpona, kapitola má `_meta.json`. V dev režime sa nový súbor objaví po obnovení stránky. Podrobný postup, frontmatter a zápis scény sú v [docs/obsah.md](docs/obsah.md), postup pre AI agenta v [skills/webte-author](skills/webte-author/SKILL.md).
 
 ## Testovanie znalostí
 
@@ -81,7 +82,9 @@ Skill `webte-tutor` dá asistentovi mapu lekcií a pravidlá, ako vysvetľovať.
 npx skills add samuelbagin1/webte-resources --skill webte-tutor
 ```
 
-Web má na to stránku `/pre-ai-asistentov/`, súbory `llms.txt` a nástroje WebMCP. Popis je v [docs/ai.md](docs/ai.md).
+Web má na to stránku `/pre-ai-asistentov/`, súbory [llms.txt](https://samuelbagin1.github.io/webte-resources/llms.txt) a nástroje WebMCP. Popis je v [docs/ai.md](docs/ai.md).
+
+Pridávanie obsahu s asistentom vedie skill [webte-author](skills/webte-author/SKILL.md).
 
 ## Dokumentácia
 

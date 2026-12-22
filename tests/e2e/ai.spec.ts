@@ -1,6 +1,7 @@
 import { expect, test, type Page } from "./test"
 
 import { loadCourse } from "../../lib/ai/course"
+import { lessonTargets } from "./content"
 import { copyFrom, expectNoAxeViolationsBothThemes, trackErrors } from "./helpers"
 
 const PAGE = "/pre-ai-asistentov/"
@@ -30,6 +31,12 @@ test.describe("stránka Pre AI asistentov", () => {
       expect(response.status()).toBe(200)
       expect(await response.text()).toContain("# WEBTE Interaktívne")
     }
+  })
+
+  test("llms.txt je ohlásený v hlavičke stránky", async ({ page, request }) => {
+    await page.goto("/css/box-model/")
+    const href = await page.locator('head link[rel="alternate"][type="text/plain"]').getAttribute("href")
+    expect(await (await request.get(href!)).text()).toContain("# WEBTE Interaktívne")
   })
 
   test("je dostupná z bočného panela", async ({ page }) => {
@@ -90,7 +97,7 @@ test.describe("nástroje WebMCP", () => {
       ["go_to_step", "list_lessons", "next_step", "open_lesson", "previous_step", "read_step", "set_code_language"]
     )
     const list = await tool<{ lessons: { path: string }[] }>(page, "list_lessons")
-    expect(list.lessons).toHaveLength(30)
+    expect(list.lessons).toHaveLength((await lessonTargets()).length)
     await expectNoAxeViolationsBothThemes(page)
     expect(errors).toEqual([])
   })

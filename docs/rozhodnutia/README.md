@@ -32,6 +32,7 @@ Tu nájdeš zoznam architektonických rozhodnutí projektu a šablónu na ich p�
 | [0024](0024-paleta-modra-a-tepla-siva.md) | Modrá a teplá sivá paleta namiesto loblolly | prijaté |
 | [0025](0025-vizualny-smer.md) | Vizuálny smer: pokojná plocha, spoločný rám scény a karty lekcií | prijaté |
 | [0026](0026-prepinac-testovania.md) | Prepínač testovania skrýva kvízy „Over sa“ | prijaté |
+| [0027](0027-pomoc-pre-agentov-a-autorov.md) | `llms.txt` s návodom a skill `webte-author` | prijaté |
 
 ## Kedy napísať ADR
 

@@ -39,5 +39,8 @@ describe("stránka Pre AI asistentov", () => {
     expect(container.textContent).toContain("repozitár verejný")
     expect(screen.getByRole("heading", { name: "Súkromie" })).toBeTruthy()
     expect(container.textContent).toContain("Agent nevie písať do polí")
+    expect(screen.getByRole("link", { name: "webte-author" }).getAttribute("href")).toMatch(
+      /\/blob\/main\/skills\/webte-author\/SKILL\.md$/
+    )
   })
 })

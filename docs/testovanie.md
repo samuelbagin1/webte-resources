@@ -68,6 +68,15 @@ Postup sa ukladá do `localStorage`; každý test má vlastný kontext, takže z
 
 Lekcia 3.1 má snímky zdroja a riadkov zmien v `tests/rendering-runtime.test.ts`. JSDOM číta DOM a CSSOM, rozmery pre tento test dodáva fixture. Playwright overuje skutočný layout, kombinácie skrývania, klávesovú aktiváciu a hlasový výstup so simulovaným slovenským hlasom.
 
+## Testy s pevným počtom
+
+Niekoľko testov stráži hranicu, ktorú nový obsah môže prekročiť. Ostatné počty (lekcie, kapitoly) sa berú z `content/`.
+
+| Test | Hranica | Kedy ju upraviť |
+|---|---|---|
+| `tests/trace-content.test.ts` | presný počet trace scenárov v obsahu | po zámernom pridaní alebo odobraní trace scenára zmeň číslo v tom istom commite |
+| `tests/ai-content.test.ts` | glosár má 50 až 80 pojmov | pridávaj iba pojmy, ktoré lekcia vysvetľuje; ak hranicu treba posunúť, povedz to používateľovi a uveď dôvod v commite |
+
 ## Trace scenáre a `verify`
 
 Trace je ručne napísaný model ([ADR 0003](rozhodnutia/0003-trace-s-overenim.md)). Preto má každý scenár funkciu `verify` a `tests/trace-content.test.ts` aj `npm run content:check` spustia zobrazený kód v Node `vm` (`lib/trace/run-trace.ts`). Poradie je ako v prehliadači: skript je prvý task, po každom tasku sa vyprázdnia všetky microtasky (`vm` kontext s `microtaskMode: "afterEvaluate"`), potom nasleduje časovač s najnižším virtuálnym časom, pri zhode skôr naplánovaný. Nekonečné plánovanie skončí chybou (najviac 1000 taskov, 1 s na task). Vlastnosti behu overuje `tests/run-trace.test.ts`. Model prehliadača nezahŕňa vykresľovanie, udalosti, `fetch` ani 4 ms minimum vnorených časovačov.
@@ -121,7 +130,7 @@ Workflow `.github/workflows/ci.yml` beží pri každom pushi a pull requeste s o
 
 ## Dokumentácia
 
-`npm run docs` prepíše generované súbory: `docs/sandbox-protokol.md` (zo schém v `lib/sandbox/protocol.ts`) a sekciu „Použitie v lekciách“ v `docs/vizualizery.md`. `npm run docs:check` nič nezapisuje; zlyhá, ak sa súbory líšia od kódu, alebo ak relatívny odkaz v `docs/`, `README.md`, `AGENTS.md` či `app/fonts/README.md` vedie na neexistujúci súbor alebo kotvu. Trasy webu (`/…`) a externé adresy neoveruje. Dokument, ktorý ešte nie je napísaný, uveď ako obyčajný text bez odkazu.
+`npm run docs` prepíše generované súbory: `docs/sandbox-protokol.md` (zo schém v `lib/sandbox/protocol.ts`) a sekciu „Použitie v lekciách“ v `docs/vizualizery.md`. `npm run docs:check` nič nezapisuje; zlyhá, ak sa súbory líšia od kódu, alebo ak relatívny odkaz v `docs/`, `README.md`, `AGENTS.md`, `app/fonts/README.md` či `skills/webte-author/SKILL.md` vedie na neexistujúci súbor alebo kotvu. Trasy webu (`/…`) a externé adresy neoveruje. Dokument, ktorý ešte nie je napísaný, uveď ako obyčajný text bez odkazu.
 
 ## Súvisiace
 

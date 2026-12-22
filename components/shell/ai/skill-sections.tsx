@@ -61,12 +61,19 @@ export function InstallSection() {
         <p>Textové súbory pre asistentov, ktoré vznikajú z rovnakého obsahu ako lekcie.</p>
         <List>
           <li>
-            <TextLink href={asset("/llms.txt")}>llms.txt</TextLink>: zoznam lekcií s jednou vetou o každej.
+            <TextLink href={asset("/llms.txt")}>llms.txt</TextLink>: čo web je, ako sa skladá odkaz na krok, nástroje WebMCP
+            a zoznam lekcií.
           </li>
           <li>
             <TextLink href={asset("/llms-full.txt")}>llms-full.txt</TextLink>: zhrnutia, kroky scén a glosár.
           </li>
         </List>
+      </Section>
+      <Section title="Pre autorov obsahu">
+        <p>
+          Skill <TextLink href={`${REPOSITORY_URL}/blob/main/skills/webte-author/SKILL.md`}>webte-author</TextLink> vedie
+          AI asistenta pri pridávaní tém, lekcií a vizualizérov. Potrebuje naklonovaný repozitár.
+        </p>
       </Section>
     </>
   )

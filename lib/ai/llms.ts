@@ -1,6 +1,7 @@
 /** `llms.txt` (formát llmstxt.org) a `llms-full.txt` z údajov kurzu. */
 
 import type { Course, CourseLesson } from "./course"
+import { guideLines, linkSections } from "./llms-guide"
 import { sceneLines } from "./skill"
 
 const NOTICE = "Súbor generuje `npm run llms` (scripts/build-llms.mjs) z obsahu lekcií. Neupravuj ho ručne."
@@ -31,7 +32,7 @@ const lessonLink = (lesson: CourseLesson, url: (path: string) => string) =>
 
 /** Stručný zoznam lekcií s odkazom a jednou vetou. */
 export function renderLlms(course: Course, url: (path: string) => string): string {
-  const lines = ["# WEBTE Interaktívne", "", `> ${SUMMARY}`, "", NOTICE, ""]
+  const lines = ["# WEBTE Interaktívne", "", `> ${SUMMARY}`, "", NOTICE, "", ...guideLines(course, url), ""]
   for (const chapter of course.chapters) {
     lines.push(`## ${chapter.title}`, "")
     for (const lesson of chapter.lessons) {
@@ -39,12 +40,7 @@ export function renderLlms(course: Course, url: (path: string) => string): strin
     }
     lines.push("")
   }
-  lines.push(
-    "## Ďalšie",
-    "",
-    `- [Plné zhrnutia lekcií](${url("/llms-full.txt")}): zhrnutia, kroky scén a glosár`,
-    `- [Pre AI asistentov](${url("/pre-ai-asistentov/")}): skill webte-tutor a nástroje WebMCP`
-  )
+  lines.push(...linkSections(url))
   return `${lines.join("\n")}\n`
 }
 

@@ -46,7 +46,7 @@ function problem(file, target) {
 
 /** Vráti zoznam chýb „súbor: odkaz“ pre neexistujúce relatívne ciele a kotvy. */
 export function checkLinks(root = process.cwd()) {
-  const rootFiles = ["README.md", "AGENTS.md", "app/fonts/README.md"].map((name) => join(root, name))
+  const rootFiles = ["README.md", "AGENTS.md", "app/fonts/README.md", "skills/webte-author/SKILL.md"].map((name) => join(root, name))
   const files = [...markdownIn(join(root, "docs")), ...rootFiles].filter(existsSync)
   return files.flatMap((file) => {
     const links = stripCode(readFileSync(file, "utf8")).matchAll(/\]\(([^)\s]+)(?:\s+"[^"]*")?\)/g)
