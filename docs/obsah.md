@@ -431,7 +431,7 @@ console.log(a.x);`,
 - Porovnanie dvoch zápisov: `linkedCode` z `@/lib/scenario/linked-code` a `<LinkedCode data={…} />`. `content:check` oba zápisy spustí a porovná výpisy.
 - `<FreezeDemo />`, `<RuntimeMap />`, `<PromiseCard />`, `<PromiseCombinators />` sú bez props; ich zdroje sú v `lib/async/`.
 - Riadky kódu v lekciách o asynchrónnosti drž do 40 znakov.
-- V MDX: `<TraceScene id="a" title="…" scenario={scena} />` alebo `<TraceSnippets id="a" title="…" snippets={[{ id, label, scenario }]} />`.
+- V MDX: `<TraceScene id="a" title="…" scenario={scena} />` alebo `<TraceSnippets id="a" title="…" snippets={zalozky} />`, kde `zalozky` je exportované pole `{ id, label, scenario }`. Atribúty `scenario` a `snippets` musia byť meno importu z `.steps.ts`, lebo z nich vzniká aj mapa krokov pre skill.
 - Čo sa overuje, je v [testovanie.md](testovanie.md#trace-scenáre-a-verify).
 
 ## Stavebnica a atlas tagov

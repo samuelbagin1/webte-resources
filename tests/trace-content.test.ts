@@ -51,8 +51,8 @@ function broken(scenario: TraceScenario<MemoryState>, step: string, state: Memor
 }
 
 describe("verify odhalí chybný model", async () => {
-  const { zaklad } = await import("../content/04-javascript/01-kopie.steps")
-  const shallow = zaklad.find((s) => s.id === "plytka")!.scenario
+  const { zalozky } = await import("../content/04-javascript/01-kopie.steps")
+  const shallow = zalozky.find((s) => s.id === "plytka")!.scenario
   const spread = shallow.steps[1].state
 
   it("kópia zapísaná ako ten istý objekt", () => {

@@ -7,21 +7,15 @@ level: zaklad
 tags: [javascript, referencie, kopia, const, structuredClone]
 ---
 
-import { zaklad, kviz, tahak } from "./01-kopie.steps"
-import { polia, spreadPola } from "./01-kopie.polia.steps"
+import { zalozky } from "./01-kopie.steps"
+import { kviz, tahak } from "./01-kopie.kviz.steps"
 import { zlava } from "./01-kopie.zlava.steps"
 
 Premenná s objektom drží odkaz na objekt. Primitívna hodnota (číslo, reťazec, `boolean`, `null`, `undefined`, `symbol`, `bigint`) sa pri priradení skopíruje. Diagram je model: ukazuje, ktoré premenné a polia vedú na ktorý objekt.
 
 ## A · Priradenie a kópie
 
-<TraceSnippets id="a" title="Priradenie a kópie" snippets={[
-  zaklad[0],
-  { id: "polia", label: "Polia", scenario: polia },
-  ...zaklad.slice(1, 4),
-  { id: "spread", label: "Pole spread", scenario: spreadPola },
-  zaklad[4],
-]} />
+<TraceSnippets id="a" title="Priradenie a kópie" snippets={zalozky} />
 
 `structuredClone` nevie skopírovať všetko: pri funkcii vyhodí `DataCloneError` a inštancie vlastných tried stratia prototyp.
 

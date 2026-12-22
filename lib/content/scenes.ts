@@ -50,9 +50,11 @@ async function importsOf(path: string, source: string, load: LoadModule) {
   return scope
 }
 
-/** Vyhodnotí výraz atribútu s importmi lekcie (rovnaký zdroj, aký číta web). */
-function evaluate(expression: string, scope: Record<string, unknown>): unknown {
-  return new Function(...Object.keys(scope), `return (${expression})`)(...Object.values(scope))
+/** Hodnota atribútu; dovolené je iba meno importu, text MDX sa nevyhodnocuje. */
+function valueOf(expression: string, scope: Record<string, unknown>): unknown {
+  const name = expression.trim()
+  if (!Object.hasOwn(scope, name)) throw new Error(`atribút musí byť meno importu, nie „${name}“`)
+  return scope[name]
 }
 
 function sceneInfo(id: string, title: string, scenario: ScenarioLike): SceneInfo {
@@ -64,10 +66,10 @@ function sceneInfo(id: string, title: string, scenario: ScenarioLike): SceneInfo
 function scenesOfTag(tag: MdxTag, scope: Record<string, unknown>): SceneInfo[] {
   const { id, title } = tag.strings
   if (tag.expressions.snippets) {
-    const snippets = evaluate(tag.expressions.snippets, scope) as Snippet[]
+    const snippets = valueOf(tag.expressions.snippets, scope) as Snippet[]
     return snippets.map((s) => sceneInfo(`${id}-${s.id}`, `${title}: ${s.label}`, s.scenario))
   }
-  const scenario = evaluate(tag.expressions.scenario, scope) as ScenarioLike
+  const scenario = valueOf(tag.expressions.scenario, scope) as ScenarioLike
   return [sceneInfo(id, title, scenario)]
 }
 
