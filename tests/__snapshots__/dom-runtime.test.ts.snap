@@ -71,6 +71,16 @@ exports[`DOM runtime > riadky panelu po krokoch · 3.3 Navigácia > 3.3 Navigác
 ]
 `;
 
+exports[`DOM runtime > riadky panelu po krokoch · 3.4 Hierarchia > 3.4 Hierarchia 1`] = `
+[
+  "1. Reťaz · EventTarget → Node → Element → HTMLElement → HTMLButtonElement",
+  "2. click() · HTMLElement | disabled · HTMLButtonElement",
+  "3. instanceof · EventTarget: true · Node: true · Element: true · HTMLElement: true · HTMLButtonElement: true",
+  "4. Najkonkrétnejšie rozhranie  HTMLButtonElement → HTMLInputElement",
+  "5. Najkonkrétnejšie rozhranie  HTMLInputElement → Text | classList · false",
+]
+`;
+
 exports[`DOM runtime > riadky panelu po krokoch · 3.5 Hľadanie > 3.5 Hľadanie 1`] = `
 [
   "1. kontajner Výsledok — → <div#mContainer>",
@@ -81,4 +91,292 @@ exports[`DOM runtime > riadky panelu po krokoch · 3.5 Hľadanie > 3.5 Hľadanie
   "6. HTMLCollection Dĺžka — → HTMLCollection(4) | NodeList Dĺžka — → NodeList(4) | <button#pridat> Atribút disabled "" → —",
   "7. chyba Výsledok — → null | Riadok 16 TypeError — → Cannot read properties of null (reading 'textContent')",
 ]
+`;
+
+exports[`DOM runtime > riadky panelu po krokoch · 3.6 A Operácie > 3.6 A Operácie 1`] = `
+[
+  "1. uzol · <body>",
+  "2. Odpojený uzol <p> · <body> [1] → Mimo stromu",
+  "3. + uzol <hr> · mimo stromu",
+  "4. Pripojený uzol <hr> · Mimo stromu → <p> [1]",
+  "5. Presunutý uzol <hr> · <p> [1] → <body> [0]",
+  "6. <img> Atribút src data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGNwa9oCAAKOAX3Ic40cAAAAAElFTkSuQmCC → data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGPQ6w4HAAH7ARF0JhTpAAAAAElFTkSuQmCC",
+]
+`;
+
+exports[`DOM runtime > riadky panelu po krokoch · 3.6 B Dva zápisy > 3.6 B Dva zápisy 1`] = `
+[
+  "1. Rovnaký vnútorný strom · true",
+  "2. text · #text | Rovnaký vnútorný strom  true → true",
+  "3. odkaz · <a> | Rovnaký vnútorný strom  true → true",
+  "4. Kliknutia · 0 | Rovnaký vnútorný strom  true → true",
+]
+`;
+
+exports[`DOM runtime > riadky panelu po krokoch · 3.6 C Inertný vstup > 3.6 C Inertný vstup 1`] = `
+[
+  "1. Dĺžka vstupu · 78",
+  "2. script · <script> | Skript vykonaný · false",
+  "3. img[onerror] · <img> | Stav obsluhy · Zachytená v inertnej šablóne",
+  "4. Počet prvkov vo výstupe · 0",
+]
+`;
+
+exports[`DOM runtime > riadky panelu po krokoch · 3.6 D Fragment > 3.6 D Fragment 1`] = `
+[
+  "1. Zápisy priamo · 0 | Zápisy cez fragment · 0",
+  "2. Zápisy priamo  0 → 100",
+  "3. Zápisy cez fragment  0 → 0 | Deti fragmentu · 100",
+  "4. Zápisy priamo · 100 | Zápisy cez fragment  0 → 1 | Deti fragmentu  100 → 0",
+]
+`;
+
+exports[`DOM runtime > riadky panelu po krokoch · 3.7 A Poslucháči > 3.7 A Poslucháči 1`] = `
+[
+  "1. Poslucháči · 1",
+  "2. type · click | target · <button>",
+  "3. Poslucháči  1 → 1",
+  "4. Poslucháči  1 → 0",
+  "5. Poslucháči  0 → 2",
+  "6. Poslucháči  2 → 0 | signal.aborted · true",
+  "7. type · hotovo | detail · Uložené | Poslucháči  0 → 1",
+]
+`;
+
+exports[`DOM runtime > riadky panelu po krokoch · 3.7 B Cesta > 3.7 B Cesta 1`] = `
+[
+  "1. Poradie · <div#obal> (1)",
+  "2. Poradie  <div#obal> (1) → <div#obal> (1) · <button> (2)",
+  "3. Poradie  <div#obal> (1) · <button> (2) → <div#obal> (1) · <button> (2) · <li> (3) · <div#obal> (3)",
+  "4. Poradie  <div#obal> (1) · <button> (2) · <li> (3) · <div#obal> (3) → <div#obal> (1) · <button> (2)",
+  "5. Vybavená položka · Položka 1 | Poslucháči na ul · 1",
+  "6. Vybavená položka  Položka 1 → Položka 2 | Poslucháči na ul  1 → 1",
+]
+`;
+
+exports[`Zobrazený JavaScript F4 > 3.4 A Hierarchia 1`] = `
+"1. Reťaz prototypov
+const tlacidlo =
+  document.querySelector("#tlacidlo");
+let uzol = tlacidlo;
+Object.getPrototypeOf(uzol);
+
+2. Vlastníci členov
+"click" in uzol;
+Object.hasOwn(HTMLElement.prototype, "click");
+Object.hasOwn(
+  HTMLButtonElement.prototype, "disabled",
+);
+
+3. Kontrola pomocou instanceof
+uzol instanceof EventTarget;
+uzol instanceof Node;
+uzol instanceof Element;
+uzol instanceof HTMLElement;
+uzol instanceof HTMLButtonElement;
+
+4. Iný HTML prvok
+uzol = document.querySelector("#prvky input");
+Object.getPrototypeOf(uzol);
+
+5. Textový uzol
+const blok = document.querySelector("#text");
+uzol = blok.firstChild;
+Object.getPrototypeOf(uzol);
+"classList" in uzol;"
+`;
+
+exports[`Zobrazený JavaScript F4 > 3.6 A Operácie 1`] = `
+"1. Vyber telo dokumentu
+const uzol = document.firstChild.lastChild;
+
+2. Odpoj druhý odsek
+const druhy = uzol.childNodes[1];
+const odpojeny = uzol.removeChild(druhy);
+
+3. Vytvor čiaru
+const ciara = document.createElement("hr");
+
+4. Pripoj čiaru
+uzol.firstChild.appendChild(ciara);
+
+5. Presuň čiaru pred odsek
+uzol.insertBefore(ciara, uzol.firstChild);
+
+6. Zmeň zdroj obrázka
+const vzorka = uzol.querySelector("img");
+vzorka.setAttribute(
+  "src", vzorka.dataset.nova,
+);"
+`;
+
+exports[`Zobrazený JavaScript F4 > 3.6 B Dva zápisy 1`] = `
+"1. Vytvor div
+const html = document.querySelector("#html");
+const api = document.querySelector("#api");
+html.innerHTML = "<div></div>";
+const div = document.createElement("div");
+api.appendChild(div);
+
+2. Pridaj text
+html.innerHTML = "<div>Obsah</div>";
+div.appendChild(document.createTextNode("Obsah"));
+
+3. Pridaj odkaz
+html.innerHTML = "<div>Obsah " +
+  '<a href="#detail">Detail</a></div>';
+div.firstChild.data = "Obsah ";
+const odkaz = document.createElement("a");
+odkaz.setAttribute("href", "#detail");
+odkaz.textContent = "Detail";
+div.appendChild(odkaz);
+
+4. Pripoj obsluhu
+let kliknutia = 0;
+function spocitaj(event) {
+  event.preventDefault();
+  kliknutia++;
+}
+html.querySelector("a").onclick = spocitaj;
+odkaz.onclick = spocitaj;"
+`;
+
+exports[`Zobrazený JavaScript F4 > 3.6 C Inertný vstup 1`] = `
+"1. Prečítaj vstup
+const vstup =
+  document.querySelector("#vstup");
+const vysledok =
+  document.querySelector("#vysledok");
+
+2. Vlož pevný testovací script
+vysledok.innerHTML =
+  "<script>console.log('test');</script>";
+
+3. Rozpoznaj atribút onerror
+// Nebezpečné pre používateľský vstup.
+// vysledok.innerHTML = vstup.value;
+
+4. Vlož iba text
+vysledok.textContent = vstup.value;"
+`;
+
+exports[`Zobrazený JavaScript F4 > 3.6 D Fragment 1`] = `
+"1. Priprav položky
+const priamo =
+  document.querySelector("#priamo");
+const poDavke =
+  document.querySelector("#po-davke");
+function polozka(i) {
+  const li = document.createElement("li");
+  li.textContent = "Položka " + i;
+  return li;
+}
+
+2. Sto priamych zápisov
+for (let i = 1; i <= 100; i++) {
+  priamo.appendChild(polozka(i));
+}
+
+3. Naplň odpojený fragment
+const fragment =
+  document.createDocumentFragment();
+for (let i = 1; i <= 100; i++) {
+  fragment.appendChild(polozka(i));
+}
+
+4. Vlož fragment naraz
+poDavke.appendChild(fragment);"
+`;
+
+exports[`Zobrazený JavaScript F4 > 3.7 A Poslucháči 1`] = `
+"1. Pridaj poslucháča
+const tlacidlo =
+  document.querySelector("button");
+function pridaj(event) {
+  console.log(event.type);
+}
+tlacidlo.addEventListener("click", pridaj);
+
+2. Prečítaj objekt udalosti
+tlacidlo.click();
+
+3. Odstránenie inej funkcie
+tlacidlo.removeEventListener(
+  "click", () => {},
+);
+
+4. Odstráň registrovanú funkciu
+tlacidlo.removeEventListener("click", pridaj);
+
+5. Pridaj spoločný signál
+const controller = new AbortController();
+const signal = controller.signal;
+tlacidlo.addEventListener(
+  "click", pridaj, { signal },
+);
+const obsluha = { handleEvent: pridaj };
+tlacidlo.addEventListener(
+  "focus", obsluha, { signal },
+);
+
+6. Zruš poslucháčov naraz
+controller.abort();
+
+7. Vyšli vlastnú udalosť
+tlacidlo.addEventListener("hotovo", pridaj);
+const hotovo = new CustomEvent("hotovo", {
+  detail: "Uložené",
+});
+tlacidlo.dispatchEvent(hotovo);"
+`;
+
+exports[`Zobrazený JavaScript F4 > 3.7 B Cesta 1`] = `
+"1. Zachytávanie na predkovi
+const obal = document.querySelector("#obal");
+function zapis(e) {
+  const meno = e.currentTarget.localName;
+  console.log(e.eventPhase, meno);
+}
+obal.addEventListener("click", zapis, true);
+
+2. Poslucháč v cieli
+const ciel = obal.querySelector("button");
+ciel.addEventListener("click", zapis);
+
+3. Bublanie k predkom
+const li = obal.querySelector("li");
+li.addEventListener("click", zapis);
+obal.addEventListener("click", zapis);
+
+4. Zastav šírenie v cieli
+const stop = document.querySelector("input");
+ciel.removeEventListener("click", zapis);
+ciel.addEventListener("click", (e) => {
+  zapis(e);
+  if (stop.checked) e.stopPropagation();
+});
+
+5. Deleguj kliknutia na ul
+const ul = obal.querySelector("ul");
+let vybavena = "—";
+ul.addEventListener("click", (e) => {
+  const riadok = e.target.closest("li");
+  if (riadok?.parentElement !== ul) return;
+  zapis(e);
+  vybavena = riadok.textContent;
+});
+
+6. Pridaj novú položku
+function pridajPolozku() {
+  const li = document.createElement("li");
+  const button =
+    document.createElement("button");
+  button.type = "button";
+  button.textContent =
+    "Položka " + (ul.children.length + 1);
+  li.append(button);
+  ul.append(li);
+  return button;
+}
+const nova = pridajPolozku();"
 `;

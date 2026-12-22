@@ -3,7 +3,7 @@ import * as z from "zod/mini"
 import { domCursorSchema, domRequests, domSnapshotSchema } from "../dom/schema"
 export { domCursorSchema, domSnapshotSchema } from "../dom/schema"
 export { DOM_PROPERTIES } from "../dom/types"
-export type { DomBlock, DomCursor, DomNode, DomSnapshot, DomValue } from "../dom/types"
+export type { DomBlock, DomCursor, DomEventTrace, DomLab, DomNode, DomSnapshot, DomValue } from "../dom/types"
 
 /** Čo sledovať pri `patch-css` a `set-classes`: prvky podľa selektora a ich vypočítané vlastnosti. */
 export const watchSchema = z.object({

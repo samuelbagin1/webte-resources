@@ -1,0 +1,35 @@
+---
+title: Udalosti
+description: Ktoré poslucháče sa spustia, v akom poradí a aké hodnoty nesie objekt udalosti
+lecture: [6, 7, 4]
+slides: "P06 s. 12, P07 s. 8–9, P04 s. 15"
+level: zaklad
+tags: [dom, event, capture, bubble, delegovanie]
+---
+
+import { posluchaci, cesta, poradie, kviz, tahak } from "./07-udalosti.steps"
+
+## A · Registrácia a objekt udalosti
+
+Po prechode na krok „Prečítaj objekt udalosti“ klikni na tlačidlo v náhľade. `target` označuje cieľ udalosti a `currentTarget` uzol, ktorého poslucháč sa práve vykonáva. V karte je hodnota z posledného vykonaného poslucháča.
+
+<DomScene id="a" title="Poslucháči a objekt udalosti" scenario={posluchaci} />
+
+## B · Zachytávanie, cieľ, bublanie
+
+Klikni na „Položka 1“ a porovnaj poradie volaní s úplnou cestou z `composedPath()` pod vysvetlením. Prepnúť `stopPropagation()` môžeš od štvrtého kroku. V poslednom kroku pridaj ďalšiu položku a klikni na ňu.
+
+<DomScene id="b" title="Cesta a delegovanie udalosti" scenario={cesta} />
+
+## Zhrnutie
+
+- `removeEventListener` porovná typ udalosti, identitu poslucháča a hodnotu `capture`.
+- Jeden `AbortSignal` môže zrušiť viac registrácií.
+- `eventPhase` označuje fázu počas volania poslucháča. `composedPath()` vtedy vráti cestu udalosti.
+- Pri delegovaní poslucháč predka využije bublanie udalosti aj z nových detí.
+
+<OrderQuiz {...poradie} />
+
+<Quiz id="udalosti" questions={kviz} />
+
+<Cheatsheet lang="javascript">{tahak}</Cheatsheet>

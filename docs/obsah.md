@@ -86,7 +86,7 @@ Schému definuje [lib/content/schema.ts](../lib/content/schema.ts).
 
 ## CSS scéna v `.steps.ts`
 
-Súbor smie importovať iba `@/lib/scenario/*` a `@/components/mdx/*` (stráži to ESLint). Dlhú lekciu rozdeľ do ďalších súborov `NN-slug.doplnky.ts` a podobne a importuj ich z `.mdx`. Scénu vyrobí `cssScenario`:
+Súbor smie importovať iba `@/lib/scenario/*` a `@/components/mdx/*` (stráži to ESLint). Dlhú lekciu rozdeľ do ďalších súborov a importuj ich z `.mdx`. Súbor so scenármi na kontrolu pomenuj napríklad `NN-slug.doplnky.steps.ts`. Scénu vyrobí `cssScenario`:
 
 ```ts
 import { cssScenario } from "@/lib/scenario/css"
@@ -352,6 +352,14 @@ Krok pridá jeden kompletný blok `code`. V kroku N sa vykonajú bloky 1 až N v
 
 `domParserScenario({ prefix, steps })` spracuje postupne pridávané úseky `html`. Voliteľný `prefix` typicky obsahuje doctype a nový riadok. `stack` uvádza otvorené prvky tesne pred koncom vstupu, `implied` je zoznam selektorov uzlov doplnených parserom a `target` označuje výsledok v kroku. Voliteľné `tokens` rozdelia jeden úsek na menšie hranice, pričom spojením musia dať presné `html` kroku. Pozri [ukážku parsera](../content/03-dom/02-co-je-dom.steps.ts).
 
+V kroku použi `result: ["názov čítania"]`, keď do hlavného panelu patria konkrétne výsledky z `inspect` alebo `bindings`. `result: []` ponechá zmeny stromu, atribútov a textu. Doplňujúce čítania ostávajú pod vysvetlením.
+
+Panel a tlačidlo „Kopírovať“ používajú iba `code`. Do `after` zapíš skryté meranie alebo doplňujúce ovládanie náhľadu. Vykoná sa v tom istom rozsahu po kóde kroku a pred odčítaním `inspect`. `npm run content:check` odmietne názov `domLab` v zobrazenom kóde.
+
+V scéne s `lab: "prototype"` zavolaj `domLab.prototype(uzol, ["click", "disabled"], ["click"])` v `after`. Druhý argument vyberá členy, tretí zvýraznené členy. V `inspect` môžeš čítať `domLab.layers()`. Pri `lab: "events"` runtime automaticky zaznamenáva volania registrovaných poslucháčov vrátane `eventPhase`, `currentTarget` a `composedPath()`. V meraní použi `domLab.event()` a `domLab.listeners(tlacidlo)`. Náhľad obnoví snímku po kliknutí alebo zmene ovládacieho prvku.
+
+`lab: "markup"` dovoľuje použiť `execution` ako vykonateľnú náhradu `code`, napríklad pri inertnej analýze vstupu. Rozdiel vysvetli v texte lekcie. `lab: "console"` pridá mini konzolu s pevnou sadou príkazov. Príklady obsahujú [tvorba uzlov](../content/03-dom/06-tvorba.steps.ts) a [ukážka spracovania vstupu](../content/03-dom/06-tvorba.xss-fragment.steps.ts). [Rozhodnutie o izolácii](rozhodnutia/0012-obmedzena-dom-konzola.md).
+
 ## Sieťová scéna a Tri vrstvy
 
 `networkScenario({ url, exchanges, steps })` zostaví statickú simuláciu HTTP. Každá výmena má `id`, `request`, čas odoslania `start`, čakanie `wait` a odpoveď s dĺžkou sťahovania `download`. Chybu spojenia zapíš ako `failure` bez HTTP odpovede. Závislosť `{ from, at, reason }` uvádza id zdrojovej požiadavky, čas objavenia a jeho dôvod. Časy sú v ms od začiatku ukážky.
@@ -411,6 +419,7 @@ Tieto komponenty sú v každej lekcii bez importu. Nadpisy, odseky, zoznamy, `co
 |---|---|
 | `<Scene>` | `id` (povinné, jedinečné na stránke, tvorí adresu `#krok-<id>-<n>`), `title` (povinné), `scenario` (povinné), `tabs` (nepovinné, napr. `["css", "html"]`; predvolene `css`, `tailwind` ak má scenár `tw`, a `html`) |
 | `<DomScene>` | `id`, `title`, `scenario` z `domScenario` alebo `domParserScenario` |
+| `<OrderQuiz>` | Otázka z `orderQuestion({ items, answer, explain })`. `items` obsahujú dvojice `{ id, label }`, `answer` je správne poradie identifikátorov. |
 | `<Quiz>` | `id` (povinné), `questions` (`{ question, options, answer, explain? }[]`), `title` (predvolene „Over si sa“) |
 | `<Cheatsheet>` | `children` (text s kódom), `lang` (`css`, `html`, `javascript`, `json`, `http`; predvolene `css`), `title` (predvolene „Ťahák“) |
 | `<Playground>` | `title` (povinné), `scenario` (z `cssPlayground`), `tabs` |

@@ -1,3 +1,4 @@
+import { orderQuestion, type OrderQuestion } from "../scenario/order-question"
 /** Kontrola jednej lekcie: odkazy, importy, id scén a exporty `.steps.ts`. */
 
 import { existsSync, readFileSync } from "node:fs"
@@ -151,10 +152,15 @@ function checkQuiz(name: string, list: unknown[], out: Findings): void {
 function checkDom(name: string, scenario: DomScenario, out: Findings) {
   if (scenario.mode !== "js") return
   const prefix: string[] = []
-  scenario.blocks.forEach(({ code, inspect }, i) => {
-    prefix.push(code)
+  scenario.blocks.forEach(({ code, after, inspect }, i) => {
+    const display = scenario.code.lines.filter((_, line) => scenario.code.introducedAt[line] === i).join("\n")
+    if (/\bdomLab\b/.test(display)) {
+      out.errors.push(`${name}: krok „${scenario.steps[i].id}“: domLab patrí iba do skrytého merania.`)
+    }
+    prefix.push(code, ";" + (after ?? ""))
     const readers = Object.values(inspect).map((expression) => `() => (${expression})`)
     try {
+      new Function(display)
       new Function(`try {
 ${prefix.join("\n")}
 ;[${readers.join(",")}];
@@ -190,5 +196,15 @@ export async function checkSteps(
     if (isDom(value)) checkDom(name, value, out)
     else if (isScenario(value)) checkScenario(name, value, out)
     else if (Array.isArray(value)) checkQuiz(name, value, out)
+    else if ((value as OrderQuestion | null)?.kind === "order-question") checkOrder(name, value as OrderQuestion, out)
+  }
+}
+
+
+function checkOrder(name: string, value: OrderQuestion, out: Findings) {
+  try {
+    orderQuestion(value)
+  } catch (error) {
+    out.errors.push(`${name}: ${(error as Error).message}`)
   }
 }

@@ -1,3 +1,4 @@
+import { OrderQuiz } from "@/components/learn/order-quiz/order-quiz"
 import { DomScene } from "@/components/learn/dom-scene/dom-scene"
 import { TagAtlas } from "@/components/learn/atlas/tag-atlas"
 import { HtmlBuilder } from "@/components/learn/builder/builder"
@@ -37,6 +38,7 @@ export const mdxComponents = {
   WebLayers,
   Playground,
   Quiz,
+  OrderQuiz,
   Cheatsheet,
   NthPlayground,
   SpecificityBoard,

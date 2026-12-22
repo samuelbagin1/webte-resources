@@ -24,7 +24,7 @@ function inputOf(scenario: DomScenario, index: number, formatted: boolean, token
   if (scenario.mode === "parser") return parserInput(scenario, index, token)
   return {
     html: formatted ? scenario.formatted ?? scenario.html : scenario.html,
-    css: scenario.css,
+    css: scenario.css, lab: scenario.lab,
     blocks: scenario.blocks.slice(0, index + 1),
     implied: [], fromImplied: [], goal: scenario.navigation?.goal,
   }
@@ -91,5 +91,10 @@ export function useDomStep(scenario: DomScenario, index: number, formatted: bool
     }).catch(() => {})
   }
 
-  return { ...sandbox, shown, navigate, failed: error === `${key}/${generation}` }
+  async function command(source: string) {
+    if (!shown) throw new Error("Náhľad sa ešte načítava.")
+    await client.domCommand({ source, renderId: shown.id })
+  }
+
+  return { ...sandbox, shown, navigate, command, failed: error === `${key}/${generation}` }
 }

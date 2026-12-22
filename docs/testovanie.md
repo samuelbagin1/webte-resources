@@ -52,6 +52,7 @@ Na mobile je scéna v záložkách „Kód“ a „Výsledok“. Pomocníci `sho
 - `html.spec.ts`: stavebnica klávesnicou, ťahaním a cez ponuku, filter a detail atlasu a zhoda štítkov `display` s Chromiom. Scéna s `data-scene="html"` iframe nemá, preto ho `lessons.spec.ts` pri nej nečaká.
 - `uvod.spec.ts`: zvýraznenie HTTP kódu a výber paketu, predpoveď, časová os, statické pakety pri obmedzenom pohybe, prepínače vrstiev, reakcia DOM v izolovanom iframe a odolnosť statického servera pri `//`.
 - `dom.spec.ts`: po pripojení pripraveného iframe otvorí výsledok a overí doplnené prvky parsera, zmenu poradia formulárov, navigáciu bez doctype, počty bielych uzlov, živú kolekciu a úmyselnú výnimku. Jednotkové testy prehrávajú rovnaké lekcie v jsdom a overujú diff.
+- `dom-interactions.spec.ts` pokrýva prepnutie vrstiev, konzolu, inertný vstup, delegovanie udalostí, obmedzený pohyb a klávesnicové poradie. Vitest prehrá aj všetky nové kroky a uloží riadky panelu do snapshotov.
 - `pages.spec.ts`: domov a stránka kapitoly sa načítajú bez chýb, prejdú axe v oboch režimoch a Ctrl+K otvorí vyhľadávanie.
 
 ## Reporty

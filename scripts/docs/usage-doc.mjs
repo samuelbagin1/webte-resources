@@ -47,6 +47,11 @@ export const VISUALIZERS = [
   "DomScene",
   "DomTree",
   "DomResults",
+  "LayerStack",
+  "EventPath",
+  "EventObject",
+  "DomConsole",
+  "OrderQuiz",
 ]
 
 /** Čo `<Scene>` skladá vnútri, takže ho lekcia používa sprostredkovane. */
@@ -76,11 +81,20 @@ const OVERLAYS = {
   grid: ["AxisOverlay"],
 }
 
+const DOM_LABS = {
+  prototype: ["LayerStack"],
+  events: ["EventPath", "EventObject"],
+  console: ["DomConsole"],
+}
+
 /** Vizualizéry, ktoré zapínajú polia scenára. */
 function addFromSource(path, used) {
   const source = readFileSync(path, "utf8")
   for (const [, name] of source.matchAll(/overlay:\s*"([\w-]+)"/g)) {
     OVERLAYS[name]?.forEach((v) => used.add(v))
+  }
+  for (const [, name] of source.matchAll(/lab:\s*"([\w-]+)"/g)) {
+    DOM_LABS[name]?.forEach((v) => used.add(v))
   }
   if (/\bcontrols:/.test(source)) used.add("PropertyControls")
 }

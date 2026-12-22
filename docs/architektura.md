@@ -117,6 +117,8 @@ Náhľad stránky používa rovnaké zdroje, ktoré sa ukazujú v simulovaných 
 
 `domScenario` pripraví bloky a mapovanie riadkov na kroky. `useDomStep` pošle aktuálnu predponu do nového iframe cez `dom-render`. Runtime zostaví dokument HTML parserom a odovzdá snímky. `domDiff` z nich vypočíta riadky pre `ChangeLog`; `DomTree` a `DomResults` dostanú údaje cez props. Živé zmeny prichádzajú cez `mutation`.
 
+Rozšírenia iframe pridávajú do snímky pôvod členov prototypu, registrácie a zachytené udalosti. Obmedzený interpret mini konzoly vykonáva povolené príkazy cez samostatnú správu. Komponenty vrstiev rozhraní a udalostí zostávajú vizualizérmi s dátami v props.
+
 ## StepPlayer a CodePanel v toku
 
 **StepPlayer** je primitive z UI SDK (`definePrimitive` v `step-player/primitive.ts`) s Reactovou vrstvou v `parts.tsx` a `step-player.tsx`.

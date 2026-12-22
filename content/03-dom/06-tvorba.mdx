@@ -1,0 +1,50 @@
+---
+title: Tvorba, vkladanie, odstraňovanie
+description: Ako DOM metódy vytvoria, pripoja, presunú alebo odpoja uzly a kedy sa vstup spracuje ako HTML
+lecture: [6]
+slides: "P06 s. 18–29"
+level: zaklad
+tags: [dom, innerhtml, textcontent, documentfragment, xss]
+---
+
+import { operacie, dvaZapisy, kviz, tahak } from "./06-tvorba.steps"
+import { xss, fragment } from "./06-tvorba.xss-fragment.steps"
+
+## A · Od vytvorenia po odstránenie
+
+Ukážka používa kompaktný zdroj bez doctype, takže medzi odsekmi nevzniknú textové uzly s odsadením. V bežnom dokumente použi `document.body` na prístup k telu a `children` na výber jeho prvkov.
+
+<DomScene id="a" title="Operácie s uzlami" scenario={operacie} />
+
+### Vyskúšaj mini konzolu
+
+Pod výsledkami vyber alebo napíš jeden príkaz. Konzola podporuje `createElement` pre `p`, `strong`, `span`, `div`, `hr`, `ul` a `li`, ďalej priradenie `textContent`, `document.body.appendChild` a `remove`. Použi dvojité úvodzovky. Prechod na ďalší krok alebo obnovenie kroku začne s čistým dokumentom.
+
+## B · Značky a explicitné uzly
+
+Posledná ukážka pripojí obsluhu k obom odkazom. Kliknutím porovnaj počítadlo s výsledkom porovnania stromov.
+
+<DomScene id="b" title="innerHTML a DOM API" scenario={dvaZapisy} />
+
+## C · Používateľský vstup a XSS
+
+Panel kódu ukazuje, ako by vyzeralo priame priradenie do `innerHTML`, ako komentovaný príklad nebezpečného spracovania používateľského vstupu. Náhľad toto priradenie nahrádza parsovaním do odpojeného `template` a výsledné uzly ponechá mimo dokumentu. V poslednom kroku vloží vstup doslova cez `textContent`. [Bezpečnostné poznámky k `innerHTML`](https://developer.mozilla.org/en-US/docs/Web/API/Element/innerHTML#security_considerations).
+
+<DomScene id="c" title="Inertné HTML a textContent" scenario={xss} />
+
+## D · Vloženie fragmentu
+
+Porovnaj počet volaní `appendChild` na pripojenom rodičovi. Každý zoznam dostane 100 položiek.
+
+<DomScene id="d" title="Priame vkladanie a DocumentFragment" scenario={fragment} />
+
+## Zhrnutie
+
+- `createElement` vytvorí odpojený prvok a `appendChild` ho pripojí.
+- `insertBefore` môže premiestniť existujúci uzol. `removeChild` vráti odpojený uzol.
+- `innerHTML` spracuje značky, kým `textContent` uloží text.
+- Vloženie `DocumentFragment` presunie jeho deti do cieľového rodiča jedným volaním.
+
+<Quiz id="tvorba" questions={kviz} />
+
+<Cheatsheet lang="javascript">{tahak}</Cheatsheet>

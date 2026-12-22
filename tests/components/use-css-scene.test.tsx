@@ -32,6 +32,7 @@ function mockClient() {
   const client: SandboxClient = {
     domRender: vi.fn(),
     domNavigate: vi.fn(),
+    domCommand: vi.fn(),
     render: vi.fn(async () => void calls.push("render")),
     patchCss: vi.fn(async (css) => {
       calls.push("patch")

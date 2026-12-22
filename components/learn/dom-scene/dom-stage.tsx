@@ -1,13 +1,17 @@
 import type { ComponentProps, ReactNode } from "react"
 
+import type { DomLab } from "@/lib/dom/types"
+
 import { Predict } from "../predict"
 import { Sandbox } from "../sandbox/sandbox"
+import { DomConsole } from "./dom-console"
 import { DomNavigation } from "./dom-navigation"
 import { DomPanel, type DomPanelProps } from "./dom-panel"
 import type { useDomStep } from "./use-dom-step"
 
 type Props = {
   title: string
+  lab?: DomLab
   preview: ReturnType<typeof useDomStep>
   gated: boolean
   prediction?: ComponentProps<typeof Predict>
@@ -15,7 +19,7 @@ type Props = {
   formatting?: { checked: boolean; set: (checked: boolean) => void }
   goal?: string
   parserControls?: ReactNode
-  panel: Omit<DomPanelProps, "shown" | "skipRows" | "navigator">
+  panel: Omit<DomPanelProps, "shown" | "skipRows" | "navigator" | "lab">
 }
 
 function Formatting({ formatting, gated }: Pick<Props, "formatting" | "gated">) {
@@ -32,6 +36,13 @@ function Navigator({ gated, preview, goal }: Pick<Props, "gated" | "preview" | "
   return <DomNavigation cursor={shown.cursor}
     node={shown.snapshot.nodes.find((node) => node.id === shown.cursor.id)}
     goal={goal} move={navigate} />
+}
+
+function Extras({ lab, preview, gated, parserControls }: Pick<Props, "lab" | "preview" | "gated" | "parserControls">) {
+  return <>
+    {parserControls}
+    {lab === "console" && !gated && preview.shown && <DomConsole key={preview.shown.id} run={preview.command} />}
+  </>
 }
 
 /** Náhľad DOM scény a výsledky v poradí od stromu po doplňujúce ovládanie. */
@@ -52,9 +63,9 @@ export function DomStage(props: Props) {
       </div>
       {failed && <p role="status">Náhľad sa nepodarilo načítať.</p>}
       <Formatting formatting={props.formatting} gated={gated} />
-      <DomPanel {...panel} shown={shown} skipRows={gated || failed}
+      <DomPanel {...panel} lab={props.lab} shown={shown} skipRows={gated || failed}
         navigator={props.goal && !gated ? <Navigator gated={gated} preview={preview} goal={props.goal} /> : undefined} />
-      {props.parserControls}
+      <Extras {...props} />
     </div>
   )
 }

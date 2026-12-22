@@ -17,6 +17,7 @@ export const domTreeFixture: DomSnapshot = {
 }
 
 export const domSceneFixture = domScenario({
+  lab: "console",
   html: '<!doctype html><html lang="sk"><head><title>DOM</title></head><body><p>Obsah</p></body></html>',
   steps: [
     { id: "vytvor", title: "Vytvor prvok", explain: "Nový prvok zatiaľ ostáva mimo stromu.",

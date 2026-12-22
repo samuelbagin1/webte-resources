@@ -10,6 +10,7 @@ export interface DomNode {
   attrs: Record<string, string>
   path?: string
   implied?: boolean
+  listeners?: number
 }
 
 /** Hodnota pomenovanej premennej alebo výrazu z ukážky. */
@@ -20,19 +21,46 @@ export interface DomValue {
   length?: number
 }
 
+/** Vrstva odvodená z jedného prototypu. */
+export interface DomLayer {
+  name: string
+  members: string[]
+}
+
+/** Záznam volania poslucháča vytvorený počas distribúcie udalosti. */
+export interface DomEventTrace {
+  revision: number
+  type: string
+  target: string
+  clientX?: number
+  detail?: string
+  path: string[]
+  visits: { currentTarget: string; phase: number; pathIndex: number }[]
+}
+
+/** Voliteľné možnosti interaktívnej DOM scény. */
+export const DOM_LABS = ["prototype", "events", "markup", "console"] as const
+export type DomLab = (typeof DOM_LABS)[number]
+
 /** Skutočný stav dokumentu, referencií a výstupu kódu. */
 export interface DomSnapshot {
   nodes: DomNode[]
   /** Uzly vybrané pre zvýraznenie parserového kroku. */
   focus?: string[]
+  prototype?: { layers: DomLayer[]; active: string[]; revision: number }
+  event?: DomEventTrace
   values: Record<string, DomValue>
   console: { level: string; args: string[]; line: number }[]
+  /** Prvý výpis vytvorený v aktuálnom kroku. */
+  consoleStart?: number
   error?: { name: string; message: string; line: number }
 }
 
 /** Kompletný úsek JavaScriptu a čítania v jeho lexikálnom rozsahu. */
 export interface DomBlock {
   code: string
+  after?: string
+  displayLines?: number
   inspect: Record<string, string>
   focus?: string
 }

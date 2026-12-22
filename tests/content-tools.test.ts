@@ -116,6 +116,19 @@ export const x = cssScenario({ html: "<p></p>", steps: [] })`
     expect(failure()).toContain("nemá žiadne kroky")
   })
 
+  it("odmietne domLab v zobrazenom kóde aj pri inej vykonateľnej verzii", () => {
+    write("01-a.mdx", mdx("A"))
+    const steps = (code: string) => `import { domScenario } from "@/lib/scenario/dom"
+export const x = domScenario({ html: "<p>text</p>", lab: "markup", steps: [
+  { id: "a", title: "A", explain: "x", code: ${JSON.stringify(code)},
+    execution: "const uzol = document.body;", after: "domLab.prototype(uzol);" },
+] })`
+    write("01-a.steps.ts", steps("domLab.prototype(document.body);"))
+    expect(failure()).toContain("domLab patrí iba do skrytého merania")
+    write("01-a.steps.ts", steps("Object.getPrototypeOf(document.body);"))
+    expect(check().status).toBe(0)
+  })
+
   it("krok bez Tailwind tried, chybný kvíz, odkaz a import", () => {
     write(
       "01-a.mdx",

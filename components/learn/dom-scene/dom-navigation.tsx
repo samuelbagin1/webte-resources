@@ -20,7 +20,7 @@ export function DomNavigation({ cursor, node, goal, move }: Props) {
   const [elements, setElements] = useState(false)
   const [index, setIndex] = useState(0)
   return (
-    <section aria-label="Navigátor DOM" className="flex max-h-52 min-w-0 flex-col gap-1.5 overflow-auto rounded-xl border p-2 @min-[28rem]:max-h-[11.75rem]">
+    <section aria-label="Navigátor DOM" className="flex min-w-0 flex-col gap-1.5 rounded-xl border p-2">
       <h3 className="text-sm font-medium">Navigátor DOM</h3>
       <p className="text-xs">Cieľ · „{goal}“</p>
       <div aria-live="polite" className="space-y-1 break-all">

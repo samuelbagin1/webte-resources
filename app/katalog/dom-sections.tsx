@@ -4,6 +4,7 @@ import { DomTree } from "@/components/learn/dom-tree/dom-tree"
 import { domSceneFixture, domTreeFixture } from "@/tests/fixtures/visualizers/dom"
 
 import { CatalogSection, CatalogState } from "./catalog-section"
+import { DomInteractionSections } from "./dom-interaction-sections"
 
 /** Sekcie katalógu kapitoly Prehliadač a DOM. */
 export function DomSections() {
@@ -25,12 +26,13 @@ export function DomSections() {
         </CatalogState>
       </CatalogSection>
       <CatalogSection id="dom-scene" name="DomScene"
-        purpose="Kumulatívne prehráva JavaScript v izolovanom dokumente."
+        purpose="Kumulatívne prehráva JavaScript v izolovanom dokumente a pri zapnutej mini konzole vykonáva povolené príkazy."
         source="components/learn/dom-scene/dom-scene.tsx">
         <CatalogState title="Vytvorenie a pripojenie prvku" props={{ scenario: "domSceneFixture" }}>
           <DomScene id="katalog-dom" title="Prvok mimo stromu" scenario={domSceneFixture} />
         </CatalogState>
       </CatalogSection>
+      <DomInteractionSections />
     </>
   )
 }

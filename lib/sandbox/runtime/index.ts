@@ -1,7 +1,7 @@
 // Vstup runtime-u, ktorý beží vnútri iframe. Dispatcher: jeden handler na typ správy.
 import { requestSchema, type Reply, type Request } from "../protocol"
 import { installEvents } from "./events"
-import { handleDomNavigate, handleDomRender } from "./handlers/dom-render"
+import { handleDomCommand, handleDomNavigate, handleDomRender, refreshDom } from "./handlers/dom-render"
 import { handleHighlight } from "./handlers/highlight"
 import { handleMeasure } from "./handlers/measure"
 import { handlePatchCss } from "./handlers/patch-css"
@@ -26,6 +26,7 @@ const handlers: {
   render: handleRender,
   "dom-render": handleDomRender,
   "dom-navigate": handleDomNavigate,
+  "dom-command": handleDomCommand,
   "patch-css": handlePatchCss,
   "set-classes": handleSetClasses,
   highlight: handleHighlight,
@@ -61,4 +62,4 @@ window.addEventListener("message", (e: MessageEvent) => {
 })
 
 send({ type: "ready" })
-const reportSize = installEvents(send, !document.currentScript?.hasAttribute("data-dom"))
+const reportSize = installEvents(send, !document.currentScript?.hasAttribute("data-dom"), refreshDom)

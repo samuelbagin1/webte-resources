@@ -13,6 +13,7 @@ const offlineClient: SandboxClient = {
   render: notReady,
   domRender: notReady,
   domNavigate: notReady,
+  domCommand: notReady,
   patchCss: notReady,
   setClasses: notReady,
   highlight: notReady,

@@ -1,5 +1,5 @@
 import type { CodeVersions } from "../code/line-marks"
-import type { DomBlock } from "../dom/types"
+import type { DomBlock, DomLab } from "../dom/types"
 
 import { ScenarioError } from "./errors"
 import type { StepMeta } from "./types"
@@ -8,12 +8,18 @@ import { checkPredict, STEP_ID } from "./validate"
 /** Krok JavaScriptu a pomenované čítania po jeho vykonaní. */
 export type DomStep = Pick<StepMeta, "id" | "title" | "explain" | "predict"> & {
   code: string
+  /** Vykonateľná náhrada pre výslovne opísanú inertnú ukážku. */
+  execution?: string
+  /** Skryté meranie alebo obsluha náhľadu po vykonaní kroku. */
+  after?: string
   /** Meno premennej alebo popis výrazu → výraz čítaný v iframe. */
   inspect?: Record<string, string>
   /** Mená premenných sledovaných až do konca scény. */
   bindings?: string[]
   /** Ktoré pomenované čítanie označí aktuálny uzol alebo zhody. */
   focus?: string
+  /** Čítania pre hlavný panel v poradí. Prázdne pole ponechá iba zmeny stromu. */
+  result?: string[]
 }
 
 /** Jeden ďalší úsek vstupu HTML parsera. */
@@ -30,6 +36,7 @@ type Options = {
   html: string
   css?: string
   steps: DomStep[]
+  lab?: DomLab
   formatted?: string
   navigation?: { goal: string }
 }
@@ -39,10 +46,10 @@ type ParserOptions = {
   steps: DomParserStep[]
 }
 
-type Shared = { kind: "dom"; steps: StepMeta[]; code: CodeVersions }
+type Shared = { kind: "dom"; steps: (StepMeta & { result?: string[] })[]; code: CodeVersions }
 
 export type DomScenario = Shared & (
-  | { mode: "js"; html: string; css: string; blocks: DomBlock[]; formatted?: string; navigation?: Options["navigation"] }
+  | { mode: "js"; html: string; css: string; lab?: DomLab; blocks: DomBlock[]; formatted?: string; navigation?: Options["navigation"] }
   | { mode: "parser"; prefix: string; frames: DomParserStep[] }
 )
 
@@ -64,20 +71,29 @@ function codeVersions(chunks: string[]): CodeVersions {
 }
 
 /** Vytvorí scenár, ktorého krok prehrá kompletné bloky JavaScriptu od začiatku. */
-export function domScenario({ html, css = "", steps, formatted, navigation }: Options): DomScenario {
+export function domScenario({ html, css = "", steps, formatted, navigation, lab }: Options): DomScenario {
   check(steps)
   if (!html.trim()) throw new ScenarioError("DOM scenár potrebuje html.")
   const retained: Record<string, string> = {}
-  const blocks = steps.map((step) => buildBlock(step, retained))
-  return { kind: "dom", mode: "js", html, css, steps, blocks, formatted, navigation, code: codeVersions(blocks.map((b) => b.code)) }
+  const blocks = steps.map((step) => buildBlock(step, retained, lab))
+  return { kind: "dom", mode: "js", html, css, steps, blocks, formatted, navigation, lab, code: codeVersions(steps.map((step) => step.code)) }
 }
 
-function buildBlock({ code, inspect = {}, bindings = [], focus, id }: DomStep, retained: Record<string, string>) {
+function stepSource({ code, execution, after, id }: DomStep, lab?: DomLab) {
   if (!code.trim()) throw new ScenarioError(`Krok „${id}“ potrebuje kód.`)
+  if (execution !== undefined && lab !== "markup") throw new ScenarioError(`Krok „${id}“ môže prepísať vykonanie iba v scéne markup.`)
+  return { code: execution ?? code, after, displayLines: execution === undefined ? undefined : code.split("\n").length }
+}
+
+function buildBlock(step: DomStep, retained: Record<string, string>, lab?: DomLab) {
+  const { inspect = {}, bindings = [], focus, result, id } = step
   for (const name of bindings) retained[name] = name
   const values = { ...retained, ...inspect }
   if (focus && !Object.hasOwn(values, focus)) throw new ScenarioError(`Krok „${id}“ potrebuje čítanie pre „${focus}“.`)
-  return { code, inspect: values, focus }
+  for (const name of result ?? []) {
+    if (!Object.hasOwn(values, name)) throw new ScenarioError(`Krok „${id}“ potrebuje čítanie pre výsledok „${name}“.`)
+  }
+  return { ...stepSource(step, lab), inspect: values, focus }
 }
 
 /** Vytvorí kroky parsera z postupne pridávaných častí zdroja HTML. */

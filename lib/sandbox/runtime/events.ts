@@ -52,17 +52,38 @@ export function createSizeReporter(send: (r: Reply) => void) {
   }
 }
 
+function linkActivation(event: Event) {
+  return event.composedPath().some((node) =>
+    node instanceof Element && (node.localName === "a" || node.localName === "area") &&
+    (node.hasAttribute("href") || node.hasAttributeNS("http://www.w3.org/1999/xlink", "href")))
+}
+
+function installPreviewActivation(send: (r: Reply) => void, measure: boolean, onInteraction?: () => void) {
+  // Capture aj pri stopPropagation v lekcii. Samotné obsluhy kliknutia pokračujú.
+  document.addEventListener("click", (event) => {
+    if (linkActivation(event)) event.preventDefault()
+    if (event.target instanceof Element) {
+      send({ type: "click", path: measure ? cssPath(event.target) : documentPath(event.target) })
+    }
+    onInteraction?.()
+  }, true)
+  document.addEventListener("auxclick", (event) => {
+    if (linkActivation(event)) event.preventDefault()
+  }, true)
+  document.addEventListener("submit", (event) => event.preventDefault(), true)
+  if (onInteraction) {
+    document.addEventListener("input", onInteraction, true)
+    document.addEventListener("change", onInteraction, true)
+  }
+}
+
 /**
  * Nepožadované správy do rodiča: klik na prvok v náhľade, rozmery dokumentu a
  * posun. Vráti funkciu, ktorou dispatcher ohlási rozmery po každej požiadavke
  * (zmena šírky obsahu nemusí zmeniť rozmer `<body>`).
  */
-export function installEvents(send: (r: Reply) => void, measure = true) {
-  document.addEventListener("click", (e) => {
-    if (!(e.target instanceof Element)) return
-    e.preventDefault()
-    send({ type: "click", path: measure ? cssPath(e.target) : documentPath(e.target) })
-  })
+export function installEvents(send: (r: Reply) => void, measure = true, onInteraction?: () => void) {
+  installPreviewActivation(send, measure, onInteraction)
   reportScroll(send)
   if (!measure) return () => {}
   const report = createSizeReporter(send)

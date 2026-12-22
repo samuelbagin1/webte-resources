@@ -59,11 +59,11 @@ function Body({ scenario, title }: Omit<Props, "id">) {
   return <SceneLayout code={
     <div ref={root}><CodePanel tabs={tabs} label={`Kód: ${title}`} onTabLineHover={hover} /></div>
   } result={
-    <DomStage title={title} preview={preview} gated={gated}
+    <DomStage title={title} preview={preview} gated={gated} lab={scenario.mode === "js" ? scenario.lab : undefined}
       parserControls={gated ? undefined : parser.control}
       prediction={prediction} predictionId={meta.id} goal={goal}
       formatting={format ? { checked: formatted, set: setFormatted } : undefined}
-      panel={{ focus, parser: isParser, explain: meta.explain, initial: at === 0,
+      panel={{ focus, result: scenario.steps[at]?.result, parser: isParser, explain: meta.explain, initial: at === 0,
         complete: at === scenario.steps.length - 1 && parser.token === undefined, onSelect: select, onReplay: () => setReplay((n) => n + 1), stack: parser.token === undefined ? stack : undefined }} />
   } />
 }

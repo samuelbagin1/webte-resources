@@ -1,4 +1,4 @@
-import { domLabel, isWhitespace } from "../dom/labels"
+import { domLabel, domValueText, isWhitespace } from "../dom/labels"
 import type { DomCursor, DomNode, DomSnapshot } from "../dom/types"
 import { domDiff, domResultRows, type DomChange } from "./dom-diff"
 import type { ChangeRow } from "./style-diff"
@@ -100,11 +100,35 @@ function detailRows(step: Step, before: DomSnapshot, changes: DomChange[]) {
   return [...cursorRows(step), ...visible, ...updates]
 }
 
+function featuredRows(names: string[], before: DomSnapshot, after: DomSnapshot) {
+  return names.flatMap((name) => {
+    const value = after.values[name]
+    if (!value) return []
+    const previous = before.values[name]
+    return [{
+      selector: name, prop: name, label: "", count: 1,
+      before: previous ? domValueText(previous) : DASH,
+      after: domValueText(value),
+      summary: previous ? undefined : `${name} · ${domValueText(value)}`,
+    }]
+  })
+}
+
+function scriptRows(step: Step, before: DomSnapshot, changes: DomChange[], structural: ChangeRow[], result: string[] | undefined, liveStructure: boolean) {
+  if (result === undefined) return [...structural, ...detailRows(step, before, changes)]
+  const content = changes.filter((row) => row.label.startsWith("Atribút ") || row.label === "Text")
+  const featured = featuredRows(result, before, step.snapshot)
+  const rows = [...structural.map((row) => row.label === ADD && row.after === "Mimo stromu"
+    ? { ...row, summary: `${row.summary} · mimo stromu` } : row), ...content]
+  if (liveStructure && step.liveBefore && rows.length) return rows
+  return result.length ? featured : rows
+}
+
 /** Zoradí didaktické zmeny zo skutočných snímok a zosumarizuje celé podstromy. */
-export function domStepRows(step: Step, { parser = false, initial = false, complete = false } = {}) {
+export function domStepRows(step: Step, { parser = false, initial = false, complete = false, result, liveStructure = false }: { parser?: boolean; initial?: boolean; complete?: boolean; result?: string[]; liveStructure?: boolean } = {}) {
   const before = step.liveBefore ?? step.formatBefore ?? step.before
   const changes = domDiff(before, step.snapshot)
   const structural = structureRows(changes, before, step.snapshot)
-  const rows = parser ? parserRows(step, before, structural, initial, complete) : [...structural, ...detailRows(step, before, changes)]
+  const rows = parser ? parserRows(step, before, structural, initial, complete) : scriptRows(step, before, changes, structural, result, liveStructure)
   return { rows, changed: [...structural, ...changes].map(({ id }) => id) }
 }

@@ -196,6 +196,8 @@ Prehrávanie krokov sa nemení, lebo ho spúšťa používateľ.
 | `utilities()` | CSS, ktoré Tailwind vygeneroval pre triedy v dokumente |
 | `on(listener)` | odber `ready`, `click`, `size`, `scroll`; vráti odhlásenie |
 
+Náhľad zachováva natívne správanie ovládacích prvkov. Aktivácia odkazov a odoslanie formulára sú zrušené, aby sa dokument náhľadu nepresmeroval ani neobnovil. Kliknutie stále posiela cestu prvku do rodiča.
+
 Požiadavka bez odpovede zlyhá po 3 s. Neplatný selektor odmietne volanie s chybou. Správy, polia a príklady sú v generovanom [protokole sandboxu](sandbox-protokol.md).
 
 ## HtmlScene a stavebnica
@@ -217,6 +219,8 @@ Stavebnica (`components/learn/builder/`) má vlastný primitive nad `createTrans
 Klient `domRender` vráti identifikátor prehratia, snímky `before` a `snapshot` a polohu navigátora. `domNavigate` číta natívnu vlastnosť podľa požiadavky s identifikátorom rovnakého prehratia. `on` doručí `mutation { renderId, tree }` po 50 ms bez ďalšej mutácie. Pri zrušení prehratia sa staré výsledky ignorujú. Technické skripty sa odstránia pred vykonaním kódu a základné písmo aj CSS lekcie sa pripoja cez `adoptedStyleSheets`. Správa `size` v DOM scéne meria výšku obsahu bez zmeny DOM. Náhľad sa prispôsobí do výšky 148 px a dlhší obsah sa posúva v iframe.
 
 Snímka nesie uzly s identitou, rodičom a poradím, hodnoty výrazov vrátane referencií, výpisy konzoly a prípadnú výnimku. Odpojené uzly dosiahnuteľné z pomenovaných hodnôt sú v zóne „Mimo stromu“. `domDiff` počíta zmeny podľa identity. Pozri [zápis scenára](obsah.md#dom-scény) a [protokol](sandbox-protokol.md).
+
+Prototypy a udalosti sa prenášajú ako voliteľné údaje `snapshot.prototype` a `snapshot.event`. `snapshot.nodes[].listeners` nesie počet aktívnych registrácií na uzle. Interakcie bez zmien stromu používajú rovnaký odber `mutation` ako zmeny pozorované cez `MutationObserver`. `domCommand` vyžaduje identifikátor prehratia a pracuje iba v zapnutej mini konzole.
 
 ## Súvisiace
 

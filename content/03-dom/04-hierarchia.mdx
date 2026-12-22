@@ -1,0 +1,27 @@
+---
+title: Hierarchia rozhraní
+description: V ktorej vrstve prototypov vznikajú metódy a vlastnosti tlačidla, iných prvkov a textového uzla
+lecture: [6]
+slides: "P06 s. 10–11"
+level: zaklad
+tags: [dom, prototyp, rozhrania]
+---
+
+import { hierarchia, kviz, tahak } from "./04-hierarchia.steps"
+
+## Prototypy uzlov
+
+Klikni na tlačidlo v náhľade a prejdi na krok „Vlastníci členov“. V kroku „Iný HTML prvok“ porovnaj `input`, `a` a `div`. Posledný krok pridá do výberu textový uzol.
+
+<DomScene id="a" title="Rozhrania prvku a textového uzla" scenario={hierarchia} />
+
+## Zhrnutie
+
+- `Object.getPrototypeOf` vráti bezprostredný prototyp objektu.
+- `Object.hasOwn` rozlíši vlastný člen prototypu od zdedeného člena.
+- `instanceof` skúma prítomnosť prototypu konštruktora v reťazi.
+- Textový uzol má rozhranie `Node`, preto sa dá pripojiť ako dieťa prvku. Nemá rozhranie `Element`, takže nemá `classList`.
+
+<Quiz id="hierarchia" questions={kviz} />
+
+<Cheatsheet lang="javascript">{tahak}</Cheatsheet>

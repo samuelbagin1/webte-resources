@@ -1,6 +1,6 @@
 import * as z from "zod/mini"
 
-import { DOM_PROPERTIES } from "./types"
+import { DOM_LABS, DOM_PROPERTIES } from "./types"
 
 const strings = z.record(z.string(), z.string())
 
@@ -24,20 +24,33 @@ export const domNodeSchema = z.object({
   attrs: strings,
   path: z.optional(z.string()),
   implied: z.optional(z.boolean()),
+  listeners: z.optional(z.number()),
 })
 
 /** Strom, výstupy a výsledná výnimka lekcie. */
 export const domSnapshotSchema = z.object({
   nodes: z.array(domNodeSchema),
   focus: z.optional(z.array(z.string())),
+  prototype: z.optional(z.object({
+    layers: z.array(z.object({ name: z.string(), members: z.array(z.string()) })),
+    active: z.array(z.string()), revision: z.number(),
+  })),
+  event: z.optional(z.object({
+    revision: z.number(), type: z.string(), target: z.string(), clientX: z.optional(z.number()), detail: z.optional(z.string()),
+    path: z.array(z.string()),
+    visits: z.array(z.object({ currentTarget: z.string(), phase: z.number(), pathIndex: z.number() })),
+  })),
   values: z.record(z.string(), domValueSchema),
   console: z.array(z.object({ level: z.string(), args: z.array(z.string()), line: z.number() })),
+  consoleStart: z.optional(z.number()),
   error: z.optional(z.object({ name: z.string(), message: z.string(), line: z.number() })),
 })
 
 /** Jeden vykonateľný úsek zdroja. */
 export const domBlockSchema = z.object({
   code: z.string(),
+  after: z.optional(z.string()),
+  displayLines: z.optional(z.number()),
   inspect: strings,
   focus: z.optional(z.string()),
 })
@@ -60,11 +73,16 @@ export const domRequests = [
     implied: z.array(z.string()), fromImplied: z.array(z.string()),
     target: z.optional(z.string()),
     goal: z.optional(z.string()),
+    lab: z.optional(z.enum(DOM_LABS)),
   }),
   z.object({
     type: z.literal("dom-navigate"), id: z.string(),
     property: z.enum([...DOM_PROPERTIES, "reset"]),
     index: z.optional(z.number()),
     renderId: z.string(),
+  }),
+  z.object({
+    type: z.literal("dom-command"), id: z.string(), renderId: z.string(),
+    source: z.string().check(z.maxLength(2048)),
   }),
 ] as const

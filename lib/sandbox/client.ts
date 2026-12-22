@@ -35,6 +35,8 @@ export type SandboxClient = {
   domRender(input: Omit<Extract<RequestInput, { type: "dom-render" }>, "type">): Promise<{
     id: string; before: DomSnapshot; snapshot: DomSnapshot; cursor: DomCursor
   }>
+  /** Vykoná jeden podporovaný príkaz mini konzoly. */
+  domCommand(input: { renderId: string; source: string }): Promise<void>
   /** Posun kurzora v konkrétnom prehratí. */
   domNavigate(input: Omit<Extract<RequestInput, { type: "dom-navigate" }>, "type">): Promise<DomCursor | undefined>
   /** Výmena `<style id="lesson">`; so `watch` vráti zmeny, inak prázdne pole. */
@@ -79,6 +81,9 @@ export function createClient(bridge: Bridge): SandboxClient {
       const r = resultOf(await bridge.request({ ...input, type: "dom-render" }))
       if (!r.snapshot || !r.before || !r.cursor) throw new Error("Chýba snímka DOM")
       return { id: r.id, before: r.before, snapshot: r.snapshot, cursor: r.cursor }
+    },
+    async domCommand(input) {
+      resultOf(await bridge.request({ ...input, type: "dom-command" }))
     },
     async domNavigate(input) {
       return resultOf(await bridge.request({ ...input, type: "dom-navigate" })).cursor

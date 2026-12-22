@@ -21,7 +21,7 @@ function serialize(node: Node, id: string, parent: string | null, index: number)
 }
 
 /** Identita je stabilná v rámci prehratia aj medzi deterministickými prehratiami. */
-export function createDomRecorder(implied: readonly string[]) {
+export function createDomRecorder(implied: readonly string[], count?: (node: Node) => number) {
   const ids = new WeakMap<Node, string>()
   let sequence = 0
   let initial = true
@@ -43,6 +43,8 @@ export function createDomRecorder(implied: readonly string[]) {
       const id = identify(node, position)
       if (nodes.has(id)) return
       const item = serialize(node, id, parent, index)
+      const listeners = count?.(node)
+      if (listeners) item.listeners = listeners
       if (node instanceof Element && implied.some((selector) => node.matches(selector))) item.implied = true
       nodes.set(id, item)
       const siblings = new Map<string, number>()

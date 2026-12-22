@@ -22,6 +22,7 @@ Každá požiadavka rodiča nesie `id`. Iframe odpovedá správou `result`, `cha
 | `fromImplied` | `string[]` | áno |  |
 | `target` | `string` | nie |  |
 | `goal` | `string` | nie |  |
+| `lab` | `"prototype" \| "events" \| "markup" \| "console"` | nie |  |
 
 ```json
 {
@@ -33,6 +34,8 @@ Každá požiadavka rodiča nesie `id`. Iframe odpovedá správou `result`, `cha
   "blocks": [
     {
       "code": "…",
+      "after": "240px",
+      "displayLines": 1,
       "inspect": {
         ".karta": "w-60 p-4"
       },
@@ -46,7 +49,8 @@ Každá požiadavka rodiča nesie `id`. Iframe odpovedá správou `result`, `cha
     "…"
   ],
   "target": "…",
-  "goal": "…"
+  "goal": "…",
+  "lab": "prototype"
 }
 ```
 
@@ -66,6 +70,23 @@ Každá požiadavka rodiča nesie `id`. Iframe odpovedá správou `result`, `cha
   "property": "parentNode",
   "index": 1,
   "renderId": "…"
+}
+```
+
+### `dom-command`
+
+| Pole | Typ | Povinné | Poznámka |
+|---|---|---|---|
+| `id` | `string` | áno |  |
+| `renderId` | `string` | áno |  |
+| `source` | `string` | áno |  |
+
+```json
+{
+  "type": "dom-command",
+  "id": "r1",
+  "renderId": "…",
+  "source": "…"
 }
 ```
 
@@ -335,12 +356,44 @@ Bez ďalších polí.
           "id": "uzol"
         },
         "path": "body > p:nth-child(1)",
-        "implied": true
+        "implied": true,
+        "listeners": 1
       }
     ],
     "focus": [
       "…"
     ],
+    "prototype": {
+      "layers": [
+        {
+          "name": "…",
+          "members": [
+            "…"
+          ]
+        }
+      ],
+      "active": [
+        "…"
+      ],
+      "revision": 1
+    },
+    "event": {
+      "revision": 1,
+      "type": "…",
+      "target": "…",
+      "clientX": 1,
+      "detail": "…",
+      "path": [
+        "body > p:nth-child(1)"
+      ],
+      "visits": [
+        {
+          "currentTarget": "…",
+          "phase": 1,
+          "pathIndex": 1
+        }
+      ]
+    },
     "values": {
       "uzol": {
         "type": "…",
@@ -360,6 +413,7 @@ Bez ďalších polí.
         "line": 1
       }
     ],
+    "consoleStart": 1,
     "error": {
       "name": "…",
       "message": "Neplatný selektor",
@@ -380,12 +434,44 @@ Bez ďalších polí.
           "id": "uzol"
         },
         "path": "body > p:nth-child(1)",
-        "implied": true
+        "implied": true,
+        "listeners": 1
       }
     ],
     "focus": [
       "…"
     ],
+    "prototype": {
+      "layers": [
+        {
+          "name": "…",
+          "members": [
+            "…"
+          ]
+        }
+      ],
+      "active": [
+        "…"
+      ],
+      "revision": 1
+    },
+    "event": {
+      "revision": 1,
+      "type": "…",
+      "target": "…",
+      "clientX": 1,
+      "detail": "…",
+      "path": [
+        "body > p:nth-child(1)"
+      ],
+      "visits": [
+        {
+          "currentTarget": "…",
+          "phase": 1,
+          "pathIndex": 1
+        }
+      ]
+    },
     "values": {
       "uzol": {
         "type": "…",
@@ -405,6 +491,7 @@ Bez ďalších polí.
         "line": 1
       }
     ],
+    "consoleStart": 1,
     "error": {
       "name": "…",
       "message": "Neplatný selektor",
@@ -523,12 +610,44 @@ Zmena živého dokumentu po vykonaní kroku.
           "id": "uzol"
         },
         "path": "body > p:nth-child(1)",
-        "implied": true
+        "implied": true,
+        "listeners": 1
       }
     ],
     "focus": [
       "…"
     ],
+    "prototype": {
+      "layers": [
+        {
+          "name": "…",
+          "members": [
+            "…"
+          ]
+        }
+      ],
+      "active": [
+        "…"
+      ],
+      "revision": 1
+    },
+    "event": {
+      "revision": 1,
+      "type": "…",
+      "target": "…",
+      "clientX": 1,
+      "detail": "…",
+      "path": [
+        "body > p:nth-child(1)"
+      ],
+      "visits": [
+        {
+          "currentTarget": "…",
+          "phase": 1,
+          "pathIndex": 1
+        }
+      ]
+    },
     "values": {
       "uzol": {
         "type": "…",
@@ -548,6 +667,7 @@ Zmena živého dokumentu po vykonaní kroku.
         "line": 1
       }
     ],
+    "consoleStart": 1,
     "error": {
       "name": "…",
       "message": "Neplatný selektor",
@@ -612,8 +732,11 @@ Bez ďalších polí.
 |---|---|
 | `nodes` | `object[]` |
 | `focus` | `string[]` |
+| `prototype` | `object` |
+| `event` | `object` |
 | `values` | `Record<string, object>` |
 | `console` | `object[]` |
+| `consoleStart` | `number` |
 | `error` | `object` |
 
 ### `Rect`

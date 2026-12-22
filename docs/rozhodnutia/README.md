@@ -17,6 +17,7 @@ Tu nájdeš zoznam architektonických rozhodnutí projektu a šablónu na ich p�
 | [0009](0009-html-kroky-a-stavebnica.md) | HTML kroky bez iframe a stavebnica iba nad `createTransfer` | prijaté |
 | [0010](0010-siet-a-skript-v-nahlade.md) | Sieťová simulácia a skript v izolovanom náhľade | prijaté |
 | [0011](0011-dom-prehratie.md) | Prehratie DOM scény a zobrazenie stromu | prijaté |
+| [0012](0012-obmedzena-dom-konzola.md) | Obmedzená DOM konzola a inertný vstup | prijaté |
 
 ## Kedy napísať ADR
 

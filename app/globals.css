@@ -217,3 +217,7 @@
         --tw-ring-color: var(--input);
     }
 }
+
+@keyframes dom-observed {
+  from { background-color: var(--diff-added); }
+}

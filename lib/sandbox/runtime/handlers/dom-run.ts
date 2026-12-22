@@ -1,4 +1,5 @@
 import type { DomBlock, DomSnapshot } from "../../protocol"
+import type { createDomLab } from "./dom-lab"
 import type { ReadValues } from "./dom-snapshot"
 
 type Capture = (read?: ReadValues) => DomSnapshot
@@ -10,18 +11,22 @@ function program(blocks: DomBlock[]) {
     "((__webte) => {",
     "document.currentScript.remove();",
     "const console = __webte.console;",
+    "const domLab = __webte.domLab;",
     "try {",
   ]
   const sourceLines = new Map<number, number>()
   let line = 1
-  for (const { code, inspect } of blocks) {
+  for (const { code, after, displayLines, inspect } of blocks) {
     const expressions = Object.entries(inspect).map(([name, expression]) =>
       `[${JSON.stringify(name)}]: () => (${expression})`)
     lines.push(`__webte.begin(${line}, {${expressions.join(",")}});`)
-    for (const text of code.split("\n")) {
+    const rows = code.split("\n")
+    rows.forEach((text, index) => {
       lines.push(text)
-      sourceLines.set(lines.length, line++)
-    }
+      sourceLines.set(lines.length, displayLines === undefined ? line + index : line)
+    })
+    line += displayLines ?? rows.length
+    if (after) lines.push(";", ...after.split("\n"))
     lines.push(";__webte.end();")
   }
   lines.push("} catch (error) { __webte.fail(error); }", "})(document.currentScript.webte);")
@@ -42,13 +47,14 @@ function scriptLine(error: unknown, sourceLines: Map<number, number>, fallback: 
 }
 
 /** Prehrá úplné bloky v spoločnom rozsahu a zachytí snímku po každom z nich. */
-export function runDom(blocks: DomBlock[], capture: Capture) {
+export function runDom(blocks: DomBlock[], capture: Capture, domLab?: ReturnType<typeof createDomLab>["api"]) {
   const { text, sourceLines } = program(blocks)
   const output: Output[] = []
   let read: ReadValues = {}
   let line = 1
+  let consoleStart = 0
   let error: DomSnapshot["error"]
-  const snapshot = () => ({ ...capture(read), console: [...output], ...(error && { error }) })
+  const snapshot = () => ({ ...capture(read), console: [...output], ...(consoleStart && { consoleStart }), ...(error && { error }) })
   let current = snapshot()
   let before = current
 
@@ -57,7 +63,9 @@ export function runDom(blocks: DomBlock[], capture: Capture) {
     current = snapshot()
   }
   const api = {
+    domLab,
     begin(start: number, values: ReadValues) {
+      consoleStart = output.length
       line = start
       read = values
     },

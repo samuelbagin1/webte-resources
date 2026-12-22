@@ -53,6 +53,7 @@ test("navigátor nájde druhý odsek a zmeria skutočné odsadenie", async ({ pa
   await expect(frame.locator("head script, head style")).toHaveCount(0)
   expect(await frame.locator("html").evaluate((root) => root.ownerDocument.doctype)).toBeNull()
   const controls = navigator.getByRole("region", { name: "Navigátor DOM" })
+  expect(await controls.evaluate((node) => node.scrollHeight - node.clientHeight)).toBeLessThanOrEqual(1)
   for (const name of ["firstChild", "lastChild", "firstChild", "nextSibling", "firstChild"]) {
     await controls.getByRole("button", { name, exact: true }).click()
   }
