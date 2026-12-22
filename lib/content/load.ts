@@ -7,6 +7,7 @@ import { parseChapterMeta, parseLessonMeta } from "./schema"
 import type { ScannedChapter } from "./scan"
 import type { ChapterMeta, LessonMeta } from "./types"
 
+/** Kapitola s overenými údajmi a frontmatterom lekcií. */
 export interface LoadedChapter {
   dir: string
   meta: ChapterMeta

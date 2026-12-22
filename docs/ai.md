@@ -20,7 +20,7 @@ Inštalácia: `npx skills add samuelbagin1/webte-resources --skill webte-tutor`.
 
 ## Adresa webu
 
-Web zatiaľ nie je nasadený. Adresa je na jednom mieste, `SITE_URL` v `lib/site.ts`: celá adresa koreňa vrátane podadresára, bez koncovej lomky. Po jej doplnení spusti `npm run docs`; vyplní sa blok v `SKILL.md`. Referencie obsahujú iba cesty, preto sa nemenia.
+Kým web nie je nasadený, adresa je prázdna (postup je v [nasadenie.md](nasadenie.md#po-prvom-nasadení)). Adresa je na jednom mieste, `SITE_URL` v `lib/site.ts`: celá adresa koreňa vrátane podadresára, bez koncovej lomky. Po jej doplnení spusti `npm run docs`; vyplní sa blok v `SKILL.md`. Referencie obsahujú iba cesty, preto sa nemenia.
 
 ## llms.txt
 

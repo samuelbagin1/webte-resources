@@ -1,11 +1,16 @@
 import { ScenarioError } from "./errors"
 import type { Predict } from "./types"
 
+/** Zdroje dokumentu jedného kroku. */
 export type RenderingFiles = { html: string; css?: string; js?: string }
+/** Spoločné polia kroku vykresľovania. */
 export type RenderingStep = { id: string; title: string; explain: string; predict?: Predict }
+/** Stanica cesty od HTML k pixelom. */
 export type PipelineStage = "dom" | "cssom" | "render" | "layout" | "paint"
+/** Krok ukážky od klikateľného `div` po natívne tlačidlo. */
 export type AriaStage = "click" | "role" | "tabindex" | "label" | "expanded" | "native"
 
+/** Zmrazené dáta scény vykresľovania alebo ARIA. */
 export type RenderingScenario = {
   kind: "rendering"
   mode: "pipeline" | "aria"
@@ -45,6 +50,7 @@ export function renderingScenario(scenario: Omit<RenderingScenario, "kind">): Re
   return { ...scenario, kind: "rendering" }
 }
 
+/** Prepínače skrytia v scéne troch stromov: kľúč a popis. */
 export const TREE_SWITCHES = [
   ["display", "display: none"],
   ["visibility", "visibility: hidden"],
@@ -53,7 +59,9 @@ export const TREE_SWITCHES = [
   ["aria", 'aria-hidden="true"'],
 ] as const
 
+/** Kľúč prepínača skrytia. */
 export type TreeSwitch = (typeof TREE_SWITCHES)[number][0]
+/** Zapnuté prepínače skrytia. */
 export type TreeFlags = Partial<Record<TreeSwitch, boolean>>
 
 /** Z jednej kombinácie vyrobí zdroj aj dokument náhľadu. */

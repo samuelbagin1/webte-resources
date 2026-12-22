@@ -3,6 +3,7 @@ import { join } from "node:path"
 
 import { parseName } from "./slug"
 
+/** Súbory jednej kapitoly nájdené na disku. */
 export interface ScannedChapter {
   dir: string
   /** Cesta k `_meta.json`, ak existuje. */

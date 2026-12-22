@@ -14,6 +14,7 @@ export const watchSchema = z.object({
   selector: z.string(),
   props: z.array(z.string()),
 })
+/** Selektor a vlastnosti, ktorých zmenu iframe hlási. */
 export type Watch = z.infer<typeof watchSchema>
 
 /** Jedno sledovanie alebo zoznam (pri úpravách viacerých pravidiel). */
@@ -24,6 +25,7 @@ const attrsSchema = z.record(
   z.string(),
   z.record(z.string(), z.nullable(z.string()))
 )
+/** Atribúty, ktoré sa nastavia prvkom podľa cesty. */
 export type Attrs = z.infer<typeof attrsSchema>
 
 /** Jedna zmena hodnoty (vlastnosť pred a po). */
@@ -39,6 +41,7 @@ export const changeSchema = z.object({
   /** Poradie zmeneného prvku medzi nimi (od 1). */
   at: z.optional(z.number()),
 })
+/** Jedna zmena vlastnosti na jednom prvku. */
 export type Change = z.infer<typeof changeSchema>
 
 /** Štyri strany v px (poradie ako v CSS: top, right, bottom, left). */
@@ -48,6 +51,7 @@ export const sidesSchema = z.object({
   bottom: z.number(),
   left: z.number(),
 })
+/** Štyri strany boxu v px. */
 export type Sides = z.infer<typeof sidesSchema>
 
 /** Obdĺžnik v px vzhľadom na viewport iframe. */
@@ -57,6 +61,7 @@ export const rectSchema = z.object({
   w: z.number(),
   h: z.number(),
 })
+/** Obdĺžnik prvku v px. */
 export type Rect = z.infer<typeof rectSchema>
 
 /** Box metriky jedného prvku: veľkosť content boxu, hrúbky vrstiev a border-box obdĺžnik. */
@@ -71,10 +76,12 @@ export const boxSchema = z.object({
   /** Vypočítané vlastnosti, ktoré si vyžiadalo `measure.props`. */
   styles: z.optional(z.record(z.string(), z.string())),
 })
+/** Box metriky jedného prvku. */
 export type Box = z.infer<typeof boxSchema>
 
 /** Druh zvýraznenia: cieľ zmeny alebo hover z kódu. */
 export const toneSchema = z.enum(["target", "hover"])
+/** Druh zvýraznenia v náhľade. */
 export type Tone = z.infer<typeof toneSchema>
 
 /** Správy rodič → iframe. Každá nesie `id` požiadavky. */
@@ -135,6 +142,7 @@ export const requestSchema = z.discriminatedUnion("type", [
     props: z.optional(z.array(z.string())),
   }),
 ])
+/** Správa rodič → iframe. */
 export type Request = z.infer<typeof requestSchema>
 
 /** Správy iframe → rodič. `result`, `changes` a `error` môžu odpovedať na požiadavku cez `id`. */
@@ -176,6 +184,7 @@ export const replySchema = z.discriminatedUnion("type", [
   /** Náhľad sa posunul (dokument alebo vnútorný prvok), polohy v prekrytí treba znova zmerať. */
   z.object({ type: z.literal("scroll") }),
 ])
+/** Správa iframe → rodič. */
 export type Reply = z.infer<typeof replySchema>
 
 /** Odpoveď, ktorá uzatvára požiadavku (`result` alebo `changes`). */

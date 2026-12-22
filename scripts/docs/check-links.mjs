@@ -1,5 +1,5 @@
-// Kontrola relatívnych odkazov v Markdown súboroch. Externé URL a samotné kotvy sa preskakujú;
-// budúce dokumenty sa v texte píšu ako obyčajný text (bez odkazu).
+// Kontrola relatívnych odkazov a kotiev v Markdown súboroch. Externé URL a trasy webu sa
+// preskakujú; budúce dokumenty sa v texte píšu ako obyčajný text (bez odkazu).
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs"
 import { dirname, join, relative, resolve } from "node:path"
 
@@ -16,18 +16,43 @@ function stripCode(text) {
   return text.replace(/```[\s\S]*?```/g, "").replace(/`[^`\n]*`/g, "")
 }
 
-/** Vráti zoznam chýb „súbor: odkaz“ pre neexistujúce relatívne ciele. */
+/** Kotvy nadpisov tak, ako ich tvorí GitHub; opakovaný nadpis dostane príponu `-1`, `-2`. */
+function anchorsOf(file) {
+  const text = readFileSync(file, "utf8").replace(/```[\s\S]*?```/g, "")
+  const seen = new Map()
+  return new Set(
+    [...text.matchAll(/^#{1,6}\s+(.+?)\s*$/gm)].map(([, heading]) => {
+      const slug = heading
+        .replace(/\[([^\]]*)\]\([^)]*\)/g, "$1")
+        .toLowerCase()
+        .replace(/[^\p{L}\p{M}\p{N}_ -]/gu, "")
+        .replaceAll(" ", "-")
+      const count = seen.get(slug) ?? 0
+      seen.set(slug, count + 1)
+      return count ? `${slug}-${count}` : slug
+    })
+  )
+}
+
+/** Popis chyby jedného odkazu zo súboru `file`, alebo `null`. */
+function problem(file, target) {
+  if (/^([a-z][a-z0-9+.-]*:|\/)/i.test(target)) return null // URL a „/cesta“ je trasa webu, nie súbor
+  const [path, hash] = target.split("#").map((part) => decodeURI(part))
+  const resolved = path ? resolve(dirname(file), path) : file
+  if (!existsSync(resolved)) return "vedie na neexistujúci súbor"
+  if (!hash || !resolved.endsWith(".md")) return null
+  return anchorsOf(resolved).has(hash) ? null : "vedie na neexistujúcu kotvu"
+}
+
+/** Vráti zoznam chýb „súbor: odkaz“ pre neexistujúce relatívne ciele a kotvy. */
 export function checkLinks(root = process.cwd()) {
-  const files = [...markdownIn(join(root, "docs")), join(root, "README.md"), join(root, "AGENTS.md")].filter(existsSync)
-  const errors = []
-  for (const file of files) {
-    for (const [, target] of stripCode(readFileSync(file, "utf8")).matchAll(/\]\(([^)\s]+)(?:\s+"[^"]*")?\)/g)) {
-      if (/^([a-z][a-z0-9+.-]*:|#|\/\/)/i.test(target)) continue
-      const path = decodeURI(target.split("#")[0])
-      if (!path || path.startsWith("/")) continue // „/cesta“ je trasa webu, nie súbor
-      const resolved = resolve(dirname(file), path)
-      if (!existsSync(resolved)) errors.push(`${relative(root, file)}: odkaz „${target}“ vedie na neexistujúci súbor`)
-    }
-  }
-  return errors
+  const rootFiles = ["README.md", "AGENTS.md", "app/fonts/README.md"].map((name) => join(root, name))
+  const files = [...markdownIn(join(root, "docs")), ...rootFiles].filter(existsSync)
+  return files.flatMap((file) => {
+    const links = stripCode(readFileSync(file, "utf8")).matchAll(/\]\(([^)\s]+)(?:\s+"[^"]*")?\)/g)
+    return [...links].flatMap(([, target]) => {
+      const found = problem(file, target)
+      return found ? [`${relative(root, file)}: odkaz „${target}“ ${found}`] : []
+    })
+  })
 }

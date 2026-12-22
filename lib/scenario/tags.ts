@@ -6,6 +6,7 @@
 import { ScenarioError } from "./errors"
 import { scanElements } from "./html-match"
 
+/** Skupiny atlasu tagov v poradí zobrazenia. */
 export const TAG_GROUPS = [
   "Štruktúra",
   "Text",
@@ -16,6 +17,7 @@ export const TAG_GROUPS = [
   "Sémantika",
 ] as const
 
+/** Skupina atlasu tagov. */
 export type TagGroup = (typeof TAG_GROUPS)[number]
 
 /** Prázdne prvky podľa HTML Living Standard (nemajú uzatváraciu značku). */

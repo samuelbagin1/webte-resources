@@ -128,6 +128,7 @@ Klávesy fungujú, keď je fokus v scéne alebo na `body`; na `body` patria napo
 | `step` | `number` | aktuálny krok; predvolene zo `StepPlayer`, mimo neho stav „hotovo“ |
 | `onLineClick` | `(index) => void` | klik na riadok |
 | `onLineHover` | `(index \| null) => void` | prechod myšou alebo fokus |
+| `onTabLineHover` | `(index \| null, tab) => void` | to isté aj s id záložky |
 
 `CodeVersions` (`lib/code/line-marks.ts`): `lines` (finálny kód), `introducedAt[i]` (krok vzniku riadku), `changedAt[i]` (kroky úprav), `previous[i]` (staršie texty riadku, každý platí pred krokom `until`), `removedAt[i]` (krok, od ktorého riadok neplatí), `focusAt[n]` (riadky zvýraznené v kroku n). Všetky indexy sú od 0.
 
@@ -203,7 +204,8 @@ Prehrávanie krokov sa nemení, lebo ho spúšťa používateľ.
 | `measure(selector, props?)` | box metriky každej zhody vrátane `box-sizing`; s `props` aj vypočítané vlastnosti |
 | `inspectRendering(selector)` | podstrom, pravidlá lekcie, štýly, metriky prvku a výška tela dokumentu pre ukážku vykresľovania |
 | `utilities()` | CSS, ktoré Tailwind vygeneroval pre triedy v dokumente |
-| `on(listener)` | odber `ready`, `click`, `size`, `scroll`; vráti odhlásenie |
+| `domRender(input)`, `domNavigate(input)`, `domCommand(input)` | prehratie DOM scény, pohyb po strome a príkaz mini konzoly, pozri [DOM scéna](#dom-scéna) |
+| `on(listener)` | odber `ready`, `click`, `size`, `scroll`, `mutation`; vráti odhlásenie |
 
 Náhľad zachováva natívne správanie ovládacích prvkov. Aktivácia odkazov a odoslanie formulára sú zrušené, aby sa dokument náhľadu nepresmeroval ani neobnovil. Kliknutie stále posiela cestu prvku do rodiča.
 

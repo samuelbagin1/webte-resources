@@ -22,7 +22,7 @@ Statický web (Next.js, shadcn/ui na UI SDK, MDX). Dokumentácia je po slovensky
 
 ### Príkazy
 
-`npm run dev`, `npm run build`, `npm run test`, `npm run lint` (0 chýb, 0 varovaní), `npm run typecheck`, `npm run e2e` (potrebuje predtým `npm run build`), `npm run docs`, `npm run docs:check`, `npm run new`, `npm run content:check`, `npm run vendor`. Popis je v [README.md](README.md).
+`npm run dev`, `npm run build`, `npm run test`, `npm run lint` (0 chýb, 0 varovaní), `npm run typecheck`, `npm run e2e` (potrebuje predtým `npm run build`), `npm run docs`, `npm run docs:check`, `npm run new`, `npm run content:check`, `npm run budget`, `npm run export:check`, `npm run vendor`. Popis je v [README.md](README.md).
 
 ### Vrstvy (SRP)
 
@@ -33,6 +33,8 @@ Statický web (Next.js, shadcn/ui na UI SDK, MDX). Dokumentácia je po slovensky
 - [docs/obsah.md](docs/obsah.md): ako napísať lekciu.
 - [docs/engine.md](docs/engine.md): `Scene`, `StepPlayer`, `CodePanel`, panel zmien, sandbox.
 - [docs/testovanie.md](docs/testovanie.md): unit, E2E, axe, CI.
+- [docs/vizualizery.md](docs/vizualizery.md): vizualizéry a postup, ako pridať nový.
+- [docs/nasadenie.md](docs/nasadenie.md): GitHub Pages a školský server.
 - [docs/ai.md](docs/ai.md): skill `webte-tutor`, `llms.txt`, glosár a nástroje WebMCP. Súbory v `skills/webte-tutor/references/` sú generované (`npm run docs`).
 - [docs/postup-ui.md](docs/postup-ui.md): skilly a prompty pri práci na UI. Paleta a tokeny: [docs/dizajn.md](docs/dizajn.md).
 - [docs/rozhodnutia/](docs/rozhodnutia/README.md): ADR. Odchýlku od plánu zapíš ako nové ADR.

@@ -28,7 +28,7 @@ npm run content:check
 
 `npm run new` vytvorí v existujúcej kapitole (`css` alebo `02-css`) dvojicu `NN-slug.mdx` a `NN-slug.steps.ts`: funkčnú scénu so štyrmi krokmi, predpoveď, kvíz, zhrnutie a ťahák. Lekcia sa dá hneď zobraziť; miesta označené `TODO` prepíš. Príkaz nič neprepíše: odmietne existujúci súbor a číslo alebo slug, ktoré v kapitole už sú. Novú kapitolu vytvor ručne ako priečinok `NN-slug`. Scéna je buď CSS (`cssScenario`: HTML, ku ktorému kroky pridávajú CSS pravidlá, Tailwind triedy alebo prvky), alebo HTML (`htmlScenario`: kroky menia samotné HTML).
 
-`npm run content:check` skontroluje celý `content/` vrátane konceptov; beží aj v CI.
+`npm run content:check` skontroluje celý `content/` vrátane konceptov; beží aj v CI. Scenáre kontroluje v súboroch `NN-slug.steps.ts` a `NN-slug.*.steps.ts` vedľa lekcie; ostatné pomocné súbory overí až build pri importe.
 
 Po zmene lekcie spusti `npm run docs`: prepíšu sa aj referencie skillu pre AI asistentov, inak `npm run docs:check` zlyhá. Nový pojem pridaj do `content/_glossary.json` (tvar je v [ai.md](ai.md)); `content:check` overí jeho lekciu a krok.
 
@@ -519,7 +519,7 @@ Zle: „Text sa konečne môže nadýchnuť.“
 
 ## MDX komponenty
 
-Tieto komponenty sú v každej lekcii bez importu. Nadpisy, odseky, zoznamy, `code` a odkazy majú štýl automaticky.
+Tieto komponenty sú v každej lekcii bez importu (zoznam je v `components/mdx/index.ts`). Nadpisy, odseky, zoznamy, `code` a odkazy majú štýl automaticky.
 
 | Komponent | Props |
 |---|---|
@@ -537,12 +537,15 @@ Tieto komponenty sú v každej lekcii bez importu. Nadpisy, odseky, zoznamy, `co
 | `<RealRequest>` | `api` (`fetch` alebo `xhr`) |
 | `<JsonXml>` | `json`, `xml` |
 | `<JsonParseDemo />` | žiadne |
-| `<OrderQuiz>` | Otázka z `orderQuestion({ items, answer, explain })`. `items` obsahujú dvojice `{ id, label }`, `answer` je správne poradie identifikátorov. |
+| `<OrderQuiz>` | Vlastnosti otázky z `orderQuestion({ items, answer, explain })`, zápis `<OrderQuiz {...otazka} />`; voliteľne `title`. `items` obsahujú dvojice `{ id, label }`, `answer` je správne poradie identifikátorov. |
 | `<Quiz>` | `id` (povinné), `questions` (`{ question, options, answer, explain? }[]`), `title` (predvolene „Over si sa“). Lekcia je dokončená po skontrolovaní všetkých otázok, preto ho má mať každá. |
 | `<Term>` | pojem z `content/_glossary.json` s definíciou po kliknutí: `<Term>prototyp</Term>` alebo `<Term term="kaskáda">kaskádou</Term>`. Používaj iba tam, kde lekcia prvýkrát použije pojem z inej kapitoly; nie v nadpisoch, odkazoch a v `## Zhrnutie`. Neznámy pojem zastaví build. |
 | `<Cheatsheet>` | `children` (text s kódom), `lang` (`css`, `html`, `javascript`, `json`, `http`; predvolene `css`), `title` (predvolene „Ťahák“) |
 | `<Playground>` | `title` (povinné), `scenario` (z `cssPlayground`), `tabs` |
 | `<Timeline>` | `label`, `items` (`{ id, year, label, note, scenario }[]`): záložky s rokmi, každá s hodnotením a ihriskom |
+| `<HtmlScene>` | `id`, `title`, `scenario` z `htmlScenario` |
+| `<NetworkScene>`, `<WebLayers>` | pozri [Sieťová scéna a Tri vrstvy](#sieťová-scéna-a-tri-vrstvy) |
+| `<TraceScene>`, `<TraceSnippets>`, `<LinkedCode>`, `<FreezeDemo />`, `<RuntimeMap />`, `<PromiseCard />`, `<PromiseCombinators />` | pozri [Trace scény](#trace-scény) |
 | `<NthPlayground />` | žiadne |
 | `<RuleAnatomy>` | `selector`, `declarations` (`{ prop, value }[]`) |
 | `<FileTabs>` | `label`, `tabs` (`{ id, label, note, files }[]`) |

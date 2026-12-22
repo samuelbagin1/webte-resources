@@ -1,6 +1,7 @@
 import { domLabel, isWhitespace } from "@/lib/dom/labels"
 import type { DomNode } from "@/lib/dom/types"
 
+/** Props stromu uzlov DOM. */
 export type DomForestProps = {
   nodes: readonly DomNode[]
   current?: string | null

@@ -11,7 +11,7 @@ Tu nájdeš zoznam architektonických rozhodnutí projektu a šablónu na ich p�
 | [0003](0003-trace-s-overenim.md) | Scenáre ako trace overený spustením kódu | prijaté |
 | [0004](0004-objavovanie-obsahu.md) | Objavovanie obsahu zo súborového systému | prijaté |
 | [0005](0005-paleta-loblolly.md) | Paleta loblolly namiesto zinc | prijaté |
-| [0006](0006-kniznice-ui.md) | Knižnice nad rámec shadcn a UI SDK | prijaté |
+| [0006](0006-kniznice-ui.md) | Knižnice nad rámec shadcn a UI SDK | čiastočne nahradené: `motion` a `d3-hierarchy` sa nepoužili |
 | [0007](0007-konflikty-tailwind-tried.md) | Konflikty Tailwind tried rieši `twMerge` z balíka `cn` | prijaté |
 | [0008](0008-upravy-nad-krokom.md) | Úpravy používateľa nad krokom a vlastné posuvné čísla | prijaté |
 | [0009](0009-html-kroky-a-stavebnica.md) | HTML kroky bez iframe a stavebnica iba nad `createTransfer` | prijaté |
@@ -28,6 +28,7 @@ Tu nájdeš zoznam architektonických rozhodnutí projektu a šablónu na ich p�
 | [0020](0020-postup-studenta.md) | Postup študenta: čo je navštívená a dokončená lekcia | prijaté |
 | [0021](0021-ovladanie-krokov-nad-obsahom.md) | Ovládanie krokov je na úzkom displeji nad obsahom | prijaté |
 | [0022](0022-delenie-kodu-a-pisma.md) | Delenie kódu podľa vizualizéra a lokálne podmnožiny písiem | prijaté |
+| [0023](0023-nasadenie-po-ci.md) | Nasadenie na GitHub Pages nadväzuje na CI samostatným workflow | prijaté |
 
 ## Kedy napísať ADR
 

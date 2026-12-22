@@ -47,12 +47,7 @@ import {
 import { prose } from "./prose"
 import { Term } from "./term"
 
-/**
- * Komponenty dostupné v každej MDX lekcii bez importu: `Scene`, `Quiz`,
- * `Playground`, `Cheatsheet`, `NthPlayground`, `RuleAnatomy`, `FileTabs`,
- * `GeneratedCss`, `SelectorGolf`, `SpecificityBoard`, `SpecificityCalculator`,
- * `WhichWins`, `LinkStates`, `Timeline`, `HtmlScene`, `HtmlBuilder`, `TagAtlas`, `ElementTree`, `PredictCard`, `TraceScene`, `TraceSnippets`, `FreezeDemo`, `RuntimeMap`, `PromiseCard`, `PromiseCombinators`, `LinkedCode`, `ModelScene`, `ModelSnippets`, `RealRequest`, `JsonXml`, `JsonParseDemo`, `StorageScene`, `TabsDemo`, `LeakDemo`, `CanvasScene`, `CanvasPlayground`, `PointsBenchmark`, `Term` a štýl prózy (h2, h3, p, ul, ol, li, code, a).
- */
+/** Komponenty dostupné v každej MDX lekcii bez importu a štýl prózy. Popis props je v docs/obsah.md. */
 export const mdxComponents = {
   ...prose,
   Term,

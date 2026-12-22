@@ -1,5 +1,7 @@
+/** Náročnosť lekcie vo frontmatteri. */
 export type Level = "zaklad" | "stredne" | "pokrocile"
 
+/** Údaje z frontmatteru lekcie. */
 export interface LessonMeta {
   title: string
   description: string
@@ -12,6 +14,7 @@ export interface LessonMeta {
   draft?: boolean
 }
 
+/** Údaje z `_meta.json` kapitoly. */
 export interface ChapterMeta {
   title?: string
   icon?: string
@@ -19,6 +22,7 @@ export interface ChapterMeta {
   color?: string
 }
 
+/** Lekcia v strome obsahu. */
 export interface Lesson extends LessonMeta {
   /** Slug z názvu súboru, napr. `tabulka`. */
   slug: string
@@ -30,6 +34,7 @@ export interface Lesson extends LessonMeta {
   file: string
 }
 
+/** Kapitola v strome obsahu so zoradenými lekciami. */
 export interface Chapter {
   slug: string
   order: number

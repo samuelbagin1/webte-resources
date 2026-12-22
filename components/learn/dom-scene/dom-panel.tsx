@@ -15,6 +15,7 @@ import type { useDomStep } from "./use-dom-step"
 
 type Shown = NonNullable<ReturnType<typeof useDomStep>["shown"]>
 
+/** Props panelu s výsledkom DOM scény. */
 export type DomPanelProps = {
   shown?: Shown
   focus: readonly string[]

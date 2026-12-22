@@ -32,7 +32,8 @@ Závislosti idú iba zhora nadol. Spodná vrstva nepozná hornú.
     v
  lib/                čistá logika bez Reactu a Nextu:
     ai, agent, content, scenario, diff, edit, code, step, sandbox (protocol, bridge, client, srcdoc),
-    highlight, text, nth*, css, asset
+    css, html, dom, rendering, network, trace, memory, canvas, async, json, perf, storage,
+    highlight, text, nth*, progress, asset, site, utils
     ^
     |  jediný import, ktorý smie runtime
  lib/sandbox/runtime/   beží v iframe; importuje iba lib/sandbox/protocol
@@ -171,6 +172,11 @@ Zvolená záložka sa pamätá globálne v `localStorage` (`webte:code-tab`) cez
 | `lib/sandbox/bridge.ts`, `client.ts` | `postMessage` s `id`, časový limit, typované metódy | nepozná React; nezostavuje HTML |
 | `lib/sandbox/runtime/*` | beží v iframe, obsluhuje správy a odpovedá | neimportuje nič okrem protokolu |
 | `lib/css/*` | špecificita, kaskáda, rozbor selektora, strom z HTML, výpočty box modelu, flexu a gridu | nepozná DOM ani iframe |
+| `lib/dom/`, `lib/rendering/` | typy a schémy snímok DOM, odvodenie výsledkov vykresľovania | nepracujú so živým dokumentom |
+| `lib/network/`, `lib/storage/` | model HTTP výmen; čítanie a čistenie záznamov ukážok | |
+| `lib/trace/`, `lib/memory/`, `lib/async/` | beh trace kódu vo `vm`; dosiahnuteľnosť a zdroje únikov; zdroje asynchrónnych ukážok | |
+| `lib/canvas/` | záznam volaní 2D kontextu a popis stavu plátna | nekreslí na skutočné plátno |
+| `lib/json/`, `lib/perf/` | prepojenie riadkov JSON a XML; výpočty FPS a bodov | |
 | `lib/highlight.ts` | zvýrazní kód cez Shiki (lenivé načítanie) | nevykresľuje |
 | `lib/edit/*` | úpravy používateľa nad stavom kroku: CSS, triedy, kód a sledovania | nedrží stav (robí `use-edits.ts`), nepozná DOM |
 | `lib/nth*.ts` | vzorec `an+b`, pozície odznakov, dáta ihriska | nepozná DOM |
@@ -220,6 +226,10 @@ Scenáre zahŕňajú CSS, HTML, sieť a DOM. `kind: "css"` (`lib/scenario/css.ts
 
 Postup je v [vizualizery.md](vizualizery.md#ako-pridať-vizualizér). Pamätaj na tri veci: komponent nesmie importovať `lib/sandbox`, stav dostane v props a potrebuje TSDoc pri exportoch. Ak má byť dostupný v MDX bez importu, klientský komponent pridaj do `components/learn/lazy.tsx` a do `components/mdx/index.ts` ho importuj odtiaľ.
 
+## Nasadenie
+
+`next build` vytvorí statický priečinok `out/`. Podadresár nastavuje `NEXT_PUBLIC_BASE_PATH`: `next/link` a súbory Next ho doplnia samy, cesty k súborom vo `public/` v kóde musia ísť cez `asset()` z `lib/asset.ts`. Stráži to `npm run export:check` ([nasadenie.md](nasadenie.md)).
+
 ## Delenie kódu a načítanie
 
 Všetky lekcie vykresľuje jedna dynamická trasa, takže každý priamy import v mape MDX komponentov by skončil v JavaScripte každej lekcie. Preto:
@@ -240,5 +250,6 @@ Písma sú lokálne podmnožiny v `app/fonts/` (postup regenerovania je v `app/f
 - [Protokol sandboxu](sandbox-protokol.md)
 - [Katalóg vizualizérov](vizualizery.md)
 - [Testovanie](testovanie.md)
+- [Nasadenie](nasadenie.md)
 - [ADR 0002: iframe sandbox](rozhodnutia/0002-iframe-sandbox.md)
 - [PLAN.md, §6.14](../PLAN.md)

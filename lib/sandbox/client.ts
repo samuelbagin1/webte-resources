@@ -62,7 +62,7 @@ export type SandboxClient = {
   utilities(): Promise<string>
   /** Snímka prvku a pravidiel pre názornú ukážku vykresľovania. */
   inspectRendering(selector: string): Promise<RenderingInspection>
-  /** Odber nepožadovaných správ (`ready`, `click`, `size`). */
+  /** Odber nepožadovaných správ (`ready`, `click`, `size`, `scroll`, `mutation`). */
   on(listener: (event: SandboxEvent) => void): () => void
 }
 

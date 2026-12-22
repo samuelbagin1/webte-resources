@@ -9,6 +9,7 @@ const stages = ["dom", "cssom", "render", "layout", "paint"] as const
 const titles = { dom: "DOM", cssom: "CSSOM", render: "Render tree", layout: "Layout", paint: "Paint" }
 const sources = { dom: "HTML", cssom: "CSS" }
 
+/** Props diagramu cesty od HTML k pixelom. */
 export type PipelineViewProps = {
   stage: PipelineStage
   snapshot: RenderingInspection

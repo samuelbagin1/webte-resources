@@ -40,6 +40,7 @@ export interface DomEventTrace {
 
 /** Voliteľné možnosti interaktívnej DOM scény. */
 export const DOM_LABS = ["prototype", "events", "markup", "console"] as const
+/** Doplnkové ovládanie DOM scény. */
 export type DomLab = (typeof DOM_LABS)[number]
 
 /** Skutočný stav dokumentu, referencií a výstupu kódu. */
@@ -72,6 +73,7 @@ export const DOM_PROPERTIES = [
   "previousElementSibling", "children",
 ] as const
 
+/** Vlastnosť, ktorú navigátor DOM číta z uzla. */
 export type DomProperty = (typeof DOM_PROPERTIES)[number]
 
 /** Stav interaktívnej navigácie v dokumente. */

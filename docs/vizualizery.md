@@ -13,13 +13,13 @@ Tu nájdeš zoznam vizualizérov v `components/learn/`: čo každý ukazuje, ak�
 ## Zásady
 
 - Vizualizér je „hlúpy“: dostane stav v props a vráti obraz. Nepozná sandbox ani `lib/sandbox`; hranicu stráži ESLint (`eslint.config.mjs`).
-- Zloženie z vizualizérov, sandboxu a krokov robí `Scene` (spolu s hookmi `use-*`).
+- Vizualizéry, sandbox a kroky skladajú scény (`Scene`, `DomScene` a ďalšie) spolu s hookmi `use-*`.
 - Vizualizér sa dá preto ukázať v `/katalog` s dátami z `tests/fixtures/visualizers/` a testovať bez iframe.
 
 ## Ako pridať vizualizér
 
 1. Komponent patrí do `components/learn/` (vlastný priečinok, ak má viac súborov) s TSDoc pri exportoch.
-2. Fixtures s typovanými dátami pridaj do `tests/fixtures/visualizers/` a sekciu do `app/katalog/sections.tsx`.
+2. Fixtures s typovanými dátami pridaj do `tests/fixtures/visualizers/` a sekciu (`CatalogSection`) do niektorého súboru `app/katalog/*-sections.tsx`; sekciu vlož do `app/katalog/page.tsx`. Názov doplň do `SECTIONS` v `tests/e2e/katalog.spec.ts`.
 3. Pridaj sekciu nižšie a názov do `VISUALIZERS` v `scripts/docs/usage-doc.mjs`, aby sa zobrazilo použitie v lekciách.
 4. Spusti `npm run docs`.
 
@@ -253,7 +253,7 @@ Prehrávač krokov: klávesy, hash v URL, autoplay a ovládacia lišta. Obsah sc
 
 ### Scene
 
-Zloží scénu lekcie: prehrávač krokov, panel kódu, náhľad v sandboxe, „Čo sa zmenilo“, vysvetlenie a predpoveď. Je to jediný vizualizér, ktorý smie poznať sandbox.
+Zloží scénu lekcie: prehrávač krokov, panel kódu, náhľad v sandboxe, „Čo sa zmenilo“, vysvetlenie a predpoveď. So sandboxom pracuje cez hooky `use-*`.
 
 - Props: `id`, `title`, `scenario`, `tabs`.
 - Kód: `components/learn/scene.tsx` a hooky `use-scene.ts`, `use-css-scene.ts`.
@@ -351,15 +351,15 @@ Strom prvkov z HTML textu ako vnorený zoznam.
 
 ### NetworkWire
 
-[NetworkWire v katalógu](/katalog/#network-wire) zobrazuje smer prenosu a textový popis správy. `exchanges` opisuje požiadavky a odpovede, `packets` vyberie zobrazované správy. `part` je `request`, `response` alebo `body`. `detail` sa hodí na hlavičky alebo poradové číslo časti tela. Výber je riadený cez `selected` a `onSelect`. Pri nastavení obmedzeného pohybu sa správy zobrazia staticky.
+`NetworkWire` zobrazuje smer prenosu a textový popis správy. `exchanges` opisuje požiadavky a odpovede, `packets` vyberie zobrazované správy. `part` je `request`, `response` alebo `body`. `detail` sa hodí na hlavičky alebo poradové číslo časti tela. Výber je riadený cez `selected` a `onSelect`. Pri nastavení obmedzeného pohybu sa správy zobrazia staticky.
 
 ### WaterfallView
 
-[WaterfallView v katalógu](/katalog/#waterfall-view) zobrazuje spoločnú časovú os a pri každej požiadavke a jej závislosti uvádza presné časy v texte. `timings` môže vzniknúť cez `networkAt(exchanges, at)`. `end` nastaví minimálny koniec osi, aby mierka ostala pri krokovaní pevná. `selectedId` a `onSelect` prepoja výber s kódom. Ukážky pre oba vizualizéry sú v [sieťovom fixture](../tests/fixtures/visualizers/network.ts).
+`WaterfallView` zobrazuje spoločnú časovú os a pri každej požiadavke a jej závislosti uvádza presné časy v texte. `timings` môže vzniknúť cez `networkAt(exchanges, at)`. `end` nastaví minimálny koniec osi, aby mierka ostala pri krokovaní pevná. `selectedId` a `onSelect` prepoja výber s kódom. Ukážky pre oba vizualizéry sú v [sieťovom fixture](../tests/fixtures/visualizers/network.ts).
 
 ### NetworkScene a WebLayers
 
-[Sieťová lekcia](/uvod/ako-funguje-web/) ukazuje obe scény. `NetworkScene` spája sieťové komponenty s HTTP kódom a krokovaním. `WebLayers` spája prepínače s kódom troch súborov a izolovaným náhľadom. Props a zápis krokov sú v [autorskej príručke](obsah.md#sieťová-scéna-a-tri-vrstvy).
+Lekcia 0.1 (`/uvod/ako-funguje-web/`) ukazuje obe scény. `NetworkScene` spája sieťové komponenty s HTTP kódom a krokovaním. `WebLayers` spája prepínače s kódom troch súborov a izolovaným náhľadom. Props a zápis krokov sú v [autorskej príručke](obsah.md#sieťová-scéna-a-tri-vrstvy).
 
 ### DomTree
 
@@ -367,21 +367,21 @@ Strom odsadených uzlov a graf vetiev nad tou istou snímkou. Prvky, texty a kom
 
 - Props: `snapshot`, `initialGraph?`, `compact?`, `current?`, `matches?`, `changed?`, `onSelect?`.
 - Klávesnica: Tab prechádza medzi tlačidlami, Enter alebo medzera aktivuje režim alebo uzol. Rozvetvenie je čitateľné aj ako hierarchia zoznamov.
-- Živá ukážka v [katalógu](/katalog/#dom-tree).
+- Živá ukážka: `/katalog#dom-tree`.
 
 ### DomResults
 
 Výsledky pomenovaných čítaní, referencie na uzly, typy a dĺžky kolekcií. Konzola uvedie výpis alebo výnimku spolu s číslom riadka.
 
 - Props: `snapshot`.
-- Živá ukážka v [katalógu](/katalog/#dom-results).
+- Živá ukážka: `/katalog#dom-results`.
 
 ### DomScene
 
 Skladá panel kódu a výsledok. Pod kompaktným náhľadom je strom s vlastným posunom na aktuálny alebo zmenený uzol, potom panel zmien a vysvetlenie. Navigátor je pri širšom paneli vedľa stromu. Scenár určuje, či krok prehrá JavaScript alebo spracuje časť HTML zdroja.
 
 - Props: `id`, `title`, `scenario`.
-- Živá ukážka v [katalógu](/katalog/#dom-scene).
+- Živá ukážka: `/katalog#dom-scene`.
 
 ### PipelineView, ThreeTreesView a ReaderPreview
 
@@ -389,21 +389,21 @@ Skladá panel kódu a výsledok. Pod kompaktným náhľadom je strom s vlastným
 
 `ReaderPreview` odvodí zo značky a atribútov v `snapshot` výkladový text. Používateľ môže text prehrať cez Web Speech API. Čítanie sa ruší pri odpojení kroku, pri odchode zo scény z viewportu alebo pri skrytí stránky.
 
-Stavy sú v [katalógu](/katalog/#pipeline-view) a [fixtures](../tests/fixtures/visualizers/rendering.ts).
+Stavy sú v katalógu `/katalog#pipeline-view` a [fixtures](../tests/fixtures/visualizers/rendering.ts).
 
 ### TraceScene a TraceSnippets
 
 Scéna nad `traceScenario`: vľavo kód (nevykonané riadky sú stlmené, riadky kroku zvýraznené), vpravo predpoveď, vizualizér podľa pohľadu, panel zmien, vysvetlenie a konzola s `[Riadok N]`. „Kopírovať“ vždy skopíruje celý kód. `TraceSnippets` vyberá scény záložkami; pripojená je iba vybraná a hash `#krok-<id>-<úryvok>-<n>` otvorí správnu záložku.
 
 - Props: `TraceScene` `id`, `title`, `scenario`; `TraceSnippets` `id`, `title`, `snippets` (`{ id, label, scenario }`).
-- Živá ukážka v [katalógu](/katalog/#trace-scene).
+- Živá ukážka: `/katalog#trace-scene`.
 
 ### MemoryDiagram
 
 Model pamäte: premenné vľavo, objekty ako karty vpravo (vnorené v druhom stĺpci) a SVG šípky merané zo skutočných polôh. Šípky sa prepočítajú po zmene veľkosti, po načítaní písma a pri posúvaní. Karta s dvomi a viac odkazmi má hrubý okraj, ikonu a počet. Nový objekt, zmenené pole a nová šípka sú zvýraznené farbou aj znakom alebo hrúbkou. Textový prepis je pre čítače obrazovky. Kde engine hodnoty ukladá, diagram netvrdí.
 
 - Props: `state`, `previous`, `declarations`.
-- Živá ukážka v [katalógu](/katalog/#memory-diagram) a [fixtures](../tests/fixtures/visualizers/trace.ts).
+- Živá ukážka: `/katalog#memory-diagram` a [fixtures](../tests/fixtures/visualizers/trace.ts).
 
 ### ReachDiagram
 
@@ -411,7 +411,7 @@ Graf odkazov od koreňov: karta `window`, premenné skriptu a objekty v mriežke
 
 - Props: `state`, `previous` (`ReachState`: premenné, objekty, poloha kariet, fáza).
 - Kód: `components/learn/reach-diagram/`; dosiahnuteľnosť počíta `lib/memory/reachability.ts`, riadky panelu `lib/diff/reach-diff.ts`.
-- Živá ukážka v [katalógu](/katalog/#reach-diagram) a [fixtures](../tests/fixtures/visualizers/memory.ts).
+- Živá ukážka: `/katalog#reach-diagram` a [fixtures](../tests/fixtures/visualizers/memory.ts).
 
 ### LeakDemo, HolderPath a RetainedMeter
 
@@ -419,70 +419,70 @@ Graf odkazov od koreňov: karta `window`, premenné skriptu a objekty v mriežke
 
 - Props: `LeakDemo` nemá; `HolderPath` dostáva `path` (`null` pred behom), `RetainedMeter` `value`, `max`, `unit`.
 - Kód: `components/learn/leak-demo/`; beh a počítanie v `lib/memory/`.
-- Živé ukážky v [katalógu](/katalog/#leak-demo).
+- Živé ukážky: `/katalog#leak-demo`.
 
 ### ScopeDiagram
 
 Oblasti platnosti ako vnorené rámy podľa zápisu v kóde. Hľadanie mena čísluje navštívené scope zvnútra von, premenná v temporal dead zone má prerušovaný okraj a text, držaný scope uvádza, kto ho drží.
 
 - Props: `state`, `previous`.
-- Živá ukážka v [katalógu](/katalog/#scope-diagram).
+- Živá ukážka: `/katalog#scope-diagram`.
 
 ### LaneBoard
 
 Pruhy Call Stack, Web APIs, Microtask Queue, Task Queue a Console a fáza event loopu. Karta s rovnakým `id` sa po kroku presunie (iba `transform` a `opacity`, pri obmedzenom pohybe bez animácie). Nová karta má `+`, presunutá `→`. Konzolu kreslí sám, `TraceBody` ju preto nepridáva.
 
 - Props: `state`, `previous` (`LaneState` z `lib/scenario/trace-lanes.ts`), `log`, `added`.
-- Živá ukážka v [katalógu](/katalog/#lane-board).
+- Živá ukážka: `/katalog#lane-board`.
 
 ### ChainPipeline
 
 Články reťaze pod sebou so stavom, vstupnou hodnotou a žetónom hodnoty pre ďalší článok. Odsadenie (`depth`) ukazuje vnorenie callbackov.
 
 - Props: `state`, `previous` (`ChainState` z `lib/scenario/trace-chain.ts`).
-- Živá ukážka v [katalógu](/katalog/#chain-pipeline).
+- Živá ukážka: `/katalog#chain-pipeline`.
 
 ### PromiseCard
 
 Skutočný Promise zo zdroja `lib/async/promise-source.ts`: stav, hodnota, vetvy `then`, `catch`, `finally` a panel zmien po volaní.
 
 - Props: žiadne.
-- Živá ukážka v [katalógu](/katalog/#promise-card).
+- Živá ukážka: `/katalog#promise-card`.
 
 ### PromiseCombinators
 
 Tri skutočné Promise pod `Promise.all` alebo `Promise.race` s pruhmi priebehu (UI SDK `Progress`) a voľbou zlyhania jednej úlohy. Zdroj je v `lib/async/combinator-source.ts`.
 
 - Props: žiadne.
-- Živá ukážka v [katalógu](/katalog/#promise-combinators).
+- Živá ukážka: `/katalog#promise-combinators`.
 
 ### LinkedCode
 
 Dva zápisy vedľa seba s prepojenými skupinami riadkov. Skupinu vyberie tlačidlo (aj klávesnicou) alebo prechod myšou.
 
 - Props: `data` z `linkedCode` (`lib/scenario/linked-code.ts`).
-- Živá ukážka v [katalógu](/katalog/#linked-code).
+- Živá ukážka: `/katalog#linked-code`.
 
 ### FpsMeter
 
 FPS po oknách 250 ms, pás (UI SDK `Meter`), história okien a najdlhší rozostup snímok. Okno bez snímky má `✕`. Snímky meria hook `useFrames` (`fps-meter/use-frames.ts`): beží iba, kým je prvok v okne a karta viditeľná.
 
 - Props: `samples`, `longest`, `paused`.
-- Živá ukážka v [katalógu](/katalog/#fps-meter).
+- Živá ukážka: `/katalog#fps-meter`.
 
 ### FreezeDemo
 
 Skutočný 2 s výpočet na hlavnom vlákne, po kúskoch cez `setTimeout` a vo Web Workeri. Spustený zdroj je ten istý, aký vidno v paneli (`lib/async/freeze-source.ts`). Worker vzniká z Blob URL, preto nezávisí od `basePath`; pri odchode zo stránky sa ukončí.
 
 - Props: žiadne.
-- Živá ukážka v [katalógu](/katalog/#freeze-demo).
+- Živá ukážka: `/katalog#freeze-demo`.
 
 ### RuntimeMap
 
 HTML diagram: čo patrí JavaScript enginu a čo prehliadaču.
 
 - Props: žiadne.
-- Živá ukážka v [katalógu](/katalog/#runtime-map).
+- Živá ukážka: `/katalog#runtime-map`.
 
 ### ModelScene a ModelSnippets
 
@@ -543,7 +543,7 @@ Scéna nad skutočným úložiskom (`storageScenario`). Krok vyčistí kľúče 
 Záznamy `localStorage`, `sessionStorage` a cookies s predponou `webte-demo:`, veľkosť, značky `+`, `~`, `−`, odpočet expirácie a merač limitu cookie. Iné kľúče nečíta do zobrazenia.
 
 - Props: `snapshot`, `previous`, `expires`, `expiring`, `attempt`.
-- Živá ukážka v [katalógu](/katalog/#storage-inspector).
+- Živá ukážka: `/katalog#storage-inspector`.
 
 ### TabsDemo
 

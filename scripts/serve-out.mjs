@@ -1,11 +1,14 @@
 // Minimálny statický server pre `out/` (export Next.js s trailingSlash).
 // Použitie: node scripts/serve-out.mjs [port]  (predvolene 4310)
+// S NEXT_PUBLIC_BASE_PATH (rovnakým ako pri builde) servíruje web pod podadresárom,
+// ako GitHub Pages; cesty mimo neho vrátia 404.
 import { createServer } from "node:http"
 import { readFile, stat } from "node:fs/promises"
 import { extname, join, normalize, resolve } from "node:path"
 
 const root = resolve("out")
 const port = Number(process.argv[2] ?? process.env.PORT ?? 4310)
+const base = (process.env.NEXT_PUBLIC_BASE_PATH ?? "").replace(/\/+$/, "")
 const TYPES = {
   ".html": "text/html; charset=utf-8",
   ".js": "text/javascript; charset=utf-8",
@@ -16,10 +19,13 @@ const TYPES = {
   ".ico": "image/x-icon",
   ".woff2": "font/woff2",
   ".png": "image/png",
+  ".xml": "application/xml",
 }
 
 async function fileFor(pathname) {
-  const clean = normalize(decodeURIComponent(pathname)).replace(
+  if (base && !pathname.startsWith(`${base}/`)) return null
+  const local = pathname.slice(base.length)
+  const clean = normalize(decodeURIComponent(local)).replace(
     /^(\.\.[/\\])+/,
     ""
   )
@@ -51,4 +57,4 @@ createServer(async (req, res) => {
     "content-type": TYPES[extname(target)] ?? "application/octet-stream",
   })
   res.end(body)
-}).listen(port, () => console.log(`out/ na http://localhost:${port}`))
+}).listen(port, () => console.log(`out/ na http://localhost:${port}${base}/`))

@@ -20,6 +20,7 @@
     "new": "node scripts/new-lesson.mjs",
     "content:check": "node scripts/check-content.mjs",
     "budget": "node scripts/check-budget.mjs",
+    "export:check": "node scripts/check-export.mjs",
     "docs": "node scripts/build-docs.mjs",
     "docs:check": "node scripts/build-docs.mjs --check",
     "e2e": "playwright test",

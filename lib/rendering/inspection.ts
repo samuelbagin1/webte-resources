@@ -7,6 +7,7 @@ const nodeSchema = z.object({
   box: z.boolean(),
 })
 
+/** Tvar odpovede na správu `inspect-rendering`. */
 export const renderingInspectionSchema = z.object({
   nodes: z.array(nodeSchema),
   rules: z.array(z.string()),
@@ -29,4 +30,5 @@ export const renderingInspectionSchema = z.object({
   path: z.string(),
 })
 
+/** Snímka prvku, pravidiel a metrík z iframe. */
 export type RenderingInspection = z.infer<typeof renderingInspectionSchema>

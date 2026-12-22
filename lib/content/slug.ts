@@ -1,3 +1,4 @@
+/** Poradie a slug z názvu `NN-slug`. */
 export interface ParsedName {
   order: number
   slug: string

@@ -22,6 +22,7 @@ export const BUILDER_TAGS = [
   "span",
 ] as const
 
+/** Značka, ktorú ponúka stavebnica. */
 export type BuilderTag = (typeof BUILDER_TAGS)[number]
 
 /** Na čo značka slúži (jedna veta na kartu palety). */

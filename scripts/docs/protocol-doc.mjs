@@ -151,7 +151,7 @@ export async function buildProtocolDoc() {
     "",
     "Náhľad v lekciách beží v iframe a s rodičovskou stránkou sa dorozumieva správami (`postMessage`). Správy validujú schémy zod v `lib/sandbox/protocol.ts`; tento súbor sa z nich generuje, takže nemôže zaostať za kódom.",
     "",
-    "Každá požiadavka rodiča nesie `id`. Iframe odpovedá správou `result`, `changes` alebo `error` s tým istým `id`. Správy `ready`, `click` a `size` posiela iframe sám.",
+    "Každá požiadavka rodiča nesie `id`. Iframe odpovedá správou `result`, `changes` alebo `error` s tým istým `id`. Správy `ready`, `click`, `size`, `scroll` a `mutation` posiela iframe sám.",
     "",
     "## Rodič → iframe (požiadavky)",
     "",

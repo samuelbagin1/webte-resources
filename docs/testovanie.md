@@ -1,6 +1,6 @@
 # Testovanie
 
-Tu nájdeš, ako spustiť unit, komponentové a E2E testy, ako E2E nachádza lekcie samo a čo robí CI.
+Tu nájdeš, ako spustiť unit, komponentové a E2E testy a kontroly exportu, ako E2E nachádza lekcie samo a čo robí CI.
 
 ## Rýchly prehľad
 
@@ -10,9 +10,10 @@ Tu nájdeš, ako spustiť unit, komponentové a E2E testy, ako E2E nachádza lek
 | Typy | `npm run typecheck` | |
 | Lint | `npm run lint` | |
 | Obsah lekcií (frontmatter, číslovanie, scenáre, odkazy) | `npm run content:check` | `lib/content/check*.ts`, pozri [obsah.md](obsah.md#nová-lekcia) |
-| Aktuálnosť generovanej dokumentácie a odkazov v `docs/` | `npm run docs:check` | `scripts/build-docs.mjs` |
+| Aktuálnosť generovanej dokumentácie, odkazy a kotvy v nej | `npm run docs:check` | `scripts/build-docs.mjs` |
 | E2E a prístupnosť (Playwright, Chromium) | `npm run build` a potom `npm run e2e` | `tests/e2e/` |
 | Rozpočet JavaScriptu prvého načítania | `npm run build` a potom `npm run budget` | `scripts/check-budget.mjs` |
+| Odkazy a súbory v exporte (aj pod podadresárom) | `npm run build` a potom `npm run export:check` | `scripts/check-export.mjs`, pozri [nasadenie.md](nasadenie.md#skúška-podadresára-na-vlastnom-počítači) |
 | Build a E2E naraz | `npm run e2e:full` | |
 
 Pred prvým E2E behom nainštaluj prehliadač: `npx playwright install chromium` (v CI aj `--with-deps`).
@@ -31,7 +32,7 @@ Dva projekty: `desktop` (Desktop Chrome) a `mobile` (375 × 812, dotykové). Spu
 
 1. Stránka odpovie 200 a má `<h1>`.
 2. Žiadna chyba v konzole ani výnimka stránky.
-3. Pri každej scéne (`[data-slot="step-player"]`): iframe náhľadu je pripravený, čo sa pozná podľa atribútu `data-sandbox-ready="true"` na obale náhľadu (nastavuje ho `Scene` zo stavu mosta sandboxu).
+3. Pri každej scéne (`[data-slot="step-player"]`) s iframe (nie pri canvas, HTML, modelovej, sieťovej, úložiskovej a trace scéne): iframe náhľadu je pripravený, čo sa pozná podľa atribútu `data-sandbox-ready="true"` na obale náhľadu (nastavuje ho `Scene` zo stavu mosta sandboxu).
 4. Prejde všetky kroky tlačidlom „Ďalší krok“. Pri každom kroku musí byť v paneli „Čo sa zmenilo“ aspoň jeden riadok zmeny alebo text „Bez viditeľnej zmeny“.
 5. Na poslednom kroku každej scény sa stránka zmestí do šírky viewportu.
 6. Žiadny odkaz na stránke nemá v adrese `{`, `}` ani `%7B` (nevyhodnotený výraz z MDX).
@@ -44,6 +45,8 @@ Sieťová scéna vykreslí iframe až v poslednom kroku. Jeho stav a samostatný
 Krok s predpoveďou skrýva výsledok, kým používateľ neodpovie. Test preto pred čítaním panelu zmien klikne na „Preskočiť“, ak je viditeľné.
 
 ### Mobil
+
+Špecifikácie importujú `test` a `expect` z `tests/e2e/test.ts`, nie z `@playwright/test`. Jeho `page.goto` počká, kým sú tlačidlá a polia hydratované; klik pred hydratáciou by sa stratil.
 
 Na mobile je scéna v záložkách „Kód“ a „Výsledok“. Pomocníci `showResult` a `showCode` v `tests/e2e/helpers.ts` na záložku prepnú; na desktope nič nerobia.
 
@@ -58,6 +61,7 @@ Na mobile je scéna v záložkách „Kód“ a „Výsledok“. Pomocníci `sho
 - `home.spec.ts`: postup, „Pokračuj“, vymazanie, stabilita rozloženia, zakázané úložisko, dokončené lekcie v paneli, filter a kotvy glosára, pojmy vo vyhľadávaní a `<Term>` klávesnicou aj dotykom.
 - `quality.spec.ts`: posun rozloženia pri načítaní a krokovaní troch vzorových stránok, žiadne vodorovné pretečenie na 360 px na všetkých stránkach, axe na stránkach kapitol a na 404, preskočenie na obsah a návrat fokusu z vyhľadávania. Šírkové a axe testy bežia iba v projekte `mobile`.
 - `step-link.spec.ts`: odkaz a `hashchange` posunú na scénu s fokusom, zmena kroku neposúva.
+- `javascript.spec.ts`, `katalog.spec.ts`, `fields.spec.ts`, `ai.spec.ts` a `rendering.spec.ts`: trace scény, katalóg vizualizérov (každý má sekciu v zozname `SECTIONS`), kontrast polí formulárov, stránka a nástroje pre AI, lekcia 3.1.
 - `defects.spec.ts`: poloha ovládania krokov na mobile, riadok cookie v lekcii o úložiskách, šírka `/katalog` a omrvinky.
 
 Postup sa ukladá do `localStorage`; každý test má vlastný kontext, takže začína bez neho.
@@ -113,17 +117,17 @@ Pri lokálnom behu sa vypisuje iba zoznam. V CI vznikne HTML report v `playwrigh
 
 ## CI
 
-Workflow `.github/workflows/ci.yml` beží pri každom pushi a pull requeste: Node 22 s cache npm, `npm ci`, `npm run lint`, `npm run typecheck`, `npm run test`, `npm run docs:check`, `npm run content:check`, `npm run build`, `npm run budget`, inštalácia Chromia, `npm run e2e`. Pri zlyhaní nahrá `playwright-report/` a `test-results/` ako artefakt. Nasadenie zatiaľ nie je súčasťou workflow.
+Workflow `.github/workflows/ci.yml` beží pri každom pushi a pull requeste s oprávnením iba na čítanie obsahu: Node 22 s cache npm, `npm ci`, `npm run lint`, `npm run typecheck`, `npm run test`, `npm run docs:check`, `npm run content:check`, `npm run build`, `npm run budget`, inštalácia Chromia, `npm run e2e`. Pri zlyhaní nahrá `playwright-report/` a `test-results/` ako artefakt. Na úspešný beh pre `main` nadväzuje `deploy.yml`, ktorý web zostaví s podadresárom, spustí `export:check` a publikuje ([nasadenie.md](nasadenie.md)).
 
 ## Dokumentácia
 
-`npm run docs` prepíše generované súbory: `docs/sandbox-protokol.md` (zo schém v `lib/sandbox/protocol.ts`) a sekciu „Použitie v lekciách“ v `docs/vizualizery.md`. `npm run docs:check` nič nezapisuje; zlyhá, ak sa súbory líšia od kódu, alebo ak relatívny odkaz v `docs/`, `README.md` či `AGENTS.md` vedie na neexistujúci súbor. Dokument, ktorý ešte nie je napísaný, uveď ako obyčajný text bez odkazu.
+`npm run docs` prepíše generované súbory: `docs/sandbox-protokol.md` (zo schém v `lib/sandbox/protocol.ts`) a sekciu „Použitie v lekciách“ v `docs/vizualizery.md`. `npm run docs:check` nič nezapisuje; zlyhá, ak sa súbory líšia od kódu, alebo ak relatívny odkaz v `docs/`, `README.md`, `AGENTS.md` či `app/fonts/README.md` vedie na neexistujúci súbor alebo kotvu. Trasy webu (`/…`) a externé adresy neoveruje. Dokument, ktorý ešte nie je napísaný, uveď ako obyčajný text bez odkazu.
 
 ## Súvisiace
 
 - [Katalóg vizualizérov](vizualizery.md) (živá verzia na `/katalog`)
 - [Protokol sandboxu](sandbox-protokol.md)
-
+- [Nasadenie](nasadenie.md)
 - [README](../README.md)
 - [PLAN.md](../PLAN.md), kapitola 9 (Testovanie a kvalita)
 - [docs/dizajn.md](dizajn.md)

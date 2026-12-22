@@ -1,0 +1,111 @@
+# Nasadenie na GitHub Pages. Popis a jednorazové nastavenie: docs/nasadenie.md.
+# Beží iba z vetvy main: po úspešnom CI pushu do main alebo ručne.
+name: Deploy
+
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      sha:
+        description: "Commit z vetvy main (napríklad pri návrate na staršiu verziu). Prázdne = koniec main."
+        required: false
+        type: string
+
+permissions: {}
+
+jobs:
+  gate:
+    # Automaticky iba po úspešnom CI pushu do main z tohto repozitára; ručne iba z main.
+    if: >-
+      (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') ||
+      (github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.event == 'push' &&
+      github.event.workflow_run.head_branch == 'main' &&
+      github.event.workflow_run.head_repository.full_name == github.repository)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: read
+      contents: read
+      pages: read
+    outputs:
+      sha: ${{ steps.commit.outputs.sha }}
+      publish: ${{ steps.commit.outputs.publish }}
+    steps:
+      # Zlyhá, kým v nastaveniach repozitára nie sú Pages zapnuté so zdrojom GitHub Actions.
+      - uses: actions/configure-pages@v6
+      - id: commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          EVENT: ${{ github.event_name }}
+          ATTEMPT: ${{ github.run_attempt }}
+          REQUESTED: ${{ github.event.workflow_run.head_sha || inputs.sha || github.sha }}
+        run: |
+          sha=$(gh api "repos/$REPO/commits/$REQUESTED" --jq .sha)
+          publish=true
+          if [ "$EVENT" = "workflow_dispatch" ]; then
+            status=$(gh api "repos/$REPO/compare/$sha...main" --jq .status)
+            if [ "$status" != "ahead" ] && [ "$status" != "identical" ]; then
+              echo "::error::Commit $sha nie je súčasťou vetvy main."
+              exit 1
+            fi
+            green=$(gh api "repos/$REPO/actions/workflows/ci.yml/runs?head_sha=$sha&status=success&event=push" --jq .total_count)
+            if [ "$green" = "0" ]; then
+              echo "::error::Pre commit $sha nie je úspešný beh CI."
+              exit 1
+            fi
+          elif [ "$ATTEMPT" = "1" ] && [ "$(gh api "repos/$REPO/commits/main" --jq .sha)" != "$sha" ]; then
+            # Beh CI staršieho commitu nesmie prepísať novšiu verziu.
+            publish=false
+            echo "::notice::Vo vetve main je novší commit, $sha sa nepublikuje."
+          fi
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+          echo "publish=$publish" >> "$GITHUB_OUTPUT"
+
+  build:
+    needs: gate
+    if: needs.gate.outputs.publish == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    env:
+      NEXT_PUBLIC_BASE_PATH: /webte-resources
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ needs.gate.outputs.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: npm run export:check
+      # Skryté súbory sa nenahrávajú; web žiadne nepotrebuje (ani .nojekyll).
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: out
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      pages: write
+      id-token: write
+    # Nasadenia idú po jednom a rozbehnuté sa neruší.
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5

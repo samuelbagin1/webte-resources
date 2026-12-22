@@ -48,6 +48,7 @@ type ParserOptions = {
 
 type Shared = { kind: "dom"; steps: (StepMeta & { result?: string[] })[]; code: CodeVersions }
 
+/** Zmrazené dáta DOM scény: beh JavaScriptu alebo HTML parsera. */
 export type DomScenario = Shared & (
   | { mode: "js"; html: string; css: string; lab?: DomLab; blocks: DomBlock[]; formatted?: string; navigation?: Options["navigation"] }
   | { mode: "parser"; prefix: string; frames: DomParserStep[] }

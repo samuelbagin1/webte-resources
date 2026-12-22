@@ -33,6 +33,7 @@ export interface CanvasState {
   moving: TransferDraft | null
 }
 
+/** Primitive plátna stavebnice: presun blokov medzi zoznamami. */
 export const builderCanvas = definePrimitive({
   name: "html-builder",
   options: {

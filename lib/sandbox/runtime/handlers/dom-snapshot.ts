@@ -1,6 +1,7 @@
 import { documentPath } from "../select"
 import type { DomNode, DomSnapshot, DomValue } from "../../protocol"
 
+/** Pomenované čítania, ktoré snímka DOM vyhodnotí. */
 export type ReadValues = Record<string, () => unknown>
 
 function description(value: unknown): string {

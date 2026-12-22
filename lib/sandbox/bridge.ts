@@ -23,6 +23,7 @@ export type ListenerHost = {
   ): void
 }
 
+/** Voľby mosta: cieľové okno, okno rodiča a časový limit. */
 export type BridgeOptions = {
   /** Okno iframe, resp. funkcia ho vracajúca (iframe nemusí byť ešte pripojený). */
   target: TargetWindow | (() => TargetWindow | null)
@@ -33,6 +34,7 @@ export type BridgeOptions = {
   onEvent?: (reply: Reply) => void
 }
 
+/** Most medzi stránkou a iframe. */
 export type Bridge = {
   /** Pošle správu a vráti odpoveď s rovnakým `id`; po vypršaní limitu odmietne. */
   request(message: RequestInput): Promise<Response>

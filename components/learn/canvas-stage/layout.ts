@@ -6,6 +6,7 @@
 
 import type { CanvasSize } from "@/lib/canvas/types"
 
+/** Okraje okolo plátna pre popisy mriežky, v px. */
 export const MARGIN = { left: 30, top: 20, right: 20, bottom: 10 }
 
 /** Farby prekrytia; „papier“ je v oboch témach biely, preto sa nemenia. */

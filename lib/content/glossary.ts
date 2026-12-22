@@ -17,6 +17,7 @@ export const GLOSSARY_FILE = "_glossary.json"
 /** Bodka, otáznik alebo výkričník, za ktorým začína ďalšia veta. */
 const SECOND_SENTENCE = /[.!?]\s+\p{Lu}/u
 
+/** Tvar jednej položky `content/_glossary.json`. */
 export const glossaryEntrySchema = z.strictObject({
   term: z.string().min(1),
   definition: z
@@ -29,6 +30,7 @@ export const glossaryEntrySchema = z.strictObject({
   step: z.string().regex(/^#krok-[a-z0-9-]+-\d+$/, "tvar #krok-scena-n").optional(),
 })
 
+/** Celý glosár: položky s neopakovaným pojmom. */
 export const glossarySchema = z
   .array(glossaryEntrySchema)
   .refine(

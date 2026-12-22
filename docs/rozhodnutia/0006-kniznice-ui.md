@@ -1,6 +1,8 @@
 # 0006 · Knižnice nad rámec shadcn a UI SDK
 
-Dátum: 2026-12-21 · Stav: prijaté
+Dátum: 2026-12-21 · Stav: prijaté, čiastočne nahradené
+
+> Voľby `motion` a `d3-hierarchy` neplatia: ani jedna knižnica sa nepridala. Presun kariet v `LaneBoard` robí vlastný FLIP (`components/learn/lane-board/use-flip.ts`) a `DomTree` si rozloženie počíta sám (`components/learn/dom-tree/`). Ostatné voľby platia.
 
 ## Kontext
 

@@ -2,6 +2,7 @@ import { z } from "zod"
 
 import type { ChapterMeta, LessonMeta } from "./types"
 
+/** Tvar frontmatteru lekcie. */
 export const lessonSchema = z.object({
   title: z.string().min(1),
   description: z.string().min(1),
@@ -14,6 +15,7 @@ export const lessonSchema = z.object({
   draft: z.boolean().optional(),
 })
 
+/** Tvar `_meta.json` kapitoly. */
 export const chapterSchema = z.object({
   title: z.string().min(1).optional(),
   icon: z.string().optional(),
