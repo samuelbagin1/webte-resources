@@ -23,6 +23,7 @@ Tu nájdeš zoznam architektonických rozhodnutí projektu a šablónu na ich p�
 | [0015](0015-event-loop-a-asynchronne-ukazky.md) | Event loop: poradie behu, pruhy a spúšťanie zobrazeného zdroja | prijaté |
 | [0016](0016-modelova-scena-a-skutocne-ulozisko.md) | Modelová scéna a scéna nad skutočným úložiskom | prijaté |
 | [0017](0017-pamat-graf-a-izolovane-uniky.md) | Pamäť: graf dosiahnuteľnosti a úniky v izolovanom okne | prijaté |
+| [0018](0018-canvas-engine.md) | Canvas: záznam volaní, prekrytie a porovnanie so SVG | prijaté |
 
 ## Kedy napísať ADR
 

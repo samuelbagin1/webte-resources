@@ -79,6 +79,10 @@ Pri `verifyMemory` musí krok končiť na hranici príkazu na najvyššej úrovn
 
 `tests/memory-lesson.test.ts` overuje graf dosiahnuteľnosti, spúšťa všetky zdroje únikov v `iframe` (počty z inštrumentácie, hornú hranicu, riadky panelu) a kontroluje, že kód po skopírovaní beží. `tests/e2e/memory.spec.ts` overuje to isté v prehliadači, odstránenie `iframe` po prepnutí a odchode, neprítomnosť `window.data` na stránke a `ReferenceError` v prísnom režime.
 
+## Grafika
+
+`tests/canvas.test.ts` overuje model cesty, oblúkov a transformácií a ukladá do snapshotu kód a riadky panelu všetkých krokov lekcie 5.2. `tests/compare.test.ts` spúšťa kód lekcie 5.1 nad náhradným dokumentom. `tests/e2e/graphics.spec.ts` v prehliadači kontroluje vybrané pixely hlboko vnútri tvarov (nie hrany ani text), prekreslenie po zmene veľkosti a hustoty displeja, úchyty z klávesnice, skopírovaný kód, klik v SVG aj na canvase a spustenie a zastavenie merania. Namerané FPS netestuje.
+
 ## Požiadavky a úložiská
 
 `tests/data-lessons.test.ts` overuje úložisko ukážok, obmedzenia zápisu scén, zobrazený kód vetiev scény A (`fetchVerify`) a zhodu `data.json` s `data.xml`. `tests/components/requests.test.tsx` overuje, že kroky a čistenie nechajú cudzie kľúče bez zmeny a že zlyhanie zápisu ukáže upozornenie.

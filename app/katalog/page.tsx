@@ -23,6 +23,7 @@ import { TraceSections } from "./trace-sections"
 import { AsyncSections } from "./async-sections"
 import { MemorySections } from "./memory-sections"
 import { RequestSections } from "./request-sections"
+import { CanvasSections } from "./canvas-sections"
 import { LayoutSections } from "./layout-demos"
 import {
   FileTabsSection,
@@ -79,6 +80,7 @@ export default function KatalogPage() {
       <MemorySections />
       <AsyncSections />
       <RequestSections />
+      <CanvasSections />
     </div>
   )
 }

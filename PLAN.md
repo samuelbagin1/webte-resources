@@ -1450,8 +1450,8 @@ Každá fáza končí funkčným stavom. Fázy 2–6 sa dajú čiastočne parale
 
 ### F6 · Grafika
 
-- [ ] `canvasScenario` a `CanvasStage` (mriežka, pero, nenakreslená cesta, uhlomer, úchyty).
-- [ ] Lekcie 5.1, 5.2.
+- [x] `canvasScenario` a `CanvasStage` (mriežka, pero, nenakreslená cesta, uhlomer, úchyty). *(Hotovo, ADR 0018.)*
+- [x] Lekcie 5.1, 5.2. *(Hotovo. Oblúk v 5.2 má vlastnú podcestu, aby bolo vidieť spojovaciu úsečku aj `closePath`; 10 000 bodov v 5.1 je samostatné meranie mimo krokov.)*
 
 ### F7 · AI a obsahové nástroje
 

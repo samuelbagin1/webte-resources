@@ -1,0 +1,46 @@
+---
+title: Kreslíme na canvas
+description: Ktoré volanie 2D kontextu posunie pero, pridá časť cesty a ktoré naozaj zmení pixely
+lecture: [11]
+slides: "P11 s. 20–23"
+level: stredne
+tags: [canvas, grafika, javascript]
+---
+
+import { cesta, prechody, text, ihrisko, kviz, tahak } from "./02-kreslime-na-canvas.steps"
+
+`<canvas>` je plocha s pixelmi. JavaScript na ňu kreslí cez 2D kontext. Kód predpokladá v stránke prvok `<canvas width="300" height="200">`. Mriežka, pero, čiarkovaná cesta a uhlomer sú pomôcky tejto lekcie, na plátne nie sú.
+
+## A · Cesta, výplň a oblúk
+
+<CanvasScene id="a" title="Cesta, výplň a oblúk" scenario={cesta} />
+
+## B · Gradienty
+
+Body prechodu môžeš ťahať na plátne, posúvať šípkami (so `Shift` po 1 px) alebo meniť posuvníkmi pod vysvetlením.
+
+<CanvasScene id="b" title="Lineárny a radiálny prechod" scenario={prechody} />
+
+## C · Text a transformácie
+
+<CanvasScene id="c" title="Text a súradnicová sústava" scenario={text} />
+
+## Vyskúšaj
+
+<CanvasPlayground title="Vyskúšaj výsek kružnice" scenario={ihrisko} />
+
+## Veľkosť plátna
+
+Atribúty `width` a `height` určujú počet pixelov plátna, CSS iba jeho zobrazenú veľkosť. Nastavenie ktoréhokoľvek atribútu, aj na rovnakú hodnotu, vymaže pixely a obnoví predvolený stav kontextu vrátane štýlov, transformácie a cesty.
+
+## Zhrnutie
+
+- `moveTo`, `lineTo`, `arc` a `closePath` menia iba cestu.
+- `stroke` a `fill` nakreslia cestu a nechajú ju; novú začne `beginPath`.
+- Gradient je hodnota pre `fillStyle`, jeho súradnice sú v sústave plátna.
+- `translate`, `rotate` a `scale` menia sústavu pre ďalšie volania.
+- `save` a `restore` uchovajú štýly a transformáciu, cestu nie.
+
+<Quiz id="canvas" questions={kviz} />
+
+<Cheatsheet lang="html">{tahak}</Cheatsheet>

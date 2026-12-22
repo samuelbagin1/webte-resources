@@ -252,6 +252,19 @@ Nový pohľad: súbor s pohľadom v `lib/scenario/`, porovnanie v `lib/diff/`, k
 - Chybu zápisu (zakázané alebo plné úložisko) scéna ukáže ako upozornenie.
 - Odpočet cookie sa po návrate na krok začne odznova, lebo krok cookie vytvorí znova.
 
+## Canvas scéna
+
+`canvasScenario` (`lib/scenario/canvas.ts`) dostane jeden program a kroky so zoznamom riadkov. `canvasFrame(scenario, krok, hodnoty)` vykoná kód po posledný riadok kroku na prázdnom záznamovom plátne (`lib/canvas/`) a porovná ho s predošlým krokom. Výsledkom sú riadky panelu v poradí: nakreslené, pero, cesta, prechod, štýly, sústava a „pixely: bez zmeny“.
+
+- `CanvasScene` (`components/learn/canvas-scene/`): `StepPlayer`, `CodePanel`, `CanvasStage`, prepínače, predpoveď, `ChangeLog`, vysvetlenie a posuvníky. Kým predpoveď nie je odhalená, plátno ukazuje predošlý krok.
+- `CanvasStage` (`components/learn/canvas-stage/`): skutočné pixely (ostré podľa `devicePixelRatio`, prekreslené po zmene veľkosti) a SVG prekrytie s mriežkou, perom, nenakreslenou cestou, uhlomerom, vodiacimi čiarami textu a osou gradientu. Plátno má `role="img"` s popisom stavu.
+- Úchyty sú posuvníky: šípky menia polohu po 5, so `Shift` po 1; neprepínajú krok.
+- `CanvasPlayground`: scenár s jedným krokom bez prehrávača; kód sa mení spolu s posuvníkmi.
+
+`compareScenario` (`lib/scenario/compare.ts`) je [modelová scéna](#modelová-scéna) s pohľadom `svg-canvas`: `SvgCanvasStage` z HTML vytvorí `<svg>` a `<canvas>` a zobrazený kód nad nimi naozaj vykoná.
+
+`PointsBenchmark` meria SVG a canvas po 2,5 s. Zastaví sa tlačidlom, po skrytí karty, po odchode plochy z obrazovky, po odchode zo stránky a pri snímke dlhšej než 1,5 s.
+
 ## Súvisiace
 
 - [Pravidlá pre autorov lekcií](obsah.md)

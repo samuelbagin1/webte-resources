@@ -1,0 +1,61 @@
+---
+title: SVG vs Canvas
+description: Ten istý kruh v SVG a na canvase a čo z toho vyplýva pre posun, klik, DOM, zoom a výkon
+lecture: [11]
+slides: "P11 s. 15–19"
+level: stredne
+tags: [svg, canvas, grafika, dom]
+---
+
+import { porovnanie, kviz, tahak } from "./01-svg-vs-canvas.steps"
+
+SVG opisuje tvary značkami, ktoré prehliadač drží v pamäti (retained mode). Canvas vykoná príkaz, zmení pixely a tvar si nepamätá (immediate mode).
+
+## Jeden kruh, dva spôsoby
+
+<ModelScene id="a" title="Kruh v SVG a na canvase" scenario={porovnanie} />
+
+## Veľa bodov
+
+Meranie posúva rovnaký počet bodov najprv v SVG a potom na canvase, každé kratšie ako tri sekundy. Výsledok platí iba pre toto zariadenie, prehliadač a zvolený počet bodov.
+
+<PointsBenchmark />
+
+## Retained vs immediate
+
+<div className="my-4 overflow-x-auto rounded-xl border" tabIndex={0} role="region" aria-label="Porovnanie SVG a canvasu">
+  <table className="w-full border-collapse text-left text-sm">
+    <caption className="sr-only">Rozdiely medzi SVG a canvasom</caption>
+    <thead className="bg-muted">
+      <tr>
+        <th scope="col" className="px-3 py-2">Vlastnosť</th>
+        <th scope="col" className="px-3 py-2">SVG (retained)</th>
+        <th scope="col" className="px-3 py-2">Canvas (immediate)</th>
+      </tr>
+    </thead>
+    <tbody className="[&_td]:px-3 [&_td]:py-2 [&_th]:px-3 [&_th]:py-2 [&_tr]:border-t">
+      <tr><th scope="row">Čo ostáva po nakreslení</th><td>Uzly DOM pre tvary</td><td>Iba pixely</td></tr>
+      <tr><th scope="row">Zmena tvaru</th><td>Zmena atribútu alebo CSS</td><td>Zmazať a nakresliť znova</td></tr>
+      <tr><th scope="row">Udalosti</th><td>Na jednotlivých tvaroch</td><td>Na celom plátne, zásah počíta kód</td></tr>
+      <tr><th scope="row">Zväčšenie</th><td>Ostré pri každej mierke</td><td>Závisí od počtu pixelov bitmapy</td></tr>
+      <tr><th scope="row">Veľa objektov</th><td>Rastie DOM a práca s ním</td><td>Rastie iba práca na kreslenie</td></tr>
+      <tr><th scope="row">Vhodné pre</th><td>Ikony, diagramy, interaktívne grafy</td><td>Hry, spracovanie obrázkov, veľa bodov</td></tr>
+    </tbody>
+  </table>
+</div>
+
+## Prístupnosť
+
+Obsah plátna sám nie je v strome prístupnosti: čítačka nevie, čo je na ňom nakreslené. Doplň text medzi značky `<canvas>`, alebo `role="img"` a `aria-label`, a ovládanie ponúkni aj ako tlačidlá. SVG môže mať `<title>`, `<desc>` a atribút `role` na celku aj na jednotlivých tvaroch.
+
+## Zhrnutie
+
+- SVG drží tvary ako prvky, canvas iba pixely.
+- Posun v SVG je zmena atribútu, na canvase nové nakreslenie.
+- Klik na tvar v SVG rieši DOM, na canvase výpočet.
+- Zväčšené SVG ostáva ostré, bitmapa canvasu nie.
+- Výkon pri veľa objektoch si over meraním.
+
+<Quiz id="svg-canvas" questions={kviz} />
+
+<Cheatsheet lang="html">{tahak}</Cheatsheet>

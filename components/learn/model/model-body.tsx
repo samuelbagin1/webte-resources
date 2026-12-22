@@ -3,7 +3,7 @@
 import type { ModelData, ModelStep } from "@/lib/scenario/model"
 
 import { ChangeLog } from "../change-log"
-import { CodePanel } from "../code-panel/code-panel"
+import { CodePanel, type CodePanelTab } from "../code-panel/code-panel"
 import { Explain } from "../explain"
 import { Predict } from "../predict"
 import { SceneLayout } from "../scene-layout"
@@ -55,6 +55,15 @@ function Result({ scenario, step, shown, reveal }: ResultProps) {
   )
 }
 
+/** Program a, ak ho scéna má, HTML, nad ktorým beží (dlhý program sa posúva za krokom). */
+function codeTabs({ code, source, html }: ModelData): CodePanelTab[] {
+  const program: CodePanelTab = { id: "js", code, copy: source }
+  if (!html) return [program]
+  const lines = html.split("\n")
+  const markup = { lines, introducedAt: lines.map(() => -1) }
+  return [{ ...program, followFocus: true }, { id: "html", code: markup, copy: html }]
+}
+
 /** Kód vľavo, výsledok kroku vpravo a oznámenie pre čítače obrazovky. */
 export function ModelBody({ scenario, title }: Props) {
   const { index } = useStep()
@@ -64,7 +73,7 @@ export function ModelBody({ scenario, title }: Props) {
   return (
     <>
       <SceneLayout
-        code={<CodePanel label={`Kód: ${title}`} tabs={[{ id: "js", code: scenario.code, copy: scenario.source }]} />}
+        code={<CodePanel label={`Kód: ${title}`} tabs={codeTabs(scenario)} />}
         result={<Result scenario={scenario} step={step} shown={shown} reveal={reveal} />}
       />
       <p aria-live="polite" className="sr-only">

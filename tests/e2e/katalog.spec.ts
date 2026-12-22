@@ -44,6 +44,11 @@ const SECTIONS = [
   "FpsMeter",
   "FreezeDemo",
   "RuntimeMap",
+  "CanvasScene",
+  "CanvasStage",
+  "CanvasPlayground",
+  "SvgCanvasStage",
+  "PointsBenchmark",
 ]
 
 test.describe("katalóg vizualizérov", () => {

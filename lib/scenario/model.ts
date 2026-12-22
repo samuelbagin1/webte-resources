@@ -47,6 +47,8 @@ export interface ModelData<S = unknown> {
   view: string
   source: string
   code: CodeVersions
+  /** HTML, ktorý kód predpokladá; ukáže sa v druhej záložke. */
+  html?: string
   empty: S
   steps: ModelStep<S>[]
 }
@@ -61,6 +63,7 @@ export interface ModelScenario<S = unknown> extends ModelData<S> {
 export interface ModelOptions<S> {
   view: string
   code: string
+  html?: string
   empty: S
   steps: ModelStepInput<S>[]
   verify?: ModelScenario<S>["verify"]
@@ -95,7 +98,7 @@ export function programCode(lines: string[], steps: { lines: number[] }[]): Code
 }
 
 /** Overí kroky a zostaví scenár. */
-export function modelScenario<S>({ view, code, empty, steps, verify }: ModelOptions<S>): ModelScenario<S> {
+export function modelScenario<S>({ view, code, html, empty, steps, verify }: ModelOptions<S>): ModelScenario<S> {
   const lines = code.split("\n")
   if (!code.trim() || !steps.length) throw new ScenarioError("Scéna potrebuje kód a aspoň jeden krok.")
   const seen = new Set<string>()
@@ -106,5 +109,5 @@ export function modelScenario<S>({ view, code, empty, steps, verify }: ModelOpti
     log = [...(newRun ? [] : log), ...added]
     return { ...rest, added, log }
   })
-  return { kind: "model", view, source: code, code: programCode(lines, steps), empty, steps: built, verify }
+  return { kind: "model", view, source: code, code: programCode(lines, steps), html, empty, steps: built, verify }
 }

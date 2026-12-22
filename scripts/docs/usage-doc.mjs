@@ -86,6 +86,11 @@ export const VISUALIZERS = [
   "LeakDemo",
   "HolderPath",
   "RetainedMeter",
+  "CanvasScene",
+  "CanvasStage",
+  "CanvasPlayground",
+  "SvgCanvasStage",
+  "PointsBenchmark",
 ]
 
 /** Čo `<Scene>` skladá vnútri, takže ho lekcia používa sprostredkovane. */
@@ -117,6 +122,9 @@ const PARTS = {
   TabsDemo: ["ChangeLog"],
   JsonXml: ["JsonViewer"],
   LeakDemo: ["HolderPath", "RetainedMeter", "ChangeLog", "Explain"],
+  CanvasScene: [...SCENE_PARTS, "CanvasStage"],
+  CanvasPlayground: ["CanvasStage", "CodePanel"],
+  PointsBenchmark: ["FpsMeter"],
 }
 
 /** Vizualizéry, ktoré zapína pohľad scény nad modelom. */
@@ -146,6 +154,16 @@ const DOM_LABS = {
 /** Polia scenára, ktorých hodnota vyberá vizualizéry. */
 const BY_FIELD = [["overlay", OVERLAYS], ["lab", DOM_LABS], ["view", MODEL_VIEWS]]
 
+/** Názov v scenári, ktorý zapína vizualizér. */
+const BY_NAME = [
+  ["memoryView", "MemoryDiagram"],
+  ["scopeView", "ScopeDiagram"],
+  ["lanesView", "LaneBoard"],
+  ["chainView", "ChainPipeline"],
+  ["reachView", "ReachDiagram"],
+  ["compareScenario", "SvgCanvasStage"],
+]
+
 /** Vizualizéry, ktoré zapínajú polia scenára. */
 function addFromSource(path, used) {
   const source = readFileSync(path, "utf8")
@@ -154,11 +172,9 @@ function addFromSource(path, used) {
       table[name]?.forEach((v) => used.add(v))
     }
   }
-  if (/\bmemoryView\b/.test(source)) used.add("MemoryDiagram")
-  if (/\bscopeView\b/.test(source)) used.add("ScopeDiagram")
-  if (/\blanesView\b/.test(source)) used.add("LaneBoard")
-  if (/\bchainView\b/.test(source)) used.add("ChainPipeline")
-  if (/\breachView\b/.test(source)) used.add("ReachDiagram")
+  for (const [marker, name] of BY_NAME) {
+    if (new RegExp(`\\b${marker}\\b`).test(source)) used.add(name)
+  }
   if (/\bcontrols:/.test(source)) used.add("PropertyControls")
 }
 

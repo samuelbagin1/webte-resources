@@ -40,13 +40,17 @@ import { RealRequest } from "@/components/learn/request/real-request"
 import { StorageScene } from "@/components/learn/storage/storage-scene"
 import { TabsDemo } from "@/components/learn/storage/tabs-demo"
 
+import { CanvasPlayground } from "@/components/learn/canvas-scene/canvas-playground"
+import { CanvasScene } from "@/components/learn/canvas-scene/canvas-scene"
+import { PointsBenchmark } from "@/components/learn/points-benchmark/points-benchmark"
+
 import { prose } from "./prose"
 
 /**
  * Komponenty dostupné v každej MDX lekcii bez importu: `Scene`, `Quiz`,
  * `Playground`, `Cheatsheet`, `NthPlayground`, `RuleAnatomy`, `FileTabs`,
  * `GeneratedCss`, `SelectorGolf`, `SpecificityBoard`, `SpecificityCalculator`,
- * `WhichWins`, `LinkStates`, `Timeline`, `HtmlScene`, `HtmlBuilder`, `TagAtlas`, `ElementTree`, `PredictCard`, `TraceScene`, `TraceSnippets`, `FreezeDemo`, `RuntimeMap`, `PromiseCard`, `PromiseCombinators`, `LinkedCode`, `ModelScene`, `ModelSnippets`, `RealRequest`, `JsonXml`, `JsonParseDemo`, `StorageScene`, `TabsDemo`, `LeakDemo` a štýl prózy (h2, h3, p, ul, ol, li, code, a).
+ * `WhichWins`, `LinkStates`, `Timeline`, `HtmlScene`, `HtmlBuilder`, `TagAtlas`, `ElementTree`, `PredictCard`, `TraceScene`, `TraceSnippets`, `FreezeDemo`, `RuntimeMap`, `PromiseCard`, `PromiseCombinators`, `LinkedCode`, `ModelScene`, `ModelSnippets`, `RealRequest`, `JsonXml`, `JsonParseDemo`, `StorageScene`, `TabsDemo`, `LeakDemo`, `CanvasScene`, `CanvasPlayground`, `PointsBenchmark` a štýl prózy (h2, h3, p, ul, ol, li, code, a).
  */
 export const mdxComponents = {
   ...prose,
@@ -90,4 +94,7 @@ export const mdxComponents = {
   StorageScene,
   TabsDemo,
   LeakDemo,
+  CanvasScene,
+  CanvasPlayground,
+  PointsBenchmark,
 }

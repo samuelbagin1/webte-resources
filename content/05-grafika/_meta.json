@@ -1,0 +1,5 @@
+{
+  "title": "Grafika",
+  "description": "Ako sa kreslí cez SVG a canvas a ako volania 2D kontextu menia cestu, pixely a súradnicovú sústavu.",
+  "icon": "shapes"
+}

@@ -7,6 +7,7 @@ import {
   Layout,
   Palette,
   Server,
+  Shapes,
   type LucideIcon,
 } from "lucide-react"
 
@@ -20,6 +21,7 @@ const ICONS: Record<string, LucideIcon> = {
   layout: Layout,
   palette: Palette,
   server: Server,
+  shapes: Shapes,
 }
 
 /** Vráti ikonu podľa názvu z `_meta.json`, alebo predvolenú. */

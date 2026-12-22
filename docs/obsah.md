@@ -64,7 +64,7 @@ content/
 |---|---|
 | `title` | názov kapitoly; bez neho sa odvodí zo slugu |
 | `description` | text na stránke kapitoly |
-| `icon` | ikona v bočnom paneli: `book-open`, `braces`, `code`, `file-code`, `globe`, `layout`, `palette`, `server`; iná hodnota dá `book-open` |
+| `icon` | ikona v bočnom paneli: `book-open`, `braces`, `code`, `file-code`, `globe`, `layout`, `palette`, `server`, `shapes`; iná hodnota dá `book-open` |
 | `color` | schéma ho prijme, web ho zatiaľ nepoužíva |
 
 V dev režime sa nový súbor objaví po obnovení stránky. Chybný frontmatter alebo scenár zastaví build s cestou k súboru, resp. s id kroku.
@@ -476,6 +476,34 @@ export const uloziska = storageScenario({
 - Adresy v spúšťanom kóde skladaj cez `apiUrl` a `siteRoot` (`lib/scenario/api-files.ts`), aby fungovali s `basePath`.
 - Riadky kódu drž do 40 znakov.
 
+## Canvas scény
+
+`canvasScenario` je pre kreslenie cez 2D kontext. Píše sa jeden skutočný program (riadky do 36 znakov), ktorý plátno získa cez `document.querySelector("canvas")`, a kroky so zoznamom riadkov (od 1, v rastúcom poradí). Riadky panelu zmien sa vypočítajú, nepíšu sa.
+
+```ts
+import { canvasScenario } from "@/lib/scenario/canvas"
+
+export const scena = canvasScenario({
+  code: `const ctx =
+  document.querySelector("canvas")
+    .getContext("2d");
+ctx.fillRect({{x}}, 20, 80, 40);`,
+  params: { x: { type: "number", label: "x", value: 20, min: 0, max: 220 } },
+  steps: [
+    { id: "kontext", title: "getContext", lines: [1, 2, 3], explain: "…" },
+    { id: "obdlznik", title: "fillRect", lines: [4], explain: "…" },
+  ],
+})
+```
+
+- `size` je predvolene 300 × 200.
+- `params`: zástupka `{{meno}}` v kóde. `number` má `min`, `max` a posuvník, `choice` zoznam `options` a tlačidlá.
+- `handles`: úchyty na plátne `{ group, label, mark, x, y }`, kde `x` a `y` sú mená číselných parametrov.
+- Podporované: `beginPath`, `moveTo`, `lineTo`, `arc`, `closePath`, `stroke`, `fill`, `fillRect`, `clearRect`, `fillText`, oba gradienty, `addColorStop`, `translate`, `rotate`, `scale`, `save`, `restore` a vlastnosti `fillStyle`, `strokeStyle`, `lineWidth`, `font`, `textAlign`, `textBaseline`.
+- V MDX: `<CanvasScene id="a" title="…" scenario={scena} />` alebo `<CanvasPlayground title="…" scenario={ihrisko} />`.
+
+`compareScenario({ html, code, steps })` z `@/lib/scenario/compare` porovnáva `<svg>` a `<canvas>`; krok má `lines`, `rows` a `state` (`x`, `circles`, `zoom`, `listeners`), ktorý `content:check` overí spustením kódu. Vkladá sa cez `<ModelScene>`.
+
 ## Ako písať `explain`
 
 - Vecne: príčina → efekt. Ktorý zápis čo zmenil na stránke.
@@ -501,6 +529,9 @@ Tieto komponenty sú v každej lekcii bez importu. Nadpisy, odseky, zoznamy, `co
 | `<StorageScene>` | `id`, `title`, `scenario` z `storageScenario` |
 | `<TabsDemo />` | `path` (nepovinné) |
 | `<LeakDemo />` | bez props |
+| `<CanvasScene>` | `id`, `title`, `scenario` z `canvasScenario` |
+| `<CanvasPlayground>` | `title`, `scenario` s jedným krokom |
+| `<PointsBenchmark />` | bez props |
 | `<RealRequest>` | `api` (`fetch` alebo `xhr`) |
 | `<JsonXml>` | `json`, `xml` |
 | `<JsonParseDemo />` | žiadne |

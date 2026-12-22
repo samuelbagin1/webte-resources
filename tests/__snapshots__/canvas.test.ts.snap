@@ -1,0 +1,301 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`scény lekcie 5.2 > kód a panel: cesta 1`] = `
+[
+  {
+    "code": [
+      "const canvas =",
+      "  document.querySelector("canvas");",
+      "const ctx = canvas.getContext("2d");",
+    ],
+    "id": "kontext",
+    "rows": [
+      "ctx: 2D kontext plátna 300 × 200",
+      "pixely: bez zmeny",
+    ],
+  },
+  {
+    "code": [
+      "ctx.beginPath();",
+      "ctx.moveTo(125, 100);",
+    ],
+    "id": "pero",
+    "rows": [
+      "pero → (125, 100)",
+      "pixely: bez zmeny",
+    ],
+  },
+  {
+    "code": [
+      "ctx.lineTo(150, 60);",
+      "ctx.lineTo(175, 100);",
+    ],
+    "id": "usecky",
+    "rows": [
+      "pero → (175, 100)",
+      "cesta: + 2 úsečky",
+      "pixely: bez zmeny",
+    ],
+  },
+  {
+    "code": [
+      "ctx.lineWidth = 6;",
+      "ctx.stroke();",
+    ],
+    "id": "stroke",
+    "rows": [
+      "nakreslené: obrys cesty (2 úsečky), #000000",
+      "cesta: ostáva (2 úsečky)",
+      "lineWidth: 1 → 6",
+    ],
+  },
+  {
+    "code": [
+      "ctx.fillStyle = "gold";",
+      "ctx.fill();",
+    ],
+    "id": "fill",
+    "rows": [
+      "nakreslené: výplň cesty (2 úsečky), gold",
+      "cesta: ostáva (2 úsečky)",
+      "fillStyle: #000000 → gold",
+    ],
+  },
+  {
+    "code": [
+      "ctx.beginPath();",
+      "ctx.moveTo(210, 135);",
+    ],
+    "id": "nova",
+    "rows": [
+      "pero → (210, 135)",
+      "cesta: zahodená (2 úsečky)",
+      "pixely: bez zmeny",
+    ],
+  },
+  {
+    "code": [
+      "ctx.arc(210, 135, 40,",
+      "  0, Math.PI, false);",
+    ],
+    "id": "obluk",
+    "rows": [
+      "pero → (170, 135)",
+      "cesta: + úsečka k začiatku oblúka (250, 135)",
+      "cesta: + oblúk 0 → π, v smere ručičiek",
+      "pixely: bez zmeny",
+    ],
+  },
+  {
+    "code": [
+      "ctx.closePath();",
+    ],
+    "id": "uzavri",
+    "rows": [
+      "pero → (210, 135)",
+      "cesta: + úsečka späť na začiatok (210, 135)",
+      "pixely: bez zmeny",
+    ],
+  },
+  {
+    "code": [
+      "ctx.stroke();",
+    ],
+    "id": "obrys",
+    "rows": [
+      "nakreslené: obrys cesty (2 úsečky, 1 oblúk), #000000",
+      "cesta: ostáva (2 úsečky, 1 oblúk)",
+    ],
+  },
+]
+`;
+
+exports[`scény lekcie 5.2 > kód a panel: prechody 1`] = `
+[
+  {
+    "code": [
+      "const canvas =",
+      "  document.querySelector("canvas");",
+      "const ctx = canvas.getContext("2d");",
+      "const g =",
+      "  ctx.createLinearGradient(",
+      "    20, 55, 280, 55);",
+    ],
+    "id": "linearny",
+    "rows": [
+      "ctx: 2D kontext plátna 300 × 200",
+      "prechod: lineárny (20, 55) → (280, 55)",
+      "pixely: bez zmeny",
+    ],
+  },
+  {
+    "code": [
+      "g.addColorStop(0, "gold");",
+    ],
+    "id": "zarazka-0",
+    "rows": [
+      "zarážka 0: gold",
+      "pixely: bez zmeny",
+    ],
+  },
+  {
+    "code": [
+      "g.addColorStop(1, "teal");",
+    ],
+    "id": "zarazka-1",
+    "rows": [
+      "zarážka 1: teal",
+      "pixely: bez zmeny",
+    ],
+  },
+  {
+    "code": [
+      "ctx.fillStyle = g;",
+    ],
+    "id": "styl",
+    "rows": [
+      "fillStyle: #000000 → lineárny prechod",
+      "pixely: bez zmeny",
+    ],
+  },
+  {
+    "code": [
+      "ctx.fillRect(20, 20, 260, 70);",
+    ],
+    "id": "obdlznik",
+    "rows": [
+      "nakreslené: obdĺžnik (20, 20) 260 × 70, lineárny prechod",
+    ],
+  },
+  {
+    "code": [
+      "const r =",
+      "  ctx.createRadialGradient(",
+      "    110, 135, 5,",
+      "    150, 145, 90);",
+    ],
+    "id": "radialny",
+    "rows": [
+      "prechod: radiálny (110, 135) r 5 → (150, 145) r 90",
+      "pixely: bez zmeny",
+    ],
+  },
+  {
+    "code": [
+      "r.addColorStop(0, "white");",
+      "r.addColorStop(1, "crimson");",
+      "ctx.fillStyle = r;",
+    ],
+    "id": "styl-radialny",
+    "rows": [
+      "zarážka 0: white",
+      "zarážka 1: crimson",
+      "fillStyle: lineárny prechod → radiálny prechod",
+      "pixely: bez zmeny",
+    ],
+  },
+  {
+    "code": [
+      "ctx.fillRect(20, 105, 260, 80);",
+    ],
+    "id": "kruhovy",
+    "rows": [
+      "nakreslené: obdĺžnik (20, 105) 260 × 80, radiálny prechod",
+    ],
+  },
+]
+`;
+
+exports[`scény lekcie 5.2 > kód a panel: text 1`] = `
+[
+  {
+    "code": [
+      "const canvas =",
+      "  document.querySelector("canvas");",
+      "const ctx = canvas.getContext("2d");",
+      "ctx.font = "24px sans-serif";",
+      "ctx.fillText("Canvas", 150, 40);",
+    ],
+    "id": "text",
+    "rows": [
+      "ctx: 2D kontext plátna 300 × 200",
+      "nakreslené: text „Canvas“ v bode (150, 40), #000000",
+      "font: 10px sans-serif → 24px sans-serif",
+    ],
+  },
+  {
+    "code": [
+      "ctx.textAlign = "center";",
+      "ctx.fillText("Stred", 150, 75);",
+    ],
+    "id": "align",
+    "rows": [
+      "nakreslené: text „Stred“ v bode (150, 75), #000000",
+      "textAlign: start → center",
+    ],
+  },
+  {
+    "code": [
+      "ctx.textBaseline = "top";",
+      "ctx.fillText("Vrch", 150, 100);",
+    ],
+    "id": "baseline",
+    "rows": [
+      "nakreslené: text „Vrch“ v bode (150, 100), #000000",
+      "textBaseline: alphabetic → top",
+    ],
+  },
+  {
+    "code": [
+      "ctx.save();",
+      "ctx.translate(150, 130);",
+    ],
+    "id": "translate",
+    "rows": [
+      "save(): transformácia a štýly uložené",
+      "počiatok: (0, 0) → (150, 130)",
+      "pixely: bez zmeny",
+    ],
+  },
+  {
+    "code": [
+      "ctx.rotate(Math.PI / 12);",
+    ],
+    "id": "rotate",
+    "rows": [
+      "otočenie: 0 → π/12",
+      "pixely: bez zmeny",
+    ],
+  },
+  {
+    "code": [
+      "ctx.scale(1.5, 1.5);",
+    ],
+    "id": "scale",
+    "rows": [
+      "mierka: 1 → 1,5",
+      "pixely: bez zmeny",
+    ],
+  },
+  {
+    "code": [
+      "ctx.fillRect(0, 0, 60, 30);",
+    ],
+    "id": "obdlznik",
+    "rows": [
+      "nakreslené: obdĺžnik (0, 0) 60 × 30 v transformovanej sústave, #000000",
+    ],
+  },
+  {
+    "code": [
+      "ctx.restore();",
+      "ctx.fillRect(0, 0, 60, 30);",
+    ],
+    "id": "restore",
+    "rows": [
+      "nakreslené: obdĺžnik (0, 0) 60 × 30, #000000",
+      "restore(): počiatok (0, 0), otočenie 0, mierka 1",
+    ],
+  },
+]
+`;

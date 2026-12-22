@@ -1,0 +1,89 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`lekcia 5.1 > kód a panel po krokoch 1`] = `
+[
+  {
+    "code": [
+      "const circle =",
+      "  document.querySelector("circle");",
+      "const canvas =",
+      "  document.querySelector("canvas");",
+      "const ctx = canvas.getContext("2d");",
+      "function draw(x) {",
+      "  ctx.beginPath();",
+      "  ctx.arc(x, 60, 30,",
+      "    0, 2 * Math.PI);",
+      "  ctx.fill();",
+      "}",
+      "draw(60);",
+    ],
+    "id": "kruh",
+    "rows": [
+      "SVG: kruh je uzol <circle> v HTML",
+      "canvas: draw(60) nakreslil pixely kruhu",
+    ],
+  },
+  {
+    "code": [
+      "circle.setAttribute("cx", 140);",
+      "ctx.clearRect(0, 0, 200, 120);",
+      "draw(140);",
+    ],
+    "id": "posun",
+    "rows": [
+      "<circle> cx: 60 → 140",
+      "canvas: celé plátno zmazané a kruh nakreslený znova",
+    ],
+  },
+  {
+    "code": [
+      "circle.addEventListener("click",",
+      "  () => console.log("SVG: circle"));",
+      "canvas.addEventListener(",
+      "  "click", (e) => {",
+      "  const d = Math.hypot(",
+      "    e.offsetX - 140, e.offsetY - 60);",
+      "  if (d <= 30) {",
+      "    console.log("canvas: kruh");",
+      "  }",
+      "});",
+    ],
+    "id": "klik",
+    "rows": [
+      "SVG: poslucháč na <circle>",
+      "canvas: poslucháč na <canvas> a výpočet vzdialenosti od stredu",
+    ],
+  },
+  {
+    "code": [
+      "const second = circle.cloneNode();",
+      "second.setAttribute("cx", 50);",
+      "circle.after(second);",
+      "draw(50);",
+    ],
+    "id": "dom",
+    "rows": [
+      "uzly <circle> v SVG: 1 → 2",
+      "prvky <canvas>: 1 → 1, pribudli iba pixely",
+    ],
+  },
+  {
+    "code": [
+      "for (const el of [",
+      "  circle.parentNode, canvas]) {",
+      "  el.style.transformOrigin =",
+      "    "170px 60px";",
+      "  el.style.transform = "scale(4)";",
+      "}",
+      "canvas.style.imageRendering =",
+      "  "pixelated";",
+    ],
+    "id": "zoom",
+    "rows": [
+      "mierka oboch plôch: 1 → 4",
+      "SVG: hrana prepočítaná z vektora",
+      "canvas: 1 pixel bitmapy → blok 4 × 4",
+    ],
+  },
+]
+`;

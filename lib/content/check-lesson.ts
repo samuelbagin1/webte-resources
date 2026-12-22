@@ -25,7 +25,7 @@ export type LoadModule = (path: string) => Promise<Record<string, unknown>>
 
 const CODE = /```[\s\S]*?```|`[^`\n]*`/g
 const RELATIVE_IMPORT = /from\s+["'](\.[^"']+)["']/g
-const SCENE_ID = /<(?:Scene|HtmlScene|NetworkScene|DomScene|RenderingScene|TraceScene|TraceSnippets|ModelScene|ModelSnippets|StorageScene)\b[^>]*?\bid="([^"]*)"/g
+const SCENE_ID = /<(?:Scene|HtmlScene|NetworkScene|DomScene|RenderingScene|CanvasScene|TraceScene|TraceSnippets|ModelScene|ModelSnippets|StorageScene)\b[^>]*?\bid="([^"]*)"/g
 
 const FENCE = /^ {0,3}(`{3,}|~{3,})(.*)$/
 const TABLE_RULE = /^\s*\|?\s*:?-+:?\s*(?:\|\s*:?-+:?\s*)*\|?\s*$/
