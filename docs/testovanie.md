@@ -59,14 +59,20 @@ Lekcia 3.1 má snímky zdroja a riadkov zmien v `tests/rendering-runtime.test.ts
 
 ## Trace scenáre a `verify`
 
-Trace je ručne napísaný model ([ADR 0003](rozhodnutia/0003-trace-s-overenim.md)). Preto má každý scenár funkciu `verify` a `tests/trace-content.test.ts` aj `npm run content:check` spustia zobrazený kód v Node `vm` (`lib/trace/run-trace.ts`). `setTimeout` sa vykoná po skripte v poradí podľa času.
+Trace je ručne napísaný model ([ADR 0003](rozhodnutia/0003-trace-s-overenim.md)). Preto má každý scenár funkciu `verify` a `tests/trace-content.test.ts` aj `npm run content:check` spustia zobrazený kód v Node `vm` (`lib/trace/run-trace.ts`). Poradie je ako v prehliadači: skript je prvý task, po každom tasku sa vyprázdnia všetky microtasky (`vm` kontext s `microtaskMode: "afterEvaluate"`), potom nasleduje časovač s najnižším virtuálnym časom, pri zhode skôr naplánovaný. Nekonečné plánovanie skončí chybou (najviac 1000 taskov, 1 s na task). Vlastnosti behu overuje `tests/run-trace.test.ts`. Model prehliadača nezahŕňa vykresľovanie, udalosti, `fetch` ani 4 ms minimum vnorených časovačov.
 
 | `verify` | Porovná | Neporovná |
 |---|---|---|
 | `verifyConsole` | text, poradie a riadok každého výpisu vrátane názvu zachytenej chyby; riadok výpisu musí patriť do `lines` kroku | stavy scope, hľadanie mena, držanie scope |
+| `verifyLanes` | navyše poradie naplánovania a spustenia callbackov po krokoch, druh frontu, FIFO a výpisy | rámce na stacku bez callbacku, okamih presunu z Web APIs do Task Queue, fázu event loopu, pokračovanie po `await` |
+| `verifyChain` | navyše pre články s `line` vstup, návratovú hodnotu alebo chybu, preskočenie a poradie; hodnotu `finally` nie | zdrojový článok bez `line` |
 | `verifyMemory` | navyše po každom kroku mená premenných deklarovaných na najvyššej úrovni, primitívne hodnoty, kľúče objektov a identitu objektov (rovnaké číslo = ten istý objekt, iné číslo = iný objekt) | kde engine hodnoty ukladá, garbage collection, premenné vnútri funkcií a blokov |
 
 Pri `verifyMemory` musí krok končiť na hranici príkazu na najvyššej úrovni, lebo za jeho posledný riadok sa vkladá sonda. Kroky sa musia vykonávať v poradí. Chybu, ktorú má lekcia ukázať, zachyť v kóde cez `try` a `catch` a vypíš `chyba.name`: text správy sa medzi enginmi líši.
+
+## Asynchrónne ukážky
+
+`tests/async-lessons.test.ts` spustí zdroje z `lib/async/` a porovná predpovede poradia so skutočným behom. `tests/e2e/async.spec.ts` overuje pruhy, kartu Promise, kombinátory a zablokované vlákno v prehliadači; presné FPS ani časy netestuje.
 
 ## Reporty
 

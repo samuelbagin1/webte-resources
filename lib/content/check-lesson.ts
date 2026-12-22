@@ -4,12 +4,13 @@ import { existsSync, readFileSync } from "node:fs"
 import { dirname, resolve } from "node:path"
 
 import type { DomScenario } from "@/lib/scenario/dom"
+import type { LinkedCodeData } from "@/lib/scenario/linked-code"
 import type { TraceScenario } from "@/lib/scenario/trace"
 import type { CssScenario } from "@/lib/scenario/types"
 
 import { orderQuestion, type OrderQuestion } from "../scenario/order-question"
 import { renderingScenario, type RenderingScenario } from "../scenario/rendering"
-import { verifyTrace } from "../trace/run-trace"
+import { runTrace, verifyTrace } from "../trace/run-trace"
 import { findBraceLinks } from "./links"
 
 /** Chyby (zastavia CI) a upozornenia (iba sa vypíšu). */
@@ -202,18 +203,58 @@ export async function checkSteps(
 /** Vyberie kontrolu podľa druhu exportu. */
 function checkExport(name: string, value: unknown, out: Findings) {
   const traces = tracesOf(value)
-  if (traces.length) traces.forEach((trace) => checkTrace(name, trace, out))
+  if (traces.length) checkTraces(name, value, traces, out)
   else if (isDom(value)) checkDom(name, value, out)
   else if (isScenario(value)) checkScenario(name, value, out)
-  else if ((value as RenderingScenario | null)?.kind === "rendering") checkRendering(name, value as RenderingScenario, out)
-  else if (Array.isArray(value)) checkQuiz(name, value, out)
-  else if ((value as OrderQuestion | null)?.kind === "order-question") checkOrder(name, value as OrderQuestion, out)
+  else checkByKind(name, value, out)
+}
+
+/** Kontroly exportov rozlíšených iba podľa `kind`. */
+function checkByKind(name: string, value: unknown, out: Findings) {
+  const kind = (value as { kind?: string } | null)?.kind
+  if (Array.isArray(value)) checkQuiz(name, value, out)
+  else if (kind === "rendering") checkRendering(name, value as RenderingScenario, out)
+  else if (kind === "order-question") checkOrder(name, value as OrderQuestion, out)
+  else if (kind === "linked-code") checkLinked(name, value as LinkedCodeData, out)
+}
+
+/** Oba zápisy sa vykonajú a musia vypísať to isté. */
+function checkLinked(name: string, value: LinkedCodeData, out: Findings) {
+  const texts = (source: string) =>
+    runTrace({ source } as TraceScenario, false).console.map((o) => o.text).join(" | ")
+  try {
+    const [left, right] = [texts(value.left.code), texts(value.right.code)]
+    if (left !== right) out.errors.push(`${name}: výpisy sa líšia: [${left}] a [${right}]`)
+  } catch (error) {
+    out.errors.push(`${name}: ${(error as Error).message}`)
+  }
 }
 
 /** Trace scenáre exportu: samostatný scenár alebo zoznam úryvkov. */
 function tracesOf(value: unknown): TraceScenario[] {
   const list = Array.isArray(value) ? value.map((item) => item?.scenario) : [value]
   return list.filter((item): item is TraceScenario => item?.kind === "trace")
+}
+
+/** Trace scenáre exportu a predpovede poradia pri úryvkoch. */
+function checkTraces(name: string, value: unknown, traces: TraceScenario[], out: Findings) {
+  traces.forEach((trace) => checkTrace(name, trace, out))
+  checkSnippetOrders(name, value, out)
+}
+
+/** Predpoveď pri úryvku musí mať poradie, ktoré dá skutočný beh. */
+function checkSnippetOrders(name: string, value: unknown, out: Findings) {
+  if (!Array.isArray(value)) return
+  for (const { id, scenario, order } of value) {
+    if (!order) continue
+    const label = (key: string) =>
+      (order as OrderQuestion).items.find((i) => i.id === key)?.label.replaceAll("`", "")
+    const written = (order as OrderQuestion).answer.map(label).join(" ")
+    const real = runTrace(scenario, false).console.map((o) => o.text).join(" ")
+    if (written !== real) {
+      out.errors.push(`${name}: úryvok „${id}“: poradie [${written}], beh dal [${real}]`)
+    }
+  }
 }
 
 /** Trace bez `verify` alebo s rozdielom oproti skutočnému behu je chyba. */

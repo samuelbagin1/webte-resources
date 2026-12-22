@@ -36,11 +36,23 @@ export interface TraceSnapshot {
   objects: Record<number, { array: boolean; fields: Record<string, RunValue> }>
 }
 
+/**
+ * Udalosť behu v poradí, v akom nastala: naplánovanie callbacku, jeho spustenie
+ * s hodnotami a výpis. `line` je riadok volania, ktoré callback naplánovalo.
+ */
+export type RunEvent =
+  | { type: "queue"; queue: "micro" | "timer"; line: number }
+  | { type: "start"; queue: "micro" | "timer"; line: number }
+  | { type: "end"; line: number; input: string; output: string; threw: boolean }
+  | { type: "log"; line: number; text: string }
+
 /** Výsledok skutočného behu kódu. */
 export interface TraceRun {
   console: TraceOutput[]
   /** `snapshots[n]`: stav po kroku `n` (iba ak ho `verify` žiada). */
   snapshots: TraceSnapshot[]
+  /** Poradie plánovania a spúšťania callbackov (iba ak ho `verify` žiada). */
+  events?: RunEvent[]
 }
 
 /** Hotový krok trace scény. */
@@ -73,6 +85,8 @@ export interface TraceVerify<S = unknown> {
   (scenario: TraceData<S>, run: TraceRun): string[]
   /** Beh má po každom kroku zapísať snímku premenných. */
   snapshots?: boolean
+  /** Beh má zaznamenať plánovanie a spúšťanie callbackov. */
+  events?: boolean
 }
 
 /** Trace scenár tak, ako ho exportuje `.steps.ts`. */

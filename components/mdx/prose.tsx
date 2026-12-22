@@ -1,3 +1,4 @@
+import Link from "next/link"
 import type { ComponentProps } from "react"
 
 import { cn } from "@/lib/utils"
@@ -54,10 +55,13 @@ export const prose = {
       {...p}
     />
   ),
-  a: ({ className, ...p }: P<"a">) => (
-    <a
-      className={cn("text-primary underline underline-offset-4", className)}
-      {...p}
-    />
-  ),
+  a: ({ className, href = "", ...p }: P<"a">) => {
+    const styles = cn("text-primary underline underline-offset-4", className)
+    // `next/link` doplní `basePath`, ktorý web má na GitHub Pages.
+    return href.startsWith("/") ? (
+      <Link className={styles} href={href} {...p} />
+    ) : (
+      <a className={styles} href={href} {...p} />
+    )
+  },
 }

@@ -20,6 +20,7 @@ Tu nájdeš zoznam architektonických rozhodnutí projektu a šablónu na ich p�
 | [0012](0012-obmedzena-dom-konzola.md) | Obmedzená DOM konzola a inertný vstup | prijaté |
 | [0013](0013-vykreslovanie-a-aria.md) | Meranie vykresľovania a ukážka ARIA | prijaté |
 | [0014](0014-trace-pohlady-a-overenie.md) | Trace: pohľady, dva diagramy a overenie | prijaté |
+| [0015](0015-event-loop-a-asynchronne-ukazky.md) | Event loop: poradie behu, pruhy a spúšťanie zobrazeného zdroja | prijaté |
 
 ## Kedy napísať ADR
 

@@ -1,6 +1,11 @@
 import { RenderingScene, ThreeTreesScene } from "@/components/learn/rendering/rendering-scene"
 import { OrderQuiz } from "@/components/learn/order-quiz/order-quiz"
 import { DomScene } from "@/components/learn/dom-scene/dom-scene"
+import { PromiseCombinators } from "@/components/learn/combinators/promise-combinators"
+import { FreezeDemo } from "@/components/learn/freeze/freeze-demo"
+import { LinkedCode } from "@/components/learn/linked-code/linked-code"
+import { PromiseCard } from "@/components/learn/promise-card/promise-card"
+import { RuntimeMap } from "@/components/learn/runtime-map"
 import { TraceScene } from "@/components/learn/trace/trace-scene"
 import { TraceSnippets } from "@/components/learn/trace/trace-snippets"
 import { TagAtlas } from "@/components/learn/atlas/tag-atlas"
@@ -32,7 +37,7 @@ import { prose } from "./prose"
  * Komponenty dostupné v každej MDX lekcii bez importu: `Scene`, `Quiz`,
  * `Playground`, `Cheatsheet`, `NthPlayground`, `RuleAnatomy`, `FileTabs`,
  * `GeneratedCss`, `SelectorGolf`, `SpecificityBoard`, `SpecificityCalculator`,
- * `WhichWins`, `LinkStates`, `Timeline`, `HtmlScene`, `HtmlBuilder`, `TagAtlas`, `ElementTree`, `PredictCard`, `TraceScene`, `TraceSnippets` a štýl prózy (h2, h3, p, ul, ol, li, code, a).
+ * `WhichWins`, `LinkStates`, `Timeline`, `HtmlScene`, `HtmlBuilder`, `TagAtlas`, `ElementTree`, `PredictCard`, `TraceScene`, `TraceSnippets`, `FreezeDemo`, `RuntimeMap`, `PromiseCard`, `PromiseCombinators`, `LinkedCode` a štýl prózy (h2, h3, p, ul, ol, li, code, a).
  */
 export const mdxComponents = {
   ...prose,
@@ -63,4 +68,9 @@ export const mdxComponents = {
   PredictCard,
   TraceScene,
   TraceSnippets,
+  FreezeDemo,
+  RuntimeMap,
+  PromiseCard,
+  PromiseCombinators,
+  LinkedCode,
 }

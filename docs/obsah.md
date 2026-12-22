@@ -424,6 +424,11 @@ console.log(a.x);`,
 - Riadky panelu zmien sa vypočítajú z dvoch stavov. `note` pridá autorský riadok pred ne, napríklad keď sa stav nemení.
 - `predict` skryje výsledok kroku, kým študent neodpovie.
 - Scope scény používajú `scopeView` z `@/lib/scenario/trace-scope` a `verifyConsole` z `@/lib/scenario/trace-verify`.
+- Event loop: `lanesView`, `laneState` a `verifyLanes` z `@/lib/scenario/trace-lanes`. Každá karta má stále `id`; callback má aj `line`, riadok volania `setTimeout`, `then` alebo `queueMicrotask`, ktoré ho naplánovalo. Na jednom riadku naplánuj najviac jeden callback. `then` volaj iba na už splnenom Promise, inak `verifyLanes` nesedí.
+- Reťaz a vnorené callbacky: `chainView` z `@/lib/scenario/trace-chain`. `verifyChain` porovná hodnoty článkov s `line`.
+- Porovnanie dvoch zápisov: `linkedCode` z `@/lib/scenario/linked-code` a `<LinkedCode data={…} />`. `content:check` oba zápisy spustí a porovná výpisy.
+- `<FreezeDemo />`, `<RuntimeMap />`, `<PromiseCard />`, `<PromiseCombinators />` sú bez props; ich zdroje sú v `lib/async/`.
+- Riadky kódu v lekciách o asynchrónnosti drž do 40 znakov.
 - V MDX: `<TraceScene id="a" title="…" scenario={scena} />` alebo `<TraceSnippets id="a" title="…" snippets={[{ id, label, scenario }]} />`.
 - Čo sa overuje, je v [testovanie.md](testovanie.md#trace-scenáre-a-verify).
 

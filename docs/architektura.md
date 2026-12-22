@@ -127,6 +127,8 @@ Rozšírenia iframe pridávajú do snímky pôvod členov prototypu, registráci
 
 `.steps.ts` → `traceScenario` (kroky, riadky panelu z `lib/diff/trace-diff.ts`) → `TraceScene` (server, odstráni `verify`) → `TracePlayer` → vizualizér podľa `view`. Mimo prehliadača spustí `lib/trace/run-trace.ts` ten istý kód a `verify` porovná výsledok s krokmi (testy a `content:check`).
 
+Interaktívne ukážky asynchrónnosti (`freeze`, `promise-card`, `combinators`) nemajú kroky: zdroj v `lib/async/` sa zobrazí v paneli a cez `runSource` sa spustí na stránke.
+
 ## StepPlayer a CodePanel v toku
 
 **StepPlayer** je primitive z UI SDK (`definePrimitive` v `step-player/primitive.ts`) s Reactovou vrstvou v `parts.tsx` a `step-player.tsx`.

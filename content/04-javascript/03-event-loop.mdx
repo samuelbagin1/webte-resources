@@ -1,0 +1,46 @@
+---
+title: Event loop
+description: Kam putuje každý kus asynchrónneho kódu a prečo z toho vyjde dané poradie výpisov
+lecture: [7, 4, 9]
+slides: "P07 s. 2–6, P04 s. 9–12, P09 s. 2–5"
+level: stredne
+tags: [javascript, event-loop, microtask, task, web-worker]
+---
+
+import { uryvky, kviz, tahak } from "./03-event-loop.steps"
+
+JavaScript na stránke má jedno hlavné vlákno. Ako môže reagovať na kliknutia, časovače a sieť a nezamrznúť? Na čakanie ho nepotrebuje: čaká prehliadač a hotové callbacky zaraďuje do frontov.
+
+## A · Poradie vykonania
+
+<TraceSnippets id="a" title="Poradie vykonania" snippets={uryvky} />
+
+Event loop kód nevykonáva, iba plánuje, čo pôjde na Call Stack. Vykoná jeden task, potom vyprázdni celú Microtask Queue a až potom môže prehliadač vykresliť stránku. `setTimeout(fn, 0)` najprv odovzdá callback časovaču a do frontu taskov sa dostane až po uplynutí oneskorenia. Ako sa to prejaví v cykle, ukazuje [bonus v lekcii o scope a closures](/javascript/scope/).
+
+## B · Zamrznuté vlákno
+
+Ukážka beží naozaj na vlákne tejto stránky. Spusť výpočet a klikaj na počítadlo.
+
+<FreezeDemo />
+
+`setTimeout` po kúskoch výpočet nezrýchli, iba medzi kúsky pustí ostatné tasky. Web Worker je vhodný pre dlhý výpočet: beží v inom vlákne a nemá prístup k DOM.
+
+## C · Engine a runtime
+
+Engine vykonáva JavaScript. Čakanie, udalosti a vykresľovanie dodáva prostredie, v ktorom beží.
+
+<RuntimeMap />
+
+## Zhrnutie
+
+- Skript je prvý task; synchrónny kód sa vykoná celý.
+- Po tasku sa vyprázdnia všetky microtasky, aj tie pridané počas vyprázdňovania.
+- Potom môže nasledovať vykreslenie a jeden ďalší task.
+- Dlhý synchrónny kód zdrží kliknutia aj vykreslenie.
+- Web Worker presunie výpočet do iného vlákna.
+
+Pokračovanie: [Callback, Promise, async/await](/javascript/promise-async/).
+
+<Quiz id="event-loop" questions={kviz} />
+
+<Cheatsheet lang="javascript">{tahak}</Cheatsheet>

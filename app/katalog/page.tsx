@@ -20,6 +20,7 @@ import { NetworkSections } from "./network-sections"
 import { HtmlSections } from "./html-sections"
 import { DomSections } from "./dom-sections"
 import { TraceSections } from "./trace-sections"
+import { AsyncSections } from "./async-sections"
 import { LayoutSections } from "./layout-demos"
 import {
   FileTabsSection,
@@ -73,6 +74,7 @@ export default function KatalogPage() {
       <DomSections />
       <RenderingSections />
       <TraceSections />
+      <AsyncSections />
     </div>
   )
 }

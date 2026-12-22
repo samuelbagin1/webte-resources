@@ -36,6 +36,14 @@ const SECTIONS = [
   "TraceScene",
   "MemoryDiagram",
   "ScopeDiagram",
+  "LaneBoard",
+  "ChainPipeline",
+  "PromiseCard",
+  "PromiseCombinators",
+  "LinkedCode",
+  "FpsMeter",
+  "FreezeDemo",
+  "RuntimeMap",
 ]
 
 test.describe("katalóg vizualizérov", () => {

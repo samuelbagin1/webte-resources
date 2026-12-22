@@ -1,8 +1,17 @@
 /** Spustí kód trace scenára v Node `vm` (iba testy a kontrola obsahu). */
 
-import { runInNewContext } from "node:vm"
+import type {
+  RunEvent,
+  RunValue,
+  TraceData,
+  TraceOutput,
+  TraceRun,
+  TraceScenario,
+  TraceSnapshot,
+} from "@/lib/scenario/trace"
 
-import type { RunValue, TraceData, TraceOutput, TraceRun, TraceScenario, TraceSnapshot } from "@/lib/scenario/trace"
+import { eventLoop } from "./event-loop"
+import { PRELUDE_FILE, prelude } from "./run-context"
 
 const FILE = "lekcia.js"
 
@@ -56,28 +65,53 @@ function recorder(snapshots: TraceSnapshot[]) {
 const text = (value: unknown) =>
   typeof value === "string" ? value : (JSON.stringify(value) ?? String(value))
 
-/** Vykoná zobrazený kód; `setTimeout` sa spustí po skripte v poradí podľa času. */
-export function runTrace(scenario: TraceData, probes: boolean): TraceRun {
-  const output: TraceOutput[] = []
-  const snapshots: TraceSnapshot[] = []
-  const timers: { delay: number; task: () => void }[] = []
-  const log = (...args: unknown[]) => {
-    const line = new RegExp(`${FILE}:(\\d+)`).exec(new Error().stack ?? "")
-    output.push({ line: Number(line?.[1]), text: args.map(text).join(" ") })
+/** Hodnota callbacku ako v paneli: `20`, `"Anna"`, `Error("x")`, `undefined`. */
+function shown(value: unknown): string {
+  if (typeof value === "object" && value && "message" in value && "name" in value) {
+    return `${String(value.name)}(${JSON.stringify(value.message)})`
   }
-  const source = probes ? instrument(scenario) : scenario.source
-  runInNewContext(
-    source,
-    {
-      console: { log },
-      structuredClone,
-      setTimeout: (task: () => void, delay = 0) => timers.push({ delay, task }),
-      __probe: recorder(snapshots),
+  if (typeof value === "function") return "ƒ"
+  return JSON.stringify(value) ?? String(value)
+}
+
+const lineInStack = () =>
+  Number(new RegExp(`${FILE}:(\\d+)`).exec(new Error().stack ?? "")?.[1] ?? 0)
+
+/** Funkcie hostiteľa, cez ktoré prostredie zapisuje výpisy a udalosti. */
+function hostFor(output: TraceOutput[], events: RunEvent[], errors: unknown[]) {
+  return {
+    log: (...args: unknown[]) => {
+      const out = { line: lineInStack(), text: args.map(text).join(" ") }
+      output.push(out)
+      events.push({ type: "log", ...out })
     },
-    { filename: FILE, timeout: 1000 }
-  )
-  for (const { task } of timers.sort((a, b) => a.delay - b.delay)) task()
-  return { console: output, snapshots }
+    queue: (queue: "micro" | "timer") => {
+      const line = lineInStack()
+      if (line) events.push({ type: "queue", queue, line })
+      return line
+    },
+    start: (queue: "micro" | "timer", line: number) => events.push({ type: "start", queue, line }),
+    end: (line: number, input: unknown, output: unknown, threw: boolean) =>
+      events.push({ type: "end", line, input: shown(input), output: shown(output), threw }),
+    fail: (error: unknown) => errors.push(error),
+  }
+}
+
+/** Vykoná zobrazený kód v poradí ako prehliadač (pozri `event-loop.ts`). */
+export function runTrace(scenario: TraceData, probes: boolean, record = false): TraceRun {
+  const output: TraceOutput[] = []
+  const events: RunEvent[] = []
+  const snapshots: TraceSnapshot[] = []
+  const errors: unknown[] = []
+  const host = hostFor(output, events, errors)
+  const globals: Record<string, unknown> = { structuredClone, __probe: recorder(snapshots) }
+  const loop = eventLoop(globals)
+  globals.__host = { ...host, timer: loop.timer }
+  loop.run(prelude(record), PRELUDE_FILE)
+  loop.run(probes ? instrument(scenario) : scenario.source, FILE)
+  loop.drain()
+  if (errors.length) throw errors[0]
+  return { console: output, snapshots, events }
 }
 
 /** Spustí `verify` scenára nad skutočným behom; vráti zoznam rozdielov. */
@@ -85,9 +119,9 @@ export function verifyTrace<S>(scenario: TraceScenario<S>): string[] {
   const { verify, ...data } = scenario
   if (!verify) return ["trace nemá verify"]
   try {
-    const plain = runTrace(data, false)
+    const plain = runTrace(data, false, verify.events)
     const probed = verify.snapshots ? runTrace(data, true) : plain
-    return verify(data, { console: plain.console, snapshots: probed.snapshots })
+    return verify(data, { ...plain, snapshots: probed.snapshots })
   } catch (error) {
     return [`kód sa nevykonal: ${(error as Error).message}`]
   }

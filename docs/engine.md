@@ -227,7 +227,7 @@ Prototypy a udalosti sa prenášajú ako voliteľné údaje `snapshot.prototype`
 
 ## Trace scéna
 
-`traceScenario` (`lib/scenario/trace.ts`) skladá kroky z vopred napísaných stavov. Engine stav nečíta: porovnanie dodáva pohľad `TraceView` (`kind`, `empty`, `diff`) a komponent sa vyberá podľa `kind` v `components/learn/trace/trace-visual.tsx`. Pohľady sú `memoryView` a `scopeView`; riadky panelu počíta `lib/diff/trace-diff.ts`.
+`traceScenario` (`lib/scenario/trace.ts`) skladá kroky z vopred napísaných stavov. Engine stav nečíta: porovnanie dodáva pohľad `TraceView` (`kind`, `empty`, `diff`) a komponent sa vyberá podľa `kind` v `components/learn/trace/trace-visual.tsx`. Pohľady sú `memoryView`, `scopeView`, `lanesView` a `chainView`; riadky panelu počítajú `lib/diff/trace-diff.ts`, `lane-diff.ts` a `chain-diff.ts`. Úryvok v `TraceSnippets` smie mať `order` (`orderQuestion`): nad scénou sa zobrazí predpoveď poradia výpisov.
 
 - `TraceScene` a `TraceSnippets` sú serverové komponenty. Do prehliadača pošlú dáta bez funkcie `verify`.
 - Pri nezodpovedanej predpovedi ostáva vizuál a konzola v stave pred krokom; panel zmien a vysvetlenie sa zobrazia po odhalení.

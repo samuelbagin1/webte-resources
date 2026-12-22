@@ -3,15 +3,17 @@
 import { useEffect, useState } from "react"
 
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import type { OrderQuestion } from "@/lib/scenario/order-question"
 import type { TraceData } from "@/lib/scenario/trace"
 import { parseStepHash } from "@/lib/step/hash"
 
+import { OrderQuiz } from "../order-quiz/order-quiz"
 import { TracePlayer } from "./trace-player"
 
 type Props = {
   id: string
   title: string
-  snippets: { id: string; label: string; scenario: TraceData }[]
+  snippets: { id: string; label: string; scenario: TraceData; order?: OrderQuestion }[]
 }
 
 /** Vyberie úryvok, ktorému patrí hash v URL. */
@@ -48,6 +50,15 @@ export function SnippetTabs(props: Props) {
       </TabsList>
       {props.snippets.map((s) => (
         <TabsContent key={s.id} value={s.id}>
+          {s.id === selected && s.order && (
+            <OrderQuiz
+              {...s.order}
+              title="Predpoveď: zoraď výpisy"
+              label={`Predpoveď poradia: ${s.label}`}
+              listLabel="Poradie výpisov"
+              help="Zoraď výpisy, kým kód neprekrokuješ. Ťahaj ich, alebo vyber medzerníkom, presuň šípkami a potvrď medzerníkom."
+            />
+          )}
           {s.id === selected && (
             <TracePlayer id={`${props.id}-${s.id}`} title={`${props.title}: ${s.label}`} scenario={s.scenario} />
           )}

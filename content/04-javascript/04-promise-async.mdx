@@ -1,0 +1,75 @@
+---
+title: Callback → Promise → async/await
+description: Ten istý asynchrónny postup zapísaný tromi spôsobmi a ako Promise mení stav a posiela hodnoty ďalej
+lecture: [7, 8]
+slides: "P07 s. 7–13, P08 s. 13"
+level: stredne
+tags: [javascript, callback, promise, async, await]
+---
+
+import { callbacky, retazenie, prepis, cakanie, kviz, tahak } from "./04-promise-async.steps"
+
+Asynchrónna operácia odovzdá výsledok neskôr. Zápis určuje, kam patrí ďalší krok a kde sa zachytí chyba. Poradie vykonania vysvetľuje [lekcia Event loop](/javascript/event-loop/).
+
+## A · Vnorené callbacky
+
+<TraceScene id="a" title="Tri načítania za sebou" scenario={callbacky} />
+
+## B · Stav Promise
+
+<PromiseCard />
+
+## C · Reťaz then, catch, finally
+
+<TraceScene id="c" title="Hodnoty v reťazi" scenario={retazenie} />
+
+## D · async/await
+
+Tá istá reťaz zapísaná cez `async` a `await`. Vyber časť a porovnaj riadky.
+
+<LinkedCode data={prepis} />
+
+`await` pozastaví iba svoju funkciu. Zvyšok funkcie sa zaradí ako microtask, rovnako ako callback `then` v [lekcii Event loop](/javascript/event-loop/).
+
+<TraceScene id="d" title="Čo urobí await" scenario={cakanie} />
+
+## E · Promise.all a Promise.race
+
+<PromiseCombinators />
+
+`Promise.allSettled` počká na všetky a vráti stav každého. `Promise.any` vráti prvú splnenú hodnotu a zamietne sa až po zamietnutí všetkých.
+
+## queueMicrotask a Promise
+
+Obe cesty zaradia callback do tej istej Microtask Queue.
+
+<div className="my-4 overflow-x-auto rounded-xl border" tabIndex={0} role="region" aria-label="Porovnanie queueMicrotask a Promise then">
+  <table className="w-full border-collapse text-left text-sm">
+    <caption className="sr-only">Porovnanie queueMicrotask a Promise then</caption>
+    <thead className="bg-muted">
+      <tr>
+        <th scope="col" className="px-3 py-2">Vlastnosť</th>
+        <th scope="col" className="px-3 py-2"><code>queueMicrotask(f)</code></th>
+        <th scope="col" className="px-3 py-2"><code>Promise.resolve().then(f)</code></th>
+      </tr>
+    </thead>
+    <tbody className="[&_td]:px-3 [&_td]:py-2 [&_th]:px-3 [&_tr]:border-t">
+      <tr><th scope="row">Vráti</th><td><code>undefined</code></td><td>nový Promise</td></tr>
+      <tr><th scope="row">Argument pre <code>f</code></th><td>žiadny</td><td>hodnota Promise</td></tr>
+      <tr><th scope="row">Chyba v <code>f</code></th><td>nezachytená výnimka</td><td>zamietne vrátený Promise</td></tr>
+      <tr><th scope="row">Ďalší krok</th><td>ďalšie volanie</td><td><code>.then</code>, <code>.catch</code></td></tr>
+    </tbody>
+  </table>
+</div>
+
+## Zhrnutie
+
+- Callback hell vzniká, keď ďalší krok musí byť zapísaný vo vnútri predošlého.
+- Promise je `pending`, `fulfilled` alebo `rejected` a vyrovná sa iba raz.
+- `then` posiela návratovú hodnotu ďalej; chyba preskočí články až po `catch`.
+- `await` pokračuje v microtasku a chybu zamietnutia vyhodí.
+- `all` sa zamietne pri prvej chybe, `race` preberie prvý výsledok. Operácie sa tým nerušia.
+
+<Quiz id="promise" questions={kviz} />
+
+<Cheatsheet lang="javascript">{tahak}</Cheatsheet>

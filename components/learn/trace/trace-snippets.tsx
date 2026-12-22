@@ -1,3 +1,4 @@
+import type { OrderQuestion } from "@/lib/scenario/order-question"
 import type { TraceScenario } from "@/lib/scenario/trace"
 
 import { SnippetTabs } from "./snippet-tabs"
@@ -7,6 +8,8 @@ export type TraceSnippet<S = unknown> = {
   id: string
   label: string
   scenario: TraceScenario<S>
+  /** Predpoveď poradia výpisov nad scénou úryvku. */
+  order?: OrderQuestion
 }
 
 /** Props prepínača úryvkov. */

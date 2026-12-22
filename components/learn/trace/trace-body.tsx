@@ -7,22 +7,13 @@ import { CodePanel } from "../code-panel/code-panel"
 import { Explain } from "../explain"
 import { Predict } from "../predict"
 import { SceneLayout } from "../scene-layout"
+import { summaryRow } from "../summary-row"
 import { useStep } from "../step-player/use-step"
 import { useReveal } from "../use-reveal"
 import { TraceConsole } from "./trace-console"
-import { TraceVisual } from "./trace-visual"
+import { TraceVisual, hasOwnConsole } from "./trace-visual"
 
 type Props = { scenario: TraceData; title: string }
-
-const toRow = (summary: string) => ({
-  selector: summary,
-  prop: "",
-  label: "",
-  summary,
-  before: "",
-  after: "",
-  count: 1,
-})
 
 type ResultProps = {
   scenario: TraceData
@@ -51,14 +42,14 @@ function Result({ scenario, step, shown, reveal }: ResultProps) {
       {step.predict && (
         <Predict key={step.id} predict={step.predict} resolved={reveal.resolved} onResolve={reveal.resolve} />
       )}
-      <TraceVisual view={scenario.view} declarations={scenario.declarations} state={view.state} previous={view.previous} />
+      <TraceVisual view={scenario.view} declarations={scenario.declarations} {...view} />
       {!reveal.gated && (
         <>
-          <ChangeLog rows={step.rows.map(toRow)} />
+          <ChangeLog rows={step.rows.map(summaryRow)} />
           <Explain text={step.explain} />
         </>
       )}
-      <TraceConsole log={view.log} added={view.added} />
+      {!hasOwnConsole(scenario.view) && <TraceConsole log={view.log} added={view.added} />}
     </div>
   )
 }

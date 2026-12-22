@@ -61,6 +61,14 @@ export const VISUALIZERS = [
   "TraceSnippets",
   "MemoryDiagram",
   "ScopeDiagram",
+  "LaneBoard",
+  "ChainPipeline",
+  "PromiseCard",
+  "PromiseCombinators",
+  "LinkedCode",
+  "FpsMeter",
+  "FreezeDemo",
+  "RuntimeMap",
 ]
 
 /** Čo `<Scene>` skladá vnútri, takže ho lekcia používa sprostredkovane. */
@@ -81,7 +89,11 @@ const PARTS = {
   RenderingScene: [...SCENE_PARTS, "PipelineView", "ReaderPreview"],
   ThreeTreesScene: ["CodePanel", "ChangeLog", "Explain", "ThreeTreesView"],
   TraceScene: SCENE_PARTS,
-  TraceSnippets: SCENE_PARTS,
+  TraceSnippets: [...SCENE_PARTS, "OrderQuiz"],
+  FreezeDemo: ["FpsMeter", "ChangeLog", "Explain"],
+  PromiseCard: ["ChangeLog", "Explain"],
+  PromiseCombinators: ["ChangeLog", "Explain"],
+  LinkedCode: ["Explain"],
 }
 
 /** Čo zapína `overlay` v scenári. */
@@ -111,6 +123,8 @@ function addFromSource(path, used) {
   }
   if (/\bmemoryView\b/.test(source)) used.add("MemoryDiagram")
   if (/\bscopeView\b/.test(source)) used.add("ScopeDiagram")
+  if (/\blanesView\b/.test(source)) used.add("LaneBoard")
+  if (/\bchainView\b/.test(source)) used.add("ChainPipeline")
   if (/\bcontrols:/.test(source)) used.add("PropertyControls")
 }
 

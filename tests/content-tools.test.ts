@@ -177,3 +177,33 @@ export const scena = traceScenario({
     if (status) expect(result.stderr).toContain("trace nemá verify")
   })
 })
+
+describe("content:check asynchrónnych exportov", () => {
+  it("rozdielne výpisy zápisov a chybné poradie v predpovedi sú chyby", () => {
+    write("01-async.mdx", mdx("Async"))
+    write(
+      "01-async.steps.ts",
+      `import { linkedCode } from "@/lib/scenario/linked-code"
+import { orderQuestion } from "@/lib/scenario/order-question"
+import { traceScenario } from "@/lib/scenario/trace"
+import { memoryView } from "@/lib/scenario/trace-memory"
+import { verifyConsole } from "@/lib/scenario/trace-verify"
+export const rozdiel = linkedCode({
+  left: { label: "L", code: "console.log(1)" },
+  right: { label: "P", code: "console.log(2)" },
+  links: [{ id: "a", label: "a", left: [1], right: [1], note: "n" }],
+})
+const scenario = traceScenario({
+  view: memoryView,
+  verify: verifyConsole,
+  code: "console.log(1);",
+  steps: [{ id: "a", title: "A", explain: "B.", lines: [1], state: memoryView.empty, log: [{ line: 1, text: "1" }] }],
+})
+const order = orderQuestion({ items: [{ id: "a", label: "2" }, { id: "b", label: "1" }], answer: ["a", "b"], explain: "x" })
+export const uryvky = [{ id: "prvy", label: "Prvý", scenario, order }]`
+    )
+    const errors = check().stderr
+    expect(errors).toContain("výpisy sa líšia: [1] a [2]")
+    expect(errors).toContain("úryvok „prvy“: poradie [2 1], beh dal [1]")
+  })
+})
