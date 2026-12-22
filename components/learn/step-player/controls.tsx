@@ -124,8 +124,9 @@ export function StepControls({
     >
       <div className="flex items-center gap-2">
         <Transport />
+        {/* `w-0`: dlhý názov kroku nesmie určovať minimálnu šírku scény. */}
         <p
-          className="min-w-0 truncate text-sm text-muted-foreground"
+          className="w-0 min-w-0 flex-1 truncate text-sm text-muted-foreground"
           aria-hidden="true"
         >
           {stepLabel(index, count, step.title)}

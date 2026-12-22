@@ -53,7 +53,12 @@ Na mobile je scéna v záložkách „Kód“ a „Výsledok“. Pomocníci `sho
 - `uvod.spec.ts`: zvýraznenie HTTP kódu a výber paketu, predpoveď, časová os, statické pakety pri obmedzenom pohybe, prepínače vrstiev, reakcia DOM v izolovanom iframe a odolnosť statického servera pri `//`.
 - `dom.spec.ts`: po pripojení pripraveného iframe otvorí výsledok a overí doplnené prvky parsera, zmenu poradia formulárov, navigáciu bez doctype, počty bielych uzlov, živú kolekciu a úmyselnú výnimku. Jednotkové testy prehrávajú rovnaké lekcie v jsdom a overujú diff.
 - `dom-interactions.spec.ts` pokrýva prepnutie vrstiev, konzolu, inertný vstup, delegovanie udalostí, obmedzený pohyb a klávesnicové poradie. Vitest prehrá aj všetky nové kroky a uloží riadky panelu do snapshotov.
-- `pages.spec.ts`: domov a stránka kapitoly sa načítajú bez chýb, prejdú axe v oboch režimoch a Ctrl+K otvorí vyhľadávanie.
+- `pages.spec.ts`: domov, stránka kapitoly a glosár sa načítajú bez chýb, prejdú axe v oboch režimoch a Ctrl+K otvorí vyhľadávanie.
+- `home.spec.ts`: postup, „Pokračuj“, vymazanie, stabilita rozloženia, zakázané úložisko, dokončené lekcie v paneli, filter a kotvy glosára, pojmy vo vyhľadávaní a `<Term>` klávesnicou aj dotykom.
+- `step-link.spec.ts`: odkaz a `hashchange` posunú na scénu s fokusom, zmena kroku neposúva.
+- `defects.spec.ts`: poloha ovládania krokov na mobile, riadok cookie v lekcii o úložiskách, šírka `/katalog` a omrvinky.
+
+Postup sa ukladá do `localStorage`; každý test má vlastný kontext, takže začína bez neho.
 
 Lekcia 3.1 má snímky zdroja a riadkov zmien v `tests/rendering-runtime.test.ts`. JSDOM číta DOM a CSSOM, rozmery pre tento test dodáva fixture. Playwright overuje skutočný layout, kombinácie skrývania, klávesovú aktiváciu a hlasový výstup so simulovaným slovenským hlasom.
 

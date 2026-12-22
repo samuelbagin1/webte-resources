@@ -34,13 +34,13 @@ export function LessonHeader({ chapter, lesson, children }: LessonHeaderProps) {
           {chapter && (
             <>
               <BreadcrumbSeparator />
-              <BreadcrumbItem>
+              <BreadcrumbItem className={lesson ? undefined : "min-w-0"}>
                 {lesson ? (
                   <BreadcrumbLink render={<Link href={chapterHref(chapter.slug)} />}>
                     {chapter.title}
                   </BreadcrumbLink>
                 ) : (
-                  <BreadcrumbPage>{chapter.title}</BreadcrumbPage>
+                  <BreadcrumbPage className="truncate">{chapter.title}</BreadcrumbPage>
                 )}
               </BreadcrumbItem>
             </>

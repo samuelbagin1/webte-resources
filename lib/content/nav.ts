@@ -83,19 +83,34 @@ function normalize(text: string): string {
   return text.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase()
 }
 
-/**
- * Vyhľadá lekcie, ktorých názov, popis, tagy alebo názov kapitoly obsahujú
- * všetky slová dotazu (bez diakritiky). Prázdny dotaz vráti všetky lekcie.
- */
-export function searchLessons(items: SearchItem[], query: string): SearchItem[] {
+/** Ponechá položky, ktorých text obsahuje všetky slová dotazu (bez diakritiky). Prázdny dotaz ponechá všetko. */
+export function filterByQuery<T>(items: T[], query: string, text: (item: T) => string): T[] {
   const words = normalize(query).split(/\s+/).filter(Boolean)
   if (words.length === 0) return items
   return items.filter((item) => {
-    const haystack = normalize(
-      [item.title, item.description, item.chapterTitle, ...item.tags].join(" "),
-    )
+    const haystack = normalize(text(item))
     return words.every((w) => haystack.includes(w))
   })
+}
+
+/** Vyhľadá lekcie podľa názvu, popisu, tagov a názvu kapitoly. */
+export function searchLessons(items: SearchItem[], query: string): SearchItem[] {
+  return filterByQuery(items, query, (item) =>
+    [item.title, item.description, item.chapterTitle, ...item.tags].join(" "),
+  )
+}
+
+/** Cesta glosára. */
+export const GLOSSARY_PATH = "/glosar/"
+
+/** Kotva pojmu v glosári, napr. `zlučovanie marginov` → `pojem-zlucovanie-marginov`. */
+export function termAnchor(term: string): string {
+  return `pojem-${normalize(term).replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")}`
+}
+
+/** Odkaz na pojem v glosári. */
+export function termHref(term: string): string {
+  return `${GLOSSARY_PATH}#${termAnchor(term)}`
 }
 
 /** Rozpozná, na akej stránke sme, podľa cesty. */

@@ -6,7 +6,7 @@ import { runSource } from "@/lib/async/run-source"
 import { replaySource, type StorageScenario } from "@/lib/scenario/storage"
 import { demoDiff, type DemoEntry, type DemoSnapshot } from "@/lib/storage/demo"
 
-import { cleanStorage, readStorage } from "./demo-storage"
+import { cleanStorage, DEMO_CHANGED, readStorage } from "./demo-storage"
 
 /** Výsledok skutočného vykonania kroku. */
 export type StorageRun = {
@@ -57,7 +57,12 @@ function replay({ steps, own }: StorageScenario, index: number): StorageRun {
 export function useStorageRun(scenario: StorageScenario, index: number): StorageRun | null {
   const [run, setRun] = useState<StorageRun | null>(null)
   useEffect(() => {
-    const id = window.setTimeout(() => setRun(replay(scenario, index)), 0)
+    const id = window.setTimeout(() => {
+      setRun(replay(scenario, index))
+      // Živá snímka sa prečíta v tom istom vykreslení; inak by nová cookie z behu
+      // chýbala v staršej snímke a riadok by blikol ako „odstránený“.
+      window.dispatchEvent(new Event(DEMO_CHANGED))
+    }, 0)
     return () => window.clearTimeout(id)
   }, [scenario, index])
   return run?.index === index ? run : null

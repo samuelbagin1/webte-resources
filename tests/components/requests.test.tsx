@@ -69,6 +69,23 @@ describe("StorageInspector", () => {
 const settle = () => act(() => new Promise((resolve) => setTimeout(resolve, 20)))
 
 describe("úložisko v prehliadači", () => {
+  it("cookie pri zápise neblikne ako odstránená", async () => {
+    window.location.hash = "#krok-u-7"
+    const { container } = render(<StorageScene id="u" title="Úložisko" scenario={uloziska} />)
+    await settle()
+    const removed: string[] = []
+    const watch = new MutationObserver(() => {
+      const row = container.querySelector('[data-key="webte-demo:navstevy"][data-mark="−"]')
+      if (row) removed.push(row.textContent ?? "")
+    })
+    watch.observe(container, { subtree: true, childList: true, attributes: true })
+    fireEvent.click(screen.getByRole("button", { name: "Ďalší krok" }))
+    await settle()
+    watch.disconnect()
+    expect(container.querySelector('[data-key="webte-demo:navstevy"]')?.getAttribute("data-mark")).toBe("+")
+    expect(removed).toEqual([])
+  })
+
   it("kroky a čistenie nechajú cudzie kľúče bez zmeny", async () => {
     localStorage.setItem("theme", "dark")
     sessionStorage.setItem("cudzi", "1")

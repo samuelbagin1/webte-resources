@@ -5,6 +5,7 @@ import { expectNoAxeViolationsBothThemes, trackErrors } from "./helpers"
 for (const [name, path] of [
   ["domov", "/"],
   ["kapitola", "/css/"],
+  ["glosár", "/glosar/"],
 ] as const) {
   test.describe(name, () => {
     test("načíta sa bez chýb a bez porušení axe", async ({ page }) => {

@@ -281,3 +281,13 @@ describe("StepPlayer: agent", () => {
     expect(current()).toBe("0:a1")
   })
 })
+
+describe("poradie ovládania", () => {
+  it("na úzkom displeji lištu presunie nad obsah CSS, bez nového pripojenia", () => {
+    mount()
+    const root = document.querySelector('[data-slot="step-player"]')!
+    const controls = screen.getByRole("slider").closest(".rounded-xl")!
+    expect(root.lastElementChild).toBe(controls)
+    expect(controls.className).toContain("max-md:order-first")
+  })
+})

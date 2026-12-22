@@ -37,6 +37,7 @@ Príkaz `npm run format` (Prettier) nespúšťaj na celý repozitár, preformát
 | `app/` | stránky a rozloženie (App Router) |
 | `components/ui/` | komponenty shadcn nad UI SDK |
 | `components/learn/` | komponenty pre lekcie (panel s kódom, sandbox) |
+| `components/shell/` | navigácia, domovská stránka, glosár, postup študenta |
 | `lib/content/` | objavovanie obsahu: scan, load, schema, tree, scény a glosár |
 | `lib/ai/` | údaje a šablóny pre skill a `llms.txt` |
 | `skills/webte-tutor/` | skill pre AI asistentov |

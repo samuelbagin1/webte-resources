@@ -147,6 +147,8 @@ Interaktívne ukážky asynchrónnosti (`freeze`, `promise-card`, `combinators`)
 - `focusAt[n]`: riadky, na ktoré krok `n` upozorňuje (z poľa `focus` kroku). Stlmený riadok focus nemá.
 - Klik na riadok skočí na krok, v ktorom riadok pribudol (`lineToStep`). Mimo `StepPlayer` bez prop `step` panel ukazuje „hotovo“ a klik iba zavolá `onLineClick`.
 
+Prehrávač a kvíz hlásia udalosti na `window` (`STEP_EVENT`, `QUIZ_DONE_EVENT` z `lib/progress.ts`), ktoré zapisuje `ProgressTracker`; vizualizéry o úložisku postupu nevedia.
+
 Zvolená záložka sa pamätá globálne v `localStorage` (`webte:code-tab`) cez `useCodeTab`, takže všetky scény na stránke sa prepnú naraz.
 
 ## Moduly: čo robia a čo nie
@@ -178,7 +180,11 @@ Zvolená záložka sa pamätá globálne v `localStorage` (`webte:code-tab`) cez
 | `components/learn/code-panel/*` | záložky, riadky, značky, kopírovanie | nepozná sandbox ani scenár; klik a hover hlási nahor |
 | `components/learn/change-log.tsx`, `explain.tsx`, `predict.tsx`, `quiz.tsx`, `cheatsheet.tsx`, `nth/*`, `box/*`, `selector/*`, `specificity/*`, `axis/*`, `controls/*` | vizualizéry: stav z props, výstup obraz | neimportujú `lib/sandbox`; nehovoria s iframe |
 | `components/learn/sandbox/*` | `Sandbox` vykreslí iframe, `useSandbox` drží most | nevie nič o scenári |
-| `components/shell/*` | rám stránky, bočný panel, vyhľadávanie, téma | nepozná scény |
+| `lib/progress.ts` | tvar postupu, overenie pri čítaní, adaptér nad `localStorage` ([ADR 0020](rozhodnutia/0020-postup-studenta.md)) | nepozná React ani router |
+| `components/shell/progress/` | zapisuje otvorenie, krok a kvíz; `useProgress` | nevykresľuje |
+| `components/shell/home/`, `glossary/` | domovská stránka a glosár nad dátami zo servera | nečíta `content/` |
+| `components/shell/step-link/` | posun na scénu z odkazu `#krok-…` | scénu pozná iba podľa atribútov `data-step-*` |
+| `components/shell/*` | rám stránky, bočný panel, vyhľadávanie, téma | neimportuje scény |
 | `components/mdx/*`, `mdx-components.tsx` | zoznam komponentov dostupných v MDX bez importu | neobsahuje logiku |
 | `components/ui/*` | komponenty shadcn nad UI SDK (generované) | neupravuje sa ručne |
 | `content/**` | lekcie a ich scenáre | neimportuje nič mimo `@/lib/scenario/*` a `@/components/mdx/*` |

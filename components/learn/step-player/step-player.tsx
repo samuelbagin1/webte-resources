@@ -29,6 +29,11 @@ export type StepPlayerProps = {
 /**
  * Prehrávač krokov: skupina s klávesmi (← → medzera R), hashom v URL,
  * autoplayom a ovládacou lištou ako pri videu. Obsah scény dostane aktuálny krok cez `useStep()`.
+ *
+ * Do 767 px je lišta nad obsahom: výška výsledku sa medzi krokmi mení a lišta
+ * pod ním by sa hýbala pod prstom. Poradie mení CSS, takže sa pri hydratácii nič
+ * nepripája znova; `reading-flow` zladí poradie klávesnice s obrazovkou tam, kde ho
+ * prehliadač pozná.
  */
 export function StepPlayer({
   scene,
@@ -51,15 +56,16 @@ export function StepPlayer({
       onValueChange={onIndex}
       autoplayMs={autoplayMs}
       aria-label={label}
-      className={cn("flex flex-col gap-3", className)}
+      className={cn("flex scroll-mt-2 flex-col gap-3 rounded-xl outline-ring focus-visible:outline-2 focus-visible:outline-offset-4 max-md:[reading-flow:flex-visual]", className)}
       // Stav kroku pre nástroje WebMCP (components/shell/agent/read-scenes.ts).
       data-step-scene={scene}
       data-step={index + 1}
       data-step-count={steps.length}
       data-step-title={steps[index]?.title}
     >
-      {children}
-      <StepControls tools={tools} />
+      {/* Prehliadač si za kotvu posúvania nesmie vybrať obsah pod lištou. */}
+      <div className="flex min-w-0 flex-col gap-3 [overflow-anchor:none]">{children}</div>
+      <StepControls tools={tools} className="max-md:order-first" />
     </Root>
   )
 }

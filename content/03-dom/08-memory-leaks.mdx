@@ -25,9 +25,9 @@ Zobrazený kód sa naozaj spúšťa v skrytom `iframe` s vlastným `window`. Glo
 
 ## Čo ešte platí
 
-- Prvok odstránený zo stránky sa neuvoľní, kým naň odkazuje premenná, pole alebo closure.
+- Prvok odstránený zo stránky sa neuvoľní, kým naň odkazuje premenná, pole alebo <Term>closure</Term>.
 - Poslucháč na samotnom prvku únik nespôsobí, keď sa prvok stane nedosiahnuteľným.
-- Čakajúci `setInterval` drží callback aj jeho closure. Rovnako `setTimeout`, kým neprebehne.
+- Čakajúci `setInterval` drží <Term>callback</Term> aj jeho closure. Rovnako `setTimeout`, kým neprebehne.
 - `WeakMap` drží kľúče slabo, hodnoty drží, kým žije kľúč. Kľúč musí byť samotný objekt, ktorého údaje ukladáš.
 - `WeakRef` a `FinalizationRegistry` nezaručujú, kedy sa objekt uvoľní, ani že sa callback zavolá.
 

@@ -34,7 +34,14 @@ Web zatiaľ nie je nasadený. Adresa je na jednom mieste, `SITE_URL` v `lib/site
 
 ## Glosár
 
-`content/_glossary.json` je zoznam položiek `term`, `definition` (jedna veta s bodkou), `lesson` (`kapitola/lekcia`) a voliteľne `step` (`#krok-a-3`). Schéma je v `lib/content/glossary.ts`. `npm run content:check` overí, že lekcia aj krok existujú. Stránka glosára ešte nie je.
+`content/_glossary.json` je zoznam položiek `term`, `definition` (jedna veta s bodkou), `lesson` (`kapitola/lekcia`) a voliteľne `step` (`#krok-a-3`). Schéma je v `lib/content/glossary.ts`. `npm run content:check` overí, že lekcia aj krok existujú.
+
+Glosár na webe:
+
+- `/glosar/` (`app/glosar/`) vypíše pojmy v slovenskom abecednom poradí s filtrom a odkazom na lekciu a krok.
+- Každý pojem má kotvu `#pojem-<pojem bez diakritiky>` (`termAnchor` v `lib/content/nav.ts`). Premenovaním pojmu sa kotva zmení.
+- Vyhľadávanie (`⌘K`) ponúka pojmy, keď je zadaný dotaz; hľadá iba v názve pojmu.
+- `<Term>` v lekcii ukáže definíciu ([obsah.md](obsah.md#mdx-komponenty)).
 
 ## Nástroje WebMCP
 
@@ -62,7 +69,7 @@ Kde to je: `lib/agent.ts` (nástroje), `lib/agent-steps.ts` (bridge), `component
 
 ## Ako to overiť
 
-`tests/ai-content.test.ts`, `tests/agent.test.ts`, `tests/components/ai-page.test.tsx` a `tests/e2e/ai.spec.ts`. E2E nahrádza `document.modelContext` vlastným objektom a otvorí z hashu posledný krok každej scény.
+`tests/glossary.test.ts`, `tests/ai-content.test.ts`, `tests/agent.test.ts`, `tests/components/ai-page.test.tsx` a `tests/e2e/ai.spec.ts`. E2E nahrádza `document.modelContext` vlastným objektom a otvorí z hashu posledný krok každej scény.
 
 ## Súvisiace
 

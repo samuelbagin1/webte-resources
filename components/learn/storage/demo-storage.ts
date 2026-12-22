@@ -2,6 +2,9 @@
 
 import { emptySnapshot, expireCookie, readCookies, readDemo, removeDemoKeys, type DemoSnapshot } from "@/lib/storage/demo"
 
+/** Udalosť na `window`: scéna práve prepísala úložiská ukážok. */
+export const DEMO_CHANGED = "webte-demo:zmena"
+
 /** Snímka úložísk ukážok a dôvod, prečo sa úložisko nedalo prečítať. */
 export type DemoRead = { snapshot: DemoSnapshot; error?: string }
 

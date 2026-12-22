@@ -1,5 +1,6 @@
 import { join } from "node:path"
 
+import { loadGlossary, type GlossaryEntry } from "./glossary"
 import { loadContent } from "./load"
 import { scanContent } from "./scan"
 import { buildTree } from "./tree"
@@ -16,6 +17,11 @@ const CONTENT_ROOT = join(process.cwd(), "content")
 export function getContentTree(): Chapter[] {
   const loaded = loadContent(CONTENT_ROOT, scanContent(CONTENT_ROOT))
   return buildTree(loaded, process.env.NODE_ENV !== "production")
+}
+
+/** Pojmy glosára v slovenskom abecednom poradí. */
+export function getGlossary(): GlossaryEntry[] {
+  return loadGlossary(CONTENT_ROOT)
 }
 
 /** Vráti všetky lekcie zo všetkých kapitol v poradí obsahu. */

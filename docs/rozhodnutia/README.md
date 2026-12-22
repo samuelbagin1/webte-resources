@@ -25,6 +25,8 @@ Tu nájdeš zoznam architektonických rozhodnutí projektu a šablónu na ich p�
 | [0017](0017-pamat-graf-a-izolovane-uniky.md) | Pamäť: graf dosiahnuteľnosti a úniky v izolovanom okne | prijaté |
 | [0018](0018-canvas-engine.md) | Canvas: záznam volaní, prekrytie a porovnanie so SVG | prijaté |
 | [0019](0019-uzke-nastroje-webmcp.md) | WebMCP: vlastné úzke nástroje namiesto nástrojov UI SDK | prijaté |
+| [0020](0020-postup-studenta.md) | Postup študenta: čo je navštívená a dokončená lekcia | prijaté |
+| [0021](0021-ovladanie-krokov-nad-obsahom.md) | Ovládanie krokov je na úzkom displeji nad obsahom | prijaté |
 
 ## Kedy napísať ADR
 

@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react"
 
+import { STEP_EVENT } from "@/lib/progress"
 import { formatStepHash, parseStepHash } from "@/lib/step/hash"
 
 /**
@@ -42,6 +43,8 @@ export function useStepHash(options: {
         "",
         `${window.location.pathname}${window.location.search}${hash}`
       )
+      // `replaceState` neposiela `hashchange`; postup si krok zapíše z tejto udalosti.
+      window.dispatchEvent(new Event(STEP_EVENT))
     }
   }, [scene, index])
 }

@@ -215,6 +215,13 @@ Kvíz na konci lekcie: každá otázka sa overuje samostatne, po poslednej sa uk
 - Kód: `components/learn/quiz.tsx`.
 - Katalóg: `/katalog#quiz`.
 
+### TermPopover
+
+Pojem v texte lekcie: tlačidlo (klik, ťuknutie, Enter, medzerník) otvorí definíciu a odkaz na glosár. V MDX sa píše ako `<Term>`.
+
+- Props: `term`, `definition`, `href`, `children`.
+- Kód: `components/learn/term-popover.tsx`; údaje mu dodá `components/mdx/term.tsx`.
+
 ### CodePanel
 
 Záložky kódu (HTML, CSS, Tailwind, JavaScript, HTTP). Riadky, ktoré ešte nepribudli, sú stlmené; nové a zmenené majú glyf `+` a `~`; krok môže riadok zvýrazniť.

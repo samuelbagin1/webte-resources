@@ -12,39 +12,48 @@ import {
   CommandItem,
   CommandList,
 } from "@/components/ui/command"
-import { lessonHref, searchLessons, type SearchItem } from "@/lib/content/nav"
+import { filterByQuery, lessonHref, searchLessons, termHref, type SearchItem } from "@/lib/content/nav"
 
-/** Zoznam výsledkov vyhľadávania filtrovaný podľa dotazu; hodnota položky je cesta lekcie. */
+/** Jeden výsledok: hodnota položky je cieľová cesta. */
+function Result({ href, title, detail }: { href: string; title: string; detail: string }) {
+  return (
+    <CommandItem value={href}>
+      <div className="flex min-w-0 flex-col">
+        <span>{title}</span>
+        <span className="truncate text-xs font-normal text-muted-foreground">{detail}</span>
+      </div>
+    </CommandItem>
+  )
+}
+
+/** Výsledky vyhľadávania: lekcie, a ak je dotaz, aj pojmy glosára. */
 export function SearchResults({
   items,
+  terms = [],
   query,
 }: {
   items: SearchItem[]
+  terms?: string[]
   query: string
 }) {
   const results = useMemo(() => searchLessons(items, query), [items, query])
+  const found = useMemo(() => (query.trim() ? filterByQuery(terms, query, (term) => term) : []), [terms, query])
   return (
     <CommandList>
-      {results.length === 0 && <p className="p-4 text-center text-sm text-muted-foreground">Nič sa nenašlo.</p>}
+      {results.length + found.length === 0 && <p className="p-4 text-center text-sm text-muted-foreground">Nič sa nenašlo.</p>}
       {results.map((item) => {
         const href = lessonHref(item.chapterSlug, item.slug)
-        return (
-          <CommandItem key={href} value={href}>
-            <div className="flex min-w-0 flex-col">
-              <span>{item.title}</span>
-              <span className="truncate text-xs font-normal text-muted-foreground">
-                {item.chapterTitle} · {item.description}
-              </span>
-            </div>
-          </CommandItem>
-        )
+        return <Result key={href} href={href} title={item.title} detail={`${item.chapterTitle} · ${item.description}`} />
       })}
+      {found.map((term) => (
+        <Result key={term} href={termHref(term)} title={term} detail="Pojem v glosári" />
+      ))}
     </CommandList>
   )
 }
 
 /** Vyhľadávanie lekcií v dialógu otváranom tlačidlom alebo ⌘K / Ctrl+K. */
-export function SearchCommand({ items }: { items: SearchItem[] }) {
+export function SearchCommand({ items, terms }: { items: SearchItem[]; terms?: string[] }) {
   const router = useRouter()
   const [open, setOpen] = useState(false)
   const [query, setQuery] = useState("")
@@ -62,10 +71,11 @@ export function SearchCommand({ items }: { items: SearchItem[] }) {
     <>
       <Button variant="outline" size="sm" onClick={() => setOpen(true)} className="text-muted-foreground">
         <Search data-icon="inline-start" />
-        Hľadať
+        {/* Na úzkom displeji ostane iba ikona, aby sa omrvinky zmestili na riadok. */}
+        <span className="max-sm:sr-only">Hľadať</span>
         <kbd className="ml-2 hidden text-xs sm:inline">⌘K</kbd>
       </Button>
-      <CommandDialog open={open} onOpenChange={setOpen} title="Hľadať lekciu" description="Hľadá v názvoch, popisoch a tagoch lekcií">
+      <CommandDialog open={open} onOpenChange={setOpen} title="Hľadať lekciu" description="Hľadá v názvoch, popisoch a tagoch lekcií a v pojmoch glosára">
         <Command
           filter={false}
           query={query}
@@ -76,7 +86,7 @@ export function SearchCommand({ items }: { items: SearchItem[] }) {
           }}
         >
           <CommandInput placeholder="Hľadať lekciu…" />
-          <SearchResults items={items} query={query} />
+          <SearchResults items={items} terms={terms} query={query} />
         </Command>
       </CommandDialog>
     </>

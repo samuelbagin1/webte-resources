@@ -538,7 +538,8 @@ Tieto komponenty sú v každej lekcii bez importu. Nadpisy, odseky, zoznamy, `co
 | `<JsonXml>` | `json`, `xml` |
 | `<JsonParseDemo />` | žiadne |
 | `<OrderQuiz>` | Otázka z `orderQuestion({ items, answer, explain })`. `items` obsahujú dvojice `{ id, label }`, `answer` je správne poradie identifikátorov. |
-| `<Quiz>` | `id` (povinné), `questions` (`{ question, options, answer, explain? }[]`), `title` (predvolene „Over si sa“) |
+| `<Quiz>` | `id` (povinné), `questions` (`{ question, options, answer, explain? }[]`), `title` (predvolene „Over si sa“). Lekcia je dokončená po skontrolovaní všetkých otázok, preto ho má mať každá. |
+| `<Term>` | pojem z `content/_glossary.json` s definíciou po kliknutí: `<Term>prototyp</Term>` alebo `<Term term="kaskáda">kaskádou</Term>`. Používaj iba tam, kde lekcia prvýkrát použije pojem z inej kapitoly; nie v nadpisoch, odkazoch a v `## Zhrnutie`. Neznámy pojem zastaví build. |
 | `<Cheatsheet>` | `children` (text s kódom), `lang` (`css`, `html`, `javascript`, `json`, `http`; predvolene `css`), `title` (predvolene „Ťahák“) |
 | `<Playground>` | `title` (povinné), `scenario` (z `cssPlayground`), `tabs` |
 | `<Timeline>` | `label`, `items` (`{ id, year, label, note, scenario }[]`): záložky s rokmi, každá s hodnotením a ihriskom |

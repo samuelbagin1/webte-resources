@@ -2,7 +2,7 @@
 
 import Link from "next/link"
 import { usePathname } from "next/navigation"
-import { GraduationCap } from "lucide-react"
+import { Check, GraduationCap } from "lucide-react"
 
 import {
   Sidebar,
@@ -19,13 +19,42 @@ import {
   SidebarRail,
 } from "@/components/ui/sidebar"
 import { chapterHref, lessonHref, parseRoute, type NavChapter } from "@/lib/content/nav"
+import { lessonState } from "@/lib/progress"
 
-import { AiLink } from "./ai-link"
+import { FooterLinks } from "./footer-links"
 import { chapterIcon } from "./icon-map"
+import { useProgress } from "./progress/use-progress"
+
+/**
+ * Lekcia v paneli. Dlhý názov sa zalomí (celý je vidieť aj bez myši) a dokončená
+ * lekcia má ikonu s textom pre čítačku. Miesto pre ikonu je vyhradené vždy.
+ */
+function LessonItem({ href, title, active, finished }: { href: string; title: string; active: boolean; finished: boolean }) {
+  return (
+    <SidebarMenuSubItem>
+      <SidebarMenuSubButton
+        isActive={active}
+        className="h-auto min-h-7 py-1 [&>span:first-child]:min-w-0 [&>span:first-child]:flex-1 [&>span:first-child]:wrap-anywhere"
+        render={<Link href={href} />}
+      >
+        <span>{title}</span>
+        <span className="flex w-4 shrink-0 justify-end">
+          {finished && (
+            <>
+              <Check aria-hidden="true" className="size-4" />
+              <span className="sr-only">, dokončená</span>
+            </>
+          )}
+        </span>
+      </SidebarMenuSubButton>
+    </SidebarMenuSubItem>
+  )
+}
 
 /** Bočný panel s kapitolami a lekciami; po zbalení zostanú iba ikony kapitol. */
 export function AppSidebar({ chapters }: { chapters: NavChapter[] }) {
   const route = parseRoute(usePathname())
+  const progress = useProgress()
   return (
     <Sidebar collapsible="icon">
       <SidebarHeader>
@@ -61,14 +90,13 @@ export function AppSidebar({ chapters }: { chapters: NavChapter[] }) {
                     </SidebarMenuButton>
                     <SidebarMenuSub>
                       {chapter.lessons.map((lesson) => (
-                        <SidebarMenuSubItem key={lesson.slug}>
-                          <SidebarMenuSubButton
-                            isActive={route.kind === "lesson" && current && route.lesson === lesson.slug}
-                            render={<Link href={lessonHref(chapter.slug, lesson.slug)} />}
-                          >
-                            <span>{lesson.title}</span>
-                          </SidebarMenuSubButton>
-                        </SidebarMenuSubItem>
+                        <LessonItem
+                          key={lesson.slug}
+                          href={lessonHref(chapter.slug, lesson.slug)}
+                          title={lesson.title}
+                          active={route.kind === "lesson" && current && route.lesson === lesson.slug}
+                          finished={lessonState(progress, `${chapter.slug}/${lesson.slug}`) === "finished"}
+                        />
                       ))}
                     </SidebarMenuSub>
                   </SidebarMenuItem>
@@ -78,7 +106,7 @@ export function AppSidebar({ chapters }: { chapters: NavChapter[] }) {
           </SidebarGroupContent>
         </SidebarGroup>
       </SidebarContent>
-      <AiLink />
+      <FooterLinks />
       <SidebarRail />
     </Sidebar>
   )

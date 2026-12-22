@@ -1,9 +1,10 @@
 "use client"
 
-import { useState } from "react"
+import { useEffect, useState } from "react"
 
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
+import { QUIZ_DONE_EVENT } from "@/lib/progress"
 
 import { ChoiceList } from "./choice-list"
 import { InlineText } from "./inline-text"
@@ -58,6 +59,18 @@ function Result({
   )
 }
 
+/** Kópia zoznamu s jednou nahradenou položkou. */
+function set<T>(list: T[], i: number, v: T): T[] {
+  return list.map((x, j) => (j === i ? v : x))
+}
+
+/** Ohlási dokončený kvíz; postup lekcie (`components/shell/progress`) túto udalosť počúva. */
+function useReportDone(done: boolean) {
+  useEffect(() => {
+    if (done) window.dispatchEvent(new Event(QUIZ_DONE_EVENT))
+  }, [done])
+}
+
 /**
  * Kvíz na konci lekcie: otázky z dát, každá sa overuje samostatne,
  * po poslednej sa zobrazí skóre a „Skúsiť znova“ všetko vynuluje.
@@ -70,8 +83,7 @@ export function Quiz({ id, questions, title = "Over si sa" }: QuizProps) {
     questions.map(() => false)
   )
   const done = checked.every(Boolean)
-  const set = <T,>(list: T[], i: number, v: T) =>
-    list.map((x, j) => (j === i ? v : x))
+  useReportDone(done)
 
   return (
     <section

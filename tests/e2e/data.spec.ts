@@ -260,7 +260,9 @@ test.describe("úložiská", () => {
       demo.getByRole("button", { name: "Otvor s noopener", exact: true }).click(),
     ])
     const clean = fresh.getByRole("region", { name: "Taby a udalosť storage", exact: true })
-    await expect(clean.getByRole("button", { name: "Zvýš počítadlo tabu", exact: true })).toBeEnabled()
+    // Tab s `noopener` má nový proces; prvé načítanie systémových písiem v ňom trvá
+    // na macOS vyše 2 s na každej stránke a pri záťaži násobne viac.
+    await expect(clean.getByRole("button", { name: "Zvýš počítadlo tabu", exact: true })).toBeEnabled({ timeout: 25_000 })
     await expect(clean.locator("[data-tab-value]")).toHaveText("nič")
 
     await page.reload()

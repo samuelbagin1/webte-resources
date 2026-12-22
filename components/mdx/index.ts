@@ -45,15 +45,17 @@ import { CanvasScene } from "@/components/learn/canvas-scene/canvas-scene"
 import { PointsBenchmark } from "@/components/learn/points-benchmark/points-benchmark"
 
 import { prose } from "./prose"
+import { Term } from "./term"
 
 /**
  * Komponenty dostupné v každej MDX lekcii bez importu: `Scene`, `Quiz`,
  * `Playground`, `Cheatsheet`, `NthPlayground`, `RuleAnatomy`, `FileTabs`,
  * `GeneratedCss`, `SelectorGolf`, `SpecificityBoard`, `SpecificityCalculator`,
- * `WhichWins`, `LinkStates`, `Timeline`, `HtmlScene`, `HtmlBuilder`, `TagAtlas`, `ElementTree`, `PredictCard`, `TraceScene`, `TraceSnippets`, `FreezeDemo`, `RuntimeMap`, `PromiseCard`, `PromiseCombinators`, `LinkedCode`, `ModelScene`, `ModelSnippets`, `RealRequest`, `JsonXml`, `JsonParseDemo`, `StorageScene`, `TabsDemo`, `LeakDemo`, `CanvasScene`, `CanvasPlayground`, `PointsBenchmark` a štýl prózy (h2, h3, p, ul, ol, li, code, a).
+ * `WhichWins`, `LinkStates`, `Timeline`, `HtmlScene`, `HtmlBuilder`, `TagAtlas`, `ElementTree`, `PredictCard`, `TraceScene`, `TraceSnippets`, `FreezeDemo`, `RuntimeMap`, `PromiseCard`, `PromiseCombinators`, `LinkedCode`, `ModelScene`, `ModelSnippets`, `RealRequest`, `JsonXml`, `JsonParseDemo`, `StorageScene`, `TabsDemo`, `LeakDemo`, `CanvasScene`, `CanvasPlayground`, `PointsBenchmark`, `Term` a štýl prózy (h2, h3, p, ul, ol, li, code, a).
  */
 export const mdxComponents = {
   ...prose,
+  Term,
   Scene,
   NetworkScene,
   RenderingScene,
