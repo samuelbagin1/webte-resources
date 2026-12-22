@@ -1,6 +1,6 @@
 import { expect, test, type Locator, type Page } from "@playwright/test"
 
-import { expectNoAxeViolationsBothThemes, trackErrors } from "./helpers"
+import { copyFrom, expectNoAxeViolationsBothThemes, trackErrors } from "./helpers"
 
 const URL = "/dom/memory-leaks/"
 
@@ -118,15 +118,13 @@ test("opakované klikanie má hornú hranicu a odchod okno odstráni", async ({ 
   expect(errors).toEqual([])
 })
 
-test("skopírovaný kód beží a prísny režim odmietne globálnu premennú", async ({ page, context }) => {
-  await context.grantPermissions(["clipboard-read", "clipboard-write"])
+test("skopírovaný kód beží a prísny režim odmietne globálnu premennú", async ({ page }) => {
   await page.goto(URL)
   for (const item of CASES) {
     const panel = await select(page, item.tab)
     for (const variant of ["Únik", "Oprava"]) {
       await panel.getByRole("button", { name: variant, exact: true }).click()
-      await panel.getByRole("button", { name: "Kopírovať kód" }).click()
-      const text = await page.evaluate(() => navigator.clipboard.readText())
+      const text = await copyFrom(panel.getByRole("button", { name: "Kopírovať kód" }))
       const outcome = await page.evaluate((code) => {
         const frame = document.body.appendChild(document.createElement("iframe"))
         const target = frame.contentWindow as Window & typeof globalThis

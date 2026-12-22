@@ -1,6 +1,6 @@
 import { expect, test, type Locator, type Page } from "@playwright/test"
 
-import { expectNoAxeViolationsBothThemes, trackErrors } from "./helpers"
+import { copyFrom, expectNoAxeViolationsBothThemes, trackErrors } from "./helpers"
 
 const DRAW = "/grafika/kreslime-na-canvas/"
 const COMPARE = "/grafika/svg-vs-canvas/"
@@ -154,14 +154,12 @@ test("displej s hustotou 2 má dvojnásobnú bitmapu", async ({ browser }, info)
   await context.close()
 })
 
-test("skopírovaný kód beží a nastavenie width vynuluje stav", async ({ page, context }) => {
-  await context.grantPermissions(["clipboard-read", "clipboard-write"])
+test("skopírovaný kód beží a nastavenie width vynuluje stav", async ({ page }) => {
   for (const [hash, index] of [["#krok-a-9", 0], ["#krok-b-8", 1], ["#krok-c-8", 2]] as const) {
     const root = scenes(page).nth(index)
     await page.goto("about:blank")
     await page.goto(`${DRAW}${hash}`)
-    await root.getByRole("button", { name: "Kopírovať kód" }).click()
-    const code = await page.evaluate(() => navigator.clipboard.readText())
+    const code = await copyFrom(root.getByRole("button", { name: "Kopírovať kód" }))
     const state = await page.evaluate((source) => {
       const frame = document.body.appendChild(document.createElement("iframe"))
       const inner = frame.contentDocument!

@@ -1,6 +1,6 @@
 import { expect, test, type Locator, type Page } from "@playwright/test"
 
-import { expectNoAxeViolationsBothThemes, trackErrors } from "./helpers"
+import { copyFrom, expectNoAxeViolationsBothThemes, trackErrors } from "./helpers"
 
 const KOPIE = "/javascript/kopie/"
 const SCOPE = "/javascript/scope/"
@@ -96,12 +96,10 @@ test("predpoveď zakryje výsledok a klávesy krokujú", async ({ page }) => {
   await expect(page).toHaveURL(/#krok-a-objekty-1$/)
 })
 
-test("Kopírovať dá celý spustiteľný kód", async ({ page, context }) => {
-  await context.grantPermissions(["clipboard-read", "clipboard-write"])
+test("Kopírovať dá celý spustiteľný kód", async ({ page }) => {
   await page.goto(`${KOPIE}#krok-a-const-1`)
   const scene = scenes(page).first()
-  await scene.getByRole("button", { name: /Kopírovať/ }).click()
-  const text = await page.evaluate(() => navigator.clipboard.readText())
+  const text = await copyFrom(scene.getByRole("button", { name: /Kopírovať/ }))
   expect(text).toContain("} catch (chyba) {")
   expect(text.trim().endsWith("console.log(student.meno);")).toBe(true)
 })

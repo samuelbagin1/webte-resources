@@ -75,3 +75,24 @@ export async function showCode(page: Page): Promise<void> {
   const tab = page.getByRole("tab", { name: "Kód", exact: true })
   if (await tab.isVisible()) await tab.click()
 }
+
+/**
+ * Klikne na „Kopírovať“ a vráti text, ktorý web zapísal do schránky. Systémová
+ * schránka je jedna pre všetky súbežné testy, preto zápis zachytí samotná stránka.
+ * Klik sa opakuje, kým stránka nie je hydratovaná.
+ */
+export async function copyFrom(button: Locator): Promise<string> {
+  const page = button.page()
+  let text = ""
+  await expect(async () => {
+    await page.evaluate(() => {
+      const store = window as unknown as { copiedText: string }
+      store.copiedText = ""
+      navigator.clipboard.writeText = async (value) => void (store.copiedText = value)
+    })
+    await button.click()
+    text = await page.evaluate(() => (window as unknown as { copiedText: string }).copiedText)
+    expect(text).not.toBe("")
+  }).toPass()
+  return text
+}

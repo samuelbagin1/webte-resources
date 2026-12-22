@@ -1,7 +1,7 @@
 import { expect, test, type Page } from "@playwright/test"
 
 import { loadCourse } from "../../lib/ai/course"
-import { expectNoAxeViolationsBothThemes, trackErrors } from "./helpers"
+import { copyFrom, expectNoAxeViolationsBothThemes, trackErrors } from "./helpers"
 
 const PAGE = "/pre-ai-asistentov/"
 
@@ -16,13 +16,9 @@ test.describe("stránka Pre AI asistentov", () => {
     expect(errors).toEqual([])
   })
 
-  test("skopíruje príkaz", async ({ page, context }) => {
-    await context.grantPermissions(["clipboard-read", "clipboard-write"])
+  test("skopíruje príkaz", async ({ page }) => {
     await page.goto(PAGE)
-    await page.waitForLoadState("networkidle")
-    await page.getByRole("button", { name: "Kopírovať kód" }).click()
-    await expect
-      .poll(() => page.evaluate(() => navigator.clipboard.readText()))
+    expect(await copyFrom(page.getByRole("button", { name: "Kopírovať kód" })))
       .toBe("npx skills add samuelbagin1/webte-resources --skill webte-tutor")
   })
 

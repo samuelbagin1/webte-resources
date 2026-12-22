@@ -1,6 +1,6 @@
 import { expect, test, type Locator, type Page } from "@playwright/test"
 
-import { expectNoAxeViolationsBothThemes, trackErrors } from "./helpers"
+import { copyFrom, expectNoAxeViolationsBothThemes, trackErrors } from "./helpers"
 
 const FETCH = "/javascript/fetch/"
 const STORE = "/javascript/uloziska/"
@@ -22,6 +22,9 @@ async function open(page: Page, url: string, index = 0) {
   await page.goto(url)
   const scene = players(page).nth(index)
   await showResult(scene)
+  // Hash sa číta až po hydratácii, dovtedy tlačidlá nemajú obsluhu.
+  const step = /#krok-.*-(\d+)$/.exec(url)?.[1]
+  if (step) await expect(scene.getByText(new RegExp(`^krok ${step}/`))).toBeVisible()
   return scene
 }
 
@@ -38,11 +41,7 @@ async function walk(page: Page, scene: Locator) {
 }
 
 /** Text, ktorý tlačidlo „Kopírovať“ vloží do schránky. */
-async function copied(page: Page, scope: Locator) {
-  await page.context().grantPermissions(["clipboard-read", "clipboard-write"])
-  await scope.getByRole("button", { name: "Kopírovať" }).first().click()
-  return page.evaluate(() => navigator.clipboard.readText())
-}
+const copied = (scope: Locator) => copyFrom(scope.getByRole("button", { name: "Kopírovať" }).first())
 
 /** Spustí skopírovaný kód ako v konzole stránky a vráti jeho výpisy. */
 const paste = (page: Page, source: string) =>
@@ -96,7 +95,7 @@ test.describe("fetch", () => {
     test.skip(info.project.name !== "desktop")
     const errors = trackErrors(page)
     await page.goto(FETCH)
-    const code = await copied(page, players(page).first())
+    const code = await copied(players(page).first())
     expect(code).toContain("if (!res.ok)")
     const before = await page.locator("body > ul").count()
     await paste(page, code)
@@ -105,7 +104,7 @@ test.describe("fetch", () => {
     for (const [tab, output] of [["XMLHttpRequest", ["1", "2", "3", "4", "3"]], ["fetch", ["3", "koniec"]]] as const) {
       await page.getByRole("tab", { name: tab, exact: true }).click()
       await expect(page.getByRole("tab", { name: tab, exact: true })).toHaveAttribute("aria-selected", "true")
-      const lines = await paste(page, await copied(page, players(page).nth(2)))
+      const lines = await paste(page, await copied(players(page).nth(2)))
       expect([...new Set(lines)]).toEqual([...new Set(output)])
     }
     expect(errors).toEqual([])
