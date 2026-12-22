@@ -57,6 +57,17 @@ Na mobile je scéna v záložkách „Kód“ a „Výsledok“. Pomocníci `sho
 
 Lekcia 3.1 má snímky zdroja a riadkov zmien v `tests/rendering-runtime.test.ts`. JSDOM číta DOM a CSSOM, rozmery pre tento test dodáva fixture. Playwright overuje skutočný layout, kombinácie skrývania, klávesovú aktiváciu a hlasový výstup so simulovaným slovenským hlasom.
 
+## Trace scenáre a `verify`
+
+Trace je ručne napísaný model ([ADR 0003](rozhodnutia/0003-trace-s-overenim.md)). Preto má každý scenár funkciu `verify` a `tests/trace-content.test.ts` aj `npm run content:check` spustia zobrazený kód v Node `vm` (`lib/trace/run-trace.ts`). `setTimeout` sa vykoná po skripte v poradí podľa času.
+
+| `verify` | Porovná | Neporovná |
+|---|---|---|
+| `verifyConsole` | text, poradie a riadok každého výpisu vrátane názvu zachytenej chyby; riadok výpisu musí patriť do `lines` kroku | stavy scope, hľadanie mena, držanie scope |
+| `verifyMemory` | navyše po každom kroku mená premenných deklarovaných na najvyššej úrovni, primitívne hodnoty, kľúče objektov a identitu objektov (rovnaké číslo = ten istý objekt, iné číslo = iný objekt) | kde engine hodnoty ukladá, garbage collection, premenné vnútri funkcií a blokov |
+
+Pri `verifyMemory` musí krok končiť na hranici príkazu na najvyššej úrovni, lebo za jeho posledný riadok sa vkladá sonda. Kroky sa musia vykonávať v poradí. Chybu, ktorú má lekcia ukázať, zachyť v kóde cez `try` a `catch` a vypíš `chyba.name`: text správy sa medzi enginmi líši.
+
 ## Reporty
 
 Pri lokálnom behu sa vypisuje iba zoznam. V CI vznikne HTML report v `playwright-report/` a stopy zlyhaných testov v `test-results/`. Oba priečinky sú v `.gitignore`. Report otvoríš príkazom `npx playwright show-report`.

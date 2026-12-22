@@ -154,3 +154,26 @@ export const kviz = [{ question: "?", options: ["a", "b"], answer: 2 }]`
     expect(errors).toContain("Scene id")
   })
 })
+
+describe("content:check a trace", () => {
+  const steps = (verify: string) => `import { traceScenario } from "@/lib/scenario/trace"
+import { memoryView } from "@/lib/scenario/trace-memory"
+import { verifyConsole } from "@/lib/scenario/trace-verify"
+export const scena = traceScenario({
+  view: memoryView,
+  ${verify}
+  code: "console.log(1);",
+  steps: [{ id: "a", title: "A", explain: "B.", lines: [1], state: memoryView.empty, log: [{ line: 1, text: "1" }] }],
+})`
+
+  it.each([
+    ["bez verify", "", 1],
+    ["s verify", "verify: verifyConsole,", 0],
+  ])("trace %s", (_, verify, status) => {
+    write("01-trace.mdx", mdx("Trace"))
+    write("01-trace.steps.ts", steps(verify))
+    const result = check()
+    expect(result.status, result.stderr).toBe(status)
+    if (status) expect(result.stderr).toContain("trace nemá verify")
+  })
+})

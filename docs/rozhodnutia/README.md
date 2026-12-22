@@ -19,6 +19,7 @@ Tu nájdeš zoznam architektonických rozhodnutí projektu a šablónu na ich p�
 | [0011](0011-dom-prehratie.md) | Prehratie DOM scény a zobrazenie stromu | prijaté |
 | [0012](0012-obmedzena-dom-konzola.md) | Obmedzená DOM konzola a inertný vstup | prijaté |
 | [0013](0013-vykreslovanie-a-aria.md) | Meranie vykresľovania a ukážka ARIA | prijaté |
+| [0014](0014-trace-pohlady-a-overenie.md) | Trace: pohľady, dva diagramy a overenie | prijaté |
 
 ## Kedy napísať ADR
 

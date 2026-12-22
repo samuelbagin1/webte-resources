@@ -4,10 +4,12 @@ import { existsSync, readFileSync } from "node:fs"
 import { dirname, resolve } from "node:path"
 
 import type { DomScenario } from "@/lib/scenario/dom"
+import type { TraceScenario } from "@/lib/scenario/trace"
 import type { CssScenario } from "@/lib/scenario/types"
 
 import { orderQuestion, type OrderQuestion } from "../scenario/order-question"
 import { renderingScenario, type RenderingScenario } from "../scenario/rendering"
+import { verifyTrace } from "../trace/run-trace"
 import { findBraceLinks } from "./links"
 
 /** Chyby (zastavia CI) a upozornenia (iba sa vypíšu). */
@@ -21,7 +23,7 @@ export type LoadModule = (path: string) => Promise<Record<string, unknown>>
 
 const CODE = /```[\s\S]*?```|`[^`\n]*`/g
 const RELATIVE_IMPORT = /from\s+["'](\.[^"']+)["']/g
-const SCENE_ID = /<(?:Scene|HtmlScene|NetworkScene|DomScene|RenderingScene)\b[^>]*?\bid="([^"]*)"/g
+const SCENE_ID = /<(?:Scene|HtmlScene|NetworkScene|DomScene|RenderingScene|TraceScene|TraceSnippets)\b[^>]*?\bid="([^"]*)"/g
 
 const FENCE = /^ {0,3}(`{3,}|~{3,})(.*)$/
 const TABLE_RULE = /^\s*\|?\s*:?-+:?\s*(?:\|\s*:?-+:?\s*)*\|?\s*$/
@@ -193,15 +195,31 @@ export async function checkSteps(
     return
   }
   for (const [key, value] of Object.entries(exports)) {
-    const name = `${path} (${key})`
-    if (isDom(value)) checkDom(name, value, out)
-    else if (isScenario(value)) checkScenario(name, value, out)
-    else if ((value as RenderingScenario | null)?.kind === "rendering") checkRendering(name, value as RenderingScenario, out)
-    else if (Array.isArray(value)) checkQuiz(name, value, out)
-    else if ((value as OrderQuestion | null)?.kind === "order-question") checkOrder(name, value as OrderQuestion, out)
+    checkExport(`${path} (${key})`, value, out)
   }
 }
 
+/** Vyberie kontrolu podľa druhu exportu. */
+function checkExport(name: string, value: unknown, out: Findings) {
+  const traces = tracesOf(value)
+  if (traces.length) traces.forEach((trace) => checkTrace(name, trace, out))
+  else if (isDom(value)) checkDom(name, value, out)
+  else if (isScenario(value)) checkScenario(name, value, out)
+  else if ((value as RenderingScenario | null)?.kind === "rendering") checkRendering(name, value as RenderingScenario, out)
+  else if (Array.isArray(value)) checkQuiz(name, value, out)
+  else if ((value as OrderQuestion | null)?.kind === "order-question") checkOrder(name, value as OrderQuestion, out)
+}
+
+/** Trace scenáre exportu: samostatný scenár alebo zoznam úryvkov. */
+function tracesOf(value: unknown): TraceScenario[] {
+  const list = Array.isArray(value) ? value.map((item) => item?.scenario) : [value]
+  return list.filter((item): item is TraceScenario => item?.kind === "trace")
+}
+
+/** Trace bez `verify` alebo s rozdielom oproti skutočnému behu je chyba. */
+function checkTrace(name: string, trace: TraceScenario, out: Findings) {
+  out.errors.push(...verifyTrace(trace).map((problem) => `${name}: ${problem}`))
+}
 
 function checkOrder(name: string, value: OrderQuestion, out: Findings) {
   try {

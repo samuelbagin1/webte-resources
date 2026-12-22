@@ -1440,8 +1440,12 @@ Každá fáza končí funkčným stavom. Fázy 2–6 sa dajú čiastočne parale
 
 ### F5 · Kapitola JavaScript a 3.8
 
-- [ ] `traceScenario` s `verify`, `lib/diff/trace-diff.ts`, `MemoryDiagram`, `LaneBoard`, `PromiseCard`, `JsonViewer`, `StorageInspector`, `FpsMeter` a falošné API v `public/api/`.
-- [ ] Lekcie 3.8, 4.1–4.6.
+- [x] `traceScenario` s `verify`, `lib/diff/trace-diff.ts` a `MemoryDiagram`. *(Hotovo, ADR 0014. Test spustí zobrazený kód a porovná výpisy, pri pamäti aj hodnoty a identitu objektov po každom kroku. Scope v 4.2 má vlastný `ScopeDiagram` a jeho stavy sú ručne písaný model.)*
+- [ ] `LaneBoard`, `PromiseCard`, `JsonViewer`, `StorageInspector`, `FpsMeter` a falošné API v `public/api/`.
+- [x] Lekcie 4.1, 4.2. *(Hotovo.)*
+- [ ] Lekcie 4.3, 4.4.
+- [ ] Lekcie 4.5, 4.6.
+- [ ] Lekcia 3.8.
 
 ### F6 · Grafika
 

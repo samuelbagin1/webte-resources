@@ -385,6 +385,48 @@ Režim `pipeline` ukazuje päť pohľadov na rovnaký dokument. Režim `aria` uk
 
 `<WebLayers files={stranka} />` prijíma `{ html, css, js, document?, watch }`. `html` je obsah tela pre iframe. Voliteľný `document` je celý súbor do záložky kódu. `watch: { trigger: "#pridat", items: "#ulohy > li" }` určí tlačidlo a prvky, ktorých počet sa po kliknutí zmeria. `js` je zdrojový kód z repozitára. Prepnutie vrstvy obnoví náhľad.
 
+## Trace scény
+
+Lekcie JavaScriptu používajú `traceScenario`. Kód je skutočný program, ktorý sa dá skopírovať a spustiť. Riadky drž do 45 znakov a krokov maj 4 až 9.
+
+```ts
+import { traceScenario } from "@/lib/scenario/trace"
+import { memoryView, ref, verifyMemory } from "@/lib/scenario/trace-memory"
+
+export const scena = traceScenario({
+  view: memoryView,
+  verify: verifyMemory,
+  code: `const a = { x: 1 };
+const b = a;
+b.x = 2;
+console.log(a.x);`,
+  steps: [
+    {
+      id: "objekt",
+      title: "Objekt",
+      lines: [1],
+      state: { vars: { a: ref(1) }, objects: { 1: { x: 1 } } },
+      explain: "`a` drží odkaz na nový objekt.",
+    },
+    {
+      id: "vypis",
+      title: "Zmena a výpis",
+      lines: [2, 3, 4],
+      state: { vars: { a: ref(1), b: ref(1) }, objects: { 1: { x: 2 } } },
+      log: [{ line: 4, text: "2" }],
+      explain: "Obe premenné vedú na jeden objekt.",
+    },
+  ],
+})
+```
+
+- `lines` sú čísla riadkov od 1; `state` je úplný stav po kroku; `log` sú iba nové výpisy.
+- Riadky panelu zmien sa vypočítajú z dvoch stavov. `note` pridá autorský riadok pred ne, napríklad keď sa stav nemení.
+- `predict` skryje výsledok kroku, kým študent neodpovie.
+- Scope scény používajú `scopeView` z `@/lib/scenario/trace-scope` a `verifyConsole` z `@/lib/scenario/trace-verify`.
+- V MDX: `<TraceScene id="a" title="…" scenario={scena} />` alebo `<TraceSnippets id="a" title="…" snippets={[{ id, label, scenario }]} />`.
+- Čo sa overuje, je v [testovanie.md](testovanie.md#trace-scenáre-a-verify).
+
 ## Stavebnica a atlas tagov
 
 | Komponent | Props | Význam |

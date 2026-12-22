@@ -57,6 +57,10 @@ export const VISUALIZERS = [
   "PipelineView",
   "ThreeTreesView",
   "ReaderPreview",
+  "TraceScene",
+  "TraceSnippets",
+  "MemoryDiagram",
+  "ScopeDiagram",
 ]
 
 /** Čo `<Scene>` skladá vnútri, takže ho lekcia používa sprostredkovane. */
@@ -76,6 +80,8 @@ const PARTS = {
   WebLayers: ["CodePanel", "ChangeLog"],
   RenderingScene: [...SCENE_PARTS, "PipelineView", "ReaderPreview"],
   ThreeTreesScene: ["CodePanel", "ChangeLog", "Explain", "ThreeTreesView"],
+  TraceScene: SCENE_PARTS,
+  TraceSnippets: SCENE_PARTS,
 }
 
 /** Čo zapína `overlay` v scenári. */
@@ -103,6 +109,8 @@ function addFromSource(path, used) {
   for (const [, name] of source.matchAll(/lab:\s*"([\w-]+)"/g)) {
     DOM_LABS[name]?.forEach((v) => used.add(v))
   }
+  if (/\bmemoryView\b/.test(source)) used.add("MemoryDiagram")
+  if (/\bscopeView\b/.test(source)) used.add("ScopeDiagram")
   if (/\bcontrols:/.test(source)) used.add("PropertyControls")
 }
 

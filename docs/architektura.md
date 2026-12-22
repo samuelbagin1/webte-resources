@@ -123,6 +123,10 @@ Rozšírenia iframe pridávajú do snímky pôvod členov prototypu, registráci
 
 `useRenderingPreview` odošle dôveryhodné HTML, CSS a JavaScript cez existujúce `render`. Správa `inspect-rendering` odčíta podstrom, pravidlá štýlu lekcie, vypočítané štýly a metriky prvku. Po kliknutí na sledovaný prvok v scéne ARIA hook odčíta aj aktuálny stav atribútov. Vizualizéry dostanú snímku v props a `lib/rendering/results.ts` z nej odvodí didaktické výstupy a riadky panelu zmien.
 
+## Tok dát trace lekcie
+
+`.steps.ts` → `traceScenario` (kroky, riadky panelu z `lib/diff/trace-diff.ts`) → `TraceScene` (server, odstráni `verify`) → `TracePlayer` → vizualizér podľa `view`. Mimo prehliadača spustí `lib/trace/run-trace.ts` ten istý kód a `verify` porovná výsledok s krokmi (testy a `content:check`).
+
 ## StepPlayer a CodePanel v toku
 
 **StepPlayer** je primitive z UI SDK (`definePrimitive` v `step-player/primitive.ts`) s Reactovou vrstvou v `parts.tsx` a `step-player.tsx`.

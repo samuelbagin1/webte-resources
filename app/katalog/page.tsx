@@ -19,6 +19,7 @@ import { RenderingSections } from "./rendering-sections"
 import { NetworkSections } from "./network-sections"
 import { HtmlSections } from "./html-sections"
 import { DomSections } from "./dom-sections"
+import { TraceSections } from "./trace-sections"
 import { LayoutSections } from "./layout-demos"
 import {
   FileTabsSection,
@@ -71,6 +72,7 @@ export default function KatalogPage() {
       <NetworkSections />
       <DomSections />
       <RenderingSections />
+      <TraceSections />
     </div>
   )
 }

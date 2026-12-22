@@ -1,6 +1,8 @@
 import { RenderingScene, ThreeTreesScene } from "@/components/learn/rendering/rendering-scene"
 import { OrderQuiz } from "@/components/learn/order-quiz/order-quiz"
 import { DomScene } from "@/components/learn/dom-scene/dom-scene"
+import { TraceScene } from "@/components/learn/trace/trace-scene"
+import { TraceSnippets } from "@/components/learn/trace/trace-snippets"
 import { TagAtlas } from "@/components/learn/atlas/tag-atlas"
 import { HtmlBuilder } from "@/components/learn/builder/builder"
 import { ElementTree } from "@/components/learn/element-tree"
@@ -30,7 +32,7 @@ import { prose } from "./prose"
  * Komponenty dostupné v každej MDX lekcii bez importu: `Scene`, `Quiz`,
  * `Playground`, `Cheatsheet`, `NthPlayground`, `RuleAnatomy`, `FileTabs`,
  * `GeneratedCss`, `SelectorGolf`, `SpecificityBoard`, `SpecificityCalculator`,
- * `WhichWins`, `LinkStates`, `Timeline`, `HtmlScene`, `HtmlBuilder`, `TagAtlas`, `ElementTree`, `PredictCard` a štýl prózy (h2, h3, p, ul, ol, li, code, a).
+ * `WhichWins`, `LinkStates`, `Timeline`, `HtmlScene`, `HtmlBuilder`, `TagAtlas`, `ElementTree`, `PredictCard`, `TraceScene`, `TraceSnippets` a štýl prózy (h2, h3, p, ul, ol, li, code, a).
  */
 export const mdxComponents = {
   ...prose,
@@ -59,4 +61,6 @@ export const mdxComponents = {
   TagAtlas,
   ElementTree,
   PredictCard,
+  TraceScene,
+  TraceSnippets,
 }

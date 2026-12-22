@@ -24,14 +24,15 @@ for (const { path, title } of lessons) {
       for (let s = 0; s < sceneCount; s++) {
         const scene = scenes.nth(s)
         await scene.scrollIntoViewIfNeeded()
-        // HTML scéna nemá iframe, sieťová ho pridá až pri vykreslení stránky.
+        // HTML a trace scéna nemajú iframe, sieťová ho pridá až pri vykreslení stránky.
+        const frameless = ["html", "network", "trace"]
         const sketch = await scene.locator("xpath=..").getAttribute("data-scene")
-        if (sketch !== "html" && sketch !== "network") {
+        if (!frameless.includes(sketch ?? "")) {
           await expect(scene.locator('[data-sandbox-ready="true"]').first()).toBeAttached()
         }
 
         await showResult(scene)
-        if (sketch !== "html" && sketch !== "network") await expect(scene.locator("iframe")).toBeVisible()
+        if (!frameless.includes(sketch ?? "")) await expect(scene.locator("iframe")).toBeVisible()
 
         const stepCount = await scene.getByRole("button", { name: /^Krok \d+:/ }).count()
         expect(stepCount).toBeGreaterThan(0)

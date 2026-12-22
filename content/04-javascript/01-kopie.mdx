@@ -1,0 +1,43 @@
+---
+title: Kópie a referencie
+description: Čo sa pri priradení a kopírovaní skopíruje, hodnota alebo odkaz na ten istý objekt
+lecture: [5]
+slides: "P05 s. 4–11"
+level: zaklad
+tags: [javascript, referencie, kopia, const, structuredClone]
+---
+
+import { zaklad, kviz, tahak } from "./01-kopie.steps"
+import { polia, spreadPola } from "./01-kopie.polia.steps"
+import { zlava } from "./01-kopie.zlava.steps"
+
+Premenná s objektom drží odkaz na objekt. Primitívna hodnota (číslo, reťazec, `boolean`, `null`, `undefined`, `symbol`, `bigint`) sa pri priradení skopíruje. Diagram je model: ukazuje, ktoré premenné a polia vedú na ktorý objekt.
+
+## A · Priradenie a kópie
+
+<TraceSnippets id="a" title="Priradenie a kópie" snippets={[
+  zaklad[0],
+  { id: "polia", label: "Polia", scenario: polia },
+  ...zaklad.slice(1, 4),
+  { id: "spread", label: "Pole spread", scenario: spreadPola },
+  zaklad[4],
+]} />
+
+`structuredClone` nevie skopírovať všetko: pri funkcii vyhodí `DataCloneError` a inštancie vlastných tried stratia prototyp.
+
+## B · Mutácia v praxi
+
+<TraceScene id="b" title="Zľava s mutáciou a bez nej" scenario={zlava} />
+
+React porovnáva nový stav s predošlým cez `Object.is`. Ak funkcia objekt iba zmení a vráti ten istý odkaz, React zmenu nezistí a komponent neprekreslí.
+
+## Zhrnutie
+
+- Priradenie objektu alebo poľa skopíruje odkaz, nie obsah.
+- Spread (`{ ...a }`, `[...a]`) je plytká kópia: vnorené objekty ostávajú zdieľané.
+- `structuredClone` vytvorí hlbokú kópiu údajov.
+- `const` zakazuje nové priradenie premennej, nie zmenu objektu.
+
+<Quiz id="kopie" questions={kviz} />
+
+<Cheatsheet lang="javascript">{tahak}</Cheatsheet>

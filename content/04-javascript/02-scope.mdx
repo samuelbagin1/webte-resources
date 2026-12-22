@@ -1,0 +1,62 @@
+---
+title: Scope a closures
+description: Kde JavaScript hľadá premennú a prečo funkcia vidí premenné funkcie, v ktorej vznikla
+lecture: [5]
+slides: "P05 s. 7, 12–14"
+level: zaklad
+tags: [javascript, scope, closure, var, let, const, tdz]
+---
+
+import { hladanie, tdz, closure, pocitadla, cyklus, kviz, tahak } from "./02-scope.steps"
+
+Scope určuje, kde je meno viditeľné. Vyplýva z miesta, kde je kód zapísaný (lexikálny scope), nie z miesta, odkiaľ sa volá.
+
+## A · Hľadanie premennej
+
+<TraceScene id="a" title="Hľadanie zvnútra von" scenario={hladanie} />
+
+## B · var, let a temporal dead zone
+
+<TraceScene id="b" title="Kedy sa dá premenná čítať" scenario={tdz} />
+
+<div className="my-4 overflow-x-auto rounded-xl border" tabIndex={0} role="region" aria-label="Porovnanie var, let a const">
+  <table className="w-full border-collapse text-left text-sm">
+    <caption className="sr-only">Porovnanie var, let a const</caption>
+    <thead className="bg-muted">
+      <tr>
+        <th scope="col" className="px-3 py-2">Zápis</th>
+        <th scope="col" className="px-3 py-2">Scope</th>
+        <th scope="col" className="px-3 py-2">Pred riadkom deklarácie</th>
+        <th scope="col" className="px-3 py-2">Nové priradenie</th>
+      </tr>
+    </thead>
+    <tbody className="[&_td]:px-3 [&_td]:py-2 [&_th]:px-3 [&_tr]:border-t">
+      <tr><th scope="row"><code>var</code></th><td>funkcia</td><td><code>undefined</code></td><td>áno</td></tr>
+      <tr><th scope="row"><code>let</code></th><td>blok</td><td><code>ReferenceError</code></td><td>áno</td></tr>
+      <tr><th scope="row"><code>const</code></th><td>blok</td><td><code>ReferenceError</code></td><td>nie</td></tr>
+    </tbody>
+  </table>
+</div>
+
+## C · Closure
+
+<TraceScene id="c" title="Funkcia a scope, v ktorom vznikla" scenario={closure} />
+
+## D · Dve nezávislé počítadlá
+
+<TraceScene id="d" title="Súkromný stav v closure" scenario={pocitadla} />
+
+## Bonus · Cyklus a setTimeout
+
+<TraceScene id="e" title="var a let v cykle" scenario={cyklus} />
+
+## Zhrnutie
+
+- Meno sa hľadá od scope, kde sa používa, smerom von.
+- `var` má funkčný scope a pred priradením hodnotu `undefined`.
+- `let` a `const` majú blokový scope a pred deklaráciou sú v temporal dead zone.
+- Closure je funkcia spolu s väzbou na scope, v ktorom vznikla.
+
+<Quiz id="scope" questions={kviz} />
+
+<Cheatsheet lang="javascript">{tahak}</Cheatsheet>

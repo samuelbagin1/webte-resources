@@ -33,6 +33,9 @@ const SECTIONS = [
   "PipelineView",
   "ThreeTreesView",
   "ReaderPreview",
+  "TraceScene",
+  "MemoryDiagram",
+  "ScopeDiagram",
 ]
 
 test.describe("katalóg vizualizérov", () => {
