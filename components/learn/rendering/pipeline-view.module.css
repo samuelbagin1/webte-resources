@@ -4,7 +4,7 @@
   --link-width: 20px;
   --merge-entry: calc((100% - 2 * var(--link-width)) / 6);
   min-width: 0;
-  padding: 10px;
+  padding: 8px;
   border: 1px solid var(--border);
   border-radius: 12px;
   background: var(--muted);
@@ -31,7 +31,7 @@
   display: flex;
   min-width: 0;
   flex-direction: column;
-  gap: 6px;
+  gap: 4px;
   padding: 8px;
   border: 1px solid var(--border);
   border-radius: 6px;
@@ -89,14 +89,14 @@
 }
 
 .note {
-  margin-top: 6px;
+  margin-top: 4px;
   color: var(--muted-foreground);
 }
 
 /* Dva horné vstupy sa stretnú na spoločnej vetve. */
 .merge {
   position: relative;
-  height: 24px;
+  height: 18px;
 }
 
 .merge i, .merge span, .merge::before, .link::before {
