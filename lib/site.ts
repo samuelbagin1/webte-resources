@@ -8,7 +8,6 @@ export const SKILL_NAME = "webte-tutor"
 
 /**
  * Verejná adresa koreňa nasadeného webu vrátane podadresára, bez koncovej lomky
- * (napr. `https://<účet>.github.io/webte-resources`). Kým web nie je nasadený,
- * ostáva prázdna; po doplnení spusti `npm run docs`. Adresu si nevymýšľaj.
+ * (napr. `https://<účet>.github.io/webte-resources`). Po zmene spusti `npm run docs`.
  */
-export const SITE_URL = ""
+export const SITE_URL = "https://samuelbagin1.github.io/webte-resources"

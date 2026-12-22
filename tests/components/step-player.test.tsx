@@ -285,9 +285,10 @@ describe("StepPlayer: agent", () => {
 describe("poradie ovládania", () => {
   it("na úzkom displeji lištu presunie nad obsah CSS, bez nového pripojenia", () => {
     mount()
-    const root = document.querySelector('[data-slot="step-player"]')!
-    const controls = screen.getByRole("slider").closest(".rounded-xl")!
-    expect(root.lastElementChild).toBe(controls)
+    // Ovládanie je spodný riadok spoločného rámu scény, nie samostatný box.
+    const frame = document.querySelector('[data-slot="scene-frame"]')!.firstElementChild!
+    const controls = frame.lastElementChild!
+    expect(controls.contains(screen.getByRole("slider"))).toBe(true)
     expect(controls.className).toContain("max-md:order-first")
   })
 })

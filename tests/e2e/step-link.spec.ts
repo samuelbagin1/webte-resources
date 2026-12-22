@@ -8,8 +8,10 @@ const scene = (page: Page, id: string) => page.locator(`[data-step-scene="${id}"
 
 /** Scéna je pod horným okrajom okna a má fokus. */
 async function expectRevealed(target: Locator) {
-  await expect.poll(() => top(target)).toBeGreaterThanOrEqual(0)
-  await expect.poll(() => top(target)).toBeLessThanOrEqual(16)
+  // Horná lišta je pevná: scéna sa zastaví pod ňou, najviac 16 px nižšie.
+  const header = (await target.page().locator('[data-slot="app-header"]').boundingBox())!.height
+  await expect.poll(() => top(target)).toBeGreaterThanOrEqual(header)
+  await expect.poll(() => top(target)).toBeLessThanOrEqual(header + 16)
   await expect(target).toBeFocused()
 }
 

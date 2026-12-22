@@ -17,7 +17,7 @@ export function ThemeToggle() {
   return (
     <DropdownMenu onAction={(value) => setTheme(String(value))}>
       <DropdownMenuTrigger
-        render={<Button variant="ghost" size="icon" aria-label="Zmeniť tému" />}
+        render={<Button variant="outline" size="icon" aria-label="Zmeniť tému" className="rounded-full bg-raised shadow-raised" />}
       >
         <Sun className="dark:hidden" />
         <Moon className="hidden dark:block" />

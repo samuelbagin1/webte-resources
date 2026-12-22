@@ -4,6 +4,7 @@ import { useCallback, useState, type ReactNode } from "react"
 
 import { cn } from "@/lib/utils"
 
+import { SceneFrame } from "../scene-frame"
 import { StepControls } from "./controls"
 import { Root } from "./parts"
 import type { StepMeta } from "./use-step"
@@ -56,16 +57,18 @@ export function StepPlayer({
       onValueChange={onIndex}
       autoplayMs={autoplayMs}
       aria-label={label}
-      className={cn("flex scroll-mt-2 flex-col gap-3 rounded-xl outline-ring focus-visible:outline-2 focus-visible:outline-offset-4 max-md:[reading-flow:flex-visual]", className)}
+      className={cn("scroll-mt-4 rounded-[1.125rem] outline-ring focus-visible:outline-2 focus-visible:outline-offset-4", className)}
       // Stav kroku pre nástroje WebMCP (components/shell/agent/read-scenes.ts).
       data-step-scene={scene}
       data-step={index + 1}
       data-step-count={steps.length}
       data-step-title={steps[index]?.title}
     >
-      {/* Prehliadač si za kotvu posúvania nesmie vybrať obsah pod lištou. */}
-      <div className="flex min-w-0 flex-col gap-3 [overflow-anchor:none]">{children}</div>
-      <StepControls tools={tools} className="max-md:order-first" />
+      <SceneFrame className="max-md:[reading-flow:flex-visual]">
+        {/* Prehliadač si za kotvu posúvania nesmie vybrať obsah pod lištou. */}
+        <div className="flex min-w-0 flex-col [overflow-anchor:none]">{children}</div>
+        <StepControls tools={tools} className="border-t max-md:order-first max-md:border-t-0 max-md:border-b" />
+      </SceneFrame>
     </Root>
   )
 }

@@ -4,6 +4,7 @@ import { InstallSection, SkillSection } from "@/components/shell/ai/skill-sectio
 import { WebMcpSections } from "@/components/shell/ai/webmcp-sections"
 import { HeaderTools } from "@/components/shell/header-tools"
 import { LessonHeader } from "@/components/shell/lesson-header"
+import { PageBody, PageHeader } from "@/components/shell/page-layout"
 
 const TITLE = "Pre AI asistentov"
 
@@ -18,12 +19,14 @@ export default function Page() {
       <LessonHeader chapter={{ slug: "pre-ai-asistentov", title: TITLE }}>
         <HeaderTools />
       </LessonHeader>
-      <div className="mx-auto flex w-full max-w-3xl min-w-0 flex-col gap-8 p-6 leading-7">
-        <h1 className="text-2xl font-semibold text-heading">{TITLE}</h1>
-        <SkillSection />
-        <InstallSection />
-        <WebMcpSections />
-      </div>
+      <PageBody className="leading-7">
+        <PageHeader eyebrow="/pre-ai-asistentov" title={TITLE} lead={metadata.description} />
+        <div className="flex min-w-0 flex-col gap-12 text-muted-foreground">
+          <SkillSection />
+          <InstallSection />
+          <WebMcpSections />
+        </div>
+      </PageBody>
     </>
   )
 }

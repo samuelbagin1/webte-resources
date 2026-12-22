@@ -22,14 +22,15 @@ function Desktop({ code, result }: SceneLayoutProps) {
   return (
     <ResizablePanelGroup
       autoSaveId="scene-layout"
-      className="h-[36rem] rounded-xl border"
+      className="h-[36rem]"
     >
       <ResizablePanel id="kod" defaultSize={40} minSize={25}>
         <div
           tabIndex={0}
           role="region"
           aria-label="Kód"
-          className="h-full overflow-auto"
+          data-slot="scene-code"
+          className="h-full overflow-auto rounded-tl-xl bg-inset"
         >
           {code}
         </div>
@@ -40,7 +41,7 @@ function Desktop({ code, result }: SceneLayoutProps) {
           tabIndex={0}
           role="region"
           aria-label="Výsledok"
-          className="h-full overflow-auto p-3"
+          className="h-full overflow-auto p-4"
         >
           {result}
         </div>
@@ -52,7 +53,7 @@ function Desktop({ code, result }: SceneLayoutProps) {
 function Mobile({ code, result }: SceneLayoutProps) {
   const [tab, setTab] = useState("kod")
   return (
-    <Tabs value={tab} onValueChange={(v) => setTab(String(v))}>
+    <Tabs value={tab} onValueChange={(v) => setTab(String(v))} className="p-2">
       <TabsList aria-label="Zobrazenie scény" className="w-full">
         <TabsTrigger value="kod">Kód</TabsTrigger>
         <TabsTrigger value="vysledok">Výsledok</TabsTrigger>

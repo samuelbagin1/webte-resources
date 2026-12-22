@@ -3,6 +3,7 @@
 import type { CssScenario } from "@/lib/scenario/css"
 
 import { SceneBody } from "./scene-body"
+import { SceneFrame } from "./scene-frame"
 import { defaultTabs, useScene, type SceneTabId } from "./use-scene"
 
 /** Props ihriska (MDX: `<Playground title="…" scenario={x} />`). */
@@ -28,12 +29,14 @@ export function Playground({ title, scenario, tabs }: PlaygroundProps) {
       className="my-6 flex flex-col gap-2"
     >
       <h3 className="text-sm font-semibold">{title}</h3>
-      <SceneBody
-        scenario={scenario}
-        state={state}
-        title={title}
-        playground
-      />
+      <SceneFrame>
+        <SceneBody
+          scenario={scenario}
+          state={state}
+          title={title}
+          playground
+        />
+      </SceneFrame>
     </section>
   )
 }

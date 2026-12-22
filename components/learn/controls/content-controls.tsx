@@ -59,7 +59,7 @@ export function ContentControls(props: ContentControlsProps) {
   return (
     <section
       aria-label="Obsah náhľadu"
-      className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-xl border bg-card p-3 text-card-foreground"
+      className="flex flex-wrap items-center gap-x-4 gap-y-2 py-1"
     >
       {counters.map((counter, i) => (
         <Counter

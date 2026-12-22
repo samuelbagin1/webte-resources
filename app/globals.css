@@ -3,8 +3,11 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
+@import "./surfaces.css";
 
 @custom-variant dark (&:is(.dark *));
+/* Vypnuté testovanie (`lib/testing.ts`). */
+@custom-variant testing-off (&:is([data-testing="off"] *));
 
 /* Pevné farby na bielych náhľadoch: v tmavom režime sa nemenia. */
 @theme {
@@ -17,6 +20,12 @@
 @theme inline {
     --font-heading: var(--font-sans);
     --font-sans: var(--font-sans);
+    --color-raised: var(--raised);
+    --color-screen: var(--screen);
+    --color-screen-ink: var(--screen-ink);
+    --color-screen-muted: var(--screen-muted);
+    --color-inset: var(--inset);
+    --shadow-raised: var(--shadow-raised);
     --color-diff-added: var(--diff-added);
     --color-diff-changed: var(--diff-changed);
     --color-diff-removed: var(--diff-removed);
@@ -80,6 +89,8 @@
     --chart-4: oklch(0.37 0.013 285.805);
     --chart-5: oklch(0.274 0.006 286.033);
     --radius: 0.625rem;
+    /* výška hornej lišty: z nej sa počíta aj odsadenie cieľov posunu */
+    --header-height: 4rem;
     /* kód: pozadia riadkov a farby konceptov, pozri docs/dizajn.md */
     --diff-added: oklch(0.93 0.07 150);
     --diff-changed: oklch(0.94 0.08 90);
@@ -103,11 +114,19 @@
     --box-content-overlay: rgb(111 168 220 / 0.66);
     /* paleta: mapovanie tokenov, pozri docs/dizajn.md — `shadcn apply`/`init --force` to prepíše */
     --background: #fdfdfc;
+    /* plochy rámu, pozri docs/dizajn.md: `raised` nie je v palete (biela), `inset` je „Surface“ */
+    --raised: #ffffff;
+    --inset: #f9f9f8;
+    --shadow-raised: 0 1px 1px rgb(33 32 28 / 0.04), 0 2px 4px -1px rgb(33 32 28 / 0.06);
+    /* „obrazovka“ karty lekcie je tmavá v oboch témach */
+    --screen: #111110;
+    --screen-ink: #70b8ff;
+    --screen-muted: #b5b3ad;
     --foreground: #21201c;
     --heading: #000000;
-    --card: #f9f9f8;
+    --card: #ffffff;
     --card-foreground: #21201c;
-    --popover: #fdfdfc;
+    --popover: #ffffff;
     --popover-foreground: #21201c;
     --primary: #0071dd;
     --primary-hover: #0062c0;
@@ -123,11 +142,11 @@
     --input: #82827c;
     --input-fill: #e9e9e7;
     --ring: #349dfe;
-    --sidebar: #f9f9f8;
+    --sidebar: #fdfdfc;
     --sidebar-foreground: #21201c;
     --sidebar-primary: #0071dd;
     --sidebar-primary-foreground: #ffffff;
-    --sidebar-accent: #e9e9e7;
+    --sidebar-accent: #f1f0ef;
     --sidebar-accent-foreground: #21201c;
     --sidebar-border: #e2e1de;
     --sidebar-ring: #349dfe;
@@ -152,6 +171,10 @@
     --dom: oklch(0.75 0.15 150);
     /* paleta: mapovanie tokenov, pozri docs/dizajn.md — `shadcn apply`/`init --force` to prepíše */
     --background: #111110;
+    --raised: #111110;
+    --inset: #191918;
+    --shadow-raised: 0 0 #0000;
+    --screen: #0b0b0a;
     --foreground: #ffffff;
     --heading: #ffffff;
     --card: #191918;
@@ -172,11 +195,11 @@
     --input: #7c7b74;
     --input-fill: #2a2a28;
     --ring: #349dfe;
-    --sidebar: #191918;
+    --sidebar: #111110;
     --sidebar-foreground: #ffffff;
     --sidebar-primary: #0071dd;
     --sidebar-primary-foreground: #ffffff;
-    --sidebar-accent: #2a2a28;
+    --sidebar-accent: #222221;
     --sidebar-accent-foreground: #ffffff;
     --sidebar-border: #31312e;
     --sidebar-ring: #349dfe;

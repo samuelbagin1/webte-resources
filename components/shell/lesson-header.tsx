@@ -1,6 +1,5 @@
 import Link from "next/link"
 
-import { Badge } from "@/components/ui/badge"
 import {
   Breadcrumb,
   BreadcrumbItem,
@@ -9,13 +8,12 @@ import {
   BreadcrumbPage,
   BreadcrumbSeparator,
 } from "@/components/ui/breadcrumb"
-import { Separator } from "@/components/ui/separator"
 import { SidebarTrigger } from "@/components/ui/sidebar"
 import { chapterHref } from "@/lib/content/nav"
 
 interface LessonHeaderProps {
   chapter?: { slug: string; title: string }
-  lesson?: { title: string; lecture?: number[] }
+  lesson?: { title: string }
   /** Sloty vpravo: vyhľadávanie a prepínač témy. */
   children?: React.ReactNode
 }
@@ -25,15 +23,17 @@ export function ContentStart() {
   return <div id="obsah" tabIndex={-1} className="outline-none" />
 }
 
-/** Horná lišta: tlačidlo panela, omrvinky Kapitola › Lekcia, odznak prednášky a sloty vpravo. */
+/**
+ * Horná lišta bez deliacej čiary, drží sa hore a obsah pod ňou mizne do stratena
+ * (`app/surfaces.css`): tlačidlo panela, omrvinky Kapitola › Lekcia a sloty vpravo.
+ */
 export function LessonHeader({ chapter, lesson, children }: LessonHeaderProps) {
   return (
     <>
-      <header className="flex h-14 shrink-0 items-center gap-2 border-b px-4">
-        <SidebarTrigger aria-label="Prepnúť bočný panel" />
-        <Separator orientation="vertical" className="data-vertical:h-4 data-vertical:self-center" />
+      <header data-slot="app-header" className="sticky top-0 z-30 flex h-(--header-height) shrink-0 items-center gap-2 px-3 sm:px-5">
+        <SidebarTrigger aria-label="Prepnúť bočný panel" className="text-muted-foreground" />
         <Breadcrumb className="min-w-0">
-          <BreadcrumbList className="flex-nowrap">
+          <BreadcrumbList className="flex-nowrap text-xs">
             <BreadcrumbItem>
               <BreadcrumbLink className="py-0.5" render={<Link href="/" />}>Domov</BreadcrumbLink>
             </BreadcrumbItem>
@@ -63,11 +63,6 @@ export function LessonHeader({ chapter, lesson, children }: LessonHeaderProps) {
             )}
           </BreadcrumbList>
         </Breadcrumb>
-        {lesson?.lecture?.map((n) => (
-          <Badge key={n} variant="secondary" className="hidden md:inline-flex">
-            Prednáška {n}
-          </Badge>
-        ))}
         <div className="ml-auto flex items-center gap-2">{children}</div>
       </header>
       <ContentStart />

@@ -15,6 +15,7 @@ import { useStep } from "../step-player/use-step"
 import { useReveal } from "../use-reveal"
 import { PipelineView } from "./pipeline-view"
 import { ReaderPreview } from "./reader-preview"
+import { SceneFrame } from "../scene-frame"
 import { RenderingLayout } from "./rendering-layout"
 import { ThreeTreesView } from "./three-trees-view"
 
@@ -82,12 +83,14 @@ export function ThreeTreesScene() {
           </label>
         ))}
       </fieldset>
-      <RenderingLayout title="Tri stromy"
-        files={state.files} focus={[]} rows={treeRows}
-        explain={state.changed ? treeExplanation[state.changed] : "Tlačidlo má box v layoute, je viditeľné a má rolu v strome prístupnosti."}
-        visual={(snapshot) => <ThreeTreesView snapshot={snapshot} />}
-        reserve="min-h-52"
-      />
+      <SceneFrame>
+        <RenderingLayout title="Tri stromy"
+          files={state.files} focus={[]} rows={treeRows}
+          explain={state.changed ? treeExplanation[state.changed] : "Tlačidlo má box v layoute, je viditeľné a má rolu v strome prístupnosti."}
+          visual={(snapshot) => <ThreeTreesView snapshot={snapshot} />}
+          reserve="min-h-52"
+        />
+      </SceneFrame>
     </div>
   )
 }

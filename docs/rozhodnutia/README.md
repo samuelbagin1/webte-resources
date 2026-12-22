@@ -30,6 +30,8 @@ Tu nájdeš zoznam architektonických rozhodnutí projektu a šablónu na ich p�
 | [0022](0022-delenie-kodu-a-pisma.md) | Delenie kódu podľa vizualizéra a lokálne podmnožiny písiem | prijaté |
 | [0023](0023-nasadenie-po-ci.md) | Nasadenie na GitHub Pages nadväzuje na CI samostatným workflow | prijaté |
 | [0024](0024-paleta-modra-a-tepla-siva.md) | Modrá a teplá sivá paleta namiesto loblolly | prijaté |
+| [0025](0025-vizualny-smer.md) | Vizuálny smer: pokojná plocha, spoločný rám scény a karty lekcií | prijaté |
+| [0026](0026-prepinac-testovania.md) | Prepínač testovania skrýva kvízy „Over sa“ | prijaté |
 
 ## Kedy napísať ADR
 

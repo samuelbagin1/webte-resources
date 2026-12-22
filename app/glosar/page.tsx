@@ -3,6 +3,7 @@ import type { Metadata } from "next"
 import { GlossaryList } from "@/components/shell/glossary/glossary-list"
 import { HeaderTools } from "@/components/shell/header-tools"
 import { LessonHeader } from "@/components/shell/lesson-header"
+import { PageBody, PageHeader } from "@/components/shell/page-layout"
 import { getContentTree, getGlossary } from "@/lib/content"
 import { lessonHref, termAnchor } from "@/lib/content/nav"
 
@@ -34,10 +35,10 @@ export default function Page() {
       <LessonHeader chapter={{ slug: "glosar", title: TITLE }}>
         <HeaderTools />
       </LessonHeader>
-      <div className="mx-auto flex w-full max-w-3xl min-w-0 flex-col gap-4 p-6">
-        <h1 className="text-2xl font-semibold text-heading">{TITLE}</h1>
+      <PageBody>
+        <PageHeader eyebrow="/glosar" title={TITLE} lead={metadata.description} />
         <GlossaryList terms={terms} />
-      </div>
+      </PageBody>
     </>
   )
 }

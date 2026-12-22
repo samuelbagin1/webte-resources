@@ -9,10 +9,10 @@ Paleta nahrádza `zinc` z presetu `beEgoEQi`: teplá neutrálna sivá a modrá. 
 | Rola | Svetlý | Tmavý | Tokeny |
 |---|---|---|---|
 | Brand blue | `#0071DD` | `#0071DD` | `--primary`, `--sidebar-primary` (výplne tlačidiel a stavov, text na nej je biely, 4,8 : 1) |
-| Background | `#FDFDFC` | `#111110` | `--background`; vo svetlom režime aj `--popover` |
-| Surface | `#F9F9F8` | `#191918` | `--card`, `--sidebar` |
-| Elevated surface | `#F1F0EF` | `#222221` | `--muted`, `--secondary`; v tmavom režime aj `--popover` |
-| Hover surface | `#E9E9E7` | `#2A2A28` | `--accent`, `--sidebar-accent`, `--input-fill` |
+| Background | `#FDFDFC` | `#111110` | `--background`, `--sidebar`; v tmavom režime aj `--raised` |
+| Surface | `#F9F9F8` | `#191918` | `--inset`; v tmavom režime aj `--card` |
+| Elevated surface | `#F1F0EF` | `#222221` | `--muted`, `--secondary`, `--sidebar-accent`; v tmavom režime aj `--popover` |
+| Hover surface | `#E9E9E7` | `#2A2A28` | `--accent`, `--input-fill` |
 | Subtle border | `#E2E1DE` | `#31312E` | `--sidebar-border` |
 | Default border | `#DAD9D6` | `#3B3A37` | `--border` |
 | Muted text | `#82827C` | `#7C7B74` | `--input` (okraj poľa, 3,8 : 1 a 4,5 : 1). Na text nestačí, ten potrebuje 4,5 : 1 na každej ploche. |
@@ -31,6 +31,37 @@ K tomu patrí:
 - **`--destructive`** ostáva z presetu.
 
 Kontrasty sú vypočítané podľa WCAG z hex hodnôt.
+
+### Plochy mimo palety
+
+| Token | Svetlý | Tmavý | Použitie |
+|---|---|---|---|
+| `--raised` | `#ffffff` | `#111110` (ako pozadie) | rám scény, karta lekcie, vyhľadávanie a tlačidlo témy. Vo svetlom režime ho od pozadia delí vlasová čiara a krátky tieň, v tmavom iba čiara. Rovnakú bielu majú `--card` a `--popover`. |
+| `--shadow-raised` | dva krátke tiene | žiadny | utilita `shadow-raised` |
+| `--screen` | `#111110` | `#0b0b0a` | „obrazovka“ karty lekcie, tmavá v oboch režimoch |
+| `--screen-ink`, `--screen-muted` | `#70b8ff`, `#b5b3ad` | rovnaké | kresba a stav lekcie na obrazovke |
+
+Biela paleta nemá, preto `--raised` pribudol ako samostatný token; 13 hodnôt palety sa nemení.
+
+## Vzhľad a rozloženie
+
+Rozhodnutie: [ADR 0025](rozhodnutia/0025-vizualny-smer.md).
+
+| Prvok | Pravidlo |
+|---|---|
+| Plocha | stránka, horná lišta a bočný panel majú jedno pozadie bez deliacich čiar; hierarchiu nesie odstup, veľkosť a farba textu |
+| Horná lišta | `components/shell/lesson-header.tsx`, drží sa hore, výška `--header-height` (4 rem). Obsah pod ňou mizne do stratena (1 rem, `app/surfaces.css`). `scroll-padding-top` z toho istého tokenu drží kotvy, odkazy na kroky a fokus pod lištou. |
+| Bočný panel | kapitola je „priečinok“: ikona a názov (odkaz na kapitolu). Lekcie sú odsadené s tichou vodiacou čiarou, v sekundárnom texte; aktuálna má zaoblené pozadie. Po zbalení ostanú ikony na spoločnej osi (stred panela). |
+| Hlavička stránky | `PageHeader` v `components/shell/page-layout.tsx`: riadok v `font-mono` nad nadpisom, nadpis 30 px (od 768 px 40 px), úvodný odsek 18 px v sekundárnej farbe, riadok s pravdivými údajmi |
+| Stĺpec obsahu | `PageBody`: 48 rem, lekcia 64 rem kvôli scénam; text lekcie najviac 42 rem |
+| Próza | nadpis sekcie 20 px, odstup pred ním 56 px; odseky a zoznamy v sekundárnej farbe, zvýraznený text v primárnej; odrážka je pomlčka |
+| Rám scény | `components/learn/scene-frame.tsx`: vonkajší obrys, medzera 6 px a vnútorný rám. Kód a výsledok delí jedna čiara, ovládanie krokov je spodný riadok toho istého rámu (na úzkom displeji horný). Do 639 px vonkajší obrys odpadá. |
+| Karta lekcie | `components/shell/cards/`: rám, tmavá obrazovka s kresbou, názov a popis; celá karta je jeden odkaz |
+| Hlavné tlačidlo | prechod z `--primary` do `--primary-hover` s 1 px svetlou hornou hranou; biely text má na oboch koncoch prechodu aspoň 4,7 : 1. Ostatné tlačidlá sú bez výplne. |
+| Záložky | nevybraná má plnú farbu `--muted-foreground` (60 % textu malo 4,2 : 1); vybraná v tmavom režime `--border` |
+| Prepínač testovania | `components/shell/testing/`, iba na lekciách: popis a dráha od 640 px, pod tým ikona. Stav vzhľadu riadi variant `testing-off:` z atribútu na `<html>`. |
+| Kód v odkaze | bez sivej plochy, s vlasovým obrysom; modrý text na `--muted` mal 4,19 : 1 |
+| Pohyb | pribudol iba posun gombíka prepínača (vypnutý pri obmedzenom pohybe); ostatné sú krátke farebné prechody komponentov |
 
 ## Tokeny kódu (CodePanel)
 

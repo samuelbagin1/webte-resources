@@ -26,6 +26,7 @@ export function FooterLinks() {
               <SidebarMenuButton
                 tooltip={title}
                 isActive={active}
+                className="rounded-lg px-2 text-muted-foreground data-active:text-sidebar-foreground"
                 render={<IntentLink href={href} aria-current={active ? "page" : undefined} />}
               >
                 <Icon />

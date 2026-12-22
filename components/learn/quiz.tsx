@@ -136,7 +136,7 @@ function Question({
  * Kvíz na konci lekcie: otázky z dát, každá sa overuje samostatne,
  * po poslednej sa zobrazí skóre a „Skúsiť znova“ všetko vynuluje.
  */
-export function Quiz({ id, questions, title = "Over si sa" }: QuizProps) {
+export function Quiz({ id, questions, title = "Over sa" }: QuizProps) {
   const [answers, setAnswers] = useState<(number | null)[]>(() =>
     questions.map(() => null)
   )
@@ -149,6 +149,7 @@ export function Quiz({ id, questions, title = "Over si sa" }: QuizProps) {
   return (
     <section
       id={`kviz-${id}`}
+      data-slot="quiz"
       aria-label={title}
       className="my-6 flex flex-col gap-4 rounded-xl border bg-card p-4"
     >

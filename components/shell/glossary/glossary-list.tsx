@@ -37,11 +37,11 @@ export function GlossaryList({ terms }: { terms: GlossaryItem[] }) {
           {shown.length ? count(shown.length) : "Žiadny pojem nezodpovedá filtru."}
         </p>
       </div>
-      <dl className="border-t">
+      <dl className="-mx-3 mt-6 flex flex-col gap-2">
         {shown.map((item) => (
-          <div key={item.anchor} id={item.anchor} className="scroll-mt-4 border-b px-1 py-3 target:bg-muted">
+          <div key={item.anchor} id={item.anchor} className="scroll-mt-4 rounded-xl px-3 py-3 target:bg-inset target:ring-1 target:ring-border">
             <dt className="font-semibold wrap-anywhere">{item.term}</dt>
-            <dd className="leading-7 wrap-anywhere">
+            <dd className="leading-7 wrap-anywhere text-muted-foreground">
               <InlineText text={item.definition} />
             </dd>
             <dd className="text-sm">

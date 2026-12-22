@@ -1,0 +1,112 @@
+/*
+ * Vzhľad, ktorý sa nedá vyjadriť tokenom: výplň hlavných tlačidiel a prvky
+ * vnútri rámu scény. `components/ui` sa neupravuje (docs/dizajn.md).
+ */
+@layer base {
+    /* Kotvy, odkazy na kroky a fokus z klávesnice nesmú skončiť pod pevnou lištou. */
+    html {
+        scroll-padding-top: var(--header-height);
+    }
+}
+
+@layer utilities {
+    /*
+     * Lišta sa drží hore. Pod textom je plné pozadie, pod lištou obsah 1 rem
+     * mizne do stratena s rozostrením. Presah neberá kliknutia a nesiaha na
+     * cieľ posunu (`scroll-mt-4`).
+     */
+    [data-slot="app-header"] {
+        background: linear-gradient(var(--background) 75%, color-mix(in srgb, var(--background) 85%, transparent));
+    }
+    [data-slot="app-header"]::after {
+        content: "";
+        position: absolute;
+        top: 100%;
+        right: 0;
+        left: 0;
+        height: 1rem;
+        pointer-events: none;
+        background: linear-gradient(color-mix(in srgb, var(--background) 85%, transparent), transparent);
+        backdrop-filter: blur(3px);
+        mask-image: linear-gradient(black, transparent);
+    }
+
+    /*
+     * Modrá ide zhora nadol do tmavšej, takže biely text má všade aspoň 4,8 : 1.
+     * Svetlá horná hrana je 1 px pruh nad textom. `box-shadow` ostáva voľný pre
+     * focus ring.
+     */
+    :root .bg-primary.text-primary-foreground {
+        --fill-top: var(--primary);
+        --fill-bottom: var(--primary-hover);
+        background-image:
+            linear-gradient(rgb(255 255 255 / 0.28), rgb(255 255 255 / 0.28)),
+            linear-gradient(var(--fill-top), var(--fill-bottom));
+        background-size: 100% 1px, 100% 100%;
+        background-repeat: no-repeat;
+        background-origin: border-box;
+        background-clip: border-box;
+    }
+    :root .bg-primary.text-primary-foreground:hover {
+        --fill-top: var(--primary-hover);
+        --fill-bottom: color-mix(in srgb, var(--primary-hover), black 10%);
+    }
+
+    /* Vypnuté testovanie: kvíz ostáva pripojený (odpovede sa nestratia), ale nie je
+       vidieť ani v strome prístupnosti. Bez JavaScriptu atribút nie je. */
+    :root[data-testing="off"] [data-slot="quiz"] {
+        display: none;
+    }
+
+    /* Kód v odkaze: sivá plocha by modrému textu nechala 4,2 : 1. */
+    :root a.text-primary code {
+        background-color: transparent;
+        color: inherit;
+        box-shadow: inset 0 0 0 1px var(--border);
+    }
+
+    /* „Obrazovka“ karty lekcie: bodová mriežka a modrá čiarová kresba so slabou žiarou. */
+    .lesson-screen {
+        background-color: var(--screen);
+        background-image: radial-gradient(rgb(255 255 255 / 0.07) 1px, transparent 1px);
+        background-size: 12px 12px;
+        color: var(--screen-ink);
+    }
+    .lesson-screen > svg {
+        filter: drop-shadow(0 0 5px rgb(52 157 254 / 0.55));
+    }
+    .screen-label {
+        color: var(--screen-muted);
+    }
+
+    /* Nevybraná záložka má plnú sekundárnu farbu: 60 % textu má na `muted` iba 4,2 : 1. */
+    :root [data-slot="tabs-tab"]:where(:not([data-selected], :hover)) {
+        color: var(--muted-foreground);
+    }
+    /* V tmavom režime by vybranú záložku od zoznamu nebolo vidieť. */
+    :root.dark [data-slot="tabs-tab"][data-selected] {
+        background-color: var(--border);
+    }
+
+    /* V ráme scény nemá kód vlastný box: od výsledku ho delí jedna vlasová čiara. */
+    [data-slot="scene-code"] [data-slot="code-panel"] {
+        min-height: 100%;
+        border: 0;
+        border-radius: 0;
+        background: transparent;
+    }
+    /* Obrys posuvnej oblasti na okraji rámu sa kreslí dovnútra, aby ho nič neorezalo. */
+    [data-slot="scene-frame"] [role="region"][tabindex]:focus-visible {
+        outline: 2px solid var(--ring);
+        outline-offset: -2px;
+    }
+}
+
+@media (forced-colors: active) {
+    .screen-label {
+        color: CanvasText;
+    }
+    :root .bg-primary.text-primary-foreground {
+        background-image: none;
+    }
+}

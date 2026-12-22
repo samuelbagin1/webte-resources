@@ -103,7 +103,8 @@ export function CodePanel({
   return (
     <section
       aria-label={label}
-      className="overflow-hidden rounded-xl border bg-muted/40"
+      data-slot="code-panel"
+      className="overflow-hidden rounded-xl border bg-inset"
     >
       <Tabs
         value={active}

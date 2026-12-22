@@ -3,6 +3,8 @@ import { notFound } from "next/navigation"
 import { HeaderTools } from "@/components/shell/header-tools"
 import { LessonHeader } from "@/components/shell/lesson-header"
 import { LessonPager } from "@/components/shell/lesson-pager"
+import { TestingSwitch } from "@/components/shell/testing/testing-switch"
+import { PageBody, PageHeader } from "@/components/shell/page-layout"
 import { getChapter, getLesson, listLessons } from "@/lib/content"
 import { getAdjacent } from "@/lib/content/nav"
 
@@ -36,16 +38,24 @@ export default async function Page({
   return (
     <>
       <LessonHeader chapter={parent} lesson={entry}>
+        <TestingSwitch />
         <HeaderTools />
       </LessonHeader>
-      <div className="mx-auto flex w-full max-w-5xl flex-col gap-4 p-6">
-        <h1 className="text-2xl font-semibold text-heading">{entry.title}</h1>
-        <p className="text-muted-foreground">{entry.description}</p>
-        <article className="text-foreground">
+      <PageBody wide>
+        <PageHeader
+          eyebrow={[parent.title, ...(entry.lecture ?? []).map((n) => `Prednáška ${n}`)].join(" · ")}
+          title={entry.title}
+          lead={entry.description}
+          meta={[
+            `Lekcia ${parent.lessons.findIndex((item) => item.slug === entry.slug) + 1} z ${parent.lessons.length}`,
+            !!entry.minutes && `${entry.minutes} min`,
+          ]}
+        />
+        <article className="text-foreground [&>:first-child]:mt-0">
           <Lesson />
         </article>
         <LessonPager {...adjacent} />
-      </div>
+      </PageBody>
     </>
   )
 }

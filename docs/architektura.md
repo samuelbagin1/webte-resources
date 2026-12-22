@@ -190,6 +190,10 @@ Zvolená záložka sa pamätá globálne v `localStorage` (`webte:code-tab`) cez
 | `components/shell/progress/` | zapisuje otvorenie, krok a kvíz; `useProgress` | nevykresľuje |
 | `components/shell/home/`, `glossary/` | domovská stránka a glosár nad dátami zo servera | nečíta `content/` |
 | `components/shell/step-link/` | posun na scénu z odkazu `#krok-…` | scénu pozná iba podľa atribútov `data-step-*` |
+| `components/shell/testing/`, `lib/testing.ts` | prepínač testovania a uložená voľba | kvíz o voľbe nevie, skrýva ho CSS |
+| `components/shell/page-layout.tsx` | stĺpec obsahu a hlavička stránky | nečíta obsah |
+| `components/shell/cards/` | karty lekcií a ich kresby; kresbu vykreslí server | nepridáva kresby do JavaScriptu klienta |
+| `components/learn/scene-frame.tsx` | spoločný rám scén | nepozná kroky ani sandbox |
 | `components/shell/*` | rám stránky, bočný panel, vyhľadávanie, téma | neimportuje scény |
 | `components/mdx/*`, `mdx-components.tsx` | zoznam komponentov dostupných v MDX bez importu | neobsahuje logiku |
 | `components/ui/*` | komponenty shadcn nad UI SDK (generované) | neupravuje sa ručne |

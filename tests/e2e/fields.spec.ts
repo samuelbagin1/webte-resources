@@ -25,7 +25,13 @@ function contrasts(field: Locator) {
     const page = getComputedStyle(document.body).backgroundColor
     const style = getComputedStyle(el)
     const around = paint(page)
+    const surfaces = [page]
+    for (let node = el.parentElement; node; node = node.parentElement) {
+      surfaces.splice(1, 0, getComputedStyle(node).backgroundColor)
+    }
+    const ring = /(rgb\([^)]*\)|oklab\([^)]*\)|color\([^)]*\)) 0px 0px 0px 1px/.exec(style.boxShadow)?.[1]
     return {
+      ring: ring ? ratio(paint(...surfaces, ring), paint(...surfaces)) : 0,
       border: ratio(paint(page, style.borderTopColor), around),
       fill: ratio(paint(page, style.backgroundColor), around),
     }
@@ -75,5 +81,6 @@ test("jazdec posuvníka má obrys 3:1", async ({ page }) => {
   await page.goto("/css/anatomia/")
   const thumb = page.locator('[data-slot="slider-thumb"]').first()
   await thumb.scrollIntoViewIfNeeded()
-  await expect(thumb).toHaveCSS("box-shadow", /rgb\(107, 121, 128\)/)
+  // Obrys je tieň s rozostupom 1 px; porovná sa s plochou pod jazdcom.
+  await expect.poll(async () => (await contrasts(thumb)).ring).toBeGreaterThanOrEqual(3)
 })

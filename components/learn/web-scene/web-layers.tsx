@@ -7,6 +7,7 @@ import type { WebLayersDemo } from "@/lib/scenario/web-preview"
 
 import { ChangeLog, rowText } from "../change-log"
 import { CodePanel } from "../code-panel/code-panel"
+import { SceneFrame } from "../scene-frame"
 import { SceneLayout } from "../scene-layout"
 import { WebPreview } from "./web-preview"
 
@@ -151,19 +152,21 @@ export function WebLayers({ files }: { files: WebLayersDemo }) {
           setFlags((old) => ({ ...old, [id]: !old[id] }))
         }}
       />
-      <SceneLayout
-        code={<CodePanel label="Súbory stránky" tabs={tabs} step={0} />}
-        result={
-          <div className="grid gap-2">
-            <LayersResult
-              key={key}
-              files={files}
-              flags={flags}
-              changed={changed}
-            />
-          </div>
-        }
-      />
+      <SceneFrame>
+        <SceneLayout
+          code={<CodePanel label="Súbory stránky" tabs={tabs} step={0} />}
+          result={
+            <div className="grid gap-2">
+              <LayersResult
+                key={key}
+                files={files}
+                flags={flags}
+                changed={changed}
+              />
+            </div>
+          }
+        />
+      </SceneFrame>
     </div>
   )
 }

@@ -10,7 +10,7 @@ export const prose = {
   h2: ({ className, ...p }: P<"h2">) => (
     <h2
       className={cn(
-        "mt-10 mb-3 text-xl font-semibold text-heading",
+        "mt-14 mb-4 text-xl font-semibold tracking-tight text-heading",
         className
       )}
       {...p}
@@ -19,7 +19,7 @@ export const prose = {
   h3: ({ className, ...p }: P<"h3">) => (
     <h3
       className={cn(
-        "mt-6 mb-2 text-lg font-semibold text-heading",
+        "mt-8 mb-2 text-base font-semibold text-heading",
         className
       )}
       {...p}
@@ -27,29 +27,32 @@ export const prose = {
   ),
   p: ({ className, ...p }: P<"p">) => (
     <p
-      className={cn("my-3 max-w-3xl leading-7 text-foreground", className)}
+      className={cn("my-4 max-w-2xl leading-7 text-muted-foreground", className)}
       {...p}
     />
   ),
   ul: ({ className, ...p }: P<"ul">) => (
     <ul
-      className={cn("my-3 max-w-3xl list-disc space-y-1 pl-6", className)}
+      className={cn("my-4 max-w-2xl list-['–'] space-y-2 pl-3 text-muted-foreground [&>li]:pl-3", className)}
       {...p}
     />
   ),
   ol: ({ className, ...p }: P<"ol">) => (
     <ol
-      className={cn("my-3 max-w-3xl list-decimal space-y-1 pl-6", className)}
+      className={cn("my-4 max-w-2xl list-decimal space-y-2 pl-6 text-muted-foreground", className)}
       {...p}
     />
   ),
   li: ({ className, ...p }: P<"li">) => (
     <li className={cn("leading-7", className)} {...p} />
   ),
+  strong: ({ className, ...p }: P<"strong">) => (
+    <strong className={cn("font-semibold text-foreground", className)} {...p} />
+  ),
   code: ({ className, ...p }: P<"code">) => (
     <code
       className={cn(
-        "rounded bg-muted px-1 py-0.5 font-mono text-[0.9em]",
+        "rounded bg-muted px-1 py-0.5 font-mono text-[0.9em] text-foreground",
         className
       )}
       {...p}

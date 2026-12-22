@@ -65,9 +65,13 @@ content/
 | Pole | Význam |
 |---|---|
 | `title` | názov kapitoly; bez neho sa odvodí zo slugu |
-| `description` | text na stránke kapitoly |
+| `description` | text na stránke kapitoly a na domovskej stránke |
 | `icon` | ikona v bočnom paneli: `book-open`, `braces`, `code`, `file-code`, `globe`, `layout`, `palette`, `server`, `shapes`; iná hodnota dá `book-open` |
 | `color` | schéma ho prijme, web ho zatiaľ nepoužíva |
+
+### Kresba na karte lekcie
+
+Karta lekcie na domovskej stránke a stránke kapitoly má dekoratívnu čiarovú kresbu. Nová lekcia dostane automaticky ikonu svojej kapitoly (`icon` v `_meta.json`), netreba nič pridať. Vlastnú kresbu zapíš do [components/shell/cards/drawings.ts](../components/shell/cards/drawings.ts) pod kľúčom `kapitola/lekcia` (slugy bez čísel). Kresba je cesta SVG v poli 96 × 56, iba obrys. Čítačky obrazovky ju nevidia, preto v nej nesmie byť informácia, ktorú nehovorí názov alebo popis.
 
 V dev režime sa nový súbor objaví po obnovení stránky. Chybný frontmatter alebo scenár zastaví build s cestou k súboru, resp. s id kroku.
 
@@ -78,12 +82,12 @@ Schému definuje [lib/content/schema.ts](../lib/content/schema.ts).
 | Pole | Typ | Povinné | Kde sa použije |
 |---|---|---|---|
 | `title` | text | áno | nadpis, navigácia, vyhľadávanie |
-| `description` | text | áno | úvodná veta pod nadpisom („čo lekcia ukazuje“), karta kapitoly, vyhľadávanie |
-| `lecture` | zoznam čísel | nie | odznaky „Prednáška N“ v hlavičke |
+| `description` | text | áno | úvodná veta pod nadpisom („čo lekcia ukazuje“), karta lekcie na domovskej stránke a stránke kapitoly, vyhľadávanie |
+| `lecture` | zoznam čísel | nie | „Prednáška N“ v riadku nad nadpisom lekcie |
 | `tags` | zoznam textov | nie | vyhľadávanie |
 | `draft` | áno/nie | nie | skryje lekciu v builde |
 | `slides` | text | nie | odkaz na slajdy; web ho zatiaľ nezobrazuje |
-| `minutes` | kladné číslo | nie | zatiaľ sa nezobrazuje |
+| `minutes` | kladné číslo | nie | „N min“ v riadku pod úvodnou vetou |
 | `level` | `zaklad`, `stredne`, `pokrocile` | nie | zatiaľ sa nezobrazuje |
 | `icon` | text | nie | zatiaľ sa nezobrazuje |
 
@@ -538,7 +542,7 @@ Tieto komponenty sú v každej lekcii bez importu (zoznam je v `components/mdx/i
 | `<JsonXml>` | `json`, `xml` |
 | `<JsonParseDemo />` | žiadne |
 | `<OrderQuiz>` | Vlastnosti otázky z `orderQuestion({ items, answer, explain })`, zápis `<OrderQuiz {...otazka} />`; voliteľne `title`. `items` obsahujú dvojice `{ id, label }`, `answer` je správne poradie identifikátorov. |
-| `<Quiz>` | `id` (povinné), `questions` (`{ question, options, answer, explain? }[]`), `title` (predvolene „Over si sa“). Lekcia je dokončená po skontrolovaní všetkých otázok, preto ho má mať každá. |
+| `<Quiz>` | `id` (povinné), `questions` (`{ question, options, answer, explain? }[]`), `title` (predvolene „Over sa“). Lekcia je dokončená po skontrolovaní všetkých otázok, preto ho má mať každá. Čitateľ si kvízy môže skryť prepínačom „Testovanie“ v hornej lište ([ADR 0026](rozhodnutia/0026-prepinac-testovania.md)), preto na kvíz v texte lekcie neodkazuj. |
 | `<Term>` | pojem z `content/_glossary.json` s definíciou po kliknutí: `<Term>prototyp</Term>` alebo `<Term term="kaskáda">kaskádou</Term>`. Používaj iba tam, kde lekcia prvýkrát použije pojem z inej kapitoly; nie v nadpisoch, odkazoch a v `## Zhrnutie`. Neznámy pojem zastaví build. |
 | `<Cheatsheet>` | `children` (text s kódom), `lang` (`css`, `html`, `javascript`, `json`, `http`; predvolene `css`), `title` (predvolene „Ťahák“) |
 | `<Playground>` | `title` (povinné), `scenario` (z `cssPlayground`), `tabs` |

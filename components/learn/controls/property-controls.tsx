@@ -151,7 +151,7 @@ export function PropertyControls(props: PropertyControlsProps) {
   return (
     <section
       aria-label="Ovládače vlastností"
-      className="flex flex-col gap-2 rounded-xl border bg-card p-3 text-card-foreground"
+      className="flex flex-col gap-2 py-1"
     >
       <div className="grid gap-x-4 gap-y-2 @md:grid-cols-2">
         {controls.map((control, i) => (

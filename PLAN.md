@@ -1436,8 +1436,12 @@ Každá fáza končí funkčným stavom. Fázy 2–6 sa dajú čiastočne parale
 - [x] Prístupnosť (axe), výkon (Lighthouse), mobil a tmavý režim. *(Hotovo, ADR 0022. Desktop 98–100 vo všetkých kategóriách. Cieľ 95 za výkon na mobile nesplnený: domov 84–90, vzorová lekcia 91; brzdí hydratácia Reactu a UI SDK. Rozpočet JS stráži `npm run budget`.)*
 - [x] Prompty *Keyboard only*, *Fix layout shift*, *A smaller first load* a *Faster web fonts* na celom webe, voliteľne reťaz z aiforui.dev/polish (§6.16).
 - [x] Známe drobnosti *(opravené, ADR 0021: na mobile je ovládanie krokov nad obsahom)*: ovládanie krokov sa na mobile posúva podľa výšky panela (dvakrát pri preťaženom počítači zlyhal test kliknutia na bodku kroku); v 4.6 pri kroku s cookie na okamih blikne „odstránený“; `/katalog` pretečie na 375 px o 1 px; odkaz s hashom kroku nastaví krok, ale neposunie stránku na scénu.
-- [ ] CI a deploy na GitHub Pages, `docs/nasadenie.md`. *(Pripravené, ADR 0023: `deploy.yml` beží po zelenom CI na `main`. Čaká na používateľa: zapnúť Pages a zlúčiť do `main`; potom doplniť `SITE_URL`.)*
+- [x] CI a deploy na GitHub Pages, `docs/nasadenie.md`. *(Hotovo, ADR 0023. Web je na https://samuelbagin1.github.io/webte-resources/, overených 39 stránok naživo; `SITE_URL` doplnená.)*
 - [x] Nová paleta zadaná používateľom: teplá sivá a modrá `#0071DD` namiesto loblolly. *(ADR 0024.)*
+- [x] Vzhľad podľa predlohy aiforui.dev: pevná horná lišta, bočný panel ako strom, hlavičky stránok, karty lekcií s kresbou, spoločný rám scén. *(ADR 0025.)*
+- [x] Prepínač „Testovanie“ v lište, kvíz premenovaný na „Over sa“. *(ADR 0026.)*
+- [ ] Graf DOM na začiatku lekcie „Čo je DOM“: `window`, `document` a strom prvkov prepojený s HTML.
+- [ ] `llms.txt` s návodom pre agentov a skill `webte-author` na pridávanie látky.
 - [x] Revízia dokumentácie: každý `docs/*.md` zodpovedá skutočnému stavu a odkazy fungujú.
 
 ---

@@ -53,7 +53,7 @@ export function ViewportControls(props: ViewportControlsProps) {
     <div
       role="group"
       aria-label="Šírka náhľadu"
-      className="flex flex-col gap-2 rounded-xl border bg-card p-3 text-card-foreground"
+      className="flex flex-col gap-2 py-1"
     >
       <div className="flex items-center justify-between gap-2 text-xs">
         <span className="text-muted-foreground">Šírka náhľadu</span>

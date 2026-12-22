@@ -11,7 +11,9 @@ Web WEBTE Interaktívne ukazuje krok po kroku, čo robí kód a ako mení strán
 
 <!-- BEGIN:base-url -->
 <!-- Vypĺňa `npm run docs` z SITE_URL v lib/site.ts. -->
-`BASE_URL`: web ešte nemá verejnú adresu. Uveď iba cestu (napríklad `/css/box-model/#krok-a-3`) a povedz študentovi, že ju má pripojiť za adresu, na ktorej má web otvorený. Adresu si nevymýšľaj.
+`BASE_URL` = https://samuelbagin1.github.io/webte-resources
+
+Úplný odkaz je `BASE_URL` a cesta, napríklad https://samuelbagin1.github.io/webte-resources/css/box-model/#krok-a-3.
 <!-- END:base-url -->
 
 ## Čo kedy čítať

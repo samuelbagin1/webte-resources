@@ -37,12 +37,12 @@ export function SearchCommand({ items, terms }: { items: SearchItem[]; terms?: s
         onClick={() => setOpen(true)}
         onPointerEnter={() => void loadDialog()}
         onFocus={() => void loadDialog()}
-        className="text-muted-foreground"
+        className="h-9 rounded-full bg-raised font-normal text-muted-foreground shadow-raised max-sm:w-9 max-sm:px-0! sm:w-56 sm:justify-start sm:pl-3!"
       >
         <Search data-icon="inline-start" />
         {/* Na úzkom displeji ostane iba ikona, aby sa omrvinky zmestili na riadok. */}
         <span className="max-sm:sr-only">Hľadať</span>
-        <kbd className="ml-2 hidden text-xs sm:inline">⌘K</kbd>
+        <kbd className="ml-auto hidden font-mono text-xs sm:inline">⌘K</kbd>
       </Button>
       {used && <SearchDialog items={items} terms={terms} open={open} onOpenChange={setOpen} />}
     </>

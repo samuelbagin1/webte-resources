@@ -8,8 +8,8 @@ import { ThemeToggle } from "./theme-toggle"
 export function HeaderTools() {
   return (
     <>
-      <SearchCommand items={toSearchItems(getContentTree())} terms={getGlossary().map((entry) => entry.term)} />
       <ThemeToggle />
+      <SearchCommand items={toSearchItems(getContentTree())} terms={getGlossary().map((entry) => entry.term)} />
     </>
   )
 }

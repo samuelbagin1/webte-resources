@@ -7,6 +7,7 @@ import { ThemeProvider } from "@/components/theme-provider"
 import { Toaster } from "@/components/ui/toast"
 import { getContentTree } from "@/lib/content"
 import { toNavChapters } from "@/lib/content/nav"
+import { TESTING_SCRIPT } from "@/lib/testing"
 import { cn } from "@/lib/utils";
 
 // Vlastné podmnožiny (latinka so slovenčinou a znaky použité v lekciách), pozri app/fonts/README.md.
@@ -43,6 +44,10 @@ export default function RootLayout({
       suppressHydrationWarning
       className={cn("antialiased", fontMono.variable, "font-sans", inter.variable)}
     >
+      <head>
+        {/* Pred prvým vykreslením, aby skrytý kvíz neblikol. */}
+        <script dangerouslySetInnerHTML={{ __html: TESTING_SCRIPT }} />
+      </head>
       <body>
         <ThemeProvider>
           <AppShell chapters={toNavChapters(getContentTree())}>{children}</AppShell>

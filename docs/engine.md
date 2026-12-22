@@ -16,6 +16,8 @@ Tu nájdeš verejné API a správanie častí, z ktorých je zložená scéna: `
 
 ## Scene
 
+Všetky scény zdieľajú rám `SceneFrame` (`components/learn/scene-frame.tsx`): `StepPlayer` doň vkladá obsah a ovládanie krokov, ihrisko, „Tri vrstvy“ a „Tri stromy“ ho používajú bez ovládania. Panel zmien a ovládače vo výsledku nemajú vlastný box.
+
 `components/learn/scene.tsx`. Zloží prehrávač krokov, panel kódu, náhľad v iframe, panel zmien, vysvetlenie a predpoveď.
 
 | Prop | Typ | Význam |
@@ -111,7 +113,7 @@ Klávesy fungujú, keď je fokus v scéne alebo na `body`; na `body` patria napo
 
 **Hash:** `#krok-<scéna>-<n>`, `n` od 1. Pri načítaní a `hashchange` sa prečíta, pri zmene kroku sa zapíše cez `history.replaceState`. Neplatné číslo alebo cudzia scéna sa ignorujú.
 
-**Posun na scénu z odkazu** (`components/shell/step-link/`): po načítaní stránky, po prechode z inej stránky a po `hashchange` sa scéna z hashu posunie pod horný okraj okna (bez animácie) a dostane fokus. Na scénu v záložke sa počká, kým sa pripojí. Kým používateľ neurobí nič (koliesko, dotyk, kláves, klik), poloha sa najviac 3 s obnovuje, keď sa nad scénou dokresľuje obsah. Zmena kroku neposúva, lebo `replaceState` neposiela `hashchange`. Pri obnovení stránky a návrate v histórii polohu obnovuje prehliadač.
+**Posun na scénu z odkazu** (`components/shell/step-link/`): po načítaní stránky, po prechode z inej stránky a po `hashchange` sa scéna z hashu posunie tesne pod pevnú hornú lištu (bez animácie) a dostane fokus. Na scénu v záložke sa počká, kým sa pripojí. Kým používateľ neurobí nič (koliesko, dotyk, kláves, klik), poloha sa najviac 3 s obnovuje, keď sa nad scénou dokresľuje obsah. Zmena kroku neposúva, lebo `replaceState` neposiela `hashchange`. Pri obnovení stránky a návrate v histórii polohu obnovuje prehliadač.
 
 **Lišta na úzkom displeji:** do 767 px CSS (`order`) presunie ovládanie krokov nad obsah scény, takže sa pri zmene výšky výsledku nehýbe ([ADR 0021](rozhodnutia/0021-ovladanie-krokov-nad-obsahom.md)).
 

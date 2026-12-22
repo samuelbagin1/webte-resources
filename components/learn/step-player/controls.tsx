@@ -32,7 +32,7 @@ const dot = cn(
 )
 
 const iconButton = cn(
-  buttonVariants({ variant: "outline", size: "icon-sm" }),
+  buttonVariants({ variant: "ghost", size: "icon-sm" }),
   "aria-disabled:pointer-events-none aria-disabled:opacity-50"
 )
 
@@ -44,7 +44,7 @@ export function stepLabel(index: number, count: number, title: string): string {
 function Transport() {
   const { playing } = useStep()
   return (
-    <div className="flex items-center gap-2">
+    <div className="flex items-center gap-1">
       <Prev aria-label="Predchádzajúci krok" className={iconButton}>
         <ChevronLeft data-icon="inline-start" aria-hidden="true" />
       </Prev>
@@ -125,7 +125,7 @@ export function StepControls({
   return (
     <div
       className={cn(
-        "flex flex-col gap-3 rounded-xl border bg-card p-3 text-card-foreground",
+        "flex flex-col gap-2 px-3 py-2.5",
         className
       )}
     >
