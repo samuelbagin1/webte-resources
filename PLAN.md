@@ -1440,7 +1440,7 @@ Každá fáza končí funkčným stavom. Fázy 2–6 sa dajú čiastočne parale
 - [x] Nová paleta zadaná používateľom: teplá sivá a modrá `#0071DD` namiesto loblolly. *(ADR 0024.)*
 - [x] Vzhľad podľa predlohy aiforui.dev: pevná horná lišta, bočný panel ako strom, hlavičky stránok, karty lekcií s kresbou, spoločný rám scén. *(ADR 0025.)*
 - [x] Prepínač „Testovanie“ v lište, kvíz premenovaný na „Over sa“. *(ADR 0026.)*
-- [ ] Graf DOM na začiatku lekcie „Čo je DOM“: `window`, `document` a strom prvkov prepojený s HTML.
+- [x] Graf DOM na začiatku lekcie „Čo je DOM“: `window`, `document` a strom prvkov prepojený s HTML. *(`DomOverview`; uzly sa odvodia zo zobrazeného zdroja, na mobile odsadený strom.)*
 - [ ] `llms.txt` s návodom pre agentov a skill `webte-author` na pridávanie látky.
 - [x] Revízia dokumentácie: každý `docs/*.md` zodpovedá skutočnému stavu a odkazy fungujú.
 

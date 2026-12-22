@@ -336,6 +336,8 @@ Krok má polia `id`, `title`, `explain`, `html` a voliteľne `math` a `predict`.
 
 ## DOM scény
 
+Prehľad stromu bez krokov robí `domOverview(source)` z `@/lib/scenario/dom-overview`; vkladá sa cez `<DomOverview data={prehlad} />`. Pravidlá zdroja sú v [vizualizery.md](vizualizery.md#domoverview), príklad v [lekcii Čo je DOM](../content/03-dom/02-co-je-dom.steps.ts).
+
 `domScenario` použiješ pre skutočný JavaScript v izolovanom náhľade. `html` je zdroj celého dokumentu alebo jeho obsahu. Pre bežnú ukážku uveď `<!doctype html>`. Voliteľné `css` nastaví štýly bez vloženia uzla do DOM.
 
 ```ts
@@ -531,6 +533,7 @@ Tieto komponenty sú v každej lekcii bez importu (zoznam je v `components/mdx/i
 | `<RenderingScene>` | `id`, `title`, `scenario` z `renderingScenario` |
 | `<ThreeTreesScene />` | žiadne |
 | `<DomScene>` | `id`, `title`, `scenario` z `domScenario` alebo `domParserScenario` |
+| `<DomOverview>` | `data` z `domOverview(source)` |
 | `<ModelScene>`, `<ModelSnippets>` | `id`, `title`, `scenario` alebo `snippets` z `modelScenario` |
 | `<StorageScene>` | `id`, `title`, `scenario` z `storageScenario` |
 | `<TabsDemo />` | `path` (nepovinné) |

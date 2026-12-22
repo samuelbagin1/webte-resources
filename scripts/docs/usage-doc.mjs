@@ -45,6 +45,7 @@ export const VISUALIZERS = [
   "NetworkWire",
   "WaterfallView",
   "DomScene",
+  "DomOverview",
   "DomTree",
   "DomResults",
   "LayerStack",

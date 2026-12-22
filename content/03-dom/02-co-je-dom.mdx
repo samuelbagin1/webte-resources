@@ -7,9 +7,15 @@ level: zaklad
 tags: [dom, html, parser, historia]
 ---
 
-import { parser, bezZnaciek, historia, kviz, tahak } from "./02-co-je-dom.steps"
+import { prehlad, parser, bezZnaciek, historia, kviz, tahak } from "./02-co-je-dom.steps"
 
 DOM (Document Object Model) sprístupňuje dokument ako strom objektov. HTML parser spracuje zdrojový text a vytvorí prvky, textové uzly aj komentáre.
+
+Každý prvok, text a komentár je v strome jeden uzol. Graf čítaj zhora nadol: plná čiara spája rodiča s dieťaťom, `document` je začiatok stromu dokumentu a čiarkované čiary vedú k vlastnostiam objektu `window`, ktoré uzlami dokumentu nie sú.
+
+<DomOverview data={prehlad} />
+
+Graf vynecháva textové uzly z medzier a koncov riadkov. Ako s nimi pracuje JavaScript, ukazuje lekcia [Navigácia v strome](/dom/navigacia/).
 
 ## Ako parser zostaví strom
 

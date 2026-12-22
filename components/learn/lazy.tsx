@@ -13,6 +13,7 @@ export const TagAtlas = dynamic(() => import("./atlas/tag-atlas").then((m) => m.
 export const CanvasPlayground = dynamic(() => import("./canvas-scene/canvas-playground").then((m) => m.CanvasPlayground))
 export const CanvasScene = dynamic(() => import("./canvas-scene/canvas-scene").then((m) => m.CanvasScene))
 export const PromiseCombinators = dynamic(() => import("./combinators/promise-combinators").then((m) => m.PromiseCombinators))
+export const DomOverview = dynamic(() => import("./dom-overview/dom-overview").then((m) => m.DomOverview))
 export const DomScene = dynamic(() => import("./dom-scene/dom-scene").then((m) => m.DomScene))
 export const FileTabs = dynamic(() => import("./file-tabs").then((m) => m.FileTabs))
 export const FreezeDemo = dynamic(() => import("./freeze/freeze-demo").then((m) => m.FreezeDemo))

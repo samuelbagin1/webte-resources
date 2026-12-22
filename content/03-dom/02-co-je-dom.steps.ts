@@ -1,4 +1,26 @@
 import { domParserScenario, domScenario } from "@/lib/scenario/dom"
+import { domOverview } from "@/lib/scenario/dom-overview"
+
+export const prehlad = domOverview(`<html lang="sk">
+  <head>
+    <title>Rozvrh</title>
+  </head>
+  <body>
+    <!-- dni -->
+    <table>
+      <tbody>
+        <tr>
+          <th>Po</th>
+          <td>WEBTE</td>
+        </tr>
+        <tr>
+          <th>Ut</th>
+          <td>MATE</td>
+        </tr>
+      </tbody>
+    </table>
+  </body>
+</html>`)
 
 export const parser = domParserScenario({
   prefix: "<!doctype html>\n",

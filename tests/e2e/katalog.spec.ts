@@ -28,6 +28,7 @@ const SECTIONS = [
   "NetworkWire",
   "WaterfallView",
   "DomScene",
+  "DomOverview",
   "DomTree",
   "DomResults",
   "PipelineView",

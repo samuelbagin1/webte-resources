@@ -361,6 +361,15 @@ Strom prvkov z HTML textu ako vnorený zoznam.
 
 Lekcia 0.1 (`/uvod/ako-funguje-web/`) ukazuje obe scény. `NetworkScene` spája sieťové komponenty s HTTP kódom a krokovaním. `WebLayers` spája prepínače s kódom troch súborov a izolovaným náhľadom. Props a zápis krokov sú v [autorskej príručke](obsah.md#sieťová-scéna-a-tri-vrstvy).
 
+### DomOverview
+
+Zdroj HTML vľavo a graf zhora nadol vpravo: `window`, jeho vlastnosti `history`, `location`, `document` a `navigator` a pod `document` strom uzlov. Uzol pod kurzorom, vo fokuse alebo po ťuknutí označí svoje riadky a naopak; pod grafom sa vypíše jeho typ, `nodeName`, rodič a počet detí. Graf je jedna zastávka tabulátora: ↑ rodič, ↓ prvé dieťa, ← → súrodenci, `Home` koreň, `Escape` zruší výber. Pre čítačky je to vnorený zoznam. Od šírky 32 rem sa kreslí graf, pod ňou odsadený strom; od 48 rem stojí kód vedľa grafu.
+
+- Props: `data` (`DomOverviewData` z `domOverview(source)`).
+- Kód: `components/learn/dom-overview/`; dáta v `lib/scenario/dom-overview.ts`, rozloženie v `lib/dom/overview-layout.ts`.
+- Katalóg: `/katalog#dom-overview`.
+- Obmedzenie: zdroj má jeden prvok, text alebo komentár na začiatku riadka a každý prvok má koncovú značku. Značky, ktoré by parser doplnil sám (napríklad `tbody`), treba napísať, inak by v grafe chýbali. Textové uzly z bielych znakov a `doctype` graf nekreslí. Šírka grafu sa nezmenšuje: strom širší než 32 rem potrebuje vyšší prah v triedach `@min-[32rem]`, stráži to `tests/dom-overview.test.ts`.
+
 ### DomTree
 
 Strom odsadených uzlov a graf vetiev nad tou istou snímkou. Prvky, texty a komentáre majú farebné okraje a textové označenia. Zobrazenie označí aktuálny uzol, poradové číslo zhody, zmeny, biele znaky aj prvky doplnené parserom.
@@ -591,6 +600,7 @@ Generované z `content/` príkazom `npm run docs`; neupravuj ručne.
 - **NetworkWire**: [Ako funguje web](/uvod/ako-funguje-web/) (`content/00-uvod/01-ako-funguje-web.mdx`), [Fetch, AJAX a Axios](/javascript/fetch/) (`content/04-javascript/05-fetch.mdx`), [Cookies, localStorage, sessionStorage](/javascript/uloziska/) (`content/04-javascript/06-uloziska.mdx`)
 - **WaterfallView**: [Ako funguje web](/uvod/ako-funguje-web/) (`content/00-uvod/01-ako-funguje-web.mdx`), [Fetch, AJAX a Axios](/javascript/fetch/) (`content/04-javascript/05-fetch.mdx`)
 - **DomScene**: [Čo je DOM a jeho história](/dom/co-je-dom/) (`content/03-dom/02-co-je-dom.mdx`), [Navigácia v strome: Node vs Element](/dom/navigacia/) (`content/03-dom/03-navigacia.mdx`), [Hierarchia rozhraní](/dom/hierarchia/) (`content/03-dom/04-hierarchia.mdx`), [Hľadanie prvkov](/dom/hladanie/) (`content/03-dom/05-hladanie.mdx`), [Tvorba, vkladanie, odstraňovanie](/dom/tvorba/) (`content/03-dom/06-tvorba.mdx`), [Udalosti](/dom/udalosti/) (`content/03-dom/07-udalosti.mdx`)
+- **DomOverview**: [Čo je DOM a jeho história](/dom/co-je-dom/) (`content/03-dom/02-co-je-dom.mdx`)
 - **DomTree**: [Čo je DOM a jeho história](/dom/co-je-dom/) (`content/03-dom/02-co-je-dom.mdx`), [Navigácia v strome: Node vs Element](/dom/navigacia/) (`content/03-dom/03-navigacia.mdx`), [Hierarchia rozhraní](/dom/hierarchia/) (`content/03-dom/04-hierarchia.mdx`), [Hľadanie prvkov](/dom/hladanie/) (`content/03-dom/05-hladanie.mdx`), [Tvorba, vkladanie, odstraňovanie](/dom/tvorba/) (`content/03-dom/06-tvorba.mdx`), [Udalosti](/dom/udalosti/) (`content/03-dom/07-udalosti.mdx`)
 - **DomResults**: [Čo je DOM a jeho história](/dom/co-je-dom/) (`content/03-dom/02-co-je-dom.mdx`), [Navigácia v strome: Node vs Element](/dom/navigacia/) (`content/03-dom/03-navigacia.mdx`), [Hierarchia rozhraní](/dom/hierarchia/) (`content/03-dom/04-hierarchia.mdx`), [Hľadanie prvkov](/dom/hladanie/) (`content/03-dom/05-hladanie.mdx`), [Tvorba, vkladanie, odstraňovanie](/dom/tvorba/) (`content/03-dom/06-tvorba.mdx`), [Udalosti](/dom/udalosti/) (`content/03-dom/07-udalosti.mdx`)
 - **LayerStack**: [Hierarchia rozhraní](/dom/hierarchia/) (`content/03-dom/04-hierarchia.mdx`)
