@@ -21,3 +21,11 @@ export function cssPath(el: Element): string {
   const root = node === document.documentElement ? "html" : "body"
   return [root, ...parts].join(" > ")
 }
+
+/** Cesta elementov od koreňa vrátane prvkov v head. */
+export function documentPath(element: Element): string {
+  const parent = element.parentElement
+  if (!parent) return ":root"
+  const index = Array.from(parent.children).indexOf(element) + 1
+  return `${documentPath(parent)} > :nth-child(${index})`
+}

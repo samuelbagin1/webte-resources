@@ -1,0 +1,89 @@
+---
+title: Čo je DOM a jeho história
+description: Ako HTML parser zostaví strom uzlov a ako sa vyvíjal prístup k prvkom dokumentu
+lecture: [6, 4]
+slides: "P06 s. 2, 4–9, P04 s. 4"
+level: zaklad
+tags: [dom, html, parser, historia]
+---
+
+import { parser, bezZnaciek, historia, kviz, tahak } from "./02-co-je-dom.steps"
+
+DOM (Document Object Model) sprístupňuje dokument ako strom objektov. HTML parser spracuje zdrojový text a vytvorí prvky, textové uzly aj komentáre.
+
+## Ako parser zostaví strom
+
+Zvýraznený úsek pribudne do vstupu parsera. Strom ukazuje skutočný výsledok po spracovaní vstupu až do tohto miesta. V kroku s viacerými tokenmi sa dá vrátiť po jednej značke alebo úseku textu. Zoznam otvorených prvkov je výkladový model stavu na konci kroku tesne pred koncom vstupu.
+
+<DomScene id="a" title="Parser krok po kroku" scenario={parser} />
+
+### Vyskúšaj: vynechané značky
+
+Prejdi zdroj obsahujúci len titul, odseky a komentár. Vyhľadaj tri prvky označené „pridal parser“ a pozri, pod ktorým uzlom skončil komentár.
+
+<DomScene id="b" title="Dokument bez značiek kostry" scenario={bezZnaciek} />
+
+## Vývoj prístupu k dokumentu
+
+<div className="grid gap-3">
+
+<div className="rounded-xl border bg-card px-4 pb-2">
+
+### Pred štandardizáciou · DOM Level 0
+
+Staršie prehliadače, napríklad Netscape Navigator, sprístupňovali formuláre podľa poradia alebo mena. Historický zápis `document.myForm.stlacMa` vyberá formulár a pole podľa mien, ktoré ukážka vyhľadá explicitne metódou `namedItem`.
+
+</div>
+
+<div className="rounded-xl border bg-card px-4 pb-2">
+
+### 1998 · DOM Level 1
+
+W3C štandardizovalo rozhrania pre základnú prácu s dokumentom vrátane metódy `getElementById`. Prvok sa dá vybrať podľa identifikátora aj po premiestnení.
+
+</div>
+
+<div className="rounded-xl border bg-card px-4 pb-2">
+
+### 2000 · DOM Level 2
+
+Moduly Level 2 pridali štandardný model udalostí a rozhrania pre prácu so štýlmi. Zápis ako `prvok.addEventListener("click", obsluha)` pripojí obsluhu kliknutia.
+
+</div>
+
+<div className="rounded-xl border bg-card px-4 pb-2">
+
+### 2004 · DOM Level 3
+
+Moduly Load and Save a Validation definovali rozhrania pre načítanie, uloženie a overovanie dokumentov. Príkladom historického rozhrania na načítanie XML je `LSParser`.
+
+</div>
+
+<div className="rounded-xl border bg-card px-4 pb-2">
+
+### Selectors API a Living Standard
+
+Selectors API sprístupnilo hľadanie podľa CSS selektorov cez `querySelector` a `querySelectorAll`. W3C v roku 2020 označilo svoju verziu DOM4 za nahradenú a aktuálne rozhrania opisuje priebežne aktualizovaný WHATWG DOM Standard.
+
+</div>
+
+</div>
+
+<DomScene id="c" title="Výber po zmene poradia formulárov" scenario={historia} />
+
+### Vyskúšaj: prístup podľa poradia a mena
+
+V kroku „Prístup podľa mena“ dvakrát prehoď poradie formulárov tlačidlom v náhľade. Porovnaj, ktorý výsledok sa mení a ktorý ostáva pri poli E-mail.
+
+## Zhrnutie
+
+- HTML je zdrojový text a DOM je strom objektov vytvorený jeho spracovaním.
+- Parser môže implicitne ukončiť odsek a doplniť prvky `html`, `head`, `body` alebo `tbody`.
+- Výber podľa poradia reaguje na premiestnenie prvkov. Výber podľa jedinečného `id` ostane pri rovnakom prvku.
+- Aktuálne rozhrania opisuje WHATWG DOM Standard.
+
+<Quiz id="co-je-dom" questions={kviz} />
+
+<Cheatsheet lang="javascript">{tahak}</Cheatsheet>
+
+Podrobnosti opisujú [pravidlá HTML parsera](https://html.spec.whatwg.org/multipage/parsing.html), [archív špecifikácií W3C](https://www.w3.org/DOM/DOMTR), [záznam o nahradení DOM4](https://www.w3.org/TR/2020/SPSD-dom-20201103/) a [DOM Standard](https://dom.spec.whatwg.org/).

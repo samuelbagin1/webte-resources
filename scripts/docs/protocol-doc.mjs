@@ -61,7 +61,9 @@ const SAMPLERS = {
   literal: (d) => d.values[0],
   enum: (d) => Object.values(d.entries)[0],
   array: (d, key) => (key === "paths" ? [SAMPLES.path] : [sample(d.element, key)]),
-  record: (_d, key) => {
+  record: (d, key) => {
+    if (key === "attrs" && def(d.valueType).type === "string") return { id: "uzol" }
+    if (key === "values") return { uzol: sample(d.valueType) }
     if (key === "attrs" || key === "fromAttrs") return { [SAMPLES.path]: { style: "color: green" } }
     if (key === "styles") return { display: "flex" }
     return { [SAMPLES.selector]: "w-60 p-4" }

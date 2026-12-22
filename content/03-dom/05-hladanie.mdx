@@ -1,0 +1,33 @@
+---
+title: Hľadanie prvkov
+description: Ako vybrať prvok podľa identifikátora, triedy, značky alebo CSS selektora a čo vráti každá metóda
+lecture: [6]
+slides: "P06 s. 4–7, 18"
+level: zaklad
+tags: [dom, selektory, kolekcie, nodelist]
+---
+
+import { hladanie, kviz, tahak } from "./05-hladanie.steps"
+
+Výber podľa identifikátora alebo prvej zhody vráti jeden prvok alebo `null`. Metódy pre viac zhôd vracajú kolekcie, ktorých obsah môže byť živý alebo statický.
+
+## Návratové hodnoty a zhody
+
+Pri každom kroku panel vypíše návratovú hodnotu a strom očísluje zhody. Posledný krok zaznamená výnimku v konzole ukážky.
+
+<DomScene id="a" title="Metódy hľadania prvkov" scenario={hladanie} />
+
+## Vyskúšaj: zmena dĺžky kolekcií
+
+V šiestom kroku klikni v náhľade na „Pridaj položku“ a porovnaj počítadlá. Pridaj ešte jednu položku a potom obnov krok. Pred ďalším čítaním z chýbajúceho prvku ošetri `null`, napríklad pomocou `?.`.
+
+## Zhrnutie
+
+- `getElementById` hľadá podľa identifikátora a `querySelector` vráti prvú zhodu CSS selektora.
+- `getElementsByClassName` a `getElementsByTagName` vracajú živú `HTMLCollection`.
+- `querySelectorAll` vráti statický `NodeList`. `childNodes` je živý `NodeList`.
+- Výber jedného chýbajúceho prvku dá `null`; viacprvkový výber bez zhody dá kolekciu s dĺžkou 0.
+
+<Quiz id="hladanie" questions={kviz} />
+
+<Cheatsheet lang="javascript">{tahak}</Cheatsheet>

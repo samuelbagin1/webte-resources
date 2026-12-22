@@ -32,8 +32,9 @@ Dva projekty: `desktop` (Desktop Chrome) a `mobile` (375 × 812, dotykové). Spu
 2. Žiadna chyba v konzole ani výnimka stránky.
 3. Pri každej scéne (`[data-slot="step-player"]`): iframe náhľadu je pripravený, čo sa pozná podľa atribútu `data-sandbox-ready="true"` na obale náhľadu (nastavuje ho `Scene` zo stavu mosta sandboxu).
 4. Prejde všetky kroky tlačidlom „Ďalší krok“. Pri každom kroku musí byť v paneli „Čo sa zmenilo“ aspoň jeden riadok zmeny alebo text „Bez viditeľnej zmeny“.
-5. Žiadny odkaz na stránke nemá v adrese `{`, `}` ani `%7B` (nevyhodnotený výraz z MDX).
-6. Axe sken s pravidlami `wcag2a` a `wcag2aa` bez porušení vo svetlom aj tmavom režime (`expectNoAxeViolationsBothThemes` mení `prefers-color-scheme`).
+5. Na poslednom kroku každej scény sa stránka zmestí do šírky viewportu.
+6. Žiadny odkaz na stránke nemá v adrese `{`, `}` ani `%7B` (nevyhodnotený výraz z MDX).
+7. Axe sken s pravidlami `wcag2a` a `wcag2aa` bez porušení vo svetlom aj tmavom režime (`expectNoAxeViolationsBothThemes` mení `prefers-color-scheme`).
 
 Sieťová scéna vykreslí iframe až v poslednom kroku. Jeho stav a samostatný náhľad s prepínačmi overuje špecifický test lekcie. Sieťový model sa overuje cez pevné časy a hranice stavov, lebo simulácia neposiela reálne požiadavky.
 
@@ -50,6 +51,7 @@ Na mobile je scéna v záložkách „Kód“ a „Výsledok“. Pomocníci `sho
 - `tabulka.spec.ts`: odkaz `#krok-a-6` otvorí šiesty krok, šípka doprava posunie o krok a po prepnutí na záložku Tailwind majú bunky v poslednom kroku rovnaké vypočítané štýly ako v CSS. Ďalej: po skoku, návrate a odkaze na krok ukazuje panel zmien tie isté riadky ako pri prechode po poradí, počas zacielenia neukazuje riadky predchádzajúceho kroku a klávesy `T` a `?` fungujú (dialóg prejde axe).
 - `html.spec.ts`: stavebnica klávesnicou, ťahaním a cez ponuku, filter a detail atlasu a zhoda štítkov `display` s Chromiom. Scéna s `data-scene="html"` iframe nemá, preto ho `lessons.spec.ts` pri nej nečaká.
 - `uvod.spec.ts`: zvýraznenie HTTP kódu a výber paketu, predpoveď, časová os, statické pakety pri obmedzenom pohybe, prepínače vrstiev, reakcia DOM v izolovanom iframe a odolnosť statického servera pri `//`.
+- `dom.spec.ts`: po pripojení pripraveného iframe otvorí výsledok a overí doplnené prvky parsera, zmenu poradia formulárov, navigáciu bez doctype, počty bielych uzlov, živú kolekciu a úmyselnú výnimku. Jednotkové testy prehrávajú rovnaké lekcie v jsdom a overujú diff.
 - `pages.spec.ts`: domov a stránka kapitoly sa načítajú bez chýb, prejdú axe v oboch režimoch a Ctrl+K otvorí vyhľadávanie.
 
 ## Reporty

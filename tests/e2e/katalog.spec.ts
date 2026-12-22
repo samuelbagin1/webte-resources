@@ -27,6 +27,9 @@ const SECTIONS = [
   "ElementTree",
   "NetworkWire",
   "WaterfallView",
+  "DomScene",
+  "DomTree",
+  "DomResults",
 ]
 
 test.describe("katalóg vizualizérov", () => {

@@ -34,6 +34,8 @@ export interface ChangeRow {
   /** Vlastnosť; pri zlúčených stranách skratka (`padding`, `border-width`). */
   prop: string
   label: string
+  /** Hotový text pre zmeny, ktoré nepotrebujú dvojicu hodnôt. */
+  summary?: string
   before: string
   after: string
   /** Na koľkých prvkoch zhodných so selektorom sa zmena stala (rovnaká zmena = jeden riadok). */

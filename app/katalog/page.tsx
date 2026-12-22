@@ -17,6 +17,7 @@ import {
 } from "./css-sections"
 import { NetworkSections } from "./network-sections"
 import { HtmlSections } from "./html-sections"
+import { DomSections } from "./dom-sections"
 import { LayoutSections } from "./layout-demos"
 import {
   FileTabsSection,
@@ -67,6 +68,7 @@ export default function KatalogPage() {
       <LinkStatesSection />
       <HtmlSections />
       <NetworkSections />
+      <DomSections />
     </div>
   )
 }

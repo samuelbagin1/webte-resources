@@ -3,7 +3,7 @@
  * Každý krok dáva celý stav HTML s rovnakým počtom riadkov; z rozdielu
  * susedných stavov sa vyrátajú zmenené riadky kódu, zmenené značky a
  * orientačné body. Náhľad je nákres blokov, nie iframe, takže sa tu nič
- * nespúšťa. `domScenario` pre JavaScript operácie nad DOM príde vo F4.
+ * nespúšťa. `domScenario` rieši JavaScript operácie nad skutočným DOM.
  */
 
 import type { CodeVersions } from "@/lib/code/line-marks"

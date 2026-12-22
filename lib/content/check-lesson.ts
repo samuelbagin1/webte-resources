@@ -3,6 +3,7 @@
 import { existsSync, readFileSync } from "node:fs"
 import { dirname, resolve } from "node:path"
 
+import type { DomScenario } from "@/lib/scenario/dom"
 import type { CssScenario } from "@/lib/scenario/types"
 
 import { findBraceLinks } from "./links"
@@ -18,7 +19,32 @@ export type LoadModule = (path: string) => Promise<Record<string, unknown>>
 
 const CODE = /```[\s\S]*?```|`[^`\n]*`/g
 const RELATIVE_IMPORT = /from\s+["'](\.[^"']+)["']/g
-const SCENE_ID = /<(?:Scene|HtmlScene|NetworkScene)\b[^>]*?\bid="([^"]*)"/g
+const SCENE_ID = /<(?:Scene|HtmlScene|NetworkScene|DomScene)\b[^>]*?\bid="([^"]*)"/g
+
+const FENCE = /^ {0,3}(`{3,}|~{3,})(.*)$/
+const TABLE_RULE = /^\s*\|?\s*:?-+:?\s*(?:\|\s*:?-+:?\s*)*\|?\s*$/
+
+function gfmDelimiter(line: string, previous: string) {
+  return line.includes("|") && previous.includes("|") && TABLE_RULE.test(line)
+}
+
+function gfmTableLines(source: string): number[] {
+  const found: number[] = []
+  let fence = ""
+  let previous = ""
+  source.split(/\r?\n/).forEach((line, i) => {
+    const marker = FENCE.exec(line)
+    if (marker && !fence) fence = marker[1]
+    else if (marker && marker[1].startsWith(fence) && !marker[2].trim()) fence = ""
+    if (fence || marker) {
+      previous = ""
+      return
+    }
+    if (gfmDelimiter(line, previous)) found.push(i + 1)
+    previous = line
+  })
+  return found
+}
 
 /** Skontroluje zdroj `.mdx`. */
 export function checkMdx(path: string): string[] {
@@ -27,6 +53,9 @@ export function checkMdx(path: string): string[] {
   const errors = findBraceLinks(source).map(
     (href) => `${path}: odkaz „${href}“ obsahuje nevyhodnotený výraz {…}`
   )
+  for (const line of gfmTableLines(source)) {
+    errors.push(`${path}:${line}: Lekcie nepodporujú GFM tabuľky. Použi JSX tabuľku s bunkami th.`)
+  }
   for (const [, from] of text.matchAll(RELATIVE_IMPORT)) {
     const target = resolve(dirname(path), from)
     const found = ["", ".ts", ".tsx"].some((ext) => existsSync(target + ext))
@@ -118,6 +147,28 @@ function checkQuiz(name: string, list: unknown[], out: Findings): void {
   })
 }
 
+/** Skontroluje syntax kumulatívnych blokov a čítaní bez spustenia kódu. */
+function checkDom(name: string, scenario: DomScenario, out: Findings) {
+  if (scenario.mode !== "js") return
+  const prefix: string[] = []
+  scenario.blocks.forEach(({ code, inspect }, i) => {
+    prefix.push(code)
+    const readers = Object.values(inspect).map((expression) => `() => (${expression})`)
+    try {
+      new Function(`try {
+${prefix.join("\n")}
+;[${readers.join(",")}];
+} catch {}
+`)
+    } catch (error) {
+      out.errors.push(`${name}: krok „${scenario.steps[i].id}“: ${(error as Error).message}`)
+    }
+  })
+}
+
+const isDom = (value: unknown): value is DomScenario =>
+  (value as DomScenario | null)?.kind === "dom"
+
 /**
  * Načíta `.steps.ts`: chybný scenár vyhodí `ScenarioError` už pri importe,
  * exportované scenáre a kvízy sa potom skontrolujú.
@@ -136,7 +187,8 @@ export async function checkSteps(
   }
   for (const [key, value] of Object.entries(exports)) {
     const name = `${path} (${key})`
-    if (isScenario(value)) checkScenario(name, value, out)
+    if (isDom(value)) checkDom(name, value, out)
+    else if (isScenario(value)) checkScenario(name, value, out)
     else if (Array.isArray(value)) checkQuiz(name, value, out)
   }
 }

@@ -30,6 +30,8 @@ const scenario = cssScenario({
 function mockClient() {
   const calls: string[] = []
   const client: SandboxClient = {
+    domRender: vi.fn(),
+    domNavigate: vi.fn(),
     render: vi.fn(async () => void calls.push("render")),
     patchCss: vi.fn(async (css) => {
       calls.push("patch")

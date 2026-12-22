@@ -80,6 +80,14 @@ describe("npm run content:check", () => {
     execFileSync("node", ["scripts/check-content.mjs"], { stdio: "pipe" })
   })
 
+  it("odmietne GFM tabuľky mimo ukážok kódu", () => {
+    const table = "| Hodnota | Uzol |\n| :--- | ---: |\n| 1 | Element |"
+    write("01-a.mdx", mdx("A", `~~~md\n${table}\n~~~\n\n${table}`))
+    expect(failure().match(/GFM tabuľky/g)).toHaveLength(1)
+    write("01-a.mdx", mdx("A", `~~~md\n${table}\n~~~\n\n<table><tbody><tr><th scope="row">Uzol</th></tr></tbody></table>`))
+    expect(check().status).toBe(0)
+  })
+
   it("frontmatter", () => {
     write("01-a.mdx", "---\ntitle: A\n---\n")
     expect(failure()).toContain("description")

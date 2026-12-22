@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test"
 
 import { builtPageExists, lessonTargets } from "./content"
-import { expectNoAxeViolationsBothThemes, showResult, trackErrors, waitSandboxReady } from "./helpers"
+import { expectNoAxeViolationsBothThemes, showResult, trackErrors } from "./helpers"
 
 // Lekcie sa zisťujú zo stromu obsahu pri načítaní súboru, takže nová lekcia dostane test sama.
 const lessons = await lessonTargets()
@@ -24,14 +24,14 @@ for (const { path, title } of lessons) {
       for (let s = 0; s < sceneCount; s++) {
         const scene = scenes.nth(s)
         await scene.scrollIntoViewIfNeeded()
-        // Na mobile má každá scéna vlastné záložky.
-        await showResult(scene)
         // HTML scéna nemá iframe, sieťová ho pridá až pri vykreslení stránky.
         const sketch = await scene.locator("xpath=..").getAttribute("data-scene")
         if (sketch !== "html" && sketch !== "network") {
-          await waitSandboxReady(page)
-          await expect(scene.locator("iframe")).toBeVisible()
+          await expect(scene.locator('[data-sandbox-ready="true"]').first()).toBeAttached()
         }
+
+        await showResult(scene)
+        if (sketch !== "html" && sketch !== "network") await expect(scene.locator("iframe")).toBeVisible()
 
         const stepCount = await scene.getByRole("button", { name: /^Krok \d+:/ }).count()
         expect(stepCount).toBeGreaterThan(0)
@@ -42,9 +42,13 @@ for (const { path, title } of lessons) {
           const log = scene.getByRole("region", { name: "Čo sa zmenilo" })
           await expect(log).toBeVisible()
           // Riadok zmeny (`li` so šípkou) alebo explicitný prázdny stav.
-          await expect(log.locator("li").first().or(log.getByText("Bez viditeľnej zmeny"))).toBeVisible()
+          await expect(log.locator("li").first().or(log.getByText("Bez viditeľnej zmeny", { exact: true }))).toBeVisible()
           if (i < stepCount - 1) await scene.getByRole("button", { name: "Ďalší krok" }).click()
         }
+        await expect.poll(
+          () => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth),
+          { message: `Vodorovné pretečenie stránky ${path}, scéna ${s + 1}, posledný krok` }
+        ).toBeLessThanOrEqual(0)
       }
 
       // Odkaz s nevyhodnoteným `{výrazom}` (Markdown ho v cieli odkazu neinterpoluje).

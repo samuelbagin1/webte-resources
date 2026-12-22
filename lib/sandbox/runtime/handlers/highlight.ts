@@ -3,6 +3,23 @@ import { selectAll } from "../select"
 
 const STYLE_ID = "sandbox-highlight"
 const ATTR = "data-sbx-hl"
+const outlines = new Map<string, { sheet: CSSStyleSheet; timer?: ReturnType<typeof setTimeout> }>()
+
+function highlightDom(selector: string, tone: string, ms: number) {
+  const last = outlines.get(tone)
+  if (last) {
+    clearTimeout(last.timer)
+    document.adoptedStyleSheets = document.adoptedStyleSheets.filter((s) => s !== last.sheet)
+    outlines.delete(tone)
+  }
+  if (!ms) return
+  const sheet = new CSSStyleSheet()
+  sheet.replaceSync(`${selector} { outline: 2px ${tone === "target" ? "solid" : "dashed"} #2563eb; outline-offset: 2px; }`)
+  document.adoptedStyleSheets = [...document.adoptedStyleSheets, sheet]
+  const timer = ms > 0 ? setTimeout(() => highlightDom(selector, tone, 0), ms) : undefined
+  outlines.set(tone, { sheet, timer })
+}
+
 const timers = new Map<string, ReturnType<typeof setTimeout>>()
 
 const CSS = `
@@ -33,6 +50,11 @@ export function handleHighlight(
   send: (r: Reply) => void
 ) {
   const found = selectAll(msg.selector)
+  if (msg.dom) {
+    highlightDom(msg.selector, msg.tone, msg.ms)
+    send({ type: "result", id: msg.id, count: found.length })
+    return
+  }
   clear(msg.tone)
   if (msg.ms > 0) {
     ensureStyle()

@@ -1,5 +1,10 @@
 import * as z from "zod/mini"
 
+import { domCursorSchema, domRequests, domSnapshotSchema } from "../dom/schema"
+export { domCursorSchema, domSnapshotSchema } from "../dom/schema"
+export { DOM_PROPERTIES } from "../dom/types"
+export type { DomBlock, DomCursor, DomNode, DomSnapshot, DomValue } from "../dom/types"
+
 /** Čo sledovať pri `patch-css` a `set-classes`: prvky podľa selektora a ich vypočítané vlastnosti. */
 export const watchSchema = z.object({
   selector: z.string(),
@@ -70,6 +75,7 @@ export type Tone = z.infer<typeof toneSchema>
 
 /** Správy rodič → iframe. Každá nesie `id` požiadavky. */
 export const requestSchema = z.discriminatedUnion("type", [
+  ...domRequests,
   /** Rodič zisťuje, či runtime už beží (iframe sa môže načítať skôr, než sa hydratuje React). */
   z.object({ type: z.literal("ping"), id: z.string() }),
   z.object({
@@ -108,7 +114,9 @@ export const requestSchema = z.discriminatedUnion("type", [
     id: z.string(),
     selector: z.string(),
     tone: toneSchema,
+    /** Trvanie v ms. V DOM scéne -1 zvýrazní zhodu až do zrušenia alebo nového prehratia. */
     ms: z.number(),
+    dom: z.optional(z.boolean()),
   }),
   z.object({ type: z.literal("query"), id: z.string(), selector: z.string() }),
   /** CSS, ktoré Tailwind vygeneroval pre triedy v dokumente (vrstva `utilities`). */
@@ -137,6 +145,10 @@ export const replySchema = z.discriminatedUnion("type", [
     boxes: z.optional(z.array(boxSchema)),
     /** Vygenerované CSS (`utilities`). */
     css: z.optional(z.string()),
+    /** Snímky aktuálneho a predchádzajúceho kroku DOM. */
+    snapshot: z.optional(domSnapshotSchema),
+    before: z.optional(domSnapshotSchema),
+    cursor: z.optional(domCursorSchema),
   }),
   z.object({
     type: z.literal("changes"),
@@ -152,6 +164,8 @@ export const replySchema = z.discriminatedUnion("type", [
   z.object({ type: z.literal("click"), path: z.string() }),
   /** Potrebná šírka obsahu (min-content) a výška `<body>` v iframe, po zmene. */
   z.object({ type: z.literal("size"), w: z.number(), h: z.number() }),
+  /** Zmena živého dokumentu po vykonaní kroku. */
+  z.object({ type: z.literal("mutation"), renderId: z.string(), tree: domSnapshotSchema }),
   /** Náhľad sa posunul (dokument alebo vnútorný prvok), polohy v prekrytí treba znova zmerať. */
   z.object({ type: z.literal("scroll") }),
 ])
@@ -161,7 +175,7 @@ export type Reply = z.infer<typeof replySchema>
 export type Response = Extract<Reply, { type: "result" | "changes" }>
 
 /** Správy iframe → rodič bez `id`, ktoré nie sú odpoveďou na požiadavku. */
-export type SandboxEvent = Extract<Reply, { type: "ready" | "click" | "size" | "scroll" }>
+export type SandboxEvent = Extract<Reply, { type: "ready" | "click" | "size" | "scroll" | "mutation" }>
 
 /** Typ požiadavky bez `id` (`id` doplní most). */
 export type RequestInput = Request extends infer R

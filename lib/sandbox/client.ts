@@ -3,6 +3,9 @@ import type {
   Attrs,
   Box,
   Change,
+  DomCursor,
+  DomSnapshot,
+  RequestInput,
   Response,
   SandboxEvent,
   Tone,
@@ -28,6 +31,12 @@ export type SandboxClient = {
     tailwind: boolean,
     js?: string
   ): Promise<void>
+  /** Prehrá DOM scénu a vráti snímky s identifikátorom prehratia. */
+  domRender(input: Omit<Extract<RequestInput, { type: "dom-render" }>, "type">): Promise<{
+    id: string; before: DomSnapshot; snapshot: DomSnapshot; cursor: DomCursor
+  }>
+  /** Posun kurzora v konkrétnom prehratí. */
+  domNavigate(input: Omit<Extract<RequestInput, { type: "dom-navigate" }>, "type">): Promise<DomCursor | undefined>
   /** Výmena `<style id="lesson">`; so `watch` vráti zmeny, inak prázdne pole. */
   patchCss(
     css: string,
@@ -41,7 +50,7 @@ export type SandboxClient = {
     options?: ApplyOptions<Record<string, string>>
   ): Promise<Change[]>
   /** Zvýrazní prvky na `ms` (0 = zruší); vráti počet zhôd. */
-  highlight(selector: string, tone: Tone, ms: number): Promise<number>
+  highlight(selector: string, tone: Tone, ms: number, dom?: boolean): Promise<number>
   /** Počet zhôd a ich cesty; neplatný selektor odmietne s chybou. */
   query(selector: string): Promise<{ count: number; paths: string[] }>
   /** Box metriky každej zhody. */
@@ -66,6 +75,14 @@ export function createClient(bridge: Bridge): SandboxClient {
     async render(html, css, tailwind, js) {
       await bridge.request({ type: "render", html, css, tailwind, js })
     },
+    async domRender(input) {
+      const r = resultOf(await bridge.request({ ...input, type: "dom-render" }))
+      if (!r.snapshot || !r.before || !r.cursor) throw new Error("Chýba snímka DOM")
+      return { id: r.id, before: r.before, snapshot: r.snapshot, cursor: r.cursor }
+    },
+    async domNavigate(input) {
+      return resultOf(await bridge.request({ ...input, type: "dom-navigate" })).cursor
+    },
     async patchCss(css, watch, options) {
       return changesOf(
         await bridge.request({ type: "patch-css", css, watch, ...options })
@@ -76,9 +93,9 @@ export function createClient(bridge: Bridge): SandboxClient {
         await bridge.request({ type: "set-classes", map, watch, ...options })
       )
     },
-    async highlight(selector, tone, ms) {
+    async highlight(selector, tone, ms, dom) {
       const r = resultOf(
-        await bridge.request({ type: "highlight", selector, tone, ms })
+        await bridge.request({ type: "highlight", selector, tone, ms, dom })
       )
       return r.count ?? 0
     },

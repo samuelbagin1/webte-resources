@@ -44,6 +44,9 @@ export const VISUALIZERS = [
   "WebLayers",
   "NetworkWire",
   "WaterfallView",
+  "DomScene",
+  "DomTree",
+  "DomResults",
 ]
 
 /** Čo `<Scene>` skladá vnútri, takže ho lekcia používa sprostredkovane. */
@@ -54,7 +57,8 @@ const PARTS = {
   Scene: SCENE_PARTS,
   Playground: ["CodePanel"],
   Timeline: ["Playground", "CodePanel"],
-  HtmlScene: ["StepPlayer", "CodePanel", "ChangeLog", "Explain", "Predict"],
+  HtmlScene: SCENE_PARTS,
+  DomScene: [...SCENE_PARTS, "DomTree", "DomResults"],
   HtmlBuilder: ["CodePanel"],
   TagAtlas: ["ChangeLog"],
   PredictCard: ["Predict"],

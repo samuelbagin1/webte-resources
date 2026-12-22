@@ -1432,8 +1432,9 @@ Každá fáza končí funkčným stavom. Fázy 2–6 sa dajú čiastočne parale
 
 ### F4 · Kapitola Prehliadač a DOM
 
-- [ ] `domScenario` (krok N od nuly), `lib/diff/dom-diff.ts`, `DomTree` (Tree aj graf), `LayerStack` a `MutationObserver` most.
-- [ ] Lekcie 3.2, 3.3, 3.5.
+- [x] `domScenario` (krok N od nuly), `lib/diff/dom-diff.ts`, `DomTree` (strom aj graf) a `MutationObserver` most. *(Hotovo, ADR 0011. Aj `domParserScenario` pre skutočný HTML parser.)*
+- [ ] `LayerStack`.
+- [x] Lekcie 3.2, 3.3, 3.5. *(Hotovo. Odchýlky: zásobník otvorených prvkov v 3.2 je výkladový model, strom je skutočný; v 3.5 označuje zhody strom DOM namiesto `SelectorLens`; prvá ukážka v 3.3 je zámerne bez doctype.)*
 - [ ] Lekcie 3.4, 3.6, 3.7.
 - [ ] Lekcia 3.1.
 

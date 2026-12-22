@@ -1,0 +1,84 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`DOM runtime > po kliknutí odošle mutáciu s živou HTMLCollection a statickým NodeList 1`] = `
+[
+  "+ uzol <li> · +1 vnorený uzol",
+  "HTMLCollection Dĺžka 4 → 5",
+  "NodeList Dĺžka 4 → 4",
+]
+`;
+
+exports[`DOM runtime > poradie formulárov zmení indexovaný prístup a zachová pomenovaný prístup 1`] = `
+[
+  "Presunutý uzol <form> · <div#formularove-polia> [3] → <div#formularove-polia> [0]",
+  "document.forms[0].elements[0] Výsledok <input#email> → <input#hladanie>",
+]
+`;
+
+exports[`DOM runtime > prepnutie odsadenia vedie skutočným výsledkom a počtom bielych uzlov 1`] = `
+[
+  "#text Biele znaky – počet uzlov 0 → 4",
+  "firstChild Výsledok <p> → #text",
+  "nodeType Výsledok 1 → 3",
+]
+`;
+
+exports[`DOM runtime > riadky panelu po krokoch · 3.2 História > 3.2 História 1`] = `
+[
+  "1. document.forms[0].elements[0] Výsledok — → <input#email>",
+  "2. podlaMena Výsledok — → <input#email>",
+  "3. podlaId Výsledok — → <input#email>",
+  "4. podlaSelektora Výsledok — → <input#email>",
+]
+`;
+
+exports[`DOM runtime > riadky panelu po krokoch · 3.2 Parser > 3.2 Parser 1`] = `
+[
+  "1. Koreň <html> · parser doplnil <head>, <body>",
+  "2. + uzol <title> · +1 vnorený uzol",
+  "3. + uzol <p> · +1 vnorený uzol",
+  "4. + uzol <p> · +1 vnorený uzol",
+  "5. + uzol <tbody> · pridal parser · +3 vnorené uzly | + uzol <table>",
+  "6. Obsah <body>: <p>, <p>, <table>",
+]
+`;
+
+exports[`DOM runtime > riadky panelu po krokoch · 3.2 Vynechané značky > 3.2 Vynechané značky 1`] = `
+[
+  "1. Parser doplnil <html>, <head>, <body> | + uzol <title> · +1 vnorený uzol",
+  "2. + uzol <p> · +1 vnorený uzol",
+  "3. + uzol <!-- poznámka -->",
+  "4. + uzol <p> · +1 vnorený uzol",
+]
+`;
+
+exports[`DOM runtime > riadky panelu po krokoch · 3.3 Biele znaky > 3.3 Biele znaky 1`] = `
+[
+  "1. document.firstChild.nodeType Výsledok — → 10 | prvyUzol Výsledok — → html",
+  "2. firstChild Výsledok — → <p> | nodeType Výsledok — → 1 | nodeValue Výsledok — → null",
+  "3. firstElementChild Výsledok — → <p>",
+  "4. body.childNodes Dĺžka — → NodeList(2) | body.children Dĺžka — → HTMLCollection(2) | nextSibling Výsledok — → <p>",
+]
+`;
+
+exports[`DOM runtime > riadky panelu po krokoch · 3.3 Navigácia > 3.3 Navigácia 1`] = `
+[
+  "1. koren Výsledok — → <html>",
+  "2. telo Výsledok — → <body>",
+  "3. odsek Výsledok — → <p>",
+  "4. nodeType Výsledok — → 3 | nodeName Výsledok — → #text | nodeValue Výsledok — → "Prvý odsek so "",
+  "5. nazov Výsledok — → B | druhyUzol Výsledok — → <b>",
+]
+`;
+
+exports[`DOM runtime > riadky panelu po krokoch · 3.5 Hľadanie > 3.5 Hľadanie 1`] = `
+[
+  "1. kontajner Výsledok — → <div#mContainer>",
+  "2. zive Dĺžka — → HTMLCollection(4)",
+  "3. riadky Dĺžka — → HTMLCollection(4)",
+  "4. prva Výsledok — → <li>",
+  "5. staticke Dĺžka — → NodeList(4)",
+  "6. HTMLCollection Dĺžka — → HTMLCollection(4) | NodeList Dĺžka — → NodeList(4) | <button#pridat> Atribút disabled "" → —",
+  "7. chyba Výsledok — → null | Riadok 16 TypeError — → Cannot read properties of null (reading 'textContent')",
+]
+`;

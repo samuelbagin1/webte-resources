@@ -210,6 +210,14 @@ Stavebnica (`components/learn/builder/`) má vlastný primitive nad `createTrans
 
 `WebLayers` používa `CodePanel` s názvami súborov a iframe `WebPreview`. Každá zmena prepínača vytvorí čerstvý dokument. Náhľad pošle existujúcu udalosť `click` a rodič pomocou `query` porovná počet prvkov zadaných cez `watch.items` pred kliknutím a po ňom.
 
+## DOM scéna
+
+`DomScene` používa `StepPlayer` a iframe s nepriehľadným pôvodom. Každý skok vytvorí nový dokument, prehrá bloky 1 až N a porovná snímky N−1 a N. Predikcia drží náhľad na predchádzajúcom kroku až do odhalenia.
+
+Klient `domRender` vráti identifikátor prehratia, snímky `before` a `snapshot` a polohu navigátora. `domNavigate` číta natívnu vlastnosť podľa požiadavky s identifikátorom rovnakého prehratia. `on` doručí `mutation { renderId, tree }` po 50 ms bez ďalšej mutácie. Pri zrušení prehratia sa staré výsledky ignorujú. Technické skripty sa odstránia pred vykonaním kódu a základné písmo aj CSS lekcie sa pripoja cez `adoptedStyleSheets`. Správa `size` v DOM scéne meria výšku obsahu bez zmeny DOM. Náhľad sa prispôsobí do výšky 148 px a dlhší obsah sa posúva v iframe.
+
+Snímka nesie uzly s identitou, rodičom a poradím, hodnoty výrazov vrátane referencií, výpisy konzoly a prípadnú výnimku. Odpojené uzly dosiahnuteľné z pomenovaných hodnôt sú v zóne „Mimo stromu“. `domDiff` počíta zmeny podľa identity. Pozri [zápis scenára](obsah.md#dom-scény) a [protokol](sandbox-protokol.md).
+
 ## Súvisiace
 
 - [Pravidlá pre autorov lekcií](obsah.md)

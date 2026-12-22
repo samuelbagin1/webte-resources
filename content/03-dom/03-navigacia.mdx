@@ -1,0 +1,62 @@
+---
+title: "Navigácia v strome: Node vs Element"
+description: Ktoré navigačné vlastnosti vracajú všetky typy uzlov a ktoré vyberajú iba prvky
+lecture: [6]
+slides: "P06 s. 13–17"
+level: zaklad
+tags: [dom, node, element, navigacia]
+---
+
+import { navigator, whitespace, kviz, tahak } from "./03-navigacia.steps"
+
+Prvok je jeden z typov uzlov DOM. Vlastnosti `Node` pri prechode stromom zahŕňajú aj text a komentáre. Vlastnosti s názvom `Element` vyberajú iba prvky.
+
+## Navigátor
+
+Ukážka zámerne nemá doctype. Náhľad je v režime spätnej kompatibility a výraz `document.firstChild.lastChild` ukazuje na `body`. V bežnom dokumente s `<!doctype html>` použi `document.body` alebo `document.documentElement` podľa toho, ktorý prvok potrebuješ.
+
+<DomScene id="a" title="Navigácia po uzloch" scenario={navigator} />
+
+### Vyskúšaj: nájdi druhý odsek
+
+V navigátore začni na `document` a dostaň sa k textovému uzlu „Druhý odsek“ na čo najmenej krokov. Vyskúšaj aj indexovanie `childNodes`; neexistujúce dieťa skončí bez aktuálneho uzla.
+
+## Biele znaky v zdroji
+
+Prejdi na krok `firstChild` a zapni „HTML naformátované s odsadením“. Porovnaj `firstChild` a `firstElementChild`, potom porovnaj oba zoznamy detí. Počty sa čítajú z aktuálneho dokumentu.
+
+<DomScene id="b" title="Biele znaky a navigácia po prvkoch" scenario={whitespace} />
+
+## Hodnoty nodeType
+
+<div className="my-4 overflow-x-auto rounded-xl border">
+  <table className="w-full border-collapse text-left text-sm">
+    <caption className="sr-only">Hodnoty nodeType</caption>
+    <thead className="bg-muted">
+      <tr>
+        <th scope="col" className="px-3 py-2">Hodnota</th>
+        <th scope="col" className="px-3 py-2">Uzol</th>
+        <th scope="col" className="px-3 py-2">Príklad</th>
+      </tr>
+    </thead>
+    <tbody className="[&_td]:wrap-anywhere [&_td]:px-3 [&_td]:py-2 [&_th]:px-3 [&_tr]:border-t">
+      <tr><th scope="row"><code>1</code></th><td><code>Element</code></td><td><code>{"<p>"}</code></td></tr>
+      <tr><th scope="row"><code>3</code></th><td><code>Text</code></td><td>Text odseku alebo odsadenie</td></tr>
+      <tr><th scope="row"><code>8</code></th><td><code>Comment</code></td><td><code>{"<!-- poznámka -->"}</code></td></tr>
+      <tr><th scope="row"><code>9</code></th><td><code>Document</code></td><td><code>document</code></td></tr>
+      <tr><th scope="row"><code>10</code></th><td><code>DocumentType</code></td><td><code>{"<!doctype html>"}</code></td></tr>
+      <tr><th scope="row"><code>11</code></th><td><code>DocumentFragment</code></td><td><code>document.createDocumentFragment()</code></td></tr>
+    </tbody>
+  </table>
+</div>
+
+## Zhrnutie
+
+- `firstChild` a `nextSibling` môžu vrátiť textové uzly vrátane odsadenia.
+- `firstElementChild` a `nextElementSibling` vyberajú iba prvky.
+- `childNodes` je živý `NodeList` a `children` je živá `HTMLCollection` prvkov.
+- Doctype je uzol dokumentu. Na prístup ku koreňu použi `document.documentElement`.
+
+<Quiz id="navigacia" questions={kviz} />
+
+<Cheatsheet lang="javascript">{tahak}</Cheatsheet>

@@ -9,6 +9,66 @@ Každá požiadavka rodiča nesie `id`. Iframe odpovedá správou `result`, `cha
 
 ## Rodič → iframe (požiadavky)
 
+### `dom-render`
+
+| Pole | Typ | Povinné | Poznámka |
+|---|---|---|---|
+| `id` | `string` | áno |  |
+| `html` | `string` | áno |  |
+| `from` | `string` | nie | Zmeny sa rátajú voči tomuto stavu (CSS, resp. triedy), nie voči zobrazenému. |
+| `css` | `string` | áno | Vygenerované CSS (`utilities`). |
+| `blocks` | `object[]` | áno |  |
+| `implied` | `string[]` | áno |  |
+| `fromImplied` | `string[]` | áno |  |
+| `target` | `string` | nie |  |
+| `goal` | `string` | nie |  |
+
+```json
+{
+  "type": "dom-render",
+  "id": "r1",
+  "html": "<p class=\"karta\">Ahoj</p>",
+  "from": "…",
+  "css": ".karta { width: 240px; }",
+  "blocks": [
+    {
+      "code": "…",
+      "inspect": {
+        ".karta": "w-60 p-4"
+      },
+      "focus": "…"
+    }
+  ],
+  "implied": [
+    "…"
+  ],
+  "fromImplied": [
+    "…"
+  ],
+  "target": "…",
+  "goal": "…"
+}
+```
+
+### `dom-navigate`
+
+| Pole | Typ | Povinné | Poznámka |
+|---|---|---|---|
+| `id` | `string` | áno |  |
+| `property` | `"parentNode" \| "firstChild" \| "lastChild" \| "nextSibling" \| "previousSibling" \| "childNodes" \| "firstElementChild" \| "lastElementChild" \| "nextElementSibling" \| "previousElementSibling" \| "children" \| "reset"` | áno |  |
+| `index` | `number` | nie |  |
+| `renderId` | `string` | áno |  |
+
+```json
+{
+  "type": "dom-navigate",
+  "id": "r1",
+  "property": "parentNode",
+  "index": 1,
+  "renderId": "…"
+}
+```
+
 ### `ping`
 
 Rodič zisťuje, či runtime už beží (iframe sa môže načítať skôr, než sa hydratuje React).
@@ -128,7 +188,8 @@ Rodič zisťuje, či runtime už beží (iframe sa môže načítať skôr, než
 | `id` | `string` | áno |  |
 | `selector` | `string` | áno |  |
 | `tone` | `Tone` | áno |  |
-| `ms` | `number` | áno |  |
+| `ms` | `number` | áno | Trvanie v ms. V DOM scéne -1 zvýrazní zhodu až do zrušenia alebo nového prehratia. |
+| `dom` | `boolean` | nie |  |
 
 ```json
 {
@@ -136,7 +197,8 @@ Rodič zisťuje, či runtime už beží (iframe sa môže načítať skôr, než
   "id": "r1",
   "selector": ".karta",
   "tone": "target",
-  "ms": 600
+  "ms": 600,
+  "dom": true
 }
 ```
 
@@ -210,6 +272,9 @@ Bez ďalších polí.
 | `paths` | `string[]` | nie | Cesty zhodných prvkov (`query`). |
 | `boxes` | `Box[]` | nie | Box metriky zhodných prvkov (`measure`). |
 | `css` | `string` | nie | Vygenerované CSS (`utilities`). |
+| `snapshot` | `DomSnapshot` | nie | Snímky aktuálneho a predchádzajúceho kroku DOM. |
+| `before` | `DomSnapshot` | nie |  |
+| `cursor` | `DomCursor` | nie |  |
 
 ```json
 {
@@ -255,7 +320,107 @@ Bez ďalších polí.
       }
     }
   ],
-  "css": ".karta { width: 240px; }"
+  "css": ".karta { width: 240px; }",
+  "snapshot": {
+    "nodes": [
+      {
+        "id": "r1",
+        "nodeType": 1,
+        "nodeName": "…",
+        "nodeValue": "…",
+        "parent": "…",
+        "index": 1,
+        "connected": true,
+        "attrs": {
+          "id": "uzol"
+        },
+        "path": "body > p:nth-child(1)",
+        "implied": true
+      }
+    ],
+    "focus": [
+      "…"
+    ],
+    "values": {
+      "uzol": {
+        "type": "…",
+        "text": "…",
+        "nodes": [
+          "…"
+        ],
+        "length": 1
+      }
+    },
+    "console": [
+      {
+        "level": "…",
+        "args": [
+          "…"
+        ],
+        "line": 1
+      }
+    ],
+    "error": {
+      "name": "…",
+      "message": "Neplatný selektor",
+      "line": 1
+    }
+  },
+  "before": {
+    "nodes": [
+      {
+        "id": "r1",
+        "nodeType": 1,
+        "nodeName": "…",
+        "nodeValue": "…",
+        "parent": "…",
+        "index": 1,
+        "connected": true,
+        "attrs": {
+          "id": "uzol"
+        },
+        "path": "body > p:nth-child(1)",
+        "implied": true
+      }
+    ],
+    "focus": [
+      "…"
+    ],
+    "values": {
+      "uzol": {
+        "type": "…",
+        "text": "…",
+        "nodes": [
+          "…"
+        ],
+        "length": 1
+      }
+    },
+    "console": [
+      {
+        "level": "…",
+        "args": [
+          "…"
+        ],
+        "line": 1
+      }
+    ],
+    "error": {
+      "name": "…",
+      "message": "Neplatný selektor",
+      "line": 1
+    }
+  },
+  "cursor": {
+    "id": "r1",
+    "expression": "…",
+    "moves": 1,
+    "actions": [
+      "parentNode"
+    ],
+    "count": 1,
+    "reached": true
+  }
 }
 ```
 
@@ -331,6 +496,67 @@ Potrebná šírka obsahu (min-content) a výška `<body>` v iframe, po zmene.
 }
 ```
 
+### `mutation`
+
+Zmena živého dokumentu po vykonaní kroku.
+
+| Pole | Typ | Povinné | Poznámka |
+|---|---|---|---|
+| `renderId` | `string` | áno |  |
+| `tree` | `DomSnapshot` | áno |  |
+
+```json
+{
+  "type": "mutation",
+  "renderId": "…",
+  "tree": {
+    "nodes": [
+      {
+        "id": "r1",
+        "nodeType": 1,
+        "nodeName": "…",
+        "nodeValue": "…",
+        "parent": "…",
+        "index": 1,
+        "connected": true,
+        "attrs": {
+          "id": "uzol"
+        },
+        "path": "body > p:nth-child(1)",
+        "implied": true
+      }
+    ],
+    "focus": [
+      "…"
+    ],
+    "values": {
+      "uzol": {
+        "type": "…",
+        "text": "…",
+        "nodes": [
+          "…"
+        ],
+        "length": 1
+      }
+    },
+    "console": [
+      {
+        "level": "…",
+        "args": [
+          "…"
+        ],
+        "line": 1
+      }
+    ],
+    "error": {
+      "name": "…",
+      "message": "Neplatný selektor",
+      "line": 1
+    }
+  }
+}
+```
+
 ### `scroll`
 
 Náhľad sa posunul (dokument alebo vnútorný prvok), polohy v prekrytí treba znova zmerať.
@@ -368,6 +594,27 @@ Bez ďalších polí.
 | `label` | `string` |
 | `of` | `number` |
 | `at` | `number` |
+
+### `DomCursor`
+
+| Pole | Typ |
+|---|---|
+| `id` | `string \| null` |
+| `expression` | `string` |
+| `moves` | `number` |
+| `actions` | `"parentNode" \| "firstChild" \| "lastChild" \| "nextSibling" \| "previousSibling" \| "childNodes" \| "firstElementChild" \| "lastElementChild" \| "nextElementSibling" \| "previousElementSibling" \| "children"[]` |
+| `count` | `number` |
+| `reached` | `boolean` |
+
+### `DomSnapshot`
+
+| Pole | Typ |
+|---|---|
+| `nodes` | `object[]` |
+| `focus` | `string[]` |
+| `values` | `Record<string, object>` |
+| `console` | `object[]` |
+| `error` | `object` |
 
 ### `Rect`
 

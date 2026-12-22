@@ -1,5 +1,5 @@
 import type { Reply } from "../protocol"
-import { cssPath } from "./select"
+import { cssPath, documentPath } from "./select"
 
 /** Ohlási posun dokumentu aj vnútorných prvkov, najviac raz za snímku. */
 function reportScroll(send: (r: Reply) => void) {
@@ -57,13 +57,14 @@ export function createSizeReporter(send: (r: Reply) => void) {
  * posun. Vráti funkciu, ktorou dispatcher ohlási rozmery po každej požiadavke
  * (zmena šírky obsahu nemusí zmeniť rozmer `<body>`).
  */
-export function installEvents(send: (r: Reply) => void) {
+export function installEvents(send: (r: Reply) => void, measure = true) {
   document.addEventListener("click", (e) => {
     if (!(e.target instanceof Element)) return
     e.preventDefault()
-    send({ type: "click", path: cssPath(e.target) })
+    send({ type: "click", path: measure ? cssPath(e.target) : documentPath(e.target) })
   })
   reportScroll(send)
+  if (!measure) return () => {}
   const report = createSizeReporter(send)
   // `body` v čase načítania skriptu (v `<head>`) ešte nemusí existovať.
   const observer = new ResizeObserver(report)

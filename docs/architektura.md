@@ -113,6 +113,10 @@ Krok za krokom:
 
 Náhľad stránky používa rovnaké zdroje, ktoré sa ukazujú v simulovaných odpovediach. `WebPreview` ich pošle cez typovaný most do čerstvého iframe. HTML ukázané v kóde obsahuje odkazy na súbory a do náhľadu sa odošle priamo telo dokumentu, CSS a JavaScript.
 
+## Tok dát DOM lekcie
+
+`domScenario` pripraví bloky a mapovanie riadkov na kroky. `useDomStep` pošle aktuálnu predponu do nového iframe cez `dom-render`. Runtime zostaví dokument HTML parserom a odovzdá snímky. `domDiff` z nich vypočíta riadky pre `ChangeLog`; `DomTree` a `DomResults` dostanú údaje cez props. Živé zmeny prichádzajú cez `mutation`.
+
 ## StepPlayer a CodePanel v toku
 
 **StepPlayer** je primitive z UI SDK (`definePrimitive` v `step-player/primitive.ts`) s Reactovou vrstvou v `parts.tsx` a `step-player.tsx`.
@@ -183,7 +187,7 @@ Zvolená záložka sa pamätá globálne v `localStorage` (`webte:code-tab`) cez
 
 ### Nový druh scenára
 
-Dnes existujú dva druhy. `kind: "css"` (`lib/scenario/css.ts`) aplikuje kroky v iframe. `kind: "html"` (`lib/scenario/html.ts`) nemá iframe: kroky sú stavy HTML a komponent `HtmlScene` z nich kreslí nákres. `domScenario` (JavaScript operácie nad DOM, skutočné snímky stromu) pribudne vo F4 ako tretí druh.
+Scenáre zahŕňajú CSS, HTML, sieť a DOM. `kind: "css"` (`lib/scenario/css.ts`) aplikuje kroky v iframe. `kind: "html"` (`lib/scenario/html.ts`) nemá iframe: kroky sú stavy HTML a komponent `HtmlScene` z nich kreslí nákres. `domScenario` (`kind: "dom"`) prehrá JavaScript nad skutočným dokumentom a vráti snímky stromu.
 
 1. Typy pridaj do `lib/scenario/types.ts` (zmrazené, serializovateľné dáta; spoločný základ je `StepBase`) a builder do `lib/scenario/<nazov>.ts` s validáciou, ktorá hlási chyby po slovensky cez `ScenarioError`.
 2. `StepMeta` nech zostane rovnaké, aby `StepPlayer` a `SceneResult` fungovali bez zmeny.

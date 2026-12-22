@@ -11,6 +11,8 @@ const notReady = () => Promise.reject(new Error("Most nie je pripravený"))
 /** Klient pred pripojením mosta: každé volanie odmietne, odbery sú prázdne. */
 const offlineClient: SandboxClient = {
   render: notReady,
+  domRender: notReady,
+  domNavigate: notReady,
   patchCss: notReady,
   setClasses: notReady,
   highlight: notReady,
@@ -24,10 +26,10 @@ const offlineClient: SandboxClient = {
  * Hook, ktorý drží most k iframe. Vracia `iframeRef` a `srcdoc` pre `<Sandbox>`,
  * `ready`, `generation` (počet načítaní iframe; mení sa aj pri novom iframe s rovnakým srcdoc) a typovaného `client`-a (`render`, `patchCss`, `setClasses`, `highlight`, `query`, `measure`, `on`).
  */
-export function useSandbox(options: { tailwind: boolean }) {
+export function useSandbox(options: Parameters<typeof buildSrcdoc>[0]) {
   const iframeRef = useRef<HTMLIFrameElement>(null)
   const [bridge, setBridge] = useState<Bridge | null>(null)
-  const srcdoc = buildSrcdoc({ tailwind: options.tailwind })
+  const srcdoc = buildSrcdoc(options)
   // `ready` platí iba pre aktuálny srcdoc; po zmene srcdoc (iframe sa načíta znova) je opäť nepravdivé.
   const [readySrcdoc, setReadySrcdoc] = useState<string | null>(null)
   // Každé `ready` z iframe zvýši počet: aj nový iframe s rovnakým srcdoc (zmena rozloženia) je „nový“.

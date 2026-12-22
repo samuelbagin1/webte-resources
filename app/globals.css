@@ -29,6 +29,9 @@
     --color-html: var(--html);
     --color-css: var(--css);
     --color-js: var(--js);
+    --color-node-element: var(--node-element);
+    --color-node-text: var(--node-text);
+    --color-node-comment: var(--node-comment);
     --color-dom: var(--dom);
     --color-sidebar-ring: var(--sidebar-ring);
     --color-sidebar-border: var(--sidebar-border);
@@ -87,6 +90,9 @@
     --html: oklch(0.58 0.19 40);
     --css: oklch(0.55 0.18 260);
     --js: oklch(0.58 0.14 85);
+    --node-element: oklch(0.54 0.18 25);
+    --node-text: oklch(0.51 0.14 255);
+    --node-comment: var(--color-loblolly-600);
     --dom: oklch(0.55 0.15 150);
     /* box model: farby ako v DevTools; `-overlay` sú priesvitné nad náhľadom */
     --box-margin: #f9cc9d;
@@ -140,6 +146,9 @@
     --html: oklch(0.72 0.16 45);
     --css: oklch(0.72 0.13 255);
     --js: oklch(0.82 0.14 90);
+    --node-element: oklch(0.75 0.14 25);
+    --node-text: oklch(0.75 0.12 255);
+    --node-comment: var(--color-loblolly-400);
     --dom: oklch(0.75 0.15 150);
     /* loblolly: mapovanie tokenov, pozri docs/dizajn.md — `shadcn apply`/`init --force` to prepíše */
     --background: var(--color-loblolly-950);

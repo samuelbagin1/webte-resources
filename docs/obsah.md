@@ -10,6 +10,7 @@ Tu nájdeš, ako napísať novú lekciu v `content/`: pravidlá súborov, frontm
 - [CSS scéna v `.steps.ts`](#css-scéna-v-stepsts)
 - [Úpravy používateľom a ihrisko](#úpravy-používateľom-a-ihrisko) a [šírka náhľadu](#šírka-náhľadu-a-media)
 - [Kroky, ktoré menia HTML](#kroky-ktoré-menia-html) a [stavebnica a atlas](#stavebnica-a-atlas-tagov)
+- [DOM scény](#dom-scény)
 - [Ako písať `explain`](#ako-písať-explain)
 - [MDX komponenty](#mdx-komponenty)
 - [Úplný príklad](#úplný-príklad)
@@ -33,6 +34,7 @@ npm run content:check
 | názov kapitoly alebo lekcie nemá tvar `NN-slug` | scenár nemá žiadne `tw` |
 | dve kapitoly alebo lekcie majú rovnaké číslo alebo slug | krok nemá `watch` ani `changes` |
 | neplatný frontmatter alebo `_meta.json` | |
+| GFM tabuľka v lekcii (použi JSX tabuľku s bunkami `th`) | |
 | chybný scenár v `.steps.ts` | |
 | krok bez nových Tailwind tried, hoci iné kroky ich majú | |
 | otázka kvízu s menej ako 2 možnosťami alebo `answer` mimo rozsahu | |
@@ -305,7 +307,7 @@ Pridávaný prvok píš na vlastné riadky. `add` sa nedá kombinovať s `tw` a 
 
 ### Zmena HTML (`htmlScenario`)
 
-Keď kroky menia značky, nie CSS, každý krok dá **celý stav HTML** s rovnakým počtom riadkov. Zmenené riadky kódu, zmenené značky a orientačné body (landmarks) sa vyrátajú z rozdielu susedných stavov. Vpravo je nákres blokov, nie iframe. HTML sa nespúšťa; scenár pre JavaScript operácie nad DOM (`domScenario`) pribudne neskôr.
+Keď kroky menia značky, nie CSS, každý krok dá **celý stav HTML** s rovnakým počtom riadkov. Zmenené riadky kódu, zmenené značky a orientačné body (landmarks) sa vyrátajú z rozdielu susedných stavov. Vpravo je nákres blokov, nie iframe. JavaScript nad skutočným DOM pokrýva `domScenario`.
 
 ```ts
 import { htmlScenario } from "@/lib/scenario/html"
@@ -324,6 +326,31 @@ export const semantika = htmlScenario({
 ```
 
 Krok má polia `id`, `title`, `explain`, `html` a voliteľne `math` a `predict`.
+
+## DOM scény
+
+`domScenario` použiješ pre skutočný JavaScript v izolovanom náhľade. `html` je zdroj celého dokumentu alebo jeho obsahu. Pre bežnú ukážku uveď `<!doctype html>`. Voliteľné `css` nastaví štýly bez vloženia uzla do DOM.
+
+```ts
+import { domScenario } from "@/lib/scenario/dom"
+
+export const scena = domScenario({
+  html: '<!doctype html><p id="text">Obsah</p>',
+  steps: [
+    { id: "vytvor", title: "Vytvor prvok", explain: "Čiara čaká mimo dokumentu.",
+      code: 'const ciara = document.createElement("hr");',
+      bindings: ["ciara"], focus: "ciara" },
+    { id: "pripoj", title: "Pripoj prvok", explain: "Čiara pribudne pod odsek.",
+      code: "document.body.append(ciara);", focus: "ciara" },
+  ],
+})
+```
+
+Krok pridá jeden kompletný blok `code`. V kroku N sa vykonajú bloky 1 až N v spoločnom rozsahu. `bindings` sleduje pomenované premenné od ich zavedenia po koniec scény. `inspect` je mapa `{ popis: "výraz" }` pre čítania v aktuálnom kroku. Výraz zapisuj bez vedľajších účinkov, pretože po mutácii sa číta znova. `focus` ukazuje na meno z `bindings` alebo `inspect`. Výnimka v ukážke sa vypíše spolu s konzolou. `npm run content:check` overí syntax kumulatívnych blokov bez vykonania zdroja.
+
+`formatted` pridá prepínač alternatívneho HTML. `navigation: { goal: "Druhý odsek" }` pridá ovládanie natívnej navigácie s cieľovým textom. Scénu vlož cez `<DomScene id="a" title="Tvorba prvku" scenario={scena} />`.
+
+`domParserScenario({ prefix, steps })` spracuje postupne pridávané úseky `html`. Voliteľný `prefix` typicky obsahuje doctype a nový riadok. `stack` uvádza otvorené prvky tesne pred koncom vstupu, `implied` je zoznam selektorov uzlov doplnených parserom a `target` označuje výsledok v kroku. Voliteľné `tokens` rozdelia jeden úsek na menšie hranice, pričom spojením musia dať presné `html` kroku. Pozri [ukážku parsera](../content/03-dom/02-co-je-dom.steps.ts).
 
 ## Sieťová scéna a Tri vrstvy
 
@@ -383,6 +410,7 @@ Tieto komponenty sú v každej lekcii bez importu. Nadpisy, odseky, zoznamy, `co
 | Komponent | Props |
 |---|---|
 | `<Scene>` | `id` (povinné, jedinečné na stránke, tvorí adresu `#krok-<id>-<n>`), `title` (povinné), `scenario` (povinné), `tabs` (nepovinné, napr. `["css", "html"]`; predvolene `css`, `tailwind` ak má scenár `tw`, a `html`) |
+| `<DomScene>` | `id`, `title`, `scenario` z `domScenario` alebo `domParserScenario` |
 | `<Quiz>` | `id` (povinné), `questions` (`{ question, options, answer, explain? }[]`), `title` (predvolene „Over si sa“) |
 | `<Cheatsheet>` | `children` (text s kódom), `lang` (`css`, `html`, `javascript`, `json`, `http`; predvolene `css`), `title` (predvolene „Ťahák“) |
 | `<Playground>` | `title` (povinné), `scenario` (z `cssPlayground`), `tabs` |

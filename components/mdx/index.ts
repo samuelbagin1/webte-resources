@@ -1,3 +1,4 @@
+import { DomScene } from "@/components/learn/dom-scene/dom-scene"
 import { TagAtlas } from "@/components/learn/atlas/tag-atlas"
 import { HtmlBuilder } from "@/components/learn/builder/builder"
 import { ElementTree } from "@/components/learn/element-tree"
@@ -48,6 +49,7 @@ export const mdxComponents = {
   LinkStates,
   Timeline,
   HtmlScene,
+  DomScene,
   HtmlBuilder,
   TagAtlas,
   ElementTree,

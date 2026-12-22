@@ -54,6 +54,8 @@ export type CodePanelProps = {
   onLineClick?: (lineIndex: number) => void
   /** Prechod myšou alebo fokusom na riadok; `null` pri odchode. */
   onLineHover?: (lineIndex: number | null) => void
+  /** Prepojenie riadka aj s identitou záložky. */
+  onTabLineHover?: (lineIndex: number | null, tab: CodeTabId) => void
 }
 
 const TAB_LABEL: Record<CodeTabId, string> = {
@@ -89,6 +91,7 @@ export function CodePanel({
   label,
   onLineClick,
   onLineHover,
+  onTabLineHover,
 }: CodePanelProps) {
   const ids = tabs.map((t) => t.id)
   const [active, select] = useCodeTab(ids)
@@ -130,7 +133,10 @@ export function CodePanel({
                 const target = lineToStep(t.code.introducedAt, i, player?.count)
                 if (player && target !== null) player.api.goTo(target)
               }}
-              onLineHover={onLineHover}
+              onLineHover={(line) => {
+                onLineHover?.(line)
+                onTabLineHover?.(line, t.id)
+              }}
               canJump={!!player || !!onLineClick}
             />
           </TabsContent>
@@ -194,6 +200,7 @@ function CodeTabBody(props: BodyProps) {
   return (
     <div
       ref={root}
+      data-code-tab={id}
       onKeyDown={onKeyDown}
       // Bez riadkov s cieľom musí byť posuvná oblasť dostupná z klávesnice.
       tabIndex={rovingLine < 0 ? 0 : undefined}
