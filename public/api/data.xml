@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<data>
+  <sklad>Hlavný</sklad>
+  <polozky>
+    <polozka>
+      <id>1</id>
+      <nazov>Položka 1</nazov>
+      <cena>2.5</cena>
+      <skladom>true</skladom>
+    </polozka>
+    <polozka>
+      <id>2</id>
+      <nazov>Položka 2</nazov>
+      <cena>4</cena>
+      <skladom>false</skladom>
+    </polozka>
+    <polozka>
+      <id>3</id>
+      <nazov>Položka 3</nazov>
+      <cena>1.2</cena>
+      <skladom>true</skladom>
+    </polozka>
+  </polozky>
+</data>

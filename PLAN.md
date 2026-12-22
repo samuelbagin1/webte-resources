@@ -1442,10 +1442,10 @@ Každá fáza končí funkčným stavom. Fázy 2–6 sa dajú čiastočne parale
 
 - [x] `traceScenario` s `verify`, `lib/diff/trace-diff.ts` a `MemoryDiagram`. *(Hotovo, ADR 0014. Test spustí zobrazený kód a porovná výpisy, pri pamäti aj hodnoty a identitu objektov po každom kroku. Scope v 4.2 má vlastný `ScopeDiagram` a jeho stavy sú ručne písaný model.)*
 - [x] `LaneBoard`, `PromiseCard`, `FpsMeter`. *(Hotovo, ADR 0015. Test overuje poradie výpisov a zaraďovanie callbackov skutočným behom; presun časovača do frontu a rámce Call Stacku sú ručne písaný model.)*
-- [ ] `JsonViewer`, `StorageInspector` a falošné API v `public/api/`.
+- [x] `JsonViewer`, `StorageInspector` a falošné API v `public/api/`. *(Hotovo, ADR 0016.)*
 - [x] Lekcie 4.1, 4.2. *(Hotovo.)*
 - [x] Lekcie 4.3, 4.4. *(Hotovo. Blokovanie vlákna trvá 2 s, delenie na kúsky používa `setTimeout`.)*
-- [ ] Lekcie 4.5, 4.6.
+- [x] Lekcie 4.5, 4.6. *(Hotovo. Skutočné sú požiadavky cez `fetch` a XHR a celé úložisko v 4.6; cesta požiadavky, jQuery, Axios a server sú označené modely.)*
 - [ ] Lekcia 3.8.
 
 ### F6 · Grafika
@@ -1464,6 +1464,7 @@ Každá fáza končí funkčným stavom. Fázy 2–6 sa dajú čiastočne parale
 - [ ] Domovská stránka (mapa kapitol, „pokračuj“), glosár, progres.
 - [ ] Prístupnosť (axe), výkon (Lighthouse), mobil a tmavý režim.
 - [ ] Prompty *Keyboard only*, *Fix layout shift*, *A smaller first load* a *Faster web fonts* na celom webe, voliteľne reťaz z aiforui.dev/polish (§6.16).
+- [ ] Známe drobnosti: ovládanie krokov sa na mobile posúva podľa výšky panela (dvakrát pri preťaženom počítači zlyhal test kliknutia na bodku kroku); v 4.6 pri kroku s cookie na okamih blikne „odstránený“; `/katalog` pretečie na 375 px o 1 px.
 - [ ] CI a deploy na GitHub Pages, `docs/nasadenie.md`.
 - [ ] Revízia dokumentácie: každý `docs/*.md` zodpovedá skutočnému stavu a odkazy fungujú.
 

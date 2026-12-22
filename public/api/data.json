@@ -1,0 +1,8 @@
+{
+  "sklad": "Hlavný",
+  "polozky": [
+    { "id": 1, "nazov": "Položka 1", "cena": 2.5, "skladom": true },
+    { "id": 2, "nazov": "Položka 2", "cena": 4, "skladom": false },
+    { "id": 3, "nazov": "Položka 3", "cena": 1.2, "skladom": true }
+  ]
+}

@@ -1,0 +1,90 @@
+---
+title: Fetch, AJAX a Axios
+description: Čo sa deje na sieti a v kóde pri načítaní dát a ako sa dáta dostanú do stránky
+lecture: [8]
+slides: "P08 s. 2–6, 13–17"
+level: stredne
+tags: [javascript, fetch, ajax, xhr, jquery, axios, json, xml]
+---
+
+import { cesty, json, xml, kviz, tahak } from "./05-fetch.steps"
+import { blokovanie, zapisy } from "./05-fetch.styly.steps"
+
+AJAX je načítanie dát bez obnovenia stránky. Kód pošle požiadavku, počká na odpoveď a z dát upraví DOM. Čakanie zapíšeš cez [Promise a async/await](/javascript/promise-async/).
+
+## A · Cesta požiadavky
+
+Vyber, ako server odpovie, a porovnaj, ktorou vetvou prejde ten istý kód. Pod vysvetlením nastavíš latenciu.
+
+<ModelSnippets id="a" title="Cesta požiadavky" snippets={cesty} />
+
+### Skutočná požiadavka
+
+Web je statický, „API“ je súbor `data.json`. Chýbajúci súbor vráti skutočnú odpoveď `404`. Sieťovú chybu vyvoláš v DevTools voľbou Offline.
+
+<RealRequest />
+
+## B · Synchrónne a asynchrónne
+
+Dve časové osi tej istej požiadavky. Stránka nič neposiela, časy sú v modeli.
+
+<ModelScene id="b" title="Blokovanie hlavného vlákna" scenario={blokovanie} />
+
+## C · Od XMLHttpRequest po Axios
+
+Štyri zápisy tej istej požiadavky. jQuery a Axios sú knižnice, ktoré táto stránka nenačíta: ich kód potrebuje knižnicu v projekte a priebeh je iba model.
+
+<ModelSnippets id="c" title="Štyri zápisy" snippets={zapisy} />
+
+`XMLHttpRequest` a `fetch` sú súčasťou prehliadača, preto ich vieš spustiť naozaj.
+
+<RealRequest api="xhr" />
+
+<div className="my-4 overflow-x-auto rounded-xl border" tabIndex={0} role="region" aria-label="Porovnanie spôsobov načítania">
+  <table className="w-full border-collapse text-left text-sm">
+    <caption className="sr-only">Porovnanie XMLHttpRequest, jQuery, fetch a Axios</caption>
+    <thead className="bg-muted">
+      <tr>
+        <th scope="col" className="px-3 py-2">Vlastnosť</th>
+        <th scope="col" className="px-3 py-2"><code>XMLHttpRequest</code></th>
+        <th scope="col" className="px-3 py-2">jQuery <code>$.ajax</code></th>
+        <th scope="col" className="px-3 py-2"><code>fetch</code></th>
+        <th scope="col" className="px-3 py-2">Axios</th>
+      </tr>
+    </thead>
+    <tbody className="[&_td]:px-3 [&_td]:py-2 [&_th]:px-3 [&_tr]:border-t">
+      <tr><th scope="row">Kde je</th><td>v prehliadači</td><td>knižnica</td><td>v prehliadači</td><td>knižnica</td></tr>
+      <tr><th scope="row">Výsledok</th><td>udalosti</td><td>callbacky alebo <code>done</code>, <code>fail</code></td><td>Promise</td><td>Promise</td></tr>
+      <tr><th scope="row">Stav <code>404</code></th><td>skontroluješ <code>status</code></td><td><code>error</code></td><td>splní sa, skontroluj <code>ok</code></td><td>zamietne sa</td></tr>
+      <tr><th scope="row">JSON</th><td><code>JSON.parse</code> alebo <code>responseType</code></td><td>sám podľa <code>dataType</code> a hlavičky</td><td><code>res.json()</code></td><td>sám, v <code>res.data</code></td></tr>
+      <tr><th scope="row">Interceptory</th><td>nie</td><td>nie, globálne udalosti a filtre</td><td>nie</td><td>áno</td></tr>
+      <tr><th scope="row">Zrušenie</th><td><code>abort()</code></td><td><code>jqXHR.abort()</code></td><td><code>AbortController</code></td><td><code>AbortController</code></td></tr>
+    </tbody>
+  </table>
+</div>
+
+V jQuery 3.0 boli odstránené metódy `jqXHR.success()`, `jqXHR.error()` a `jqXHR.complete()`. Nastavenia `success`, `error` a `complete` v objekte `$.ajax` platia ďalej ([dokumentácia jQuery](https://api.jquery.com/jQuery.ajax/)). Axios má vlastné adaptéry `xhr`, `http` a `fetch` ([nastavenia požiadavky](https://axios.rest/pages/advanced/request-config)).
+
+## D · JSON a XML
+
+Rovnaké dáta v dvoch formátoch. Veľkosť je spočítaná zo skutočných súborov. Vyber kľúč a uvidíš ho v oboch zápisoch.
+
+<JsonXml json={json} xml={xml} />
+
+`JSON.parse` z textu vytvorí hodnotu a `JSON.stringify` urobí opak. `res.json()` sa pri neplatnom texte zamietne s chybou `SyntaxError`.
+
+<JsonParseDemo />
+
+Na JSON nepoužívaj `eval`: vykonal by ľubovoľný kód, ktorý je v texte, kým `JSON.parse` iba číta dáta. XML v prehliadači spracuje `DOMParser`.
+
+## Zhrnutie
+
+- `fetch` sa splní po hlavičkách, telo čítaš druhým `await`.
+- `404` Promise nezamietne. Stav skontroluj cez `res.ok`.
+- Bez odpovede sa `fetch` zamietne s `TypeError`.
+- Axios predvolene zamietne stavy mimo 2xx a má interceptory.
+- JSON je oproti XML kratší a mapuje sa priamo na objekty a polia.
+
+<Quiz id="fetch" questions={kviz} />
+
+<Cheatsheet lang="javascript">{tahak}</Cheatsheet>

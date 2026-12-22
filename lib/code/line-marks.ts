@@ -42,6 +42,11 @@ export interface CodeVersions {
   previous?: LineVersion[][]
   /** `removedAt[i]` je krok, od ktorého riadok `i` neplatí, inak `null`. */
   removedAt?: (number | null)[]
+  /**
+   * Krok, na ktorý skočí klik na riadok, ak sa líši od `introducedAt` (scény,
+   * kde celý program existuje od začiatku); `-1` znamená bez cieľa.
+   */
+  jumpAt?: number[]
   /** `focusAt[n]` sú riadky, na ktoré upozorňuje krok `n`. */
   focusAt?: number[][]
 }

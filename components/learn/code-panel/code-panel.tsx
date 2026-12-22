@@ -130,7 +130,7 @@ export function CodePanel({
               stepCount={player?.count}
               onLineClick={(i) => {
                 onLineClick?.(i)
-                const target = lineToStep(t.code.introducedAt, i, player?.count)
+                const target = lineToStep(t.code.jumpAt ?? t.code.introducedAt, i, player?.count)
                 if (player && target !== null) player.api.goTo(target)
               }}
               onLineHover={(line) => {
@@ -192,7 +192,7 @@ function CodeTabBody(props: BodyProps) {
   const tokens = useHighlightedLines(text, LANG[id])
   const states = useMemo(() => computeLineMarks(code, step), [code, step])
   const targets = lines.map((_, i) =>
-    canJump ? lineToStep(code.introducedAt, i, stepCount) : null
+    canJump ? lineToStep(code.jumpAt ?? code.introducedAt, i, stepCount) : null
   )
   const { root, rovingLine, setRoving, onKeyDown } = useRovingLines(targets)
   useFollowLines(root, tab.followFocus ? code.focusAt?.[step] : undefined)

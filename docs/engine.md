@@ -235,6 +235,22 @@ Prototypy a udalosti sa prenášajú ako voliteľné údaje `snapshot.prototype`
 
 Nový pohľad: súbor s pohľadom v `lib/scenario/`, porovnanie v `lib/diff/`, komponent v `components/learn/` a jedna položka v `VISUALS`.
 
+## Modelová scéna
+
+`modelScenario` (`lib/scenario/model.ts`) skladá kroky z ručne napísaných stavov, riadkov panelu a výpisov. Vizuál sa vyberá podľa `view` v `components/learn/model/views.tsx` (`fetch`, `blocking`, `echo`, `chain`). Na rozdiel od trace scény sa kód nevykonáva vo `vm`, lebo používa `fetch`, XHR alebo knižnicu.
+
+- Celý program je viditeľný od prvého kroku; `CodeVersions.jumpAt` určuje, na ktorý krok skočí klik na riadok.
+- `newRun` na kroku začne konzolu odznova (krok opisuje iný beh, napríklad 404).
+- `verify` je voliteľné. `fetchVerify` (`lib/scenario/fetch-verify.ts`) spustí zobrazený kód s náhradným `fetch` a `document` a porovná adresu, výpisy a zoznam s posledným krokom.
+
+## Scéna úložiska
+
+`storageScenario` (`lib/scenario/storage.ts`) zapisuje krok ako úsek kódu. `useStorageRun` pred každým krokom zmaže kľúče vymenované v `own`, vykoná kód predchádzajúcich krokov, odfotí úložisko, vykoná kód kroku a rozdiel zapíše do panelu zmien. Preto funguje aj skok a krok späť.
+
+- Čistenie maže iba kľúče s predponou `webte-demo:`; `clear()` sa nevolá.
+- Chybu zápisu (zakázané alebo plné úložisko) scéna ukáže ako upozornenie.
+- Odpočet cookie sa po návrate na krok začne odznova, lebo krok cookie vytvorí znova.
+
 ## Súvisiace
 
 - [Pravidlá pre autorov lekcií](obsah.md)

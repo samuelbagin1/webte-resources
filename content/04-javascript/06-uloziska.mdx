@@ -1,0 +1,80 @@
+---
+title: Cookies, localStorage, sessionStorage
+description: Kam sa hodnota zapíše, ako dlho tam vydrží, kto ju vidí a či sa posiela na server
+lecture: [9]
+slides: "P09 s. 6–11"
+level: stredne
+tags: [javascript, cookies, localstorage, sessionstorage, storage]
+---
+
+import { uloziska, server, taby, kviz, tahak } from "./06-uloziska.steps"
+
+Prehliadač vie uložiť údaje pre stránku tromi jednoduchými spôsobmi. Líšia sa životnosťou, veľkosťou a tým, či ich dostane server.
+
+## A · Tri úložiská
+
+Kroky zapisujú do skutočného úložiska tohto webu, iba kľúče s predponou `webte-demo:`. Ostatné záznamy webu ukážka nečíta ani nemení. Otvor DevTools, záložku Application, a porovnaj.
+
+<StorageScene id="a" title="Zápis a čítanie" scenario={uloziska} />
+
+Zápis môže zlyhať: zakázané úložisko alebo súkromný režim niektorých prehliadačov vyhodí chybu a plné úložisko chybu `QuotaExceededError`. Preto ho píš do `try`.
+
+Limit pre `localStorage` je typicky okolo 5 MB na pôvod, nie je to však daná hodnota a prehliadače ho počítajú rôzne ([MDN o kvótach](https://developer.mozilla.org/en-US/docs/Web/API/Storage_API/Storage_quotas_and_eviction_criteria)). Veľkosť v tabuľke je počet jednotiek UTF-16 kľúča a hodnoty.
+
+## B · Čo ide na server
+
+<ModelScene id="b" title="Hlavička Cookie" scenario={server} />
+
+## C · Dva taby
+
+Zapíš hodnotu, otvor lekciu v novom tabe a zmeň tému karty tam. Udalosť `storage` príde do ostatných tabov, nie do toho, ktorý zapisoval.
+
+<TabsDemo />
+
+`window.open` bez `noopener` dá novému tabu kópiu `sessionStorage` pôvodného tabu. Od tej chvíle sú to dve nezávislé úložiská. S `noopener`, pri odkaze `<a target="_blank">` alebo po zadaní adresy do prázdneho tabu začína nový tab s prázdnym `sessionStorage`.
+
+Stránka tlačidlami zapisuje a počúva takto:
+
+<Cheatsheet lang="javascript" title="Zápis a udalosť storage">{taby}</Cheatsheet>
+
+Po obnovení stránky (F5) ostane hodnota v `localStorage` aj v `sessionStorage`. Po zatvorení tabu ostane iba tá v `localStorage`.
+
+## Atribúty cookies
+
+<div className="my-4 overflow-x-auto rounded-xl border" tabIndex={0} role="region" aria-label="Atribúty cookies">
+  <table className="w-full border-collapse text-left text-sm">
+    <caption className="sr-only">Atribúty cookies a ich účinok</caption>
+    <thead className="bg-muted">
+      <tr>
+        <th scope="col" className="px-3 py-2">Atribút</th>
+        <th scope="col" className="px-3 py-2">Účinok</th>
+      </tr>
+    </thead>
+    <tbody className="[&_td]:px-3 [&_td]:py-2 [&_th]:px-3 [&_th]:py-2 [&_tr]:border-t">
+      <tr><th scope="row"><code>Path</code></th><td>Cookie sa posiela iba na cesty, ktoré ňou začínajú.</td></tr>
+      <tr><th scope="row"><code>Domain</code></th><td>S atribútom platí aj pre subdomény, bez neho iba pre hostiteľa, ktorý ju nastavil.</td></tr>
+      <tr><th scope="row"><code>Max-Age</code>, <code>Expires</code></th><td>Čas odstránenia. Bez nich je to cookie relácie prehliadača.</td></tr>
+      <tr><th scope="row"><code>Secure</code></th><td>Cookie sa posiela iba cez zabezpečené spojenie.</td></tr>
+      <tr><th scope="row"><code>SameSite</code></th><td><code>Strict</code> a <code>Lax</code> obmedzujú posielanie pri požiadavkách z iných webov; <code>None</code> ich povolí a vyžaduje <code>Secure</code>.</td></tr>
+      <tr><th scope="row"><code>HttpOnly</code></th><td>Nastaví ho iba server. JavaScript takú cookie neprečíta ani nevytvorí.</td></tr>
+    </tbody>
+  </table>
+</div>
+
+Citlivé tokeny nepatria do `localStorage`, lebo ich prečíta každý skript na stránke, aj cudzí vložený útokom.
+
+## Ďalšie úložiská
+
+IndexedDB je databáza v prehliadači pre väčšie množstvo štruktúrovaných údajov s asynchrónnym rozhraním a indexmi. OPFS (Origin Private File System) je súkromný súborový systém pôvodu pre prácu so súbormi, ktorý používateľ v priečinkoch nevidí.
+
+## Zhrnutie
+
+- `localStorage` a `sessionStorage` ukladajú iba reťazce; objekty prevádzaj cez JSON.
+- `sessionStorage` patrí tabu, `localStorage` všetkým tabom pôvodu.
+- Cookie sa posiela na server s každou zodpovedajúcou požiadavkou a má limit okolo 4 KB.
+- Udalosť `storage` dostanú ostatné taby, nie zapisujúci.
+- Zápis do úložiska môže vyhodiť chybu.
+
+<Quiz id="uloziska" questions={kviz} />
+
+<Cheatsheet lang="javascript">{tahak}</Cheatsheet>

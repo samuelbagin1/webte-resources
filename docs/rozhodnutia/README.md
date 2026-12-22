@@ -21,6 +21,7 @@ Tu nájdeš zoznam architektonických rozhodnutí projektu a šablónu na ich p�
 | [0013](0013-vykreslovanie-a-aria.md) | Meranie vykresľovania a ukážka ARIA | prijaté |
 | [0014](0014-trace-pohlady-a-overenie.md) | Trace: pohľady, dva diagramy a overenie | prijaté |
 | [0015](0015-event-loop-a-asynchronne-ukazky.md) | Event loop: poradie behu, pruhy a spúšťanie zobrazeného zdroja | prijaté |
+| [0016](0016-modelova-scena-a-skutocne-ulozisko.md) | Modelová scéna a scéna nad skutočným úložiskom | prijaté |
 
 ## Kedy napísať ADR
 

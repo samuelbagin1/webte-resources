@@ -24,8 +24,8 @@ for (const { path, title } of lessons) {
       for (let s = 0; s < sceneCount; s++) {
         const scene = scenes.nth(s)
         await scene.scrollIntoViewIfNeeded()
-        // HTML a trace scéna nemajú iframe, sieťová ho pridá až pri vykreslení stránky.
-        const frameless = ["html", "network", "trace"]
+        // HTML, trace, modelová a úložisková scéna nemajú iframe, sieťová ho pridá až pri vykreslení stránky.
+        const frameless = ["html", "model", "network", "storage", "trace"]
         const sketch = await scene.locator("xpath=..").getAttribute("data-scene")
         if (!frameless.includes(sketch ?? "")) {
           await expect(scene.locator('[data-sandbox-ready="true"]').first()).toBeAttached()

@@ -74,6 +74,12 @@ Pri `verifyMemory` musí krok končiť na hranici príkazu na najvyššej úrovn
 
 `tests/async-lessons.test.ts` spustí zdroje z `lib/async/` a porovná predpovede poradia so skutočným behom. `tests/e2e/async.spec.ts` overuje pruhy, kartu Promise, kombinátory a zablokované vlákno v prehliadači; presné FPS ani časy netestuje.
 
+## Požiadavky a úložiská
+
+`tests/data-lessons.test.ts` overuje úložisko ukážok, obmedzenia zápisu scén, zobrazený kód vetiev scény A (`fetchVerify`) a zhodu `data.json` s `data.xml`. `tests/components/requests.test.tsx` overuje, že kroky a čistenie nechajú cudzie kľúče bez zmeny a že zlyhanie zápisu ukáže upozornenie.
+
+`tests/e2e/data.spec.ts` v prehliadači overuje všetky kroky, skopírovaný kód, skutočný `fetch` a XHR (200, 404, vypnutá sieť), expiráciu cookie, cudzie kľúče a dva taby v jednom kontexte (udalosť `storage`, kópia `sessionStorage`, `noopener`, obnovenie). Server, ktorý dostáva cookies, sa netestuje: je to simulácia.
+
 ## Reporty
 
 Pri lokálnom behu sa vypisuje iba zoznam. V CI vznikne HTML report v `playwright-report/` a stopy zlyhaných testov v `test-results/`. Oba priečinky sú v `.gitignore`. Report otvoríš príkazom `npx playwright show-report`.

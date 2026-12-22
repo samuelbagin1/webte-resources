@@ -454,6 +454,28 @@ export const tagy = tagAtlas([
 
 `tagAtlas` zastaví build pri duplicitnej značke a pri ukážke, ktorá prvok neobsahuje. Prvok, ktorý sa nezobrazuje, má namiesto `demo` pole `code`. `display` je predvolená hodnota v prehliadači; E2E ju porovná s Chromiom pre karty s ukážkou. Prázdne prvky (nepárové) pozná `lib/scenario/tags.ts`.
 
+## Modelové scény a scény úložiska
+
+Modelová scéna (`modelScenario`) sa používa, keď kód nemožno overiť vo `vm`. Každý krok má `id`, `title`, `explain`, `lines` (od 1), `state` (celý stav po kroku), `rows` (riadky panelu) a voliteľne `log`, `newRun` a `predict`. Zoznam v `rows` píše autor: uvádzaj iba to, čo sa v kroku zmenilo.
+
+Scéna úložiska (`storageScenario`) má v kroku `code` namiesto `lines`; kroky spolu tvoria jeden program, ktorý sa naozaj vykoná.
+
+```ts
+import { storageScenario } from "@/lib/scenario/storage"
+
+export const uloziska = storageScenario({
+  own: { local: ["webte-demo:tema"], session: [], cookies: [], paths: ["/"] },
+  steps: [
+    { id: "zapis", title: "setItem", explain: "Zápis uloží dvojicu reťazcov.",
+      code: `localStorage.setItem("webte-demo:tema", "tmava");` },
+  ],
+})
+```
+
+- Každý kľúč a cookie začína `webte-demo:` a je vymenovaný v `own`, inak sa pred krokom nezmaže.
+- Adresy v spúšťanom kóde skladaj cez `apiUrl` a `siteRoot` (`lib/scenario/api-files.ts`), aby fungovali s `basePath`.
+- Riadky kódu drž do 40 znakov.
+
 ## Ako písať `explain`
 
 - Vecne: príčina → efekt. Ktorý zápis čo zmenil na stránke.
@@ -475,6 +497,12 @@ Tieto komponenty sú v každej lekcii bez importu. Nadpisy, odseky, zoznamy, `co
 | `<RenderingScene>` | `id`, `title`, `scenario` z `renderingScenario` |
 | `<ThreeTreesScene />` | žiadne |
 | `<DomScene>` | `id`, `title`, `scenario` z `domScenario` alebo `domParserScenario` |
+| `<ModelScene>`, `<ModelSnippets>` | `id`, `title`, `scenario` alebo `snippets` z `modelScenario` |
+| `<StorageScene>` | `id`, `title`, `scenario` z `storageScenario` |
+| `<TabsDemo />` | `path` (nepovinné) |
+| `<RealRequest>` | `api` (`fetch` alebo `xhr`) |
+| `<JsonXml>` | `json`, `xml` |
+| `<JsonParseDemo />` | žiadne |
 | `<OrderQuiz>` | Otázka z `orderQuestion({ items, answer, explain })`. `items` obsahujú dvojice `{ id, label }`, `answer` je správne poradie identifikátorov. |
 | `<Quiz>` | `id` (povinné), `questions` (`{ question, options, answer, explain? }[]`), `title` (predvolene „Over si sa“) |
 | `<Cheatsheet>` | `children` (text s kódom), `lang` (`css`, `html`, `javascript`, `json`, `http`; predvolene `css`), `title` (predvolene „Ťahák“) |

@@ -31,13 +31,21 @@ import { WhichWins } from "@/components/learn/specificity/which-wins"
 import { NetworkScene } from "@/components/learn/web-scene/network-scene"
 import { WebLayers } from "@/components/learn/web-scene/web-layers"
 
+import { ModelScene } from "@/components/learn/model/model-scene"
+import { ModelSnippets } from "@/components/learn/model/model-snippets"
+import { JsonParseDemo } from "@/components/learn/request/json-parse-demo"
+import { JsonXml } from "@/components/learn/request/json-xml"
+import { RealRequest } from "@/components/learn/request/real-request"
+import { StorageScene } from "@/components/learn/storage/storage-scene"
+import { TabsDemo } from "@/components/learn/storage/tabs-demo"
+
 import { prose } from "./prose"
 
 /**
  * Komponenty dostupné v každej MDX lekcii bez importu: `Scene`, `Quiz`,
  * `Playground`, `Cheatsheet`, `NthPlayground`, `RuleAnatomy`, `FileTabs`,
  * `GeneratedCss`, `SelectorGolf`, `SpecificityBoard`, `SpecificityCalculator`,
- * `WhichWins`, `LinkStates`, `Timeline`, `HtmlScene`, `HtmlBuilder`, `TagAtlas`, `ElementTree`, `PredictCard`, `TraceScene`, `TraceSnippets`, `FreezeDemo`, `RuntimeMap`, `PromiseCard`, `PromiseCombinators`, `LinkedCode` a štýl prózy (h2, h3, p, ul, ol, li, code, a).
+ * `WhichWins`, `LinkStates`, `Timeline`, `HtmlScene`, `HtmlBuilder`, `TagAtlas`, `ElementTree`, `PredictCard`, `TraceScene`, `TraceSnippets`, `FreezeDemo`, `RuntimeMap`, `PromiseCard`, `PromiseCombinators`, `LinkedCode`, `ModelScene`, `ModelSnippets`, `RealRequest`, `JsonXml`, `JsonParseDemo`, `StorageScene`, `TabsDemo` a štýl prózy (h2, h3, p, ul, ol, li, code, a).
  */
 export const mdxComponents = {
   ...prose,
@@ -73,4 +81,11 @@ export const mdxComponents = {
   PromiseCard,
   PromiseCombinators,
   LinkedCode,
+  ModelScene,
+  ModelSnippets,
+  RealRequest,
+  JsonXml,
+  JsonParseDemo,
+  StorageScene,
+  TabsDemo,
 }

@@ -1,13 +1,11 @@
 "use client"
 
-import { useEffect, useState } from "react"
-
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import type { OrderQuestion } from "@/lib/scenario/order-question"
 import type { TraceData } from "@/lib/scenario/trace"
-import { parseStepHash } from "@/lib/step/hash"
 
 import { OrderQuiz } from "../order-quiz/order-quiz"
+import { useSnippetHash } from "../use-snippet-hash"
 import { TracePlayer } from "./trace-player"
 
 type Props = {
@@ -16,26 +14,12 @@ type Props = {
   snippets: { id: string; label: string; scenario: TraceData; order?: OrderQuestion }[]
 }
 
-/** Vyberie úryvok, ktorému patrí hash v URL. */
-function useSelected({ id, snippets }: Props) {
-  const [selected, setSelected] = useState(snippets[0].id)
-  useEffect(() => {
-    const read = () => {
-      const match = snippets.find(
-        (s) => parseStepHash(window.location.hash, `${id}-${s.id}`, s.scenario.steps.length) !== null
-      )
-      if (match) setSelected(match.id)
-    }
-    read()
-    window.addEventListener("hashchange", read)
-    return () => window.removeEventListener("hashchange", read)
-  }, [id, snippets])
-  return [selected, setSelected] as const
-}
-
 /** Záložky úryvkov; pripojená je iba vybraná scéna, aby klávesy patrili jej. */
 export function SnippetTabs(props: Props) {
-  const [selected, setSelected] = useSelected(props)
+  const [selected, setSelected] = useSnippetHash(
+    props.id,
+    props.snippets.map((s) => ({ id: s.id, count: s.scenario.steps.length }))
+  )
   return (
     <Tabs value={selected} onValueChange={(v) => setSelected(String(v))} className="my-6">
       <TabsList

@@ -1,5 +1,5 @@
 {
   "title": "JavaScript",
-  "description": "Čo JavaScript kopíruje, kde hľadá premenné a v akom poradí vykonáva kód.",
+  "description": "Čo JavaScript kopíruje, kde hľadá premenné, v akom poradí vykonáva kód a ako načíta a uloží dáta.",
   "icon": "braces"
 }

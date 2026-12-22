@@ -69,6 +69,19 @@ export const VISUALIZERS = [
   "FpsMeter",
   "FreezeDemo",
   "RuntimeMap",
+  "ModelScene",
+  "ModelSnippets",
+  "FetchStage",
+  "FetchTiming",
+  "BlockingTimelines",
+  "ServerEcho",
+  "JsonViewer",
+  "JsonXml",
+  "JsonParseDemo",
+  "RealRequest",
+  "StorageScene",
+  "StorageInspector",
+  "TabsDemo",
 ]
 
 /** Čo `<Scene>` skladá vnútri, takže ho lekcia používa sprostredkovane. */
@@ -94,6 +107,19 @@ const PARTS = {
   PromiseCard: ["ChangeLog", "Explain"],
   PromiseCombinators: ["ChangeLog", "Explain"],
   LinkedCode: ["Explain"],
+  ModelScene: SCENE_PARTS,
+  ModelSnippets: SCENE_PARTS,
+  StorageScene: [...SCENE_PARTS, "StorageInspector"],
+  TabsDemo: ["ChangeLog"],
+  JsonXml: ["JsonViewer"],
+}
+
+/** Vizualizéry, ktoré zapína pohľad scény nad modelom. */
+const MODEL_VIEWS = {
+  fetch: ["FetchStage", "FetchTiming", "NetworkWire", "WaterfallView", "JsonViewer"],
+  blocking: ["BlockingTimelines"],
+  echo: ["ServerEcho", "NetworkWire"],
+  chain: ["ChainPipeline"],
 }
 
 /** Čo zapína `overlay` v scenári. */
@@ -112,14 +138,16 @@ const DOM_LABS = {
   console: ["DomConsole"],
 }
 
+/** Polia scenára, ktorých hodnota vyberá vizualizéry. */
+const BY_FIELD = [["overlay", OVERLAYS], ["lab", DOM_LABS], ["view", MODEL_VIEWS]]
+
 /** Vizualizéry, ktoré zapínajú polia scenára. */
 function addFromSource(path, used) {
   const source = readFileSync(path, "utf8")
-  for (const [, name] of source.matchAll(/overlay:\s*"([\w-]+)"/g)) {
-    OVERLAYS[name]?.forEach((v) => used.add(v))
-  }
-  for (const [, name] of source.matchAll(/lab:\s*"([\w-]+)"/g)) {
-    DOM_LABS[name]?.forEach((v) => used.add(v))
+  for (const [field, table] of BY_FIELD) {
+    for (const [, name] of source.matchAll(new RegExp(`${field}:\\s*"([\\w-]+)"`, "g"))) {
+      table[name]?.forEach((v) => used.add(v))
+    }
   }
   if (/\bmemoryView\b/.test(source)) used.add("MemoryDiagram")
   if (/\bscopeView\b/.test(source)) used.add("ScopeDiagram")

@@ -5,6 +5,7 @@ import { dirname, resolve } from "node:path"
 
 import type { DomScenario } from "@/lib/scenario/dom"
 import type { LinkedCodeData } from "@/lib/scenario/linked-code"
+import type { ModelScenario } from "@/lib/scenario/model"
 import type { TraceScenario } from "@/lib/scenario/trace"
 import type { CssScenario } from "@/lib/scenario/types"
 
@@ -24,7 +25,7 @@ export type LoadModule = (path: string) => Promise<Record<string, unknown>>
 
 const CODE = /```[\s\S]*?```|`[^`\n]*`/g
 const RELATIVE_IMPORT = /from\s+["'](\.[^"']+)["']/g
-const SCENE_ID = /<(?:Scene|HtmlScene|NetworkScene|DomScene|RenderingScene|TraceScene|TraceSnippets)\b[^>]*?\bid="([^"]*)"/g
+const SCENE_ID = /<(?:Scene|HtmlScene|NetworkScene|DomScene|RenderingScene|TraceScene|TraceSnippets|ModelScene|ModelSnippets|StorageScene)\b[^>]*?\bid="([^"]*)"/g
 
 const FENCE = /^ {0,3}(`{3,}|~{3,})(.*)$/
 const TABLE_RULE = /^\s*\|?\s*:?-+:?\s*(?:\|\s*:?-+:?\s*)*\|?\s*$/
@@ -196,17 +197,37 @@ export async function checkSteps(
     return
   }
   for (const [key, value] of Object.entries(exports)) {
-    checkExport(`${path} (${key})`, value, out)
+    await checkExport(`${path} (${key})`, value, out)
   }
 }
 
 /** Vyberie kontrolu podľa druhu exportu. */
-function checkExport(name: string, value: unknown, out: Findings) {
+async function checkExport(name: string, value: unknown, out: Findings) {
+  const models = modelsOf(value)
+  if (models.length) return checkModels(name, models, out)
   const traces = tracesOf(value)
   if (traces.length) checkTraces(name, value, traces, out)
   else if (isDom(value)) checkDom(name, value, out)
   else if (isScenario(value)) checkScenario(name, value, out)
   else checkByKind(name, value, out)
+}
+
+/** Scény nad modelom: samostatná alebo zoznam záložiek. */
+function modelsOf(value: unknown): ModelScenario[] {
+  const list = Array.isArray(value) ? value.map((item) => item?.scenario) : [value]
+  return list.filter((item): item is ModelScenario => item?.kind === "model")
+}
+
+/** Scéna s `verify` spustí zobrazený kód a porovná ho s krokmi. */
+async function checkModels(name: string, models: ModelScenario[], out: Findings) {
+  for (const { verify, ...data } of models) {
+    try {
+      const problems = (await verify?.(data)) ?? []
+      out.errors.push(...problems.map((problem) => `${name}: ${problem}`))
+    } catch (error) {
+      out.errors.push(`${name}: kód sa nevykonal: ${(error as Error).message}`)
+    }
+  }
 }
 
 /** Kontroly exportov rozlíšených iba podľa `kind`. */
