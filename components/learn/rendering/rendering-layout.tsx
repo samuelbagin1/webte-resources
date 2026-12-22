@@ -23,10 +23,12 @@ type Props = {
   visual: (snapshot: RenderingInspection) => ReactNode
   question?: ReactNode
   gated?: boolean
+  /** Trieda s výškou vizualizéra: miesto ostane voľné, kým sa náhľad neodmeria. */
+  reserve?: string
 }
 
 /** Spája kopírovateľný zdroj s náhľadom, meraním a vysvetlením. */
-export function RenderingLayout({ files, title, focus, explain, watchClick = false, rows, visual, question, gated }: Props) {
+export function RenderingLayout({ files, title, focus, explain, watchClick = false, rows, visual, question, gated, reserve }: Props) {
   const [picked, setPicked] = useState<RenderingFiles>()
   const pick = useCallback(() => setPicked(files), [files])
   const preview = useRenderingPreview(files, watchClick, pick)
@@ -55,7 +57,7 @@ export function RenderingLayout({ files, title, focus, explain, watchClick = fal
               title={`Náhľad: ${title}`} className="block w-full bg-white" style={{ height: preview.height }} />
           </div>
           {preview.failed && <p role="status">Náhľad sa nepodarilo načítať.</p>}
-          {snapshot && visual(snapshot)}
+          {snapshot ? visual(snapshot) : <div aria-hidden="true" className={reserve} />}
           {gated ? question : (
             <>
               <ChangeLog rows={changes} pending={!snapshot && !preview.failed} />

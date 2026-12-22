@@ -1,7 +1,7 @@
-import Link from "next/link"
 import { notFound } from "next/navigation"
 
 import { HeaderTools } from "@/components/shell/header-tools"
+import { IntentLink } from "@/components/shell/intent-link"
 import { LessonHeader } from "@/components/shell/lesson-header"
 import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { getChapter, getContentTree } from "@/lib/content"
@@ -15,7 +15,8 @@ export function generateStaticParams() {
 
 export async function generateMetadata({ params }: { params: Promise<{ chapter: string }> }) {
   const { chapter } = await params
-  return { title: getChapter(chapter)?.title }
+  const entry = getChapter(chapter)
+  return { title: entry?.title, description: entry?.description }
 }
 
 export default async function Page({ params }: { params: Promise<{ chapter: string }> }) {
@@ -34,14 +35,14 @@ export default async function Page({ params }: { params: Promise<{ chapter: stri
         </div>
         <div className="grid gap-4">
           {chapter.lessons.map((lesson) => (
-            <Link key={lesson.slug} href={lessonHref(chapter.slug, lesson.slug)}>
+            <IntentLink key={lesson.slug} href={lessonHref(chapter.slug, lesson.slug)}>
               <Card className="transition-colors hover:bg-muted">
                 <CardHeader>
                   <CardTitle>{lesson.title}</CardTitle>
                   <CardDescription>{lesson.description}</CardDescription>
                 </CardHeader>
               </Card>
-            </Link>
+            </IntentLink>
           ))}
         </div>
       </div>

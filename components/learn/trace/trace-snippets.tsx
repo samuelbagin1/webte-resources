@@ -1,7 +1,7 @@
 import type { OrderQuestion } from "@/lib/scenario/order-question"
 import type { TraceScenario } from "@/lib/scenario/trace"
 
-import { SnippetTabs } from "./snippet-tabs"
+import { SnippetTabs } from "../lazy"
 
 /** Jeden úryvok: záložka s vlastnou trace scénou. */
 export type TraceSnippet<S = unknown> = {

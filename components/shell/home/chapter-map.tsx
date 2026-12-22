@@ -1,11 +1,11 @@
 "use client"
 
-import Link from "next/link"
 import { Check, Dot } from "lucide-react"
 
 import { chapterHref, lessonHref } from "@/lib/content/nav"
 import { lessonState, type LessonState } from "@/lib/progress"
 
+import { IntentLink } from "../intent-link"
 import { useProgress } from "../progress/use-progress"
 
 /** Kapitola mapy. */
@@ -45,21 +45,21 @@ export function ChapterMap({ chapters }: { chapters: MapChapter[] }) {
       {chapters.map((chapter) => (
         <section key={chapter.slug} aria-labelledby={`kapitola-${chapter.slug}`} className="flex flex-col gap-2">
           <h2 id={`kapitola-${chapter.slug}`} className="text-lg font-semibold">
-            <Link href={chapterHref(chapter.slug)} className="underline-offset-4 hover:underline">
+            <IntentLink href={chapterHref(chapter.slug)} className="inline-block py-0.5 underline-offset-4 hover:underline">
               {chapter.order}. {chapter.title}
-            </Link>
+            </IntentLink>
           </h2>
           {chapter.description && <p className="text-sm text-muted-foreground">{chapter.description}</p>}
           <ul className="border-t">
             {chapter.lessons.map((lesson) => (
               <li key={lesson.slug} className="border-b">
-                <Link
+                <IntentLink
                   href={lessonHref(chapter.slug, lesson.slug)}
                   className="flex min-h-11 items-center gap-3 rounded-md px-1 py-2 hover:bg-muted"
                 >
                   <span className="min-w-0 flex-1 wrap-anywhere">{lesson.title}</span>
                   <State state={lessonState(progress, `${chapter.slug}/${lesson.slug}`)} />
-                </Link>
+                </IntentLink>
               </li>
             ))}
           </ul>

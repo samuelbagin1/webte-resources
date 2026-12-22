@@ -20,49 +20,57 @@ interface LessonHeaderProps {
   children?: React.ReactNode
 }
 
+/** Cieľ odkazu „Preskočiť na obsah“: hneď za hornou lištou. */
+export function ContentStart() {
+  return <div id="obsah" tabIndex={-1} className="outline-none" />
+}
+
 /** Horná lišta: tlačidlo panela, omrvinky Kapitola › Lekcia, odznak prednášky a sloty vpravo. */
 export function LessonHeader({ chapter, lesson, children }: LessonHeaderProps) {
   return (
-    <header className="flex h-14 shrink-0 items-center gap-2 border-b px-4">
-      <SidebarTrigger aria-label="Prepnúť bočný panel" />
-      <Separator orientation="vertical" className="data-vertical:h-4 data-vertical:self-center" />
-      <Breadcrumb className="min-w-0">
-        <BreadcrumbList className="flex-nowrap">
-          <BreadcrumbItem>
-            <BreadcrumbLink render={<Link href="/" />}>Domov</BreadcrumbLink>
-          </BreadcrumbItem>
-          {chapter && (
-            <>
-              <BreadcrumbSeparator />
-              <BreadcrumbItem className={lesson ? undefined : "min-w-0"}>
-                {lesson ? (
-                  <BreadcrumbLink render={<Link href={chapterHref(chapter.slug)} />}>
-                    {chapter.title}
-                  </BreadcrumbLink>
-                ) : (
-                  <BreadcrumbPage className="truncate">{chapter.title}</BreadcrumbPage>
-                )}
-              </BreadcrumbItem>
-            </>
-          )}
-          {lesson && (
-            <>
-              <BreadcrumbSeparator />
-              <BreadcrumbItem className="min-w-0">
-                <BreadcrumbPage className="truncate">
-                  {lesson.title}
-                </BreadcrumbPage>
-              </BreadcrumbItem>
-            </>
-          )}
-        </BreadcrumbList>
-      </Breadcrumb>
-      {lesson?.lecture?.map((n) => (
-        <Badge key={n} variant="secondary" className="hidden md:inline-flex">
-          Prednáška {n}
-        </Badge>
-      ))}
-      <div className="ml-auto flex items-center gap-2">{children}</div>
-    </header>
+    <>
+      <header className="flex h-14 shrink-0 items-center gap-2 border-b px-4">
+        <SidebarTrigger aria-label="Prepnúť bočný panel" />
+        <Separator orientation="vertical" className="data-vertical:h-4 data-vertical:self-center" />
+        <Breadcrumb className="min-w-0">
+          <BreadcrumbList className="flex-nowrap">
+            <BreadcrumbItem>
+              <BreadcrumbLink className="py-0.5" render={<Link href="/" />}>Domov</BreadcrumbLink>
+            </BreadcrumbItem>
+            {chapter && (
+              <>
+                <BreadcrumbSeparator />
+                <BreadcrumbItem className={lesson ? undefined : "min-w-0"}>
+                  {lesson ? (
+                    <BreadcrumbLink className="py-0.5" render={<Link href={chapterHref(chapter.slug)} />}>
+                      {chapter.title}
+                    </BreadcrumbLink>
+                  ) : (
+                    <BreadcrumbPage className="truncate">{chapter.title}</BreadcrumbPage>
+                  )}
+                </BreadcrumbItem>
+              </>
+            )}
+            {lesson && (
+              <>
+                <BreadcrumbSeparator />
+                <BreadcrumbItem className="min-w-0">
+                  <BreadcrumbPage className="truncate">
+                    {lesson.title}
+                  </BreadcrumbPage>
+                </BreadcrumbItem>
+              </>
+            )}
+          </BreadcrumbList>
+        </Breadcrumb>
+        {lesson?.lecture?.map((n) => (
+          <Badge key={n} variant="secondary" className="hidden md:inline-flex">
+            Prednáška {n}
+          </Badge>
+        ))}
+        <div className="ml-auto flex items-center gap-2">{children}</div>
+      </header>
+      <ContentStart />
+    </>
   )
 }

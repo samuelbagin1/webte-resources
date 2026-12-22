@@ -15,7 +15,7 @@ function Stored({ stored }: { stored: boolean }) {
   ]
   return (
     <section aria-label="Uložené v prehliadači" className="rounded-lg border bg-card p-2">
-      <h4 className="font-semibold">Uložené v prehliadači</h4>
+      <h3 className="font-semibold">Uložené v prehliadači</h3>
       {stored ? (
         <ul>
           {rows.map(([area, value, note]) => (
@@ -80,7 +80,7 @@ export function ServerEcho({ state }: ServerEchoProps) {
         packets={request ? [{ exchange: "echo", part: "request" }] : []}
       />
       <section aria-label="Server dostal" className="rounded-lg border bg-card p-2">
-        <h4 className="font-semibold">Server dostal</h4>
+        <h3 className="font-semibold">Server dostal</h3>
         {request ? <Received request={request} /> : <p className="text-muted-foreground">Zatiaľ žiadnu požiadavku.</p>}
       </section>
     </section>

@@ -12,6 +12,7 @@ Tu nájdeš, ako spustiť unit, komponentové a E2E testy, ako E2E nachádza lek
 | Obsah lekcií (frontmatter, číslovanie, scenáre, odkazy) | `npm run content:check` | `lib/content/check*.ts`, pozri [obsah.md](obsah.md#nová-lekcia) |
 | Aktuálnosť generovanej dokumentácie a odkazov v `docs/` | `npm run docs:check` | `scripts/build-docs.mjs` |
 | E2E a prístupnosť (Playwright, Chromium) | `npm run build` a potom `npm run e2e` | `tests/e2e/` |
+| Rozpočet JavaScriptu prvého načítania | `npm run build` a potom `npm run budget` | `scripts/check-budget.mjs` |
 | Build a E2E naraz | `npm run e2e:full` | |
 
 Pred prvým E2E behom nainštaluj prehliadač: `npx playwright install chromium` (v CI aj `--with-deps`).
@@ -55,6 +56,7 @@ Na mobile je scéna v záložkách „Kód“ a „Výsledok“. Pomocníci `sho
 - `dom-interactions.spec.ts` pokrýva prepnutie vrstiev, konzolu, inertný vstup, delegovanie udalostí, obmedzený pohyb a klávesnicové poradie. Vitest prehrá aj všetky nové kroky a uloží riadky panelu do snapshotov.
 - `pages.spec.ts`: domov, stránka kapitoly a glosár sa načítajú bez chýb, prejdú axe v oboch režimoch a Ctrl+K otvorí vyhľadávanie.
 - `home.spec.ts`: postup, „Pokračuj“, vymazanie, stabilita rozloženia, zakázané úložisko, dokončené lekcie v paneli, filter a kotvy glosára, pojmy vo vyhľadávaní a `<Term>` klávesnicou aj dotykom.
+- `quality.spec.ts`: posun rozloženia pri načítaní a krokovaní troch vzorových stránok, žiadne vodorovné pretečenie na 360 px na všetkých stránkach, axe na stránkach kapitol a na 404, preskočenie na obsah a návrat fokusu z vyhľadávania. Šírkové a axe testy bežia iba v projekte `mobile`.
 - `step-link.spec.ts`: odkaz a `hashchange` posunú na scénu s fokusom, zmena kroku neposúva.
 - `defects.spec.ts`: poloha ovládania krokov na mobile, riadok cookie v lekcii o úložiskách, šírka `/katalog` a omrvinky.
 
@@ -94,13 +96,24 @@ Pri `verifyMemory` musí krok končiť na hranici príkazu na najvyššej úrovn
 
 `tests/e2e/data.spec.ts` v prehliadači overuje všetky kroky, skopírovaný kód, skutočný `fetch` a XHR (200, 404, vypnutá sieť), expiráciu cookie, cudzie kľúče a dva taby v jednom kontexte (udalosť `storage`, kópia `sessionStorage`, `noopener`, obnovenie). Server, ktorý dostáva cookies, sa netestuje: je to simulácia.
 
+## Rozpočet prvého načítania
+
+`npm run budget` prečíta z `out/` HTML domovskej stránky a lekcie `/css/tabulka/`, spočíta veľkosť po gzipe všetkých skriptov, ktoré si stránka vypýta pri načítaní (vrátane `preload` lenivých častí), a porovná ju s limitom.
+
+| Stránka | Hodnota pri zavedení | Limit |
+|---|---|---|
+| `/` | 263 KiB | 280 KiB |
+| `/css/tabulka/` | 380 KiB | 400 KiB |
+
+Prekročenie zvyčajne znamená priamy import klientského komponentu do mapy MDX alebo do rámu stránky ([ADR 0022](rozhodnutia/0022-delenie-kodu-a-pisma.md)). Limit zvyšuj iba so zdôvodnením v commite. Pri builde s `NEXT_PUBLIC_BASE_PATH` spusti skript s tou istou premennou.
+
 ## Reporty
 
 Pri lokálnom behu sa vypisuje iba zoznam. V CI vznikne HTML report v `playwright-report/` a stopy zlyhaných testov v `test-results/`. Oba priečinky sú v `.gitignore`. Report otvoríš príkazom `npx playwright show-report`.
 
 ## CI
 
-Workflow `.github/workflows/ci.yml` beží pri každom pushi a pull requeste: Node 22 s cache npm, `npm ci`, `npm run lint`, `npm run typecheck`, `npm run test`, `npm run docs:check`, `npm run content:check`, `npm run build`, inštalácia Chromia, `npm run e2e`. Pri zlyhaní nahrá `playwright-report/` a `test-results/` ako artefakt. Nasadenie zatiaľ nie je súčasťou workflow.
+Workflow `.github/workflows/ci.yml` beží pri každom pushi a pull requeste: Node 22 s cache npm, `npm ci`, `npm run lint`, `npm run typecheck`, `npm run test`, `npm run docs:check`, `npm run content:check`, `npm run build`, `npm run budget`, inštalácia Chromia, `npm run e2e`. Pri zlyhaní nahrá `playwright-report/` a `test-results/` ako artefakt. Nasadenie zatiaľ nie je súčasťou workflow.
 
 ## Dokumentácia
 

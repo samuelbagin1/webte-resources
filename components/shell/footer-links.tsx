@@ -1,11 +1,12 @@
 "use client"
 
 import { BookA, Bot } from "lucide-react"
-import Link from "next/link"
 import { usePathname } from "next/navigation"
 
 import { SidebarFooter, SidebarMenu, SidebarMenuButton, SidebarMenuItem } from "@/components/ui/sidebar"
 import { GLOSSARY_PATH } from "@/lib/content/nav"
+
+import { IntentLink } from "./intent-link"
 
 const LINKS = [
   { href: GLOSSARY_PATH, title: "Glosár", Icon: BookA },
@@ -25,7 +26,7 @@ export function FooterLinks() {
               <SidebarMenuButton
                 tooltip={title}
                 isActive={active}
-                render={<Link href={href} aria-current={active ? "page" : undefined} />}
+                render={<IntentLink href={href} aria-current={active ? "page" : undefined} />}
               >
                 <Icon />
                 <span className="group-data-[collapsible=icon]:sr-only">{title}</span>

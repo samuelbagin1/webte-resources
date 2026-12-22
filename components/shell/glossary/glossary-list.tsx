@@ -1,12 +1,13 @@
 "use client"
 
-import Link from "next/link"
 import { useState } from "react"
 
 import { InlineText } from "@/components/learn/inline-text"
 
 import { Input } from "@/components/ui/input"
 import { filterByQuery } from "@/lib/content/nav"
+
+import { IntentLink } from "../intent-link"
 
 /** Pojem pripravený na zobrazenie. */
 export type GlossaryItem = {
@@ -44,9 +45,9 @@ export function GlossaryList({ terms }: { terms: GlossaryItem[] }) {
               <InlineText text={item.definition} />
             </dd>
             <dd className="text-sm">
-              <Link href={item.href} className="text-primary underline underline-offset-4 wrap-anywhere">
+              <IntentLink href={item.href} className="inline-block py-1 text-primary underline underline-offset-4 wrap-anywhere">
                 {item.where}
-              </Link>
+              </IntentLink>
             </dd>
           </div>
         ))}

@@ -1,6 +1,6 @@
 import type { TraceScenario } from "@/lib/scenario/trace"
 
-import { TracePlayer } from "./trace-player"
+import { TracePlayer } from "../lazy"
 
 /** Props trace scény. */
 export type TraceSceneProps<S> = {

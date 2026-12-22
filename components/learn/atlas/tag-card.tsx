@@ -26,9 +26,9 @@ export function TagCard({ tag, onOpen }: { tag: TagInfo; onOpen: () => void }) {
   return (
     <li className="flex min-w-0 flex-col gap-2 rounded-xl border bg-card p-3 text-card-foreground">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h4 className="font-mono text-base font-semibold">
+        <h3 className="font-mono text-base font-semibold">
           &lt;{tag.name}&gt;
-        </h4>
+        </h3>
         <TagBadges tag={tag} />
       </div>
       <p className="text-sm">

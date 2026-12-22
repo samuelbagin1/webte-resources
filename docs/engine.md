@@ -93,7 +93,7 @@ Jeden model pre políčka, ťahateľné čísla a ovládače (`lib/edit/`, čist
 
 Deti čítajú stav cez `useStep()`: `scene`, `steps`, `index` (od 0), `count`, `step`, `direction`, `playing`, `api`. Mimo `StepPlayer` hook vyhodí chybu.
 
-**Ovládanie:** tlačidlá predchádzajúci, prehrať alebo pozastaviť, ďalší a od začiatku, posuvník a body krokov s tooltipom. Prehrávanie sa na poslednom kroku zastaví; spustenie z posledného kroku začne od prvého.
+**Ovládanie:** tlačidlá predchádzajúci, prehrať alebo pozastaviť, ďalší a od začiatku, posuvník a body krokov s tooltipom. Bod má zásahovú plochu 24 px, viditeľný kruh 12 px. Prehrávanie sa na poslednom kroku zastaví; spustenie z posledného kroku začne od prvého.
 
 **Klávesy:**
 
@@ -147,6 +147,8 @@ Stav opisuje aj skrytý text pre čítače, nie iba farba. Klik na riadok vo vn�
 
 Zvolená záložka sa pamätá v `localStorage` pod kľúčom `webte:code-tab` a platí pre všetky panely na stránke. Ak ju panel nemá, ukáže prvú svoju. Tlačidlo „Kopírovať“ skopíruje iba riadky platné v aktuálnom kroku (`copyTextAt`): bez budúcich, odstránených a vypnutých riadkov.
 
+Syntax sa zvýrazní, až keď je panel najviac 200 px od výhľadu (`use-near-viewport.ts`). Dovtedy sa ukazuje rovnaký text bez farieb, takže výška sa nemení.
+
 ## ChangeLog
 
 `change-log.tsx` iba zobrazuje; riadky počíta `toChangeRows` v `lib/diff/style-diff.ts`.
@@ -171,7 +173,7 @@ Ručné `changes` kroku nahradia vypočítané a nefiltrujú sa podľa `watch`. 
 
 Props: `predict` (`question`, `options`, `answer`), `resolved`, `onResolve`. V otázke a možnostiach platí `**tučné**` a `` `kód` `` (rovnako v `Quiz`, aj vo vysvetlení otázky).
 
-Po odhalení sa zobrazí kompaktne: otázka, „Správne“ alebo „Nesprávne“ a správna odpoveď (pri chybe aj tip), bez zoznamu možností.
+Po odhalení dostane fokus zhrnutie (tlačidlá zmizli, `components/learn/focus-after.ts`; rovnako `Quiz` po overení otázky). Zobrazí sa kompaktne: otázka, „Správne“ alebo „Nesprávne“ a správna odpoveď (pri chybe aj tip), bez zoznamu možností.
 
 Kým používateľ neklikne na „Ukáž odpoveď“ (po voľbe možnosti) alebo „Preskočiť“, `Scene` drží náhľad v stave predchádzajúceho kroku a skrýva panel zmien, vysvetlenie, odznaky poradia a `NthRuler`. Panel kódu skrytý nie je. Prechod na iný krok je povolený. Odhalené kroky si scéna pamätá do obnovenia stránky.
 

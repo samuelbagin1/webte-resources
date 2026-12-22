@@ -23,6 +23,13 @@ Tu nájdeš zoznam vizualizérov v `components/learn/`: čo každý ukazuje, ak�
 3. Pridaj sekciu nižšie a názov do `VISUALIZERS` v `scripts/docs/usage-doc.mjs`, aby sa zobrazilo použitie v lekciách.
 4. Spusti `npm run docs`.
 
+Ak má byť vizualizér dostupný v MDX bez importu:
+
+- Klientský komponent (`"use client"`) pridaj do `components/learn/lazy.tsx` ako `dynamic(() => import("./…").then((m) => m.Nazov))` a do `components/mdx/index.ts` ho importuj z `@/components/learn/lazy`. Priamy import by jeho kód pridal do každej lekcie ([ADR 0022](rozhodnutia/0022-delenie-kodu-a-pisma.md)).
+- Komponent bez `"use client"`, ktorý sa vykreslí iba na serveri, sa do mapy importuje priamo. Klientské časti, ktoré používa, si berie z `lazy.tsx`.
+- Obsah nad meraným náhľadom alebo po načítaní prehliadača nesmie posunúť stránku: miesto preň vyhraď vopred (príklad: `reserve` v `rendering-layout.tsx`).
+- Po `npm run build` spusti `npm run budget`.
+
 ### CanvasScene
 
 Krokovanie programu pre 2D kontext: kód, plátno, panel zmien odvodený z volaní, prepínače a posuvníky.

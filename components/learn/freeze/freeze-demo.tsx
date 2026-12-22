@@ -64,7 +64,7 @@ function Code({ mode }: { mode: FreezeMode }) {
       {files.map(([name, source]) => (
         <section key={name} aria-label={`Kód: ${name}`} className="min-w-0 rounded-xl border bg-muted/40 p-2">
           <div className="flex items-center justify-between gap-2">
-            <h4 className="font-mono text-xs">{name}</h4>
+            <h3 className="font-mono text-xs">{name}</h3>
             <CopyButton text={source} />
           </div>
           <CodeBlock code={source} lang="javascript" />

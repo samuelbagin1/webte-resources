@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button"
 import type { Predict as PredictData } from "@/lib/scenario/types"
 
 import { ChoiceList } from "./choice-list"
+import { focusAfterRender } from "./focus-after"
 import { InlineText } from "./inline-text"
 
 /** Props predpovede pred odhalením kroku. */
@@ -31,9 +32,11 @@ export function Predict({ predict, resolved, onResolve }: PredictProps) {
   const shown = checked || !!resolved
   const correct = choice === predict.answer
 
-  function reveal() {
+  function reveal(button: HTMLElement, skipped: boolean) {
+    const scene = button.closest('[data-slot="step-player"]') ?? document
     setChecked(true)
-    onResolve({ skipped: false, correct })
+    onResolve({ skipped, correct: !skipped && correct })
+    focusAfterRender(() => scene.querySelector<HTMLElement>("[data-verdict]"))
   }
 
   if (shown) {
@@ -60,16 +63,13 @@ export function Predict({ predict, resolved, onResolve }: PredictProps) {
         checked={false}
       />
       <div className="flex gap-2">
-        <Button size="sm" disabled={choice === null} onClick={reveal}>
+        <Button size="sm" disabled={choice === null} onClick={(event) => reveal(event.currentTarget, false)}>
           Ukáž odpoveď
         </Button>
         <Button
           size="sm"
           variant="ghost"
-          onClick={() => {
-            setChecked(true)
-            onResolve({ skipped: true, correct: false })
-          }}
+          onClick={(event) => reveal(event.currentTarget, true)}
         >
           Preskočiť
         </Button>
@@ -92,7 +92,9 @@ function Verdict({
   return (
     <section
       aria-label="Predpoveď"
-      className="rounded-xl border bg-card px-3 py-2 text-sm"
+      data-verdict
+      tabIndex={-1}
+      className="rounded-xl border bg-card px-3 py-2 text-sm outline-ring focus-visible:outline-2"
     >
       <p className="text-muted-foreground">
         <InlineText text={predict.question} />

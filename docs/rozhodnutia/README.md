@@ -27,6 +27,7 @@ Tu nájdeš zoznam architektonických rozhodnutí projektu a šablónu na ich p�
 | [0019](0019-uzke-nastroje-webmcp.md) | WebMCP: vlastné úzke nástroje namiesto nástrojov UI SDK | prijaté |
 | [0020](0020-postup-studenta.md) | Postup študenta: čo je navštívená a dokončená lekcia | prijaté |
 | [0021](0021-ovladanie-krokov-nad-obsahom.md) | Ovládanie krokov je na úzkom displeji nad obsahom | prijaté |
+| [0022](0022-delenie-kodu-a-pisma.md) | Delenie kódu podľa vizualizéra a lokálne podmnožiny písiem | prijaté |
 
 ## Kedy napísať ADR
 

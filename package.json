@@ -19,6 +19,7 @@
     "llms": "node scripts/build-llms.mjs",
     "new": "node scripts/new-lesson.mjs",
     "content:check": "node scripts/check-content.mjs",
+    "budget": "node scripts/check-budget.mjs",
     "docs": "node scripts/build-docs.mjs",
     "docs:check": "node scripts/build-docs.mjs --check",
     "e2e": "playwright test",

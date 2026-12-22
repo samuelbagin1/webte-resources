@@ -62,12 +62,12 @@ export function SelectorLens(props: SelectorLensProps) {
       aria-label="Zhody selektora"
       className="flex flex-col gap-2 rounded-xl border bg-card p-3 text-card-foreground"
     >
-      <h3 className="flex flex-wrap items-baseline gap-x-2 text-sm">
+      <p className="flex flex-wrap items-baseline gap-x-2 text-sm">
         <code className="font-mono font-semibold">{selector}</code>
         <span className="text-muted-foreground">
           {countText(matches.length)}
         </span>
-      </h3>
+      </p>
       {selector.includes(":hover") && (
         <p className="text-xs text-muted-foreground">
           <code className="font-mono">:hover</code> platí iba, kým je myš nad

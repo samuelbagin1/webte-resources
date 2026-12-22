@@ -15,7 +15,7 @@ export type TabsDemoProps = { path?: string }
 function Box({ title, note, children }: { title: string; note: string; children: React.ReactNode }) {
   return (
     <section aria-label={title} className="flex min-w-0 flex-col gap-2 rounded-lg border bg-card p-3">
-      <h4 className="text-sm font-semibold">{title}</h4>
+      <h3 className="text-sm font-semibold">{title}</h3>
       <p className="text-xs text-muted-foreground">{note}</p>
       {children}
     </section>
@@ -73,7 +73,7 @@ export function TabsDemo({ path = asset("/") }: TabsDemoProps) {
       )}
       {demo.rows.length > 0 && <ChangeLog rows={demo.rows.map(summaryRow)} />}
       <section aria-label="Udalosti storage" className="rounded-lg border bg-card p-3">
-        <h4 className="text-xs font-medium text-muted-foreground">Udalosti storage v tomto tabe</h4>
+        <h3 className="text-xs font-medium text-muted-foreground">Udalosti storage v tomto tabe</h3>
         <ul aria-live="polite" className="font-mono text-xs leading-5">
           {demo.events.map((event, i) => (
             <li key={i} className="wrap-anywhere">

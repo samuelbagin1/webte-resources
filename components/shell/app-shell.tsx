@@ -31,6 +31,13 @@ export function AppShell({ chapters, children }: { chapters: NavChapter[]; child
     <SidebarProvider open={open} onOpenChange={setOpen}>
       <AgentBridge chapters={chapters} />
       <ProgressTracker chapters={chapters} />
+      {/* Prvá zastávka Tab: obíde bočný panel a hornú lištu. */}
+      <a
+        href="#obsah"
+        className="fixed top-2 left-2 z-50 -translate-y-20 rounded-lg border bg-background px-3 py-2 text-sm text-foreground focus:translate-y-0"
+      >
+        Preskočiť na obsah
+      </a>
       <AppSidebar chapters={chapters} />
       <SidebarInset className="min-w-0">{children}</SidebarInset>
     </SidebarProvider>

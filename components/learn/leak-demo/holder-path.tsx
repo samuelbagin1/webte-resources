@@ -26,7 +26,7 @@ function Edge({ label, broken }: { label: string; broken: boolean }) {
 export function HolderPath({ path }: HolderPathProps) {
   return (
     <section aria-label="Čo drží objekt" className="rounded-xl border bg-muted/30 p-2">
-      <h4 className="text-xs font-medium text-muted-foreground">Čo drží objekt</h4>
+      <h3 className="text-xs font-medium text-muted-foreground">Čo drží objekt</h3>
       {!path ? (
         <p className="text-xs">Kód ešte nebežal.</p>
       ) : (

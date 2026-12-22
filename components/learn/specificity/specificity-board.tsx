@@ -46,7 +46,7 @@ export function SpecificityBoard({
       aria-label={`Porovnanie pravidiel pre ${property}`}
       className="flex flex-col gap-2 rounded-xl border bg-card p-3 text-card-foreground"
     >
-      <h3 className="text-xs font-medium text-muted-foreground">
+      <p className="text-xs font-medium text-muted-foreground">
         Kto nastaví{" "}
         <code className="font-mono text-foreground">{property}</code>
         {element && (
@@ -55,7 +55,7 @@ export function SpecificityBoard({
             prvku <code className="font-mono text-foreground">{element}</code>
           </>
         )}
-      </h3>
+      </p>
       <ol className="flex flex-col gap-2">
         {ranked.map((r) => (
           <SpecificityCard

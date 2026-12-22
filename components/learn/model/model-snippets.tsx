@@ -1,6 +1,6 @@
 import type { ModelScenario } from "@/lib/scenario/model"
 
-import { ModelTabs } from "./model-tabs"
+import { ModelTabs } from "../lazy"
 
 /** Props scén vyberaných záložkami. */
 export type ModelSnippetsProps<S> = {

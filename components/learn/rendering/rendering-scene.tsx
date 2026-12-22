@@ -34,6 +34,7 @@ function SceneBody({ scenario, title }: Omit<Props, "id">) {
     <RenderingLayout
       title={title} files={shown.files} focus={shown.focus} explain={shown.explain}
       watchClick={!pipeline} question={question} gated={reveal.gated}
+      reserve={pipeline ? "min-h-64" : "min-h-52"}
       rows={(snapshot) => pipeline ? pipelineRows(shown.id as PipelineStage, snapshot) : ariaRows(shown.id as AriaStage, snapshot)}
       visual={(snapshot) => pipeline
         ? <PipelineView stage={shown.id as PipelineStage} pending={reveal.gated ? step.id as PipelineStage : undefined} snapshot={snapshot} />
@@ -85,6 +86,7 @@ export function ThreeTreesScene() {
         files={state.files} focus={[]} rows={treeRows}
         explain={state.changed ? treeExplanation[state.changed] : "Tlačidlo má box v layoute, je viditeľné a má rolu v strome prístupnosti."}
         visual={(snapshot) => <ThreeTreesView snapshot={snapshot} />}
+        reserve="min-h-52"
       />
     </div>
   )

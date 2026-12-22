@@ -20,9 +20,9 @@ function Pane({ name, text, marked, onHover }: PaneProps) {
   return (
     <section aria-label={name} className="min-w-0 rounded-xl border bg-muted/40 p-2">
       <div className="flex items-center justify-between gap-2">
-        <h4 className="text-sm font-medium">
+        <h3 className="text-sm font-medium">
           {name} · <span data-bytes className="tabular-nums">{bytes(text)} B</span>
-        </h4>
+        </h3>
         <CopyButton text={text} />
       </div>
       <pre tabIndex={0} className="max-h-96 overflow-auto font-mono text-xs leading-5 whitespace-pre-wrap wrap-anywhere">
@@ -62,9 +62,9 @@ export function JsonXml({ json, xml }: JsonXmlProps) {
         XML má pri tých istých dátach o <strong className="tabular-nums">{bytes(xml) - bytes(json)} B</strong> viac, lebo názov prvku sa zapisuje na začiatku aj na konci.
       </p>
       <section aria-label="Objekt po sparsovaní" className="rounded-xl border bg-card p-2">
-        <h4 className="mb-1 text-sm font-medium">
+        <h3 className="mb-1 text-sm font-medium">
           Objekt po <code>JSON.parse</code>
-        </h4>
+        </h3>
         <JsonViewer value={JSON.parse(json)} label="Objekt z data.json" highlight={key} />
       </section>
     </section>

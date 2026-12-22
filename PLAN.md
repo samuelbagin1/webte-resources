@@ -1462,8 +1462,8 @@ Každá fáza končí funkčným stavom. Fázy 2–6 sa dajú čiastočne parale
 ### F8 · Doladenie a nasadenie
 
 - [x] Domovská stránka (mapa kapitol, „pokračuj“), glosár, progres. *(Hotovo, ADR 0020. Dokončená lekcia = skontrolované všetky otázky kvízu. Ukážková scéna na domove vynechaná, pridala by 96 KiB JS.)*
-- [ ] Prístupnosť (axe), výkon (Lighthouse), mobil a tmavý režim.
-- [ ] Prompty *Keyboard only*, *Fix layout shift*, *A smaller first load* a *Faster web fonts* na celom webe, voliteľne reťaz z aiforui.dev/polish (§6.16).
+- [x] Prístupnosť (axe), výkon (Lighthouse), mobil a tmavý režim. *(Hotovo, ADR 0022. Desktop 98–100 vo všetkých kategóriách. Cieľ 95 za výkon na mobile nesplnený: domov 84–90, vzorová lekcia 91; brzdí hydratácia Reactu a UI SDK. Rozpočet JS stráži `npm run budget`.)*
+- [x] Prompty *Keyboard only*, *Fix layout shift*, *A smaller first load* a *Faster web fonts* na celom webe, voliteľne reťaz z aiforui.dev/polish (§6.16).
 - [x] Známe drobnosti *(opravené, ADR 0021: na mobile je ovládanie krokov nad obsahom)*: ovládanie krokov sa na mobile posúva podľa výšky panela (dvakrát pri preťaženom počítači zlyhal test kliknutia na bodku kroku); v 4.6 pri kroku s cookie na okamih blikne „odstránený“; `/katalog` pretečie na 375 px o 1 px; odkaz s hashom kroku nastaví krok, ale neposunie stránku na scénu.
 - [ ] CI a deploy na GitHub Pages, `docs/nasadenie.md`.
 - [ ] Revízia dokumentácie: každý `docs/*.md` zodpovedá skutočnému stavu a odkazy fungujú.

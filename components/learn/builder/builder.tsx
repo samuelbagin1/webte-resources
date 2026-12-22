@@ -35,9 +35,9 @@ function Summary({ builder }: { builder: ReturnType<typeof useBuilder> }) {
       aria-label="Kontrola pravidiel"
       className="rounded-xl border bg-card p-3 text-sm"
     >
-      <h4 className="text-xs font-medium text-muted-foreground">
+      <h3 className="text-xs font-medium text-muted-foreground">
         Kontrola pravidiel
-      </h4>
+      </h3>
       {issues.length === 0 ? (
         <p>Bez porušených pravidiel.</p>
       ) : (
@@ -95,7 +95,7 @@ export function HtmlBuilder({ challenge }: HtmlBuilderProps) {
                 className="order-1 flex min-w-0 flex-col gap-2 rounded-xl border p-2 md:order-2"
               >
                 <div className="flex items-center justify-between gap-2">
-                  <h4 className="font-mono text-xs">&lt;body&gt;</h4>
+                  <h3 className="font-mono text-xs">&lt;body&gt;</h3>
                   <Button
                     type="button"
                     variant="outline"

@@ -57,7 +57,7 @@ function lineClasses({ mark, focus }: LineState, interactive: boolean, comment: 
     mark === "removed" && "bg-diff-removed line-through",
     mark === "gone" && "line-through [&_span]:text-muted-foreground!",
     // Stlmené riadky sú jednofarebné `muted-foreground` (kontrast aspoň 4,5 : 1), nie priehľadné.
-    mark === "dim" && "[&_span]:text-muted-foreground!",
+    mark === "dim" && "[&_span]:text-muted-foreground! forced-colors:[&_span]:text-[GrayText]!",
     comment && "[&_span]:text-foreground!",
     focus ? "border-(--accent)" : "border-transparent",
     interactive &&

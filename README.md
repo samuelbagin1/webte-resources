@@ -20,6 +20,7 @@ Interaktívny študijný web k predmetu WEBTE: ku každej téme (HTML, CSS, DOM,
 | `npm run typecheck` | kontrola typov (`tsc --noEmit`) |
 | `npm run new -- css flex-wrap "Flex wrap"` | vytvorí novú lekciu zo šablóny |
 | `npm run content:check` | skontroluje frontmatter, číslovanie, scenáre a odkazy v `content/` |
+| `npm run budget` | po `npm run build` skontroluje veľkosť JavaScriptu prvého načítania |
 | `npm run docs` | prepíše generované časti `docs/` (protokol sandboxu, použitie vizualizérov) |
 | `npm run docs:check` | skontroluje, či sú generované časti (aj referencie skillu) aktuálne a relatívne odkazy v `docs/` fungujú |
 | `npm run skill` | vygeneruje referencie skillu `webte-tutor` (robí to aj `npm run docs`) |
@@ -43,7 +44,7 @@ Príkaz `npm run format` (Prettier) nespúšťaj na celý repozitár, preformát
 | `skills/webte-tutor/` | skill pre AI asistentov |
 | `lib/sandbox/` | iframe sandbox: protokol, most, runtime |
 | `content/` | lekcie v MDX, kapitoly sú priečinky |
-| `scripts/` | skripty pre `npm run vendor`, `docs`, `new` a `content:check` |
+| `scripts/` | skripty pre `npm run vendor`, `docs`, `new`, `content:check` a `budget` |
 | `tests/` | testy a fixtures |
 | `docs/` | dokumentácia a ADR |
 

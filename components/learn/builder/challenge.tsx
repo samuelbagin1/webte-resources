@@ -32,9 +32,9 @@ export function Challenge({
       aria-label="Výzva"
       className="flex flex-col gap-2 rounded-xl border p-3"
     >
-      <h4 className="text-sm font-semibold">
+      <h3 className="text-sm font-semibold">
         Výzva: postav rozloženie z nákresu
-      </h4>
+      </h3>
       <Wireframe tree={tree} label="Cieľové rozloženie" />
       <Button
         type="button"

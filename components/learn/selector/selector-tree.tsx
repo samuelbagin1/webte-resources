@@ -38,7 +38,7 @@ function Item({ node, ...props }: { node: DomNode } & SelectorTreeProps) {
           aria-pressed={props.selected === node.path}
           onClick={() => props.onSelect(node.path)}
           className={cn(
-            "block w-full cursor-pointer rounded border px-1 text-left outline-offset-1 hover:bg-muted",
+            "block min-h-6 w-full cursor-pointer rounded border px-1 text-left outline-offset-1 hover:bg-muted",
             props.selected === node.path
               ? "border-primary bg-muted font-semibold"
               : "border-input"

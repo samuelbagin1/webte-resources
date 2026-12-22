@@ -189,12 +189,12 @@ function CodeTabBody(props: BodyProps) {
   const { code, id, edit } = tab
   const lines = useMemo(() => codeAt(code, step), [code, step])
   const text = useMemo(() => lines.join("\n"), [lines])
-  const tokens = useHighlightedLines(text, LANG[id])
   const states = useMemo(() => computeLineMarks(code, step), [code, step])
   const targets = lines.map((_, i) =>
     canJump ? lineToStep(code.jumpAt ?? code.introducedAt, i, stepCount) : null
   )
   const { root, rovingLine, setRoving, onKeyDown } = useRovingLines(targets)
+  const tokens = useHighlightedLines(text, LANG[id], root)
   useFollowLines(root, tab.followFocus ? code.focusAt?.[step] : undefined)
 
   return (

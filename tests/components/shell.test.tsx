@@ -4,7 +4,7 @@ import { afterEach, beforeAll, describe, expect, it, vi } from "vitest"
 
 import { AppSidebar } from "@/components/shell/app-sidebar"
 import { LessonPager } from "@/components/shell/lesson-pager"
-import { SearchResults } from "@/components/shell/search-command"
+import { SearchResults } from "@/components/shell/search-results"
 import { Command } from "@/components/ui/command"
 import { SidebarProvider } from "@/components/ui/sidebar"
 import type { NavChapter, SearchItem } from "@/lib/content/nav"

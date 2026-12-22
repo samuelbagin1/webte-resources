@@ -100,7 +100,8 @@ export function ChangeLog(props: ChangeLogProps) {
       className="flex min-w-0 flex-col gap-2 rounded-xl border bg-card p-3 text-card-foreground"
     >
       <div className="flex min-h-6 items-center justify-between gap-2">
-        <h3 className="text-xs font-medium text-muted-foreground">{title}</h3>
+        {/* Nie nadpis: úroveň by závisela od lekcie; panel je pomenovaná oblasť. */}
+        <p className="text-xs font-medium text-muted-foreground">{title}</p>
         {action}
       </div>
       <Body {...props} />

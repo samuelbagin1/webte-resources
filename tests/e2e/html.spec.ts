@@ -98,7 +98,7 @@ test.describe("atlas tagov", () => {
     const wrong = await cards.evaluateAll(async (items) => {
       const out: string[] = []
       for (const item of items) {
-        const name = item.querySelector("h4")!.textContent!.slice(1, -1)
+        const name = item.querySelector("h3")!.textContent!.slice(1, -1)
         const frame = document.createElement("iframe")
         frame.srcdoc = item.querySelector("iframe")!.srcdoc
         document.body.append(frame)

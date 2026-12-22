@@ -59,6 +59,12 @@ Pozadia sú svetlé (svetlý režim) alebo tmavé (tmavý režim) a text zostáv
 
 `--box-margin`, `--box-border`, `--box-padding`, `--box-content` (plné farby diagramu) a `--box-*-overlay` (priesvitné nad náhľadom, hodnoty zvýraznenia z Chrome DevTools). `--box-text` je text na diagrame. Sú rovnaké v oboch témach, lebo diagram má vlastné svetlé plochy a náhľad je vždy biely. Z rovnakého dôvodu odznaky `NthBadges` používajú pevné odtiene loblolly a obrysy `SelectorMarks` farbu `amber`.
 
+## Písma a vynútené farby
+
+Inter (rozhranie) a Fira Code (kód) sú lokálne podmnožiny so slovenskými znakmi v `app/fonts/`; znaky mimo podmnožiny vykreslí systémové písmo. Postup regenerovania je v `app/fonts/README.md`.
+
+Vo vynútených farbách (`forced-colors`) systém nahradí pozadia. Stav, ktorý nesie iba pozadie (vybraná záložka, jazdec, zhoda v číslovaní), dostáva `Highlight` a `forced-color-adjust: none`.
+
 ## Pravidlá použitia
 
 - Komponenty a aplikácia používajú iba semantické tokeny (`bg-background`, `text-muted-foreground`, `border-border`). Utility `*-loblolly-*` slúžia len na miesta bez semantického slotu a vždy cez pomenovaný token.

@@ -208,6 +208,12 @@
         ):where(:not(:focus-visible, [aria-invalid="true"], [data-checked])) {
         border-color: var(--input);
     }
+    /* Jazdec je 24 × 16 px; neviditeľný presah robí zásah aspoň 24 px vysoký. */
+    :root [data-slot="slider-thumb"]::before {
+        content: "";
+        position: absolute;
+        inset: -0.25rem;
+    }
     /* Posuvník: svetlá dráha a biely jazdec potrebujú viditeľný obrys. */
     :root [data-slot="slider-track"] {
         box-shadow: inset 0 0 0 1px var(--input);
@@ -220,4 +226,24 @@
 
 @keyframes dom-observed {
   from { background-color: var(--diff-added); }
+}
+
+/*
+ * Vynútené farby (vysoký kontrast Windows) nahradia pozadia farbou plochy.
+ * Stav, ktorý nesie iba pozadie, dostane systémovú farbu; `components/ui` sa neupravuje.
+ */
+@media (forced-colors: active) {
+    [data-slot="slider-track"] {
+        border: 1px solid CanvasText;
+    }
+    [data-slot="slider-track"] > *,
+    [data-slot="slider-thumb"] {
+        forced-color-adjust: none;
+        background: Highlight;
+    }
+    [role="tab"][aria-selected="true"] {
+        forced-color-adjust: none;
+        background: Highlight;
+        color: HighlightText;
+    }
 }

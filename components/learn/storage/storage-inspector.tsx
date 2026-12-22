@@ -68,10 +68,10 @@ function Area({ area, rows, expires }: { area: DemoArea; rows: Row[]; expires?: 
   const unit = area === "cookies" ? "B" : "UTF-16"
   return (
     <section aria-label={AREA_NAMES[area]} className="rounded-lg border bg-card px-2 py-1">
-      <h4 className="flex flex-wrap items-baseline gap-x-2 font-semibold">
+      <h3 className="flex flex-wrap items-baseline gap-x-2 font-semibold">
         {AREA_NAMES[area]}
         <span className="font-normal text-muted-foreground">{LIFETIME[area]}</span>
-      </h4>
+      </h3>
       {rows.length === 0 ? (
         <p className="text-muted-foreground">prázdne</p>
       ) : (

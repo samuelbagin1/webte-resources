@@ -22,7 +22,7 @@ export function RealRequest({ api = "fetch" }: RealRequestProps) {
     <section aria-label={`Skutočná požiadavka cez ${NAME[api]}`} className="my-4 grid min-w-0 gap-2 rounded-xl border bg-card p-3 md:grid-cols-2">
       <div className="min-w-0">
         <div className="flex items-center justify-between gap-2">
-          <h4 className="text-sm font-medium">Spúšťaný kód</h4>
+          <h3 className="text-sm font-medium">Spúšťaný kód</h3>
           <CopyButton text={requestSource(api, found)} />
         </div>
         <CodeBlock code={requestSource(api, url ?? found)} lang="javascript" />

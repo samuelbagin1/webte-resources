@@ -29,7 +29,7 @@ function Snippet({ title, code }: { title: string; code: string }) {
   return (
     <section aria-label={title} className="flex min-w-0 flex-col gap-1">
       <div className="flex items-center justify-between gap-2">
-        <h4 className="text-sm font-medium">{title}</h4>
+        <h3 className="text-sm font-medium">{title}</h3>
         <CopyButton text={code} />
       </div>
       <CodeBlock code={code} lang="javascript" />

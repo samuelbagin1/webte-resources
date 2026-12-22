@@ -21,8 +21,15 @@ import { cn } from "@/lib/utils"
 import { Next, Play, Prev, ResetButton, Status, Step } from "./parts"
 import { useStep } from "./use-step"
 
-const dot =
-  "size-3 rounded-full border border-muted-foreground/60 bg-background outline-none transition-colors duration-150 motion-reduce:transition-none data-[done]:border-primary data-[done]:bg-primary/50 data-[current]:border-primary data-[current]:bg-primary focus-visible:ring-3 focus-visible:ring-ring/40"
+// Bod má 12 px, zásah 24 px (WCAG 2.2, 2.5.8). Záporný okraj radu drží pôvodnú výšku lišty.
+const dot = cn(
+  "grid size-6 shrink-0 place-items-center rounded-full outline-none focus-visible:ring-3 focus-visible:ring-ring/40",
+  "before:size-3 before:rounded-full before:border before:border-muted-foreground/60 before:bg-background",
+  "before:transition-colors before:duration-150 motion-reduce:before:transition-none",
+  "data-[done]:before:border-primary data-[done]:before:bg-primary/50",
+  "data-[current]:before:border-primary data-[current]:before:bg-primary",
+  "forced-colors:before:border-[CanvasText] forced-colors:data-[current]:before:bg-[Highlight]"
+)
 
 const iconButton = cn(
   buttonVariants({ variant: "outline", size: "icon-sm" }),
@@ -82,7 +89,7 @@ function Dots() {
   const { steps } = useStep()
   return (
     <div
-      className="flex items-center justify-between gap-1"
+      className="-mx-1.5 -my-1.5 flex items-center justify-between max-sm:-mx-3.5"
       role="presentation"
     >
       {steps.map((s, i) => (

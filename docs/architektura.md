@@ -218,7 +218,20 @@ Scenáre zahŕňajú CSS, HTML, sieť a DOM. `kind: "css"` (`lib/scenario/css.ts
 
 ### Nový vizualizér
 
-Postup je v [vizualizery.md](vizualizery.md#ako-pridať-vizualizér). Pamätaj na tri veci: komponent nesmie importovať `lib/sandbox`, stav dostane v props a potrebuje TSDoc pri exportoch. Ak má byť dostupný v MDX bez importu, pridaj ho do `components/mdx/index.ts`.
+Postup je v [vizualizery.md](vizualizery.md#ako-pridať-vizualizér). Pamätaj na tri veci: komponent nesmie importovať `lib/sandbox`, stav dostane v props a potrebuje TSDoc pri exportoch. Ak má byť dostupný v MDX bez importu, klientský komponent pridaj do `components/learn/lazy.tsx` a do `components/mdx/index.ts` ho importuj odtiaľ.
+
+## Delenie kódu a načítanie
+
+Všetky lekcie vykresľuje jedna dynamická trasa, takže každý priamy import v mape MDX komponentov by skončil v JavaScripte každej lekcie. Preto:
+
+| Čo | Kedy sa stiahne |
+|---|---|
+| Klientské vizualizéry (`components/learn/lazy.tsx`) | iba na stránke, ktorá ich vykreslí; HTML zo servera ostáva a skript má `preload` |
+| Dialóg vyhľadávania (`search-dialog.tsx`) | pri prvom zámere otvoriť ho (ukazovateľ, fokus, `Ctrl`/`⌘`) |
+| Prednačítanie stránok z odkazov v paneli, glosári a mape kapitol (`intent-link.tsx`) | po prechode ukazovateľom alebo fokusom |
+| Shiki (zvýraznenie kódu) | keď sa panel kódu priblíži k výhľadu (`use-near-viewport.ts`) |
+
+Písma sú lokálne podmnožiny v `app/fonts/` (postup regenerovania je v `app/fonts/README.md`). Veľkosť prvého načítania stráži `npm run budget`. Rozhodnutie a merania: [ADR 0022](rozhodnutia/0022-delenie-kodu-a-pisma.md).
 
 ## Súvisiace
 

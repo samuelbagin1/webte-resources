@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useRef, useState } from "react"
 
 import { Button } from "@/components/ui/button"
 import type { CodeLink, LinkedCodeData, LinkedSide } from "@/lib/scenario/linked-code"
@@ -20,14 +20,15 @@ type SideProps = {
 }
 
 function Side({ side, marked, linkOf, onHover }: SideProps) {
-  const tokens = useHighlightedLines(side.code, "javascript")
+  const root = useRef<HTMLPreElement>(null)
+  const tokens = useHighlightedLines(side.code, "javascript", root)
   return (
     <section aria-label={side.label} className="min-w-0 rounded-xl border bg-muted/40 p-2">
       <div className="flex items-center justify-between gap-2">
-        <h4 className="text-sm font-medium">{side.label}</h4>
+        <h3 className="text-sm font-medium">{side.label}</h3>
         <CopyButton text={side.code} />
       </div>
-      <pre tabIndex={0} className="overflow-x-auto font-mono text-xs leading-5">
+      <pre ref={root} tabIndex={0} className="overflow-x-auto font-mono text-xs leading-5">
         <code className={TOKEN_COLORS}>
           {side.code.split("\n").map((line, i) => {
             const on = marked.includes(i + 1)

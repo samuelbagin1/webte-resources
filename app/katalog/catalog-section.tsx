@@ -66,7 +66,7 @@ export function CatalogState({ title, props, children }: CatalogStateProps) {
       <p className="text-sm font-medium">{title}</p>
       {children}
       <details className="text-sm">
-        <summary className="w-fit cursor-pointer text-muted-foreground">
+        <summary className="w-fit cursor-pointer py-0.5 text-muted-foreground">
           Props
         </summary>
         <pre

@@ -1,6 +1,6 @@
 import type { ModelScenario } from "@/lib/scenario/model"
 
-import { ModelPlayer } from "./model-player"
+import { ModelPlayer } from "../lazy"
 
 /** Props scény nad modelom. */
 export type ModelSceneProps<S> = {

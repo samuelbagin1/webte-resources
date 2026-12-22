@@ -1,3 +1,4 @@
+import { ContentStart } from "@/components/shell/lesson-header"
 import type { Metadata } from "next"
 
 import {
@@ -44,7 +45,8 @@ export const metadata: Metadata = {
 /** Živý katalóg vizualizérov (dokumentácia pre vývojárov, mimo navigácie). */
 export default function KatalogPage() {
   return (
-    <div className="mx-auto flex max-w-3xl flex-col gap-8 p-4 md:p-8">
+    <div className="mx-auto flex w-full max-w-3xl min-w-0 flex-col gap-8 p-4 md:p-8">
+      <ContentStart />
       <header className="flex flex-col gap-2">
         <h1 className="text-2xl font-semibold">Katalóg vizualizérov</h1>
         <p className="text-sm text-muted-foreground">

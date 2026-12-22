@@ -121,6 +121,7 @@ export function WaterfallView({
               aria-label="Čas od začiatku v milisekundách"
               className={styles.axis}
             >
+              <span className="sr-only">Čas</span>
               <WaterfallAxis maxTicks={4} />
             </WaterfallColumnHeader>
           </WaterfallHeaderRow>

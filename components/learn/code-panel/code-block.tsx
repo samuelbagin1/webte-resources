@@ -1,5 +1,7 @@
 "use client"
 
+import { useRef } from "react"
+
 import type { HighlightLang, HighlightLine } from "@/lib/highlight"
 
 import { useHighlightedLines } from "./use-highlighted-lines"
@@ -39,10 +41,11 @@ export const TOKEN_COLORS =
  * takže sa stránka neposúva. Farby tokenov riadia CSS premenné podľa tmavého režimu.
  */
 export function CodeBlock({ code, lang }: CodeBlockProps) {
-  const lines = useHighlightedLines(code, lang)
+  const root = useRef<HTMLPreElement>(null)
+  const lines = useHighlightedLines(code, lang, root)
 
   return (
-    <pre tabIndex={0} className="overflow-x-auto rounded-lg bg-muted p-4 font-mono text-sm leading-6 text-foreground">
+    <pre ref={root} tabIndex={0} className="overflow-x-auto rounded-lg bg-muted p-4 font-mono text-sm leading-6 text-foreground">
       <code className={TOKEN_COLORS}>
         {code.split("\n").map((line, i) => (
           <span key={i} className="block min-h-6 whitespace-pre">

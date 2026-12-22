@@ -39,7 +39,7 @@ function Strip({ formula, count, fromEnd }: Omit<NthRulerProps, "source">) {
             className={cn(
               cell,
               hit
-                ? "border-primary bg-primary text-primary-foreground"
+                ? "border-primary bg-primary text-primary-foreground forced-color-adjust-none forced-colors:bg-[Highlight] forced-colors:text-[HighlightText]"
                 : "bg-muted text-muted-foreground"
             )}
           >

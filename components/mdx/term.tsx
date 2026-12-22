@@ -1,4 +1,4 @@
-import { TermPopover } from "@/components/learn/term-popover"
+import { TermPopover } from "@/components/learn/lazy"
 import { getGlossary } from "@/lib/content"
 import { termHref } from "@/lib/content/nav"
 

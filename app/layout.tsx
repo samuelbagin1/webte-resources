@@ -1,5 +1,5 @@
 import type { Metadata } from "next"
-import { Fira_Code, Inter } from "next/font/google"
+import localFont from "next/font/local"
 
 import "./globals.css"
 import { AppShell } from "@/components/shell/app-shell"
@@ -9,11 +9,22 @@ import { getContentTree } from "@/lib/content"
 import { toNavChapters } from "@/lib/content/nav"
 import { cn } from "@/lib/utils";
 
-const inter = Inter({subsets:['latin'],variable:'--font-sans'})
+// Vlastné podmnožiny (latinka so slovenčinou a znaky použité v lekciách), pozri app/fonts/README.md.
+const inter = localFont({
+  src: "./fonts/inter-sk.woff2",
+  weight: "400 700",
+  variable: "--font-sans",
+})
 
-const fontMono = Fira_Code({
-  subsets: ["latin", "latin-ext"],
+// Kód nie je na prvej obrazovke každej stránky, preto bez preloadu. Náhradné
+// písmo je tiež monospace s rovnakou šírkou znaku, takže výmena nič neposunie.
+const fontMono = localFont({
+  src: "./fonts/fira-code-sk.woff2",
+  weight: "400 700",
   variable: "--font-mono",
+  preload: false,
+  adjustFontFallback: false,
+  fallback: ["ui-monospace", "SFMono-Regular", "Menlo", "Consolas", "monospace"],
 })
 
 export const metadata: Metadata = {

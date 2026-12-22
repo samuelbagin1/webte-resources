@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button"
 import { QUIZ_DONE_EVENT } from "@/lib/progress"
 
 import { ChoiceList } from "./choice-list"
+import { focusAfterRender } from "./focus-after"
 import { InlineText } from "./inline-text"
 
 /** Jedna otázka kvízu. */
@@ -51,7 +52,15 @@ function Result({
         Skóre: {score} z {total}
       </AlertTitle>
       <AlertDescription>
-        <Button size="sm" variant="outline" onClick={onRetry}>
+        <Button
+          size="sm"
+          variant="outline"
+          onClick={(event) => {
+            const quiz = event.currentTarget.closest("section")
+            onRetry()
+            focusAfterRender(() => quiz?.querySelector<HTMLElement>('[role="radio"]'))
+          }}
+        >
           Skúsiť znova
         </Button>
       </AlertDescription>
@@ -69,6 +78,58 @@ function useReportDone(done: boolean) {
   useEffect(() => {
     if (done) window.dispatchEvent(new Event(QUIZ_DONE_EVENT))
   }, [done])
+}
+
+/** Jedna otázka s možnosťami; po overení drží fokus, lebo tlačidlo zmizne. */
+function Question({
+  number,
+  question: q,
+  value,
+  checked,
+  onChange,
+  onCheck,
+}: {
+  number: number
+  question: QuizQuestion
+  value: number | null
+  checked: boolean
+  onChange: (value: number) => void
+  onCheck: () => void
+}) {
+  return (
+    <div tabIndex={-1} className="flex flex-col gap-2 rounded-lg outline-ring focus-visible:outline-2">
+      <p className="text-sm font-medium">
+        {number}. <InlineText text={q.question} />
+      </p>
+      <ChoiceList
+        label={q.question}
+        options={q.options}
+        value={value}
+        onChange={onChange}
+        answer={q.answer}
+        checked={checked}
+      />
+      {checked && q.explain && (
+        <p className="text-sm text-muted-foreground">
+          <InlineText text={q.explain} />
+        </p>
+      )}
+      {!checked && (
+        <Button
+          size="sm"
+          className="w-fit"
+          disabled={value === null}
+          onClick={(event) => {
+            const item = event.currentTarget.parentElement
+            onCheck()
+            focusAfterRender(() => item)
+          }}
+        >
+          Skontrolovať
+        </Button>
+      )}
+    </div>
+  )
 }
 
 /**
@@ -93,34 +154,15 @@ export function Quiz({ id, questions, title = "Over si sa" }: QuizProps) {
     >
       <h3 className="text-base font-semibold">{title}</h3>
       {questions.map((q, i) => (
-        <div key={i} className="flex flex-col gap-2">
-          <p className="text-sm font-medium">
-            {i + 1}. <InlineText text={q.question} />
-          </p>
-          <ChoiceList
-            label={q.question}
-            options={q.options}
-            value={answers[i]}
-            onChange={(v) => setAnswers((a) => set(a, i, v))}
-            answer={q.answer}
-            checked={checked[i]}
-          />
-          {checked[i] && q.explain && (
-            <p className="text-sm text-muted-foreground">
-              <InlineText text={q.explain} />
-            </p>
-          )}
-          {!checked[i] && (
-            <Button
-              size="sm"
-              className="w-fit"
-              disabled={answers[i] === null}
-              onClick={() => setChecked((c) => set(c, i, true))}
-            >
-              Skontrolovať
-            </Button>
-          )}
-        </div>
+        <Question
+          key={i}
+          number={i + 1}
+          question={q}
+          value={answers[i]}
+          checked={checked[i]}
+          onChange={(v) => setAnswers((a) => set(a, i, v))}
+          onCheck={() => setChecked((c) => set(c, i, true))}
+        />
       ))}
       {done && (
         <Result
