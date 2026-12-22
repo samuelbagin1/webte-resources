@@ -52,6 +52,11 @@ export function StepPlayer({
       autoplayMs={autoplayMs}
       aria-label={label}
       className={cn("flex flex-col gap-3", className)}
+      // Stav kroku pre nástroje WebMCP (components/shell/agent/read-scenes.ts).
+      data-step-scene={scene}
+      data-step={index + 1}
+      data-step-count={steps.length}
+      data-step-title={steps[index]?.title}
     >
       {children}
       <StepControls tools={tools} />

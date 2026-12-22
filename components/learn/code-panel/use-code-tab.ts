@@ -1,6 +1,6 @@
 "use client"
 
-import { useCallback, useSyncExternalStore } from "react"
+import { useSyncExternalStore } from "react"
 
 import { CODE_TAB_KEY, isCodeTabId, resolveTab } from "@/lib/code/tabs"
 
@@ -25,6 +25,18 @@ function read(): string | null {
   }
 }
 
+/** Zapamätá záložku kódu pre všetky panely na stránke. */
+export function selectCodeTab(id: string) {
+  if (!isCodeTabId(id)) return
+  memory = id
+  try {
+    window.localStorage.setItem(CODE_TAB_KEY, id)
+  } catch {
+    // Bez úložiska ostane výber iba v pamäti stránky.
+  }
+  listeners.forEach((l) => l())
+}
+
 /**
  * Zvolená záložka kódu zapamätaná globálne v `localStorage`. Všetky panely na
  * stránke sa synchronizujú. Ak uložená záložka v danom paneli nie je, použije
@@ -34,15 +46,5 @@ export function useCodeTab<T extends string>(
   available: readonly T[]
 ): [T | undefined, (id: string) => void] {
   const stored = useSyncExternalStore(subscribe, read, () => null)
-  const select = useCallback((id: string) => {
-    if (!isCodeTabId(id)) return
-    memory = id
-    try {
-      window.localStorage.setItem(CODE_TAB_KEY, id)
-    } catch {
-      // Bez úložiska ostane výber iba v pamäti stránky.
-    }
-    listeners.forEach((l) => l())
-  }, [])
-  return [resolveTab(stored, available), select]
+  return [resolveTab(stored, available), selectCodeTab]
 }

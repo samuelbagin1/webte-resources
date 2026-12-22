@@ -24,6 +24,7 @@ Tu nájdeš zoznam architektonických rozhodnutí projektu a šablónu na ich p�
 | [0016](0016-modelova-scena-a-skutocne-ulozisko.md) | Modelová scéna a scéna nad skutočným úložiskom | prijaté |
 | [0017](0017-pamat-graf-a-izolovane-uniky.md) | Pamäť: graf dosiahnuteľnosti a úniky v izolovanom okne | prijaté |
 | [0018](0018-canvas-engine.md) | Canvas: záznam volaní, prekrytie a porovnanie so SVG | prijaté |
+| [0019](0019-uzke-nastroje-webmcp.md) | WebMCP: vlastné úzke nástroje namiesto nástrojov UI SDK | prijaté |
 
 ## Kedy napísať ADR
 

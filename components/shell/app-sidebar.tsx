@@ -20,6 +20,7 @@ import {
 } from "@/components/ui/sidebar"
 import { chapterHref, lessonHref, parseRoute, type NavChapter } from "@/lib/content/nav"
 
+import { AiLink } from "./ai-link"
 import { chapterIcon } from "./icon-map"
 
 /** Bočný panel s kapitolami a lekciami; po zbalení zostanú iba ikony kapitol. */
@@ -77,6 +78,7 @@ export function AppSidebar({ chapters }: { chapters: NavChapter[] }) {
           </SidebarGroupContent>
         </SidebarGroup>
       </SidebarContent>
+      <AiLink />
       <SidebarRail />
     </Sidebar>
   )

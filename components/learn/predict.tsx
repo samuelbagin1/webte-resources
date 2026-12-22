@@ -44,6 +44,7 @@ export function Predict({ predict, resolved, onResolve }: PredictProps) {
 
   return (
     <section
+      data-predict-open
       aria-label="Predpoveď"
       className="flex flex-col gap-3 rounded-xl border bg-card p-3"
     >

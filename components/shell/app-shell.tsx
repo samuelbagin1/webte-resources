@@ -6,6 +6,7 @@ import { useState } from "react"
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar"
 import { parseRoute, type NavChapter } from "@/lib/content/nav"
 
+import { AgentBridge } from "./agent/agent-bridge"
 import { AppSidebar } from "./app-sidebar"
 
 /** Panel je v lekciách predvolene zbalený, na domovskej a kapitolových stránkach rozbalený. */
@@ -25,6 +26,7 @@ export function AppShell({ chapters, children }: { chapters: NavChapter[]; child
   }
   return (
     <SidebarProvider open={open} onOpenChange={setOpen}>
+      <AgentBridge chapters={chapters} />
       <AppSidebar chapters={chapters} />
       <SidebarInset className="min-w-0">{children}</SidebarInset>
     </SidebarProvider>

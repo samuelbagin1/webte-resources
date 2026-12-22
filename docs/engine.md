@@ -111,7 +111,7 @@ Klávesy fungujú, keď je fokus v scéne alebo na `body`; na `body` patria napo
 
 **Hash:** `#krok-<scéna>-<n>`, `n` od 1. Pri načítaní a `hashchange` sa prečíta, pri zmene kroku sa zapíše cez `history.replaceState`. Neplatné číslo alebo cudzia scéna sa ignorujú.
 
-**Agent:** primitive deklaruje akcie `next`, `prev`, `goTo`, `reset`, `play`, `pause` a zoznam krokov (`id`, názov) pre agenta UI SDK. Aplikácia zatiaľ agenta nezapája. `api.goTo` prijíma index od 0 alebo id kroku.
+**Agent:** primitive deklaruje akcie `next`, `prev`, `goTo`, `reset`, `play`, `pause` a zoznam krokov (`id`, názov) pre agenta UI SDK. Aplikácia ním posúva kroky pre nástroje WebMCP ([ai.md](ai.md)). `api.goTo` prijíma index od 0 alebo id kroku.
 
 ## CodePanel
 

@@ -21,7 +21,9 @@ Interaktívny študijný web k predmetu WEBTE: ku každej téme (HTML, CSS, DOM,
 | `npm run new -- css flex-wrap "Flex wrap"` | vytvorí novú lekciu zo šablóny |
 | `npm run content:check` | skontroluje frontmatter, číslovanie, scenáre a odkazy v `content/` |
 | `npm run docs` | prepíše generované časti `docs/` (protokol sandboxu, použitie vizualizérov) |
-| `npm run docs:check` | skontroluje, či sú generované časti aktuálne a relatívne odkazy v `docs/` fungujú |
+| `npm run docs:check` | skontroluje, či sú generované časti (aj referencie skillu) aktuálne a relatívne odkazy v `docs/` fungujú |
+| `npm run skill` | vygeneruje referencie skillu `webte-tutor` (robí to aj `npm run docs`) |
+| `npm run llms` | vytvorí `public/llms.txt` a `llms-full.txt`; beží pred `dev` a `build` |
 | `npm run vendor` | skopíruje `@tailwindcss/browser` a zbalí runtime sandboxu (esbuild) do `public/vendor/` |
 
 Ak web nasadzuješ pod podadresár (napr. GitHub Pages), nastav `NEXT_PUBLIC_BASE_PATH`, napríklad `NEXT_PUBLIC_BASE_PATH=/webte npm run build`. Cesty k súborom vo `public/` idú cez `lib/asset.ts`.
@@ -35,7 +37,9 @@ Príkaz `npm run format` (Prettier) nespúšťaj na celý repozitár, preformát
 | `app/` | stránky a rozloženie (App Router) |
 | `components/ui/` | komponenty shadcn nad UI SDK |
 | `components/learn/` | komponenty pre lekcie (panel s kódom, sandbox) |
-| `lib/content/` | objavovanie obsahu: scan, load, schema, tree |
+| `lib/content/` | objavovanie obsahu: scan, load, schema, tree, scény a glosár |
+| `lib/ai/` | údaje a šablóny pre skill a `llms.txt` |
+| `skills/webte-tutor/` | skill pre AI asistentov |
 | `lib/sandbox/` | iframe sandbox: protokol, most, runtime |
 | `content/` | lekcie v MDX, kapitoly sú priečinky |
 | `scripts/` | skripty pre `npm run vendor`, `docs`, `new` a `content:check` |
@@ -56,6 +60,16 @@ npx skills@latest add emilkowalski/skills
 
 Kedy ktorý použiť, popisuje [docs/postup-ui.md](docs/postup-ui.md).
 
+## AI asistenti
+
+Skill `webte-tutor` dá asistentovi mapu lekcií a pravidlá, ako vysvetľovať. Inštalácia (repozitár musí byť verejný):
+
+```bash
+npx skills add samuelbagin1/webte-resources --skill webte-tutor
+```
+
+Web má na to stránku `/pre-ai-asistentov/`, súbory `llms.txt` a nástroje WebMCP. Popis je v [docs/ai.md](docs/ai.md).
+
 ## Dokumentácia
 
 - [PLAN.md](PLAN.md): plán projektu
@@ -65,6 +79,7 @@ Kedy ktorý použiť, popisuje [docs/postup-ui.md](docs/postup-ui.md).
 - [docs/vizualizery.md](docs/vizualizery.md): vizualizéry
 - [docs/sandbox-protokol.md](docs/sandbox-protokol.md): správy iframe (generované)
 - [docs/testovanie.md](docs/testovanie.md): unit, E2E, axe a CI
+- [docs/ai.md](docs/ai.md): skill, `llms.txt`, glosár a WebMCP
 - [docs/dizajn.md](docs/dizajn.md): paleta loblolly a tokeny
 - [docs/postup-ui.md](docs/postup-ui.md): skilly a prompty pri tvorbe UI
 - [docs/rozhodnutia/](docs/rozhodnutia/README.md): ADR, prečo sme zvolili ktoré riešenie

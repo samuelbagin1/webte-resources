@@ -17,7 +17,7 @@ export function DomConsole({ run }: { run: (source: string) => Promise<void> }) 
   const [status, setStatus] = useState("")
   const [pending, setPending] = useState(false)
   return (
-    <section aria-label="Mini konzola" className="min-w-0 space-y-2 rounded-lg border p-2">
+    <section data-user-input aria-label="Mini konzola" className="min-w-0 space-y-2 rounded-lg border p-2">
       <h3 className="text-sm font-medium">Mini konzola</h3>
       <form className="space-y-1" onSubmit={(event) => {
         event.preventDefault()

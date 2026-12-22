@@ -30,6 +30,8 @@ npm run content:check
 
 `npm run content:check` skontroluje celý `content/` vrátane konceptov; beží aj v CI.
 
+Po zmene lekcie spusti `npm run docs`: prepíšu sa aj referencie skillu pre AI asistentov, inak `npm run docs:check` zlyhá. Nový pojem pridaj do `content/_glossary.json` (tvar je v [ai.md](ai.md)); `content:check` overí jeho lekciu a krok.
+
 | Chyba (zastaví CI) | Upozornenie (iba výpis) |
 |---|---|
 | názov kapitoly alebo lekcie nemá tvar `NN-slug` | scenár nemá žiadne `tw` |

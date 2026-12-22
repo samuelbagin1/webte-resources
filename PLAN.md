@@ -1455,16 +1455,16 @@ Každá fáza končí funkčným stavom. Fázy 2–6 sa dajú čiastočne parale
 
 ### F7 · AI a obsahové nástroje
 
-- [ ] `scripts/build-skill.mjs`, `build-llms.mjs` a `SKILL.md`.
-- [ ] `lib/agent.ts` (WebMCP) a stránka „Pre AI asistentov“.
-- [ ] `docs/ai.md` (skill, `llms.txt`, nástroje WebMCP) a odkaz z README a `AGENTS.md`.
+- [x] `scripts/build-skill.mjs`, `build-llms.mjs` a `SKILL.md`. *(Hotovo. Skill sa dá nainštalovať až po zlúčení do `main`; po nasadení treba doplniť `SITE_URL` v `lib/site.ts`.)*
+- [x] `lib/agent.ts` (WebMCP) a stránka „Pre AI asistentov“. *(Hotovo, ADR 0019: sedem úzkych nástrojov namiesto `allow: () => true`. Overené iba s náhradným API, nie so skutočným agentom.)*
+- [x] `docs/ai.md` (skill, `llms.txt`, nástroje WebMCP) a odkaz z README a `AGENTS.md`.
 
 ### F8 · Doladenie a nasadenie
 
 - [ ] Domovská stránka (mapa kapitol, „pokračuj“), glosár, progres.
 - [ ] Prístupnosť (axe), výkon (Lighthouse), mobil a tmavý režim.
 - [ ] Prompty *Keyboard only*, *Fix layout shift*, *A smaller first load* a *Faster web fonts* na celom webe, voliteľne reťaz z aiforui.dev/polish (§6.16).
-- [ ] Známe drobnosti: ovládanie krokov sa na mobile posúva podľa výšky panela (dvakrát pri preťaženom počítači zlyhal test kliknutia na bodku kroku); v 4.6 pri kroku s cookie na okamih blikne „odstránený“; `/katalog` pretečie na 375 px o 1 px.
+- [ ] Známe drobnosti: ovládanie krokov sa na mobile posúva podľa výšky panela (dvakrát pri preťaženom počítači zlyhal test kliknutia na bodku kroku); v 4.6 pri kroku s cookie na okamih blikne „odstránený“; `/katalog` pretečie na 375 px o 1 px; odkaz s hashom kroku nastaví krok, ale neposunie stránku na scénu.
 - [ ] CI a deploy na GitHub Pages, `docs/nasadenie.md`.
 - [ ] Revízia dokumentácie: každý `docs/*.md` zodpovedá skutočnému stavu a odkazy fungujú.
 

@@ -31,7 +31,7 @@ Závislosti idú iba zhora nadol. Spodná vrstva nepozná hornú.
     |   vizualizéry nepoznajú lib/sandbox; Scene a use-* áno
     v
  lib/                čistá logika bez Reactu a Nextu:
-    content, scenario, diff, edit, code, step, sandbox (protocol, bridge, client, srcdoc),
+    ai, agent, content, scenario, diff, edit, code, step, sandbox (protocol, bridge, client, srcdoc),
     highlight, text, nth*, css, asset
     ^
     |  jediný import, ktorý smie runtime
@@ -155,6 +155,9 @@ Zvolená záložka sa pamätá globálne v `localStorage` (`webte:code-tab`) cez
 |---|---|---|
 | `lib/content/*` | prečíta `content/` (scan → load → schema → tree), vráti zoradený strom kapitol a lekcií, navigáciu a vyhľadávacie dáta | nerenderuje, nenačíta MDX |
 | `lib/content/check*.ts`, `links.ts` | kontroly pre `npm run content:check`; `.steps.ts` načíta funkciou, ktorú dostanú | nezapisuje súbory |
+| `lib/ai/*` | údaje kurzu a text referencií skillu a `llms.txt` | nezapisuje súbory (to robia `scripts/build-skill.mjs` a `build-llms.mjs`) |
+| `lib/agent.ts`, `agent-steps.ts` | nástroje WebMCP a úzky bridge pre kroky | nečíta DOM ani router; dostane ich od `components/shell/agent/` |
+| `components/shell/agent/` | zaregistruje nástroje v prehliadači s WebMCP a prečíta stav scén | nenačíta sa bez `document.modelContext` |
 | `scripts/new-lesson.mjs`, `scripts/content/*` | vytvorí lekciu zo šablóny | neprepíše existujúce súbory |
 | `lib/scenario/*` | zostaví a overí scenár (`cssScenario`), zlúči CSS a Tailwind triedy, vyrobí `CodeVersions` a mapu tried pre iframe | nespúšťa CSS, nepozná iframe ani React |
 | `lib/html/*` | orientačné body, strom, pravidlá a porovnanie stavebnice, relatívne cesty, filter atlasu | nepozná DOM ani React |

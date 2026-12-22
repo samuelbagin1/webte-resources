@@ -13,6 +13,7 @@ import { orderQuestion, type OrderQuestion } from "../scenario/order-question"
 import { renderingScenario, type RenderingScenario } from "../scenario/rendering"
 import { runTrace, verifyTrace } from "../trace/run-trace"
 import { findBraceLinks } from "./links"
+import { SCENE_TAGS } from "./scene-tags"
 
 /** Chyby (zastavia CI) a upozornenia (iba sa vypíšu). */
 export interface Findings {
@@ -25,7 +26,7 @@ export type LoadModule = (path: string) => Promise<Record<string, unknown>>
 
 const CODE = /```[\s\S]*?```|`[^`\n]*`/g
 const RELATIVE_IMPORT = /from\s+["'](\.[^"']+)["']/g
-const SCENE_ID = /<(?:Scene|HtmlScene|NetworkScene|DomScene|RenderingScene|CanvasScene|TraceScene|TraceSnippets|ModelScene|ModelSnippets|StorageScene)\b[^>]*?\bid="([^"]*)"/g
+const SCENE_ID = new RegExp(`<(?:${SCENE_TAGS.join("|")})\\b[^>]*?\\bid="([^"]*)"`, "g")
 
 const FENCE = /^ {0,3}(`{3,}|~{3,})(.*)$/
 const TABLE_RULE = /^\s*\|?\s*:?-+:?\s*(?:\|\s*:?-+:?\s*)*\|?\s*$/

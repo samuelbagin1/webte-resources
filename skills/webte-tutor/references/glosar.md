@@ -1,0 +1,78 @@
+<!-- Generované príkazom `npm run docs` z content/ (scripts/build-skill.mjs). Neupravuj ručne. -->
+
+# Glosár
+
+- **AJAX**: Načítanie dát zo servera bez obnovenia celej stránky. `/javascript/fetch/#krok-a-ok-6`
+- **ARIA**: Atribúty, ktoré dopĺňajú rolu, názov alebo stav prvku pre asistenčné technológie. `/dom/od-html-k-pixelom/#krok-c-2`
+- **atribút**: Dvojica názov a hodnota v otváracej značke, ktorá prvku dopĺňa údaj alebo správanie. `/html/atlas-tagov/`
+- **await**: Operátor, ktorý pozastaví `async` funkciu do vyrovnania Promise bez blokovania vlákna. `/javascript/promise-async/#krok-d-3`
+- **blokový prvok**: Prvok, ktorý predvolene začína na novom riadku a zaberá dostupnú šírku, napríklad `div`. `/html/kostra/#krok-a-2`
+- **box model**: Model prvku zložený z obsahu, vnútorného odsadenia, okraja a vonkajšieho odsadenia. `/css/box-model/#krok-a-4`
+- **box-sizing**: Vlastnosť, ktorá určuje, či `width` a `height` zahŕňajú `padding` a okraj. `/css/box-model/#krok-a-7`
+- **bublanie**: Fáza, v ktorej udalosť postupuje od cieľa k jeho predkom. `/dom/udalosti/#krok-b-3`
+- **callback**: Funkcia odovzdaná inej funkcii, aby ju zavolala neskôr. `/javascript/promise-async/#krok-a-1`
+- **canvas**: Prvok s bitmapou, do ktorej kreslí JavaScript a ktorá si tvary nepamätá ako prvky. `/grafika/svg-vs-canvas/#krok-a-2`
+- **cesta na canvase**: Postupnosť úsečiek a oblúkov, ktorá sa zobrazí až po `stroke` alebo `fill`. `/grafika/kreslime-na-canvas/#krok-a-4`
+- **closure**: Funkcia spolu s väzbou na scope, v ktorom vznikla. `/javascript/scope/#krok-c-5`
+- **cookie**: Malý textový údaj, ktorý prehliadač posiela serveru so zodpovedajúcimi požiadavkami. `/javascript/uloziska/#krok-b-2`
+- **CSS pravidlo**: Selektor a blok deklarácií v zložených zátvorkách. `/css/anatomia/#krok-a-1`
+- **CSSOM**: Objektová podoba spracovaných CSS pravidiel. `/dom/od-html-k-pixelom/#krok-a-2`
+- **dedičnosť**: Prevzatie hodnoty niektorých vlastností, najmä textových, od rodiča. `/css/dedicnost/#krok-a-1`
+- **deklarácia**: Dvojica vlastnosť a hodnota ukončená bodkočiarkou. `/css/anatomia/#krok-a-2`
+- **delegovanie udalostí**: Obsluha udalostí potomkov jedným poslucháčom na spoločnom predkovi. `/dom/udalosti/#krok-b-5`
+- **DOCTYPE**: Deklarácia na začiatku HTML dokumentu, podľa ktorej ho prehliadač spracuje v štandardnom režime. `/html/kostra/#krok-a-1`
+- **DocumentFragment**: Odpojený kontajner, ktorého deti sa pri vložení presunú do dokumentu naraz. `/dom/tvorba/#krok-d-4`
+- **DOM**: Strom objektov, ktorý prehliadač vytvorí z HTML a ktorý JavaScript číta a mení. `/dom/co-je-dom/#krok-a-6`
+- **event loop**: Mechanizmus, ktorý po dokončení synchrónneho kódu vyberá čakajúce microtasky a tasky. `/javascript/event-loop/#krok-a-casovac-6`
+- **flexbox**: Rozloženie, ktoré rozmiestňuje položky po hlavnej a priečnej osi. `/css/flexbox/#krok-a-1`
+- **float**: Vlastnosť, ktorá vyberie prvok z toku ku kraju a nechá text, aby ho obtekal. `/css/layout/#krok-a-1`
+- **garbage collection**: Automatické uvoľňovanie objektov, ktoré už nie sú dosiahnuteľné od koreňov. `/dom/memory-leaks/#krok-a-7`
+- **grid**: Rozloženie, ktoré umiestňuje prvky do riadkov a stĺpcov mriežky. `/css/grid/#krok-a-1`
+- **hlavná os**: Smer určený vlastnosťou `flex-direction`, po ktorom sa radia flex položky. `/css/flexbox/#krok-a-3`
+- **hlboká kópia**: Kópia, v ktorej sa skopírujú aj vnorené objekty, napríklad cez `structuredClone`. `/javascript/kopie/#krok-a-hlboka-4`
+- **HTTP odpoveď**: Správa servera so stavovým riadkom, hlavičkami a telom oddeleným prázdnym riadkom. `/uvod/ako-funguje-web/#krok-a-3`
+- **HTTP požiadavka**: Správa od klienta serveru, ktorá obsahuje metódu, cestu, verziu protokolu a hlavičky. `/uvod/ako-funguje-web/#krok-a-2`
+- **innerHTML**: Vlastnosť, ktorá pri zápise spracuje reťazec ako HTML značky. `/dom/tvorba/#krok-c-2`
+- **jednotka fr**: Podiel voľného miesta v mriežke. `/css/grid/#krok-a-6`
+- **JSON**: Textový formát dát s objektmi, poľami, reťazcami, číslami, logickými hodnotami a `null`. `/javascript/fetch/#krok-a-ok-4`
+- **kaskáda**: Postup, ktorým prehliadač vyberie víťaznú deklaráciu podľa dôležitosti, špecificity a poradia. `/css/specificita/#krok-a-6`
+- **kombinátor**: Znak medzi selektormi, ktorý určuje vzťah prvkov: medzera, `>`, `+` alebo `~`. `/css/selektory/#krok-a-5`
+- **layout**: Fáza vykresľovania, ktorá určí polohu a rozmery boxov. `/dom/od-html-k-pixelom/#krok-a-4`
+- **localStorage**: Úložisko textových dvojíc kľúč a hodnota spoločné pre karty jedného pôvodu bez časovej expirácie. `/javascript/uloziska/#krok-a-2`
+- **margin**: Vonkajšie odsadenie okolo prvku bez pozadia. `/css/box-model/#krok-a-4`
+- **media query**: Podmienka `@media`, pri ktorej splnení sa uplatnia vnorené pravidlá. `/css/grid/#krok-c-2`
+- **memory leak**: Pamäť, ktorú program už nepotrebuje, ale ostáva dosiahnuteľná a neuvoľní sa. `/dom/memory-leaks/`
+- **microtask**: Úloha, ktorá sa vykoná po aktuálnom tasku a pred ďalším, napríklad callback `then`. `/javascript/event-loop/#krok-a-microtask-7`
+- **nth-child**: Pseudotrieda, ktorá vyberie súrodencov podľa poradia daného vzorcom `an+b`. `/css/tabulka/#krok-a-4`
+- **orientačný bod**: Časť stránky, na ktorú vie čítačka obrazovky priamo preskočiť, napríklad `main` alebo `nav`. `/html/semantika/#krok-a-7`
+- **padding**: Vnútorné odsadenie medzi obsahom prvku a jeho okrajom, ktoré má pozadie prvku. `/css/box-model/#krok-a-2`
+- **paint**: Fáza vykresľovania, ktorá pripraví farby, text a okraje boxov na zobrazenie. `/dom/od-html-k-pixelom/#krok-a-5`
+- **parser**: Časť prehliadača, ktorá zo zdrojového textu HTML vytvára strom dokumentu. `/dom/co-je-dom/#krok-a-4`
+- **plytká kópia**: Kópia prvej úrovne objektu, v ktorej vnorené objekty ostávajú spoločné. `/javascript/kopie/#krok-a-plytka-4`
+- **poslucháč udalosti**: Funkcia zaregistrovaná cez `addEventListener`, ktorú prehliadač zavolá pri udalosti. `/dom/udalosti/#krok-a-1`
+- **pozicovanie**: Umiestnenie prvku vlastnosťou `position` voči jeho pôvodnému miestu alebo pozicovanému predkovi. `/css/layout/#krok-b-4`
+- **prázdny prvok**: Prvok bez obsahu a bez zatváracej značky, napríklad `img` alebo `br`. `/html/atlas-tagov/`
+- **Promise**: Objekt výsledku operácie, ktorý je `pending`, `fulfilled` alebo `rejected`. `/javascript/promise-async/#krok-c-1`
+- **prototyp**: Objekt, v ktorom JavaScript hľadá vlastnosť, keď ju objekt sám nemá. `/dom/hierarchia/#krok-a-1`
+- **pseudotrieda**: Časť selektora s dvojbodkou, ktorá vyberá prvok podľa polohy alebo stavu, napríklad `:hover`. `/css/selektory/#krok-a-11`
+- **referencia**: Odkaz na objekt, ktorý premenná drží namiesto samotného obsahu objektu. `/javascript/kopie/#krok-a-objekty-2`
+- **rem**: Jednotka odvodená od veľkosti písma koreňového prvku. `/css/text/`
+- **render tree**: Strom viditeľných uzlov so štýlmi, z ktorého prehliadač počíta rozloženie. `/dom/od-html-k-pixelom/#krok-a-3`
+- **riadkový prvok**: Prvok, ktorý tečie v texte a neuplatňuje `width` ani `height`, napríklad `span`. `/html/kostra/#krok-b-1`
+- **scope**: Oblasť kódu, v ktorej je meno premennej dostupné. `/javascript/scope/#krok-a-4`
+- **selektor**: Zápis, ktorý určuje, na ktoré prvky sa pravidlo uplatní. `/css/selektory/#krok-a-1`
+- **sémantický prvok**: Prvok, ktorého názov hovorí, čo jeho obsah znamená, napríklad `nav` alebo `article`. `/html/semantika/#krok-a-2`
+- **sessionStorage**: Úložisko textových dvojíc kľúč a hodnota, ktoré patrí jednej karte. `/javascript/uloziska/#krok-a-3`
+- **SVG**: Vektorový formát, v ktorom je každý tvar prvkom dokumentu. `/grafika/svg-vs-canvas/#krok-a-1`
+- **špecificita**: Trojica počtov (ID, triedy, prvky), ktorá rozhoduje medzi pravidlami s rovnakou dôležitosťou. `/css/specificita/#krok-a-4`
+- **Tailwind trieda**: Trieda, ktorú Tailwind preloží na jednu alebo viac CSS deklarácií. `/css/anatomia/#krok-c-1`
+- **task**: Jednotka práce z frontu event loopu, napríklad skript alebo callback časovača. `/javascript/event-loop/#krok-a-casovac-3`
+- **temporal dead zone**: Úsek bloku pred deklaráciou `let` alebo `const`, v ktorom čítanie premennej vyvolá chybu. `/javascript/scope/#krok-b-3`
+- **textContent**: Vlastnosť, ktorá pri zápise vloží reťazec ako obyčajný text. `/dom/tvorba/#krok-c-4`
+- **textový uzol**: Uzol, ktorý obsahuje text vrátane medzier a zalomení z odsadenia. `/dom/navigacia/#krok-b-2`
+- **transformácia súradníc**: Posun, otočenie alebo mierka sústavy, ktorá platí pre ďalšie kreslenie. `/grafika/kreslime-na-canvas/#krok-c-4`
+- **URL**: Adresa zdroja, ktorá určuje protokol, server a cestu. `/uvod/ako-funguje-web/#krok-a-1`
+- **uzol**: Základná položka stromu dokumentu, napríklad prvok, text alebo komentár. `/dom/navigacia/#krok-a-4`
+- **XSS**: Útok, pri ktorom sa do stránky dostane a vykoná cudzí skript cez neošetrený vstup. `/dom/tvorba/#krok-c-3`
+- **zlučovanie marginov**: Spojenie zvislých marginov susedných blokov do väčšieho z nich. `/css/box-model/#krok-a-6`
+- **živá kolekcia**: Zoznam uzlov, ktorý sa po zmene dokumentu aktualizuje sám. `/dom/hladanie/#krok-a-6`

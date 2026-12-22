@@ -45,12 +45,12 @@ function selectorText(row: ChangeRow): string {
 }
 
 function Row({ row }: { row: ChangeRow }) {
-  if (row.summary) return <li className="min-w-0 font-mono text-xs leading-5 wrap-anywhere">{row.summary}</li>
+  if (row.summary) return <li data-change={rowText(row)} className="min-w-0 font-mono text-xs leading-5 wrap-anywhere">{row.summary}</li>
   const [before, after] = displayChangeValues(row.before, row.after)
   const selector = selectorText(row)
   const value = "h-auto min-h-5 min-w-0 max-w-full justify-start text-left font-mono whitespace-normal wrap-anywhere"
   return (
-    <li className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 text-sm">
+    <li data-change={rowText(row)} className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 text-sm">
       {selector && (
         <span className="min-w-0 max-w-full font-mono text-xs wrap-anywhere text-muted-foreground">
           {selector}
@@ -96,6 +96,7 @@ export function ChangeLog(props: ChangeLogProps) {
     <section
       aria-label={title}
       aria-busy={pending}
+      data-step-changes
       className="flex min-w-0 flex-col gap-2 rounded-xl border bg-card p-3 text-card-foreground"
     >
       <div className="flex min-h-6 items-center justify-between gap-2">

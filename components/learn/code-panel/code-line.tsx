@@ -126,7 +126,7 @@ function LineBody({
         {GLYPH[mark] || (focus ? "▶" : "")}
       </span>
       <LineNumber index={index} jump={jump} />
-      <span className={cn("min-w-0", off && "line-through")}>
+      <span data-code data-off={off || undefined} className={cn("min-w-0", off && "line-through")}>
         {label && <span className="sr-only">{label}: </span>}
         {content ?? <CodeLineContent text={text} tokens={tokens} />}
       </span>
