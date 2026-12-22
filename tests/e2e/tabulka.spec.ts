@@ -105,6 +105,11 @@ async function rowsByStepping(page: Page, n: number) {
   return rows
 }
 
+/** Automatická šírka tabuľky sa medzi meraniami líši o 0,1 px (294.9 a 295), porovnávajú sa celé pixely. */
+function wholePixels(rows: string[]) {
+  return rows.map((row) => row.replace(/\d+\.\d+(?=px)/g, (v) => String(Math.round(Number(v)))))
+}
+
 test("panel zmien ukazuje účinok kroku aj po odkaze, skoku a návrate", async ({ page }) => {
   await page.goto(URL)
   await waitSandboxReady(page)
@@ -115,7 +120,7 @@ test("panel zmien ukazuje účinok kroku aj po odkaze, skoku a návrate", async 
   const goTo = async (n: number) => {
     await page.getByRole("button", { name: new RegExp(`^Krok ${n}:`) }).click()
     await skipPredict(page)
-    expect(await settledRows(scene), `krok ${n}`).toEqual(expected[n - 1])
+    expect(wholePixels(await settledRows(scene)), `krok ${n}`).toEqual(wholePixels(expected[n - 1]))
   }
   await goTo(6) // späť o dva
   await goTo(1)
@@ -127,7 +132,7 @@ test("panel zmien ukazuje účinok kroku aj po odkaze, skoku a návrate", async 
   await waitSandboxReady(page)
   await showResult(page)
   await skipPredict(page)
-  expect(await settledRows(scene), "odkaz na krok 6").toEqual(expected[5])
+  expect(wholePixels(await settledRows(scene)), "odkaz na krok 6").toEqual(wholePixels(expected[5]))
 })
 
 test("počas zacielenia panel neukazuje riadky predchádzajúceho kroku", async ({ page }) => {

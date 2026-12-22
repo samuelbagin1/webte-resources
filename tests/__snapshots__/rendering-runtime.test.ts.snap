@@ -1,0 +1,470 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`3.1 · vykresľovanie a ARIA > prepínače sa skladajú a riadky porovnávajú členstvo 1`] = `
+[
+  {
+    "code": "<button id="ukazka" type="button"
+  onclick="
+    this.nextElementSibling.value++">
+  Oznam
+</button>
+<output
+  aria-label="Kliknutia">0</output>",
+    "flags": {},
+    "rows": [
+      "Zatiaľ bez zmien. Vyskúšaj niektorý prepínač.",
+    ],
+    "tabStop": true,
+    "trees": {
+      "Accessibility": true,
+      "DOM": true,
+      "Render": true,
+    },
+  },
+  {
+    "code": "<style>
+#ukazka {
+  display: none;
+}
+</style>
+<button id="ukazka" type="button"
+  onclick="
+    this.nextElementSibling.value++">
+  Oznam
+</button>
+<output
+  aria-label="Kliknutia">0</output>",
+    "flags": {
+      "display": true,
+    },
+    "rows": [
+      " Render je v strome → chýba v strome",
+      " Accessibility je v strome → chýba v strome",
+    ],
+    "tabStop": false,
+    "trees": {
+      "Accessibility": false,
+      "DOM": true,
+      "Render": false,
+    },
+  },
+  {
+    "code": "<style>
+#ukazka {
+  visibility: hidden;
+}
+</style>
+<button id="ukazka" type="button"
+  onclick="
+    this.nextElementSibling.value++">
+  Oznam
+</button>
+<output
+  aria-label="Kliknutia">0</output>",
+    "flags": {
+      "visibility": true,
+    },
+    "rows": [
+      " Accessibility je v strome → chýba v strome",
+    ],
+    "tabStop": false,
+    "trees": {
+      "Accessibility": false,
+      "DOM": true,
+      "Render": true,
+    },
+  },
+  {
+    "code": "<style>
+#ukazka {
+  opacity: 0;
+}
+</style>
+<button id="ukazka" type="button"
+  onclick="
+    this.nextElementSibling.value++">
+  Oznam
+</button>
+<output
+  aria-label="Kliknutia">0</output>",
+    "flags": {
+      "opacity": true,
+    },
+    "rows": [
+      " Priehľadnosť 1 → 0",
+    ],
+    "tabStop": true,
+    "trees": {
+      "Accessibility": true,
+      "DOM": true,
+      "Render": true,
+    },
+  },
+  {
+    "code": "<button id="ukazka" type="button"
+  hidden
+  onclick="
+    this.nextElementSibling.value++">
+  Oznam
+</button>
+<output
+  aria-label="Kliknutia">0</output>",
+    "flags": {
+      "hidden": true,
+    },
+    "rows": [
+      " Render je v strome → chýba v strome",
+      " Accessibility je v strome → chýba v strome",
+    ],
+    "tabStop": false,
+    "trees": {
+      "Accessibility": false,
+      "DOM": true,
+      "Render": false,
+    },
+  },
+  {
+    "code": "<button id="ukazka" type="button"
+  aria-hidden="true" disabled
+  onclick="
+    this.nextElementSibling.value++">
+  Oznam
+</button>
+<output
+  aria-label="Kliknutia">0</output>",
+    "flags": {
+      "aria": true,
+    },
+    "rows": [
+      " Accessibility je v strome → chýba v strome",
+    ],
+    "tabStop": false,
+    "trees": {
+      "Accessibility": false,
+      "DOM": true,
+      "Render": true,
+    },
+  },
+  {
+    "code": "<style>
+#ukazka {
+  visibility: hidden;
+  opacity: 0;
+}
+</style>
+<button id="ukazka" type="button"
+  onclick="
+    this.nextElementSibling.value++">
+  Oznam
+</button>
+<output
+  aria-label="Kliknutia">0</output>",
+    "flags": {
+      "opacity": true,
+      "visibility": true,
+    },
+    "rows": [
+      " Accessibility je v strome → chýba v strome",
+    ],
+    "tabStop": false,
+    "trees": {
+      "Accessibility": false,
+      "DOM": true,
+      "Render": true,
+    },
+  },
+  {
+    "code": "<style>
+#ukazka {
+  display: none;
+}
+</style>
+<button id="ukazka" type="button"
+  aria-hidden="true" disabled
+  onclick="
+    this.nextElementSibling.value++">
+  Oznam
+</button>
+<output
+  aria-label="Kliknutia">0</output>",
+    "flags": {
+      "aria": true,
+      "display": true,
+    },
+    "rows": [
+      " Render je v strome → chýba v strome",
+      " Accessibility je v strome → chýba v strome",
+    ],
+    "tabStop": false,
+    "trees": {
+      "Accessibility": false,
+      "DOM": true,
+      "Render": false,
+    },
+  },
+]
+`;
+
+exports[`3.1 · vykresľovanie a ARIA > zdroj a riadky panelu · aria 1`] = `
+[
+  {
+    "code": "<div id="ukazka"
+  onclick="prepni()">
+  ☰</div>
+<div id="menu" hidden>Obsah menu</div>
+<script>
+const menu = document.querySelector("#menu");
+window.prepni = () => {
+  menu.hidden = !menu.hidden;
+};
+</script>",
+    "highlighted": [
+      "<div id="ukazka"",
+      "  onclick="prepni()">",
+    ],
+    "id": "click",
+    "rows": [
+      " Prvok — → <div>",
+      " Fokus cez Tab — → nie",
+    ],
+  },
+  {
+    "code": "<div id="ukazka"
+  role="button"
+  onclick="prepni()">
+  ☰</div>
+<div id="menu" hidden>Obsah menu</div>
+<script>
+const menu = document.querySelector("#menu");
+window.prepni = () => {
+  menu.hidden = !menu.hidden;
+};
+</script>",
+    "highlighted": [
+      "  role="button"",
+    ],
+    "id": "role",
+    "rows": [
+      " Rola — → button",
+    ],
+  },
+  {
+    "code": "<div id="ukazka"
+  role="button"
+  tabindex="0"
+  onclick="prepni()">
+  ☰</div>
+<div id="menu" hidden>Obsah menu</div>
+<script>
+const menu = document.querySelector("#menu");
+window.prepni = () => {
+  menu.hidden = !menu.hidden;
+};
+</script>",
+    "highlighted": [
+      "  tabindex="0"",
+    ],
+    "id": "tabindex",
+    "rows": [
+      " Fokus cez Tab nie → áno",
+    ],
+  },
+  {
+    "code": "<div id="ukazka"
+  role="button"
+  tabindex="0"
+  aria-label="Menu"
+  onclick="prepni()">
+  ☰</div>
+<div id="menu" hidden>Obsah menu</div>
+<script>
+const menu = document.querySelector("#menu");
+window.prepni = () => {
+  menu.hidden = !menu.hidden;
+};
+</script>",
+    "highlighted": [
+      "  aria-label="Menu"",
+    ],
+    "id": "label",
+    "rows": [
+      " Názov ☰ → Menu",
+    ],
+  },
+  {
+    "code": "<div id="ukazka"
+  role="button"
+  tabindex="0"
+  aria-label="Menu"
+  aria-expanded="false"
+  onclick="prepni(this)">
+  ☰</div>
+<div id="menu" hidden>Obsah menu</div>
+<script>
+const menu = document.querySelector("#menu");
+window.prepni = (prvok) => {
+  menu.hidden = !menu.hidden;
+  prvok.setAttribute("aria-expanded",
+    String(!menu.hidden));
+};
+</script>",
+    "highlighted": [
+      "  aria-expanded="false"",
+    ],
+    "id": "expanded",
+    "rows": [
+      " Stav menu — → zbalené",
+    ],
+  },
+  {
+    "code": "<button id="ukazka"
+  type="button"
+  aria-label="Menu"
+  aria-expanded="false"
+  onclick="prepni(this)">
+  ☰</button>
+<div id="menu" hidden>Obsah menu</div>
+<script>
+const menu = document.querySelector("#menu");
+window.prepni = (prvok) => {
+  menu.hidden = !menu.hidden;
+  prvok.setAttribute("aria-expanded",
+    String(!menu.hidden));
+};
+</script>",
+    "highlighted": [
+      "<button id="ukazka"",
+      "  type="button"",
+      "  ☰</button>",
+    ],
+    "id": "native",
+    "rows": [
+      " Prvok <div> → <button>",
+      " Aktivácia Enterom a medzerníkom nie → áno",
+    ],
+  },
+]
+`;
+
+exports[`3.1 · vykresľovanie a ARIA > zdroj a riadky panelu · pipeline 1`] = `
+[
+  {
+    "code": "<style>
+#ukazka {
+  width: 140px;
+  padding: 8px;
+  background-color: #e0f2fe;
+  color: #0c4a6e;
+}
+#ukazka span { display: none; }
+</style>
+<div id="ukazka">
+  Oznam
+  <span>Koncept</span>
+</div>",
+    "highlighted": [
+      "<div id="ukazka">",
+      "  Oznam",
+      "  <span>Koncept</span>",
+      "</div>",
+    ],
+    "id": "dom",
+    "rows": [
+      " Uzly v ukážke — → 4",
+    ],
+  },
+  {
+    "code": "<style>
+#ukazka {
+  width: 140px;
+  padding: 8px;
+  background-color: #e0f2fe;
+  color: #0c4a6e;
+}
+#ukazka span { display: none; }
+</style>
+<div id="ukazka">
+  Oznam
+  <span>Koncept</span>
+</div>",
+    "highlighted": [
+      "#ukazka {",
+      "#ukazka span { display: none; }",
+    ],
+    "id": "cssom",
+    "rows": [
+      " Pravidlá CSSOM — → 2",
+    ],
+  },
+  {
+    "code": "<style>
+#ukazka {
+  width: 140px;
+  padding: 8px;
+  background-color: #e0f2fe;
+  color: #0c4a6e;
+}
+#ukazka span { display: none; }
+</style>
+<div id="ukazka">
+  Oznam
+  <span>Koncept</span>
+</div>",
+    "highlighted": [
+      "#ukazka span { display: none; }",
+    ],
+    "id": "render",
+    "rows": [
+      " Box prvku span — → nie",
+      " span v DOM — → áno",
+    ],
+  },
+  {
+    "code": "<style>
+#ukazka {
+  width: 140px;
+  padding: 8px;
+  background-color: #e0f2fe;
+  color: #0c4a6e;
+}
+#ukazka span { display: none; }
+</style>
+<div id="ukazka">
+  Oznam
+  <span>Koncept</span>
+</div>",
+    "highlighted": [
+      "  width: 140px;",
+      "  padding: 8px;",
+    ],
+    "id": "layout",
+    "rows": [
+      " Rozmer boxu — → 156 × 34 px",
+    ],
+  },
+  {
+    "code": "<style>
+#ukazka {
+  width: 140px;
+  padding: 8px;
+  background-color: #e0f2fe;
+  color: #0c4a6e;
+}
+#ukazka span { display: none; }
+</style>
+<div id="ukazka">
+  Oznam
+  <span>Koncept</span>
+</div>",
+    "highlighted": [
+      "  background-color: #e0f2fe;",
+      "  color: #0c4a6e;",
+    ],
+    "id": "paint",
+    "rows": [
+      " Pozadie — → rgb(224, 242, 254)",
+      " Text — → rgb(12, 74, 110)",
+    ],
+  },
+]
+`;

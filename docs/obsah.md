@@ -11,6 +11,7 @@ Tu nájdeš, ako napísať novú lekciu v `content/`: pravidlá súborov, frontm
 - [Úpravy používateľom a ihrisko](#úpravy-používateľom-a-ihrisko) a [šírka náhľadu](#šírka-náhľadu-a-media)
 - [Kroky, ktoré menia HTML](#kroky-ktoré-menia-html) a [stavebnica a atlas](#stavebnica-a-atlas-tagov)
 - [DOM scény](#dom-scény)
+- [Vykresľovanie a ARIA](#vykresľovanie-a-aria)
 - [Ako písať `explain`](#ako-písať-explain)
 - [MDX komponenty](#mdx-komponenty)
 - [Úplný príklad](#úplný-príklad)
@@ -360,6 +361,12 @@ V scéne s `lab: "prototype"` zavolaj `domLab.prototype(uzol, ["click", "disable
 
 `lab: "markup"` dovoľuje použiť `execution` ako vykonateľnú náhradu `code`, napríklad pri inertnej analýze vstupu. Rozdiel vysvetli v texte lekcie. `lab: "console"` pridá mini konzolu s pevnou sadou príkazov. Príklady obsahujú [tvorba uzlov](../content/03-dom/06-tvorba.steps.ts) a [ukážka spracovania vstupu](../content/03-dom/06-tvorba.xss-fragment.steps.ts). [Rozhodnutie o izolácii](rozhodnutia/0012-obmedzena-dom-konzola.md).
 
+## Vykresľovanie a ARIA
+
+Lekcia [Od HTML k pixelom](../content/03-dom/01-od-html-k-pixelom.mdx) má dva krokované režimy `renderingScenario({ mode, steps })`. Každý krok má `id`, `title`, `explain`, `files: { html, css?, js? }` a `focus` (číslované riadky od nuly). Zdroj v kóde aj pri kopírovaní obsahuje HTML spolu so štýlom a skriptom. Validácia pri `content:check` overuje poradie, cieľ merania, rozsah riadkov, predpovede a syntax skriptu.
+
+Režim `pipeline` ukazuje päť pohľadov na rovnaký dokument. Režim `aria` ukazuje kroky od klikateľného `div` po natívny `button`. `ThreeTreesScene` vytvorí HTML a CSS aktuálnej kombinácie prepínačov cez `treeFiles`.
+
 ## Sieťová scéna a Tri vrstvy
 
 `networkScenario({ url, exchanges, steps })` zostaví statickú simuláciu HTTP. Každá výmena má `id`, `request`, čas odoslania `start`, čakanie `wait` a odpoveď s dĺžkou sťahovania `download`. Chybu spojenia zapíš ako `failure` bez HTTP odpovede. Závislosť `{ from, at, reason }` uvádza id zdrojovej požiadavky, čas objavenia a jeho dôvod. Časy sú v ms od začiatku ukážky.
@@ -418,6 +425,8 @@ Tieto komponenty sú v každej lekcii bez importu. Nadpisy, odseky, zoznamy, `co
 | Komponent | Props |
 |---|---|
 | `<Scene>` | `id` (povinné, jedinečné na stránke, tvorí adresu `#krok-<id>-<n>`), `title` (povinné), `scenario` (povinné), `tabs` (nepovinné, napr. `["css", "html"]`; predvolene `css`, `tailwind` ak má scenár `tw`, a `html`) |
+| `<RenderingScene>` | `id`, `title`, `scenario` z `renderingScenario` |
+| `<ThreeTreesScene />` | žiadne |
 | `<DomScene>` | `id`, `title`, `scenario` z `domScenario` alebo `domParserScenario` |
 | `<OrderQuiz>` | Otázka z `orderQuestion({ items, answer, explain })`. `items` obsahujú dvojice `{ id, label }`, `answer` je správne poradie identifikátorov. |
 | `<Quiz>` | `id` (povinné), `questions` (`{ question, options, answer, explain? }[]`), `title` (predvolene „Over si sa“) |

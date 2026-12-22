@@ -1,3 +1,4 @@
+import { RenderingScene, ThreeTreesScene } from "@/components/learn/rendering/rendering-scene"
 import { OrderQuiz } from "@/components/learn/order-quiz/order-quiz"
 import { DomScene } from "@/components/learn/dom-scene/dom-scene"
 import { TagAtlas } from "@/components/learn/atlas/tag-atlas"
@@ -35,6 +36,8 @@ export const mdxComponents = {
   ...prose,
   Scene,
   NetworkScene,
+  RenderingScene,
+  ThreeTreesScene,
   WebLayers,
   Playground,
   Quiz,

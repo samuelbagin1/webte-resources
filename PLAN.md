@@ -1436,7 +1436,7 @@ Každá fáza končí funkčným stavom. Fázy 2–6 sa dajú čiastočne parale
 - [x] `LayerStack`. *(Hotovo. Vrstvy aj vlastníci členov sa čítajú zo skutočných prototypov.)*
 - [x] Lekcie 3.2, 3.3, 3.5. *(Hotovo. Odchýlky: zásobník otvorených prvkov v 3.2 je výkladový model, strom je skutočný; v 3.5 označuje zhody strom DOM namiesto `SelectorLens`; prvá ukážka v 3.3 je zámerne bez doctype.)*
 - [x] Lekcie 3.4, 3.6, 3.7. *(Hotovo. Odchýlky, ADR 0012: mini konzola pozná iba povolené príkazy DOM; vstup v XSS ukážke sa parsuje v odpojenom `template`, nebezpečný riadok je v kóde ako komentár.)*
-- [ ] Lekcia 3.1.
+- [x] Lekcia 3.1. *(Hotovo, ADR 0013. Údaje sa merajú v náhľade; render tree, paint a výstup čítačky sú označené modely. `traceScenario` sa tu nepoužil, vznikne v F5.)*
 
 ### F5 · Kapitola JavaScript a 3.8
 

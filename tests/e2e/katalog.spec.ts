@@ -30,6 +30,9 @@ const SECTIONS = [
   "DomScene",
   "DomTree",
   "DomResults",
+  "PipelineView",
+  "ThreeTreesView",
+  "ReaderPreview",
 ]
 
 test.describe("katalóg vizualizérov", () => {

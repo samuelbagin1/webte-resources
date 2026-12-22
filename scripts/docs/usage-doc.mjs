@@ -52,6 +52,11 @@ export const VISUALIZERS = [
   "EventObject",
   "DomConsole",
   "OrderQuiz",
+  "RenderingScene",
+  "ThreeTreesScene",
+  "PipelineView",
+  "ThreeTreesView",
+  "ReaderPreview",
 ]
 
 /** Čo `<Scene>` skladá vnútri, takže ho lekcia používa sprostredkovane. */
@@ -69,6 +74,8 @@ const PARTS = {
   PredictCard: ["Predict"],
   NetworkScene: [...SCENE_PARTS, "NetworkWire", "WaterfallView"],
   WebLayers: ["CodePanel", "ChangeLog"],
+  RenderingScene: [...SCENE_PARTS, "PipelineView", "ReaderPreview"],
+  ThreeTreesScene: ["CodePanel", "ChangeLog", "Explain", "ThreeTreesView"],
 }
 
 /** Čo zapína `overlay` v scenári. */

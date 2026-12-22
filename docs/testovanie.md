@@ -55,6 +55,8 @@ Na mobile je scéna v záložkách „Kód“ a „Výsledok“. Pomocníci `sho
 - `dom-interactions.spec.ts` pokrýva prepnutie vrstiev, konzolu, inertný vstup, delegovanie udalostí, obmedzený pohyb a klávesnicové poradie. Vitest prehrá aj všetky nové kroky a uloží riadky panelu do snapshotov.
 - `pages.spec.ts`: domov a stránka kapitoly sa načítajú bez chýb, prejdú axe v oboch režimoch a Ctrl+K otvorí vyhľadávanie.
 
+Lekcia 3.1 má snímky zdroja a riadkov zmien v `tests/rendering-runtime.test.ts`. JSDOM číta DOM a CSSOM, rozmery pre tento test dodáva fixture. Playwright overuje skutočný layout, kombinácie skrývania, klávesovú aktiváciu a hlasový výstup so simulovaným slovenským hlasom.
+
 ## Reporty
 
 Pri lokálnom behu sa vypisuje iba zoznam. V CI vznikne HTML report v `playwright-report/` a stopy zlyhaných testov v `test-results/`. Oba priečinky sú v `.gitignore`. Report otvoríš príkazom `npx playwright show-report`.

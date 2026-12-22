@@ -238,6 +238,23 @@ Rodič zisťuje, či runtime už beží (iframe sa môže načítať skôr, než
 }
 ```
 
+### `inspect-rendering`
+
+Odčíta podstrom, pravidlá lekcie a metriky prvku pre ukážku vykresľovania.
+
+| Pole | Typ | Povinné | Poznámka |
+|---|---|---|---|
+| `id` | `string` | áno |  |
+| `selector` | `string` | áno |  |
+
+```json
+{
+  "type": "inspect-rendering",
+  "id": "r1",
+  "selector": ".karta"
+}
+```
+
 ### `utilities`
 
 CSS, ktoré Tailwind vygeneroval pre triedy v dokumente (vrstva `utilities`).
@@ -296,6 +313,7 @@ Bez ďalších polí.
 | `snapshot` | `DomSnapshot` | nie | Snímky aktuálneho a predchádzajúceho kroku DOM. |
 | `before` | `DomSnapshot` | nie |  |
 | `cursor` | `DomCursor` | nie |  |
+| `rendering` | `RenderingInspection` | nie |  |
 
 ```json
 {
@@ -507,6 +525,49 @@ Bez ďalších polí.
     ],
     "count": 1,
     "reached": true
+  },
+  "rendering": {
+    "nodes": [
+      {
+        "depth": 1,
+        "label": "…",
+        "display": "…",
+        "box": true
+      }
+    ],
+    "rules": [
+      "…"
+    ],
+    "display": "…",
+    "visibility": "…",
+    "opacity": "…",
+    "background": "…",
+    "color": "…",
+    "text": "…",
+    "previewHeight": 1,
+    "padding": {
+      "top": 1,
+      "right": 1,
+      "bottom": 1,
+      "left": 1
+    },
+    "content": {
+      "w": 1,
+      "h": 1
+    },
+    "rect": {
+      "x": 1,
+      "y": 1,
+      "w": 1,
+      "h": 1
+    },
+    "tag": "…",
+    "role": "…",
+    "label": "…",
+    "expanded": "…",
+    "ariaHidden": true,
+    "tabStop": true,
+    "path": "body > p:nth-child(1)"
   }
 }
 ```
@@ -747,6 +808,30 @@ Bez ďalších polí.
 | `y` | `number` |
 | `w` | `number` |
 | `h` | `number` |
+
+### `RenderingInspection`
+
+| Pole | Typ |
+|---|---|
+| `nodes` | `object[]` |
+| `rules` | `string[]` |
+| `display` | `string` |
+| `visibility` | `string` |
+| `opacity` | `string` |
+| `background` | `string` |
+| `color` | `string` |
+| `text` | `string` |
+| `previewHeight` | `number` |
+| `padding` | `object` |
+| `content` | `object` |
+| `rect` | `object` |
+| `tag` | `string` |
+| `role` | `string \| null` |
+| `label` | `string \| null` |
+| `expanded` | `string \| null` |
+| `ariaHidden` | `boolean` |
+| `tabStop` | `boolean` |
+| `path` | `string` |
 
 ### `Sides`
 

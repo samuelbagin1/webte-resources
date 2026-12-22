@@ -5,6 +5,7 @@ import type {
   Change,
   DomCursor,
   DomSnapshot,
+  RenderingInspection,
   RequestInput,
   Response,
   SandboxEvent,
@@ -59,6 +60,8 @@ export type SandboxClient = {
   measure(selector: string, props?: readonly string[]): Promise<Box[]>
   /** Pravidlá, ktoré Tailwind vygeneroval pre triedy v dokumente. */
   utilities(): Promise<string>
+  /** Snímka prvku a pravidiel pre názornú ukážku vykresľovania. */
+  inspectRendering(selector: string): Promise<RenderingInspection>
   /** Odber nepožadovaných správ (`ready`, `click`, `size`). */
   on(listener: (event: SandboxEvent) => void): () => void
 }
@@ -121,6 +124,11 @@ export function createClient(bridge: Bridge): SandboxClient {
     async utilities() {
       const r = resultOf(await bridge.request({ type: "utilities" }))
       return r.css ?? ""
+    },
+    async inspectRendering(selector) {
+      const { rendering } = resultOf(await bridge.request({ type: "inspect-rendering", selector }))
+      if (!rendering) throw new Error("Chýba snímka vykresľovania")
+      return rendering
     },
     on: (listener) => bridge.subscribe(listener),
   }

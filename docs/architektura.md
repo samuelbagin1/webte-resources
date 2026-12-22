@@ -119,6 +119,10 @@ Náhľad stránky používa rovnaké zdroje, ktoré sa ukazujú v simulovaných 
 
 Rozšírenia iframe pridávajú do snímky pôvod členov prototypu, registrácie a zachytené udalosti. Obmedzený interpret mini konzoly vykonáva povolené príkazy cez samostatnú správu. Komponenty vrstiev rozhraní a udalostí zostávajú vizualizérmi s dátami v props.
 
+## Tok dát lekcie vykresľovania
+
+`useRenderingPreview` odošle dôveryhodné HTML, CSS a JavaScript cez existujúce `render`. Správa `inspect-rendering` odčíta podstrom, pravidlá štýlu lekcie, vypočítané štýly a metriky prvku. Po kliknutí na sledovaný prvok v scéne ARIA hook odčíta aj aktuálny stav atribútov. Vizualizéry dostanú snímku v props a `lib/rendering/results.ts` z nej odvodí didaktické výstupy a riadky panelu zmien.
+
 ## StepPlayer a CodePanel v toku
 
 **StepPlayer** je primitive z UI SDK (`definePrimitive` v `step-player/primitive.ts`) s Reactovou vrstvou v `parts.tsx` a `step-player.tsx`.

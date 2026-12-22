@@ -15,6 +15,7 @@ import {
   SelectorLensSection,
   SpecificityBoardSection,
 } from "./css-sections"
+import { RenderingSections } from "./rendering-sections"
 import { NetworkSections } from "./network-sections"
 import { HtmlSections } from "./html-sections"
 import { DomSections } from "./dom-sections"
@@ -69,6 +70,7 @@ export default function KatalogPage() {
       <HtmlSections />
       <NetworkSections />
       <DomSections />
+      <RenderingSections />
     </div>
   )
 }

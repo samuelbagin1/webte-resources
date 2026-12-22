@@ -2,6 +2,7 @@ import { ArrowRightIcon } from "lucide-react"
 import type { ReactNode } from "react"
 
 import { Badge } from "@/components/ui/badge"
+import { displayChangeValues } from "@/lib/diff/display-values"
 import type { ChangeRow } from "@/lib/diff/style-diff"
 
 /** Props panelu „Čo sa zmenilo“. */
@@ -23,7 +24,8 @@ export type ChangeLogProps = {
 
 /** Text riadku pre čítače obrazovky a aria-live (`.karta šírka 200px → 240px`). */
 export function rowText(row: ChangeRow): string {
-  return row.summary ?? `${selectorText(row)} ${row.label} ${row.before} → ${row.after}`
+  const [before, after] = displayChangeValues(row.before, row.after)
+  return row.summary ?? `${selectorText(row)} ${row.label} ${before} → ${after}`
 }
 
 /**
@@ -44,19 +46,23 @@ function selectorText(row: ChangeRow): string {
 
 function Row({ row }: { row: ChangeRow }) {
   if (row.summary) return <li className="min-w-0 font-mono text-xs leading-5 wrap-anywhere">{row.summary}</li>
+  const [before, after] = displayChangeValues(row.before, row.after)
+  const selector = selectorText(row)
   const value = "h-auto min-h-5 min-w-0 max-w-full justify-start text-left font-mono whitespace-normal wrap-anywhere"
   return (
     <li className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 text-sm">
-      <span className="min-w-0 max-w-full font-mono text-xs wrap-anywhere text-muted-foreground">
-        {selectorText(row)}
-      </span>
+      {selector && (
+        <span className="min-w-0 max-w-full font-mono text-xs wrap-anywhere text-muted-foreground">
+          {selector}
+        </span>
+      )}
       <span className="min-w-0 max-w-full font-medium wrap-anywhere">{row.label}</span>
       <Badge variant="outline" className={`bg-diff-removed ${value}`}>
-        {row.before}
+        {before}
       </Badge>
       <ArrowRightIcon aria-label="zmenilo sa na" className="size-3.5" />
       <Badge variant="outline" className={`bg-diff-added ${value}`}>
-        {row.after}
+        {after}
       </Badge>
     </li>
   )

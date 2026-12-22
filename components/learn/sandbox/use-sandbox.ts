@@ -20,6 +20,7 @@ const offlineClient: SandboxClient = {
   query: notReady,
   measure: notReady,
   utilities: notReady,
+  inspectRendering: notReady,
   on: () => () => {},
 }
 

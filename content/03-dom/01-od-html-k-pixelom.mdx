@@ -1,0 +1,43 @@
+---
+title: Od HTML k pixelom
+description: Ako prehliadač vykreslí HTML a CSS a ako skrývanie a ARIA ovplyvňujú prístupnosť
+lecture: [3, 8]
+slides: "P03 s. 10–14, P08 s. 19"
+level: zaklad
+tags: [dom, cssom, layout, paint, aria, pristupnost]
+---
+
+import { vykreslovanie, aria, kviz, tahak } from "./01-od-html-k-pixelom.steps"
+
+## A · Od zdroja k vykresleniu
+
+Kroky ukazujú údaje z jednej ukážky. Prehliadač spracúva dokument priebežne a pri zmene môže zopakovať len potrebnú časť práce. Poradie pohľadov vyjadruje závislosti medzi údajmi. Jednotlivé časti dokumentu môžu dospieť k vykresleniu v rôznom čase.
+
+<RenderingScene id="a" title="Od zdroja k vykresleniu" scenario={vykreslovanie} />
+
+V pohľade DOM sú vynechané textové uzly, ktoré obsahujú iba biele znaky.
+
+## B · Tri stromy
+
+Skombinuj prepínače a porovnaj výsledok. Pri samotnom `opacity: 0` stlač Tab alebo klikni na miesto vľavo od počítadla v náhľade. Neviditeľné tlačidlo stále dostane fokus a zvýši počítadlo. Pri `aria-hidden="true"` ukážka súčasne tlačidlo deaktivuje, pretože `aria-hidden` sa nesmie používať na fokusovateľnom obsahu.
+
+<ThreeTreesScene />
+
+## C · ARIA a klávesnica
+
+V kroku „Pridaj fokus“ a potom v „Použi button“ presuň fokus do náhľadu a vyskúšaj Enter aj medzerník. Sleduj, či sa otvorí menu. Hlasová ukážka číta výkladový text a jej dostupnosť závisí od prehliadača a slovenského hlasu.
+
+<RenderingScene id="c" title="ARIA a klávesnica" scenario={aria} />
+
+## Zhrnutie
+
+- DOM obsahuje uzly dokumentu. CSSOM sprístupňuje spracované CSS pravidlá.
+- Layout určuje polohu a rozmery boxov. Paint pripraví ich vizuálny obsah.
+- `display: none` a bežný atribút `hidden` v tejto ukážke vyradia prvok z layoutu. `visibility: hidden` mu miesto ponechá.
+- Natívny `button` má rolu, fokus aj klávesovú aktiváciu. Atribúty ARIA opisujú sémantiku alebo stav.
+
+<Quiz id="od-html-k-pixelom" questions={kviz} />
+
+<Cheatsheet lang="html">{tahak}</Cheatsheet>
+
+Ako vykresľovanie a klávesovú aktiváciu opisujú referencie [MDN o vykresľovaní](https://developer.mozilla.org/en-US/docs/Web/Performance/Guides/How_browsers_work), [MDN o role tlačidla](https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA/Reference/Roles/button_role) a [MDN o `aria-hidden`](https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA/Reference/Attributes/aria-hidden).

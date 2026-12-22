@@ -1,4 +1,3 @@
-import { orderQuestion, type OrderQuestion } from "../scenario/order-question"
 /** Kontrola jednej lekcie: odkazy, importy, id scén a exporty `.steps.ts`. */
 
 import { existsSync, readFileSync } from "node:fs"
@@ -7,6 +6,8 @@ import { dirname, resolve } from "node:path"
 import type { DomScenario } from "@/lib/scenario/dom"
 import type { CssScenario } from "@/lib/scenario/types"
 
+import { orderQuestion, type OrderQuestion } from "../scenario/order-question"
+import { renderingScenario, type RenderingScenario } from "../scenario/rendering"
 import { findBraceLinks } from "./links"
 
 /** Chyby (zastavia CI) a upozornenia (iba sa vypíšu). */
@@ -20,7 +21,7 @@ export type LoadModule = (path: string) => Promise<Record<string, unknown>>
 
 const CODE = /```[\s\S]*?```|`[^`\n]*`/g
 const RELATIVE_IMPORT = /from\s+["'](\.[^"']+)["']/g
-const SCENE_ID = /<(?:Scene|HtmlScene|NetworkScene|DomScene)\b[^>]*?\bid="([^"]*)"/g
+const SCENE_ID = /<(?:Scene|HtmlScene|NetworkScene|DomScene|RenderingScene)\b[^>]*?\bid="([^"]*)"/g
 
 const FENCE = /^ {0,3}(`{3,}|~{3,})(.*)$/
 const TABLE_RULE = /^\s*\|?\s*:?-+:?\s*(?:\|\s*:?-+:?\s*)*\|?\s*$/
@@ -195,6 +196,7 @@ export async function checkSteps(
     const name = `${path} (${key})`
     if (isDom(value)) checkDom(name, value, out)
     else if (isScenario(value)) checkScenario(name, value, out)
+    else if ((value as RenderingScenario | null)?.kind === "rendering") checkRendering(name, value as RenderingScenario, out)
     else if (Array.isArray(value)) checkQuiz(name, value, out)
     else if ((value as OrderQuestion | null)?.kind === "order-question") checkOrder(name, value as OrderQuestion, out)
   }
@@ -204,6 +206,14 @@ export async function checkSteps(
 function checkOrder(name: string, value: OrderQuestion, out: Findings) {
   try {
     orderQuestion(value)
+  } catch (error) {
+    out.errors.push(`${name}: ${(error as Error).message}`)
+  }
+}
+
+function checkRendering(name: string, value: RenderingScenario, out: Findings) {
+  try {
+    renderingScenario(value)
   } catch (error) {
     out.errors.push(`${name}: ${(error as Error).message}`)
   }

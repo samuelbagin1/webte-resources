@@ -3,6 +3,7 @@ import { requestSchema, type Reply, type Request } from "../protocol"
 import { installEvents } from "./events"
 import { handleDomCommand, handleDomNavigate, handleDomRender, refreshDom } from "./handlers/dom-render"
 import { handleHighlight } from "./handlers/highlight"
+import { handleInspectRendering } from "./handlers/inspect-rendering"
 import { handleMeasure } from "./handlers/measure"
 import { handlePatchCss } from "./handlers/patch-css"
 import { handleQuery } from "./handlers/query"
@@ -33,6 +34,7 @@ const handlers: {
   query: handleQuery,
   measure: handleMeasure,
   utilities: handleUtilities,
+  "inspect-rendering": handleInspectRendering,
 }
 
 const send: Send = (reply) => parent.postMessage(reply, "*")

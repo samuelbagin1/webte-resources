@@ -100,7 +100,7 @@ exports[`DOM runtime > riadky panelu po krokoch · 3.6 A Operácie > 3.6 A Oper�
   "3. + uzol <hr> · mimo stromu",
   "4. Pripojený uzol <hr> · Mimo stromu → <p> [1]",
   "5. Presunutý uzol <hr> · <p> [1] → <body> [0]",
-  "6. <img> Atribút src data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGNwa9oCAAKOAX3Ic40cAAAAAElFTkSuQmCC → data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGPQ6w4HAAH7ARF0JhTpAAAAAElFTkSuQmCC",
+  "6. <img> Atribút src data:image/png;base64,…VR4nGNwa9oCAAK… → data:image/png;base64,…VR4nGPQ6w4HAAH…",
 ]
 `;
 

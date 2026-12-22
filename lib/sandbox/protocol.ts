@@ -1,6 +1,10 @@
 import * as z from "zod/mini"
 
 import { domCursorSchema, domRequests, domSnapshotSchema } from "../dom/schema"
+import { renderingInspectionSchema } from "../rendering/inspection"
+
+export { renderingInspectionSchema } from "../rendering/inspection"
+export type { RenderingInspection } from "../rendering/inspection"
 export { domCursorSchema, domSnapshotSchema } from "../dom/schema"
 export { DOM_PROPERTIES } from "../dom/types"
 export type { DomBlock, DomCursor, DomEventTrace, DomLab, DomNode, DomSnapshot, DomValue } from "../dom/types"
@@ -119,6 +123,8 @@ export const requestSchema = z.discriminatedUnion("type", [
     dom: z.optional(z.boolean()),
   }),
   z.object({ type: z.literal("query"), id: z.string(), selector: z.string() }),
+  /** Odčíta podstrom, pravidlá lekcie a metriky prvku pre ukážku vykresľovania. */
+  z.object({ type: z.literal("inspect-rendering"), id: z.string(), selector: z.string() }),
   /** CSS, ktoré Tailwind vygeneroval pre triedy v dokumente (vrstva `utilities`). */
   z.object({ type: z.literal("utilities"), id: z.string() }),
   z.object({
@@ -149,6 +155,7 @@ export const replySchema = z.discriminatedUnion("type", [
     snapshot: z.optional(domSnapshotSchema),
     before: z.optional(domSnapshotSchema),
     cursor: z.optional(domCursorSchema),
+    rendering: z.optional(renderingInspectionSchema),
   }),
   z.object({
     type: z.literal("changes"),

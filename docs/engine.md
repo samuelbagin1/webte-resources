@@ -159,6 +159,8 @@ Pravidlá `toChangeRows`, v poradí:
 6. Riadky s rovnakou hodnotou pred a po sa vynechajú.
 7. Zobrazí sa najviac 5 riadkov, zvyšok ako „+N ďalšie“.
 
+Pri dlhých hodnotách `data:` sa v riadku aj v jeho texte pre čítačky zobrazí skrátená hodnota s odlišnou časťou. Zdrojová hodnota ostáva plná.
+
 Ručné `changes` kroku nahradia vypočítané a nefiltrujú sa podľa `watch`. Bez riadkov sa zobrazí „Bez viditeľnej zmeny“.
 
 ## Predict
@@ -193,6 +195,7 @@ Prehrávanie krokov sa nemení, lebo ho spúšťa používateľ.
 | `highlight(selector, tone, ms)` | zvýrazní (`target` alebo `hover`) na `ms`, `0` zruší; vráti počet zhôd |
 | `query(selector)` | `{ count, paths }` |
 | `measure(selector, props?)` | box metriky každej zhody vrátane `box-sizing`; s `props` aj vypočítané vlastnosti |
+| `inspectRendering(selector)` | podstrom, pravidlá lekcie, štýly, metriky prvku a výška tela dokumentu pre ukážku vykresľovania |
 | `utilities()` | CSS, ktoré Tailwind vygeneroval pre triedy v dokumente |
 | `on(listener)` | odber `ready`, `click`, `size`, `scroll`; vráti odhlásenie |
 
