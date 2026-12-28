@@ -33,7 +33,7 @@ body { font-family: "Moje", system-ui, sans-serif; }`
 export const kviz = [
   {
     question: "Čo znamená `line-height: 1.5`?",
-    options: ["1.5 px", "1.5-násobok veľkosti písma", "1.5 riadka medzera"],
+    options: ["1,5 px", "1,5-násobok veľkosti písma", "Medzera 1,5 riadka"],
     answer: 1,
   },
   {

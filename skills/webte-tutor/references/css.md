@@ -244,7 +244,7 @@
 ## Layout kedysi a dnes
 
 - Cesta: `/css/layout/`
-- Popis: Ako sa rozloženie stránky stavalo tabuľkami, pozíciovaním a floatmi a ako dnes flexboxom a gridom
+- Popis: Ako sa rozloženie stránky stavalo tabuľkami, pozicovaním a floatmi a ako dnes flexboxom a gridom
 - Tagy: css
 - Pojmy (glosar.md): float, pozicovanie
 

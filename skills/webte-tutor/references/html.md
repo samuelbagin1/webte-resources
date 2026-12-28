@@ -13,7 +13,7 @@
 
 - Dokument má `<!DOCTYPE html>` a prvok `html` s vetvami `head` a `body`.
 - `div` je predvolene blokový a `span` riadkový; oba nenesú význam.
-- `width` a `height` sa na riadkové prvky neuplatňujú, na `inline-block` a `block` áno.
+- `width` a `height` sa na riadkové prvky s textom (napríklad `span`) neuplatňujú, na `inline-block` a `block` áno. Výnimkou sú prvky s vlastným obsahom, napríklad `img` a `video`: tie rozmery prijmú aj ako `inline`.
 - `display` je CSS, kategórie obsahu sú pravidlá HTML.
 
 ### Scény a kroky

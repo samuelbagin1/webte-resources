@@ -23,7 +23,7 @@ Zadaj vzorec `an+b` a vyber pseudotriedu. Selektor je `p:…` nad súrodencami `
 
 ## Tailwind
 
-Záložka Tailwind zapisuje rovnaké pravidlá ako triedy. Jednoduché stavy sú krátke: `last:font-bold` na `tr` a `even:bg-[#F3F3F3]` aj `odd:bg-[#ddd]` sú o niečo dlhšie ako CSS, ale zrozumiteľné. `even:` je v Tailwinde `:nth-child(even)`; pri riadkoch `tr` dá rovnaký výsledok ako `:nth-of-type(even)`.
+Záložka Tailwind zapisuje rovnaké pravidlá ako triedy. Jednoduché stavy sú krátke a zrozumiteľné: `last:font-bold`, `even:bg-[#F3F3F3]` a `odd:bg-[#ddd]` na `tr`. `even:` je v Tailwinde `:nth-child(even)`; pri riadkoch `tr` dá rovnaký výsledok ako `:nth-of-type(even)`.
 
 Zložené štrukturálne selektory sú v Tailwinde dlhšie. Pravidlo `td:nth-child(n+2)` sa zapisuje ako arbitrárny variant `[&_td:nth-child(n+2)]:text-right` na rodiča `table` a `tr:nth-last-child(-n+3) td` ako `[&_tr:nth-last-child(-n+3)_td]:text-right`. Pri takýchto pravidlách je čisté CSS kratšie a čitateľnejšie. Slajd P11 s. 9 hovorí, že Tailwind vyžaduje dobrú znalosť natívneho CSS, a tu je to vidieť: trieda sa nakoniec prekladá na ten istý selektor.
 

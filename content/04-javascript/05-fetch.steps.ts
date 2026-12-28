@@ -85,7 +85,7 @@ export const uspech = modelScenario<FetchState>({
       lines: [7],
       state: reading,
       rows: ["res.json(): nový Promise, pending", "telo: prijaté časti 1–4 zo 4"],
-      explain: "Druhá fáza: `json()` číta telo po častiach a preto vracia ďalší Promise.",
+      explain: "Druhá fáza: `json()` číta telo po častiach, a preto vracia ďalší Promise.",
     },
     {
       id: "data",

@@ -57,8 +57,8 @@
 - **pseudotrieda**: Časť selektora s dvojbodkou, ktorá vyberá prvok podľa polohy alebo stavu, napríklad `:hover`. `/css/selektory/#krok-a-11`
 - **referencia**: Odkaz na objekt, ktorý premenná drží namiesto samotného obsahu objektu. `/javascript/kopie/#krok-a-objekty-2`
 - **rem**: Jednotka odvodená od veľkosti písma koreňového prvku. `/css/text/`
-- **render tree**: Strom viditeľných uzlov so štýlmi, z ktorého prehliadač počíta rozloženie. `/dom/od-html-k-pixelom/#krok-a-3`
-- **riadkový prvok**: Prvok, ktorý tečie v texte a neuplatňuje `width` ani `height`, napríklad `span`. `/html/kostra/#krok-b-1`
+- **render tree**: Strom uzlov, ktoré majú box, spolu so štýlmi; z neho prehliadač počíta rozloženie. `/dom/od-html-k-pixelom/#krok-a-3`
+- **riadkový prvok**: Prvok, ktorý tečie v texte a okrem prvkov ako `img` neuplatňuje `width` ani `height`, napríklad `span`. `/html/kostra/#krok-b-1`
 - **scope**: Oblasť kódu, v ktorej je meno premennej dostupné. `/javascript/scope/#krok-a-4`
 - **selektor**: Zápis, ktorý určuje, na ktoré prvky sa pravidlo uplatní. `/css/selektory/#krok-a-1`
 - **sémantický prvok**: Prvok, ktorého názov hovorí, čo jeho obsah znamená, napríklad `nav` alebo `article`. `/html/semantika/#krok-a-2`

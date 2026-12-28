@@ -50,9 +50,9 @@ export const pismo = cssScenario({
       css: `.clanok { color: #27272a; background-color: #fafaf9; }`,
       tw: { ".clanok": "text-[#27272a] bg-[#fafaf9]" },
       watch: { selector: ".clanok", props: ["color", "background-color"] },
-      math: "kontrast 21 : 1 → 14.3 : 1",
+      math: "kontrast 21 : 1 → 14,3 : 1",
       explain:
-        "Tmavosivý text na takmer bielom pozadí má nižší kontrast než čierna na bielej, ale ďaleko nad minimom 4.5 : 1.",
+        "Tmavosivý text na takmer bielom pozadí má nižší kontrast než čierna na bielej, ale ďaleko nad minimom 4,5 : 1.",
     },
     {
       id: "nadpis",
@@ -72,11 +72,11 @@ export const pismo = cssScenario({
       predict: {
         question:
           "`font-size` odseku je 16px. Aký vysoký bude jeden riadok pri `line-height: 1.6`?",
-        options: ["16 px", "25.6 px", "160 px"],
+        options: ["16 px", "25,6 px", "160 px"],
         answer: 1,
       },
       explain:
-        "Hodnota bez jednotky je násobok veľkosti písma: 1.6 × 16 = 25.6 px na riadok.",
+        "Hodnota bez jednotky je násobok veľkosti písma: 1,6 × 16 = 25,6 px na riadok.",
     },
     {
       id: "sirka",
