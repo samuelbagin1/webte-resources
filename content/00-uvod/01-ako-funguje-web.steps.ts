@@ -152,16 +152,6 @@ export const cesta = networkScenario({
       changes: [
         { label: "Požiadavky", before: "1", after: "3 · dve ďalšie čakajú" },
       ],
-      predict: {
-        question:
-          "Kedy prehliadač v tejto ukážke zistí, že má načítať `styly.css`?",
-        options: [
-          "Už zo zadanej URL",
-          "Keď pri čítaní HTML nájde značku `link`",
-          "Až po vykreslení stránky",
-        ],
-        answer: 1,
-      },
       explain:
         "Pri čítaní HTML prehliadač nájde odkazy na dva ďalšie súbory a začne ich načítavať. Klasický skript s `defer` môže sťahovať súbežne so spracovaním HTML a spustí ho až po jeho spracovaní.",
     },

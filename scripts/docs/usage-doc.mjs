@@ -95,7 +95,7 @@ export const VISUALIZERS = [
 ]
 
 /** Čo `<Scene>` skladá vnútri, takže ho lekcia používa sprostredkovane. */
-const SCENE_PARTS = ["StepPlayer", "CodePanel", "ChangeLog", "Explain", "Predict"]
+const SCENE_PARTS = ["StepPlayer", "CodePanel", "ChangeLog", "Explain"]
 
 /** Vizualizéry, ktoré značka používa sprostredkovane. */
 const PARTS = {
@@ -112,7 +112,7 @@ const PARTS = {
   RenderingScene: [...SCENE_PARTS, "PipelineView", "ReaderPreview"],
   ThreeTreesScene: ["CodePanel", "ChangeLog", "Explain", "ThreeTreesView"],
   TraceScene: SCENE_PARTS,
-  TraceSnippets: [...SCENE_PARTS, "OrderQuiz"],
+  TraceSnippets: SCENE_PARTS,
   FreezeDemo: ["FpsMeter", "ChangeLog", "Explain"],
   PromiseCard: ["ChangeLog", "Explain"],
   PromiseCombinators: ["ChangeLog", "Explain"],

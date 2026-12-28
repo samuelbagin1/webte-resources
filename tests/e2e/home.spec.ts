@@ -96,10 +96,11 @@ test("zakázané úložisko domovskú stránku nezhodí", async ({ page }) => {
   expect(errors).toEqual([])
 })
 
-test("panel označí dokončenú lekciu a ukáže celé názvy", async ({ page }) => {
+test("panel označí dokončenú lekciu a ukáže celé názvy", async ({ page, isMobile }) => {
   await page.goto("/html/semantika/")
   await answerQuiz(page)
-  await page.getByRole("button", { name: "Prepnúť bočný panel" }).click()
+  // Na počítači je panel rozbalený, na mobile sa otvára tlačidlom.
+  if (isMobile) await page.getByRole("button", { name: "Prepnúť bočný panel" }).click()
   const link = page.getByRole("link", { name: /^Sémantické tagy a stavebnica ?, dokončená$/ })
   await expect(link).toBeVisible()
   const long = page.getByRole("link", { name: "Dedičnosť, hromadná a kontextová deklarácia", exact: true }).locator("span").first()

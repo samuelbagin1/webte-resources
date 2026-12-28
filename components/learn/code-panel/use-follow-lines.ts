@@ -2,14 +2,16 @@
 
 import { useEffect, type RefObject } from "react"
 
-/** Udrží prvý zvýraznený riadok v posuvnej oblasti kódu aj po odkrytí mobilnej záložky. */
+/**
+ * Udrží riadok `index` v posuvnej oblasti kódu, aj po odkrytí mobilnej záložky
+ * alebo zmene výšky panela. Posúva iba túto oblasť, nikdy nie stránku.
+ */
 export function useFollowLines(
   root: RefObject<HTMLDivElement | null>,
-  lines?: readonly number[]
+  index: number | undefined
 ) {
   useEffect(() => {
     const viewport = root.current
-    const index = lines?.[0]
     if (!viewport || index === undefined) return
     const line = viewport.querySelector<HTMLElement>(`[data-line="${index}"]`)
     if (!line) return
@@ -28,5 +30,5 @@ export function useFollowLines(
     const observer = new ResizeObserver(reveal)
     observer.observe(viewport)
     return () => observer.disconnect()
-  }, [root, lines])
+  }, [root, index])
 }

@@ -1,6 +1,6 @@
 import { expect, test, type Locator, type Page } from "./test"
 
-import { showResult } from "./helpers"
+import { alignScene, showResult } from "./helpers"
 
 async function ready(scene: Locator) {
   await expect(scene.locator('[data-sandbox-ready="true"]')).toBeAttached()
@@ -107,14 +107,11 @@ test("kompaktné výsledky pri 1280 × 800", async ({ page }, info) => {
   for (const [url, index, visual] of cases) {
     const scene = await open(page, url, index)
     const panel = scene.getByRole("region", { name: "Výsledok", exact: true })
-    await panel.evaluate((node) => {
-      node.scrollTop = 0
-      node.scrollIntoView({ block: "center" })
-    })
+    await alignScene(panel)
     await expect(panel.locator("iframe")).toBeInViewport({ ratio: 0.99 })
-    await expect(panel.getByRole("region", { name: visual, exact: true })).toBeInViewport({ ratio: 0.99 })
-    await expect(panel.getByRole("region", { name: "Čo sa zmenilo", exact: true })).toBeInViewport({ ratio: 0.99 })
-    await expect(panel.locator("[data-dom-reading] > p").last()).toBeInViewport({ ratio: 0.99 })
+    await expect(scene.getByRole("region", { name: "Nástroje ukážky", exact: true }).getByRole("region", { name: visual, exact: true })).toBeInViewport({ ratio: 0.99 })
+    await expect(scene.getByRole("region", { name: "Čo sa zmenilo", exact: true })).toBeInViewport({ ratio: 0.99 })
+    await expect(scene.getByRole("region", { name: "Zmeny a vysvetlenie", exact: true }).locator("> p").last()).toBeInViewport({ ratio: 0.99 })
   }
 })
 

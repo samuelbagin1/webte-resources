@@ -37,9 +37,6 @@ for (const { path, title } of lessons) {
         const stepCount = await scene.getByRole("button", { name: /^Krok \d+:/ }).count()
         expect(stepCount).toBeGreaterThan(0)
         for (let i = 0; i < stepCount; i++) {
-          // Predpoveď: kým nie je odhalená, výsledok kroku je skrytý, preto ju preskočíme.
-          const skip = scene.getByRole("button", { name: "Preskočiť" })
-          if (await skip.isVisible()) await skip.click()
           const log = scene.getByRole("region", { name: "Čo sa zmenilo" })
           await expect(log).toBeVisible()
           // Riadok zmeny (`li` so šípkou) alebo explicitný prázdny stav.

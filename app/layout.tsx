@@ -8,7 +8,7 @@ import { Toaster } from "@/components/ui/toast"
 import { getContentTree } from "@/lib/content"
 import { asset } from "@/lib/asset"
 import { toNavChapters } from "@/lib/content/nav"
-import { TESTING_SCRIPT } from "@/lib/testing"
+import { PAGE_SWITCH_SCRIPT } from "@/lib/page-switch"
 import { cn } from "@/lib/utils";
 
 // Vlastné podmnožiny (latinka so slovenčinou a znaky použité v lekciách), pozri app/fonts/README.md.
@@ -46,8 +46,8 @@ export default function RootLayout({
       className={cn("antialiased", fontMono.variable, "font-sans", inter.variable)}
     >
       <head>
-        {/* Pred prvým vykreslením, aby skrytý kvíz neblikol. */}
-        <script dangerouslySetInnerHTML={{ __html: TESTING_SCRIPT }} />
+        {/* Pred prvým vykreslením, aby skrytý obsah a zbalený panel neblikli. */}
+        <script dangerouslySetInnerHTML={{ __html: PAGE_SWITCH_SCRIPT }} />
         {/* Agent nájde textový opis webu aj z HTML ktorejkoľvek stránky. */}
         <link rel="alternate" type="text/plain" title="llms.txt" href={asset("/llms.txt")} />
       </head>

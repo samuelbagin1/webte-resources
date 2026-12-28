@@ -38,7 +38,6 @@ console.log(a.x);`,
     { id: "zmena", title: "Zmena", lines: [3], state: { vars: { a: ref(1), b: ref(1) }, objects: { 1: { x: 2 } } }, explain: "Mení sa spoločný objekt." },
     {
       id: "vypis", title: "Výpis", lines: [4], state: { vars: { a: ref(1), b: ref(1) }, objects: { 1: { x: 2 } } },
-      predict: { question: "Čo vypíše `a.x`?", options: ["1", "2"], answer: 1 },
       log: [{ line: 4, text: "2" }], explain: "`a` číta zmenený objekt.",
     },
   ],

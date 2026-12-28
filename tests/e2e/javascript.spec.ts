@@ -1,6 +1,6 @@
 import { expect, test, type Locator, type Page } from "./test"
 
-import { copyFrom, expectNoAxeViolationsBothThemes, trackErrors } from "./helpers"
+import { alignScene, copyFrom, expectNoAxeViolationsBothThemes, trackErrors } from "./helpers"
 
 const KOPIE = "/javascript/kopie/"
 const SCOPE = "/javascript/scope/"
@@ -32,8 +32,6 @@ async function walk(page: Page, scene: Locator) {
   const count = await scene.getByRole("button", { name: /^Krok \d+:/ }).count()
   expect(count).toBeGreaterThanOrEqual(4)
   for (let i = 0; i < count; i++) {
-    const skip = scene.getByRole("button", { name: "Preskočiť" })
-    if (await skip.isVisible()) await skip.click()
     await expect(changes(scene).locator("li").first()).toBeVisible()
     expect(await overflow(page)).toBeLessThanOrEqual(0)
     if (i < count - 1) await scene.getByRole("button", { name: "Ďalší krok" }).click()
@@ -83,11 +81,9 @@ test("šípky končia na karte aj po zmene šírky", async ({ page }) => {
   await expect.poll(gap).toBeLessThan(3)
 })
 
-test("predpoveď zakryje výsledok a klávesy krokujú", async ({ page }) => {
+test("krok hneď ukáže výsledok a klávesy krokujú", async ({ page }) => {
   const scene = await open(page, `${KOPIE}#krok-a-objekty-4`)
-  await expect(changes(scene)).toHaveCount(0)
-  await scene.getByRole("radio", { name: "Peter", exact: true }).click()
-  await scene.getByRole("button", { name: "Ukáž odpoveď" }).click()
+  await expect(scene.getByRole("radio")).toHaveCount(0)
   await expect(changes(scene).getByText('konzola: + "Peter" [Riadok 6]', { exact: true })).toBeVisible()
   await scene.getByRole("button", { name: /^Krok 4:/ }).focus()
   await page.keyboard.press("ArrowRight")
@@ -141,12 +137,9 @@ test("typický krok sa zmestí do 1280 × 800", async ({ page }, info) => {
   for (const [url, index, visual] of cases) {
     const scene = await open(page, url, index)
     const panel = scene.getByRole("region", { name: "Výsledok", exact: true })
-    await panel.evaluate((node) => {
-      node.scrollTop = 0
-      node.scrollIntoView({ block: "center" })
-    })
+    await alignScene(panel)
     await expect(panel.getByRole("region", { name: visual }), url).toBeInViewport({ ratio: 0.99 })
-    await expect(changes(panel), url).toBeInViewport({ ratio: 0.99 })
-    await expect(changes(panel).locator("xpath=following-sibling::p[1]"), url).toBeInViewport({ ratio: 0.99 })
+    await expect(changes(scene), url).toBeInViewport({ ratio: 0.99 })
+    await expect(changes(scene).locator("xpath=following-sibling::p[1]"), url).toBeInViewport({ ratio: 0.99 })
   }
 })

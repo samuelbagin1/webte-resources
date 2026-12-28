@@ -1,6 +1,6 @@
 import { expect, test, type Locator, type Page } from "./test"
 
-import { copyFrom, expectNoAxeViolationsBothThemes, trackErrors } from "./helpers"
+import { alignScene, copyFrom, expectNoAxeViolationsBothThemes, trackErrors } from "./helpers"
 
 const FETCH = "/javascript/fetch/"
 const STORE = "/javascript/uloziska/"
@@ -32,8 +32,6 @@ async function walk(page: Page, scene: Locator) {
   const count = await scene.getByRole("button", { name: /^Krok \d+:/ }).count()
   expect(count).toBeGreaterThanOrEqual(4)
   for (let i = 0; i < count; i++) {
-    const skip = scene.getByRole("button", { name: "Preskočiť" })
-    if (await skip.isVisible()) await skip.click()
     await expect(changes(scene).locator("li").first()).toBeVisible()
     expect(await overflow(page)).toBeLessThanOrEqual(0)
     if (i < count - 1) await scene.getByRole("button", { name: "Ďalší krok" }).click()
@@ -79,7 +77,6 @@ test.describe("fetch", () => {
 
   test("404 nezamietne fetch a bez internetu ide kód do catch", async ({ page }) => {
     const scene = await open(page, `${FETCH}#krok-a-404-2`)
-    await scene.getByRole("button", { name: "Preskočiť" }).click()
     const card = scene.getByRole("region", { name: "Odpoveď fetch", exact: true })
     await expect(card).toContainText("404 Not Found")
     await expect(card).toContainText("fulfilled")
@@ -192,7 +189,6 @@ test.describe("úložiská", () => {
 
   test("objekt sa uloží ako [object Object] a cookie po 10 s zmizne", async ({ page }) => {
     const scene = await open(page, `${STORE}#krok-a-5`)
-    await scene.getByRole("button", { name: "Preskočiť" }).click()
     await expect(changes(scene).getByText("konzola: [object Object]", { exact: true })).toBeVisible()
     await scene.getByRole("button", { name: /^Krok 8:/ }).click()
     const cookie = scene.locator('[data-key="webte-demo:navstevy"]')
@@ -291,13 +287,10 @@ test("typický krok sa zmestí do 1280 × 800", async ({ page }, info) => {
   for (const [url, index, visual] of cases) {
     const scene = await open(page, url, index)
     const panel = scene.getByRole("region", { name: "Výsledok", exact: true })
-    await expect(changes(panel).locator("li").first(), url).toBeVisible()
-    await panel.evaluate((node) => {
-      node.scrollTop = 0
-      node.scrollIntoView({ block: "center" })
-    })
+    await expect(changes(scene).locator("li").first(), url).toBeVisible()
+    await alignScene(panel)
     await expect(panel.getByRole("region", { name: visual, exact: true }), url).toBeInViewport({ ratio: 0.99 })
-    await expect(changes(panel), url).toBeInViewport({ ratio: 0.99 })
-    await expect(changes(panel).locator("xpath=following-sibling::p[1]"), url).toBeInViewport({ ratio: 0.99 })
+    await expect(changes(scene), url).toBeInViewport({ ratio: 0.99 })
+    await expect(changes(scene).locator("xpath=following-sibling::p[1]"), url).toBeInViewport({ ratio: 0.99 })
   }
 })

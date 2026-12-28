@@ -2,15 +2,14 @@
 
 import type { HtmlScenario } from "@/lib/scenario/html"
 
-import { ChangeLog, rowText } from "../change-log"
+import { rowText } from "../change-log"
 import { CodePanel } from "../code-panel/code-panel"
 import { Explain } from "../explain"
-import { Predict } from "../predict"
 import { SceneLayout } from "../scene-layout"
 import { ShortcutsHelp } from "../shortcuts-help"
+import { StepLog } from "../step-log"
 import { StepPlayer } from "../step-player/step-player"
 import { useStep } from "../step-player/use-step"
-import { useReveal } from "../use-reveal"
 import { LandmarkList } from "./landmark-list"
 import { Wireframe } from "./wireframe"
 
@@ -29,12 +28,7 @@ function Body({ scenario, title }: { scenario: HtmlScenario; title: string }) {
   const meta = scenario.steps[index]
   const state = scenario.states[index]
   const rows = scenario.rows[index]
-  const { gated, resolved, resolve } = useReveal(index, !!meta.predict)
-  // Pred odhalením predpovede ostáva nákres v stave predchádzajúceho kroku.
-  const shown = gated ? scenario.states[Math.max(0, index - 1)] : state
-  const spoken = gated
-    ? "Najprv odpovedz na otázku."
-    : rows.map(rowText).join("; ") || "Bez viditeľnej zmeny."
+  const spoken = rows.map(rowText).join("; ") || "Bez viditeľnej zmeny."
   return (
     <>
       <SceneLayout
@@ -48,25 +42,17 @@ function Body({ scenario, title }: { scenario: HtmlScenario; title: string }) {
           <div className="flex flex-col gap-2">
             <Wireframe
               label="Nákres stránky"
-              tree={shown.tree}
-              highlight={gated ? [] : state.renamed}
+              tree={state.tree}
+              highlight={state.renamed}
             />
-            <LandmarkList items={shown.landmarks} />
-            {meta.predict && (
-              <Predict
-                key={meta.id}
-                predict={meta.predict}
-                resolved={resolved}
-                onResolve={resolve}
-              />
-            )}
-            {!gated && (
-              <>
-                <ChangeLog rows={rows} math={meta.math} />
-                <Explain text={meta.explain} />
-              </>
-            )}
+            <LandmarkList items={state.landmarks} />
           </div>
+        }
+        aside={
+          <>
+            <StepLog rows={rows} math={meta.math} entryAt={(i) => ({ rows: scenario.rows[i], math: scenario.steps[i].math })} />
+            <Explain text={meta.explain} />
+          </>
         }
       />
       <p aria-live="polite" className="sr-only">
@@ -77,8 +63,8 @@ function Body({ scenario, title }: { scenario: HtmlScenario; title: string }) {
 }
 
 /**
- * Scéna, v ktorej kroky menia HTML: vľavo kód so zmenenými riadkami, vpravo
- * nákres blokov, orientačné body a panel zmien. Nepoužíva iframe.
+ * Scéna, v ktorej kroky menia HTML: hore kód so zmenenými riadkami, dole
+ * nákres blokov a orientačné body, vedľa panel zmien. Nepoužíva iframe.
  */
 export function HtmlScene({ id, title, scenario }: HtmlSceneProps) {
   return (

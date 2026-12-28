@@ -61,12 +61,6 @@ export const semantika = htmlScenario({
       title: "article a section",
       html: sArticle,
       math: same,
-      predict: {
-        question:
-          "Pribudne po zmene na `article` a `section` nový orientačný bod?",
-        options: ["Áno, dva", "Áno, jeden", "Nie"],
-        answer: 2,
-      },
       explain:
         "`article` má rolu článok, ktorá nie je orientačný bod. `section` sa ním (`region`) stane až s prístupným názvom, napríklad cez `aria-labelledby`.",
     },

@@ -1,6 +1,6 @@
 # 0019 · WebMCP: vlastné úzke nástroje namiesto nástrojov UI SDK
 
-Dátum: 2026-12-22 · Stav: prijaté
+Dátum: 2026-12-22 · Stav: prijaté; `data-predict-open` zrušil [ADR 0028](0028-rozlozenie-ukazky.md)
 
 ## Kontext
 

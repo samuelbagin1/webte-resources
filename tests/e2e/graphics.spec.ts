@@ -1,6 +1,6 @@
 import { expect, test, type Locator, type Page } from "./test"
 
-import { copyFrom, expectNoAxeViolationsBothThemes, trackErrors } from "./helpers"
+import { alignScene, copyFrom, expectNoAxeViolationsBothThemes, trackErrors } from "./helpers"
 
 const DRAW = "/grafika/kreslime-na-canvas/"
 const COMPARE = "/grafika/svg-vs-canvas/"
@@ -26,11 +26,9 @@ async function open(page: Page, url: string, hash: string, root: Locator) {
   await page.goto("about:blank")
   await page.goto(`${url}${hash}`)
   await showResult(root)
-  // Hash sa číta až po hydratácii; otázka kroku sa zobrazí spolu s ním.
+  // Hash sa číta až po hydratácii.
   const step = hash.split("-").at(-1)
   await expect(root.getByText(new RegExp(`^krok ${step}/`))).toBeVisible()
-  const skip = root.getByRole("button", { name: "Preskočiť" })
-  if (await skip.isVisible()) await skip.click()
   await expect(changes(root)).toBeVisible()
   return root
 }
@@ -299,15 +297,13 @@ test("každý krok sa zmestí do 1280 × 800 s rezervou", async ({ page }, info)
     for (let step = 1; step <= item.steps; step++) {
       const root = await open(page, item.url, `#krok-${item.id}-${step}`, item.root())
       const panel = root.getByRole("region", { name: "Výsledok", exact: true })
-      await panel.evaluate((node) => {
-        node.scrollTop = 0
-        node.scrollIntoView({ block: "center" })
-      })
-      const explain = changes(panel).locator("xpath=following-sibling::p[1]")
+      await alignScene(panel)
+      const explain = changes(root).locator("xpath=following-sibling::p[1]")
       await expect(explain).toBeVisible()
       await expect(panel.locator(item.visual)).toBeInViewport({ ratio: 0.99 })
+      const aside = root.getByRole("region", { name: "Zmeny a vysvetlenie", exact: true })
       const room =
-        (await panel.boundingBox())!.y + (await panel.boundingBox())!.height -
+        (await aside.boundingBox())!.y + (await aside.boundingBox())!.height -
         ((await explain.boundingBox())!.y + (await explain.boundingBox())!.height)
       spare.push(`${item.url}${item.id}-${step}: ${Math.round(room)}`)
     }

@@ -30,11 +30,6 @@ export const pravidlo = cssScenario({
       css: `p { color: blue; }`,
       tw: { p: "text-[blue]" },
       watch: { selector: "p", props: ["color"] },
-      predict: {
-        question: "Ktoré prvky zmenia farbu po pravidle `p { color: blue; }`?",
-        options: ["Iba prvý odsek", "Všetky tri odseky", "Aj nadpis `h1`"],
-        answer: 1,
-      },
       explain:
         "Selektor `p` vyberie každý prvok `p`, teda všetky tri odseky. Deklarácia `color: blue` im nastaví modrý text.",
     },
@@ -81,15 +76,6 @@ export const chyba = cssScenario({
       title: "Chýba bodkočiarka",
       css: `.chybna { color: green font-size: 14px; }`,
       watch: { selector: ".chybna", props: ["color", "font-size"] },
-      predict: {
-        question: "Čo sa stane s poznámkou, ak medzi deklaráciami chýba `;`?",
-        options: [
-          "Zmení sa iba farba",
-          "Zmení sa iba veľkosť písma",
-          "Nezmení sa nič",
-        ],
-        answer: 2,
-      },
       explain:
         "Bez `;` prehliadač číta jednu deklaráciu `color` s hodnotou `green font-size: 14px`. Hodnota je neplatná, preto ju celú zahodí.",
     },

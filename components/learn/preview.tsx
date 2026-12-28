@@ -65,11 +65,12 @@ export function Preview(props: PreviewProps) {
       )}
       <div
         ref={box}
-        className="relative h-60 w-full shrink-0 overflow-hidden"
-        style={options?.height ? { height: options.height } : undefined}
+        className="relative min-h-60 w-full flex-1 shrink-0 overflow-hidden"
+        style={options?.height ? { height: options.height, flex: "none" } : undefined}
         data-sandbox-ready={sandbox.ready}
       >
-        <div className="relative h-full w-full origin-top-left" style={style}>
+        {/* Absolútne: percentuálna výška sa v pružnom boxe bez pevnej výšky nerozpočíta. */}
+        <div className="absolute top-0 left-0 h-full w-full origin-top-left" style={style}>
           <Sandbox
             iframeRef={sandbox.iframeRef}
             srcdoc={sandbox.srcdoc}

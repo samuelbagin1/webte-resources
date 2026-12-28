@@ -50,16 +50,6 @@ export const kontajner = cssScenario({
       css: `.lista { justify-content: center; }`,
       tw: { ".lista": "justify-center" },
       watch: lista("justify-content"),
-      predict: {
-        question:
-          "Smer je `column`. Kam posunie `justify-content: center` položky?",
-        options: [
-          "Vodorovne do stredu",
-          "Zvisle do stredu",
-          "Do stredu oboch smerov",
-        ],
-        answer: 1,
-      },
       explain:
         "`justify-content` pracuje vždy po hlavnej osi. Pri `column` je zvislá, preto sa voľná výška rozdelí nad a pod položky.",
     },

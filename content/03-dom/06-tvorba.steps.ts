@@ -23,7 +23,6 @@ const odpojeny = uzol.removeChild(druhy);`,
       explain: "`appendChild` pripojí `hr` na koniec detí prvého odseku. DOM API takto umožní zostaviť aj štruktúru, ktorú by HTML parser pri čítaní značiek upravil." },
     { id: "insert", title: "Presuň čiaru pred odsek", code: "uzol.insertBefore(ciara, uzol.firstChild);",
       focus: "ciara", result: [],
-      predict: { question: "Koľko prvkov `hr` bude po `insertBefore` v dokumente?", options: ["Jeden", "Dva"], answer: 0 },
       explain: "`insertBefore` presunie už pripojený uzol. V tomto kroku sa `hr` stane prvým dieťaťom `body`." },
     { id: "src", title: "Zmeň zdroj obrázka",
       code: `const vzorka = uzol.querySelector("img");

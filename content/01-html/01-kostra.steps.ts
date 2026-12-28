@@ -85,11 +85,6 @@ export const prvky = cssScenario({
           after: "36px",
         },
       ],
-      predict: {
-        question: "Kde sa zobrazí druhý `div`?",
-        options: ["Vedľa prvého, ak sa zmestí", "Pod prvým", "Cez prvý"],
-        answer: 1,
-      },
       explain:
         "Blokové boxy sa skladajú pod seba. Prvý začína 12 px od vrchu (`padding` tela) a je vysoký 24 px, preto druhý začína na 36 px.",
     },
@@ -126,11 +121,6 @@ export const zobrazenie = cssScenario({
       css: `.slovo { width: 200px; }`,
       tw: { ".slovo": "w-[200px]" },
       watch: { selector: ".slovo", props: ["box-width"] },
-      predict: {
-        question: "Aký široký bude `span` po `width: 200px`?",
-        options: ["200 px", "Rovnaký ako predtým", "Široký ako celý riadok"],
-        answer: 1,
-      },
       explain:
         "Na riadkový (`inline`) prvok s textom sa `width` neuplatňuje. Šírku ďalej určuje text v ňom.",
     },

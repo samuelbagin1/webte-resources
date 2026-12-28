@@ -40,7 +40,6 @@ localStorage.setItem(
   nast, { vel: 18 });
 console.log(
   localStorage.getItem(nast));`,
-      predict: { question: "Čo vypíše `getItem` po uložení objektu `{ vel: 18 }`?", options: ['`{"vel":18}`', "`[object Object]`", "Vznikne chyba"], answer: 1 },
       explain: "Web Storage ukladá iba reťazce. Objekt sa prevedie na text `[object Object]` a údaje sa stratia." },
     { id: "json", title: "JSON.stringify",
       code: `localStorage.setItem(
@@ -103,7 +102,6 @@ fetch("${path}uloziska/", {
       rows: ["cookies: + webte-demo:id=7", "localStorage: + webte-demo:kosik"],
       explain: "Obe hodnoty sú zatiaľ iba v prehliadači." },
     { id: "prva", title: "Prvý request", lines: [7], state: { ...stored, request: { url: `${path}uloziska/`, cookie: sent } },
-      predict: { question: "Ktoré z uložených hodnôt prehliadač pridá do požiadavky sám?", options: ["Cookie aj localStorage", "Iba cookie", "Žiadnu"], answer: 1 },
       rows: ["požiadavka: + hlavička Cookie", "localStorage: neodoslané"],
       explain: "Adresa zodpovedá `Path` cookie, preto ju prehliadač pridá do hlavičky `Cookie`." },
     { id: "dalsia", title: "Ďalší request", lines: [8], state: { ...stored, request: { url: `${path}fetch/`, cookie: sent } },

@@ -36,12 +36,6 @@ export const floaty = cssScenario({
       css: `.panel { float: right; width: 30%; }`,
       tw: { ".panel": "float-right w-[30%]" },
       watch: { selector: ".obal", props: ["height"] },
-      predict: {
-        question:
-          "Obe deti `.obal` budú plávať. Aká bude výška rodiča `.obal`?",
-        options: ["76 px ako vyšší stĺpec", "112 px ako súčet oboch", "0 px"],
-        answer: 2,
-      },
       explain:
         "Plávajúce prvky sa do výšky rodiča nezapočítavajú. `.obal` nemá iný obsah, preto má výšku 0 a jeho pozadie zmizne. Päta sa posunie hore vedľa stĺpcov.",
     },
@@ -121,15 +115,6 @@ export const pozicie = cssScenario({
       css: `.stitok { position: absolute; left: auto; right: 0; top: 0; }`,
       tw: { ".stitok": "absolute left-auto right-0 top-0" },
       watch: { selector: ".stitok, .obal", props: ["position", "height"] },
-      predict: {
-        question: "Žiadny predok nemá `position`. Kde skončí štítok s `top: 0; right: 0`?",
-        options: [
-          "V pravom hornom rohu `.obal`",
-          "V pravom hornom rohu stránky (náhľadu)",
-          "Na pôvodnom mieste",
-        ],
-        answer: 1,
-      },
       explain:
         "`absolute` vyberie prvok z toku, takže rodič sa skráti. Bez pozicovaného predka sa `top` a `right` merajú od východiskového obsahového bloku stránky.",
     },

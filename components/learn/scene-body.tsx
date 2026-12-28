@@ -12,7 +12,7 @@ import { PropertyControls } from "./controls/property-controls"
 import { Overlay } from "./overlay/overlay"
 import { Preview } from "./preview"
 import { SceneLayout } from "./scene-layout"
-import { SceneResult } from "./scene-result"
+import { SceneNotes, SceneResult } from "./scene-result"
 import { useDebounced } from "./use-debounced"
 import type { useScene } from "./use-scene"
 
@@ -26,8 +26,7 @@ function Controls({
   scenario: CssScenario
   state: State
 }) {
-  const { edit, index, gated, tailwind } = state
-  if (gated) return null
+  const { edit, index, tailwind } = state
   const css = scenario.css[index]
   const edits = tailwind
     ? // Vypnuté deklarácie v záložke Tailwind neexistujú.
@@ -87,7 +86,7 @@ function Code({
     }
   })
   return (
-    <div ref={root}>
+    <div ref={root} className="h-full">
       <CodePanel
         tabs={withEdits}
         label={`Kód: ${title}`}
@@ -99,10 +98,9 @@ function Code({
 
 /** Text pre čítače obrazovky: názov kroku a čo sa zmenilo. */
 function announcement(state: State, playground?: boolean): string {
-  const { index, meta, gated, edit } = state
+  const { index, meta, edit } = state
   const changes = edit.active ? state.edited : state.changes
   const head = playground ? "" : `Krok ${index + 1}: ${meta.title}. `
-  if (gated) return `${head}Najprv odpovedz na otázku.`
   if (!changes || (playground && !edit.active)) return head
   if (changes.isEmpty) return `${head}Bez viditeľnej zmeny.`
   return `${head}${changes.rows.map(rowText).join("; ")}`
@@ -117,7 +115,7 @@ function Announcement({ text }: { text: string }) {
   )
 }
 
-/** Telo scény aj ihriska: kód vľavo, výsledok vpravo, oznámenie pre čítače. */
+/** Telo scény aj ihriska: kód, výsledok, bočný panel a oznámenie pre čítače. */
 export function SceneBody({
   scenario,
   state,
@@ -129,7 +127,7 @@ export function SceneBody({
   title: string
   playground?: boolean
 }) {
-  const { meta, sandbox, changes, overlay, error, gated, edit } = state
+  const { meta, sandbox, changes, overlay, error, edit } = state
   const { viewport } = state
   const resized = viewport.userWidth !== undefined
   const edited = edit.active
@@ -149,26 +147,28 @@ export function SceneBody({
                     title={title}
                     layer={layer}
                     viewport={viewport}
-                    queries={mediaQueries(gated ? "" : overlay.css)}
+                    queries={mediaQueries(overlay.css)}
                   />
                 }
                 controls={
                   <Controls scenario={scenario} state={state} />
                 }
                 details={details}
-                // Výpočet kroku platí pre šírku kroku.
-                step={resized ? { ...meta, math: undefined } : meta}
-                gated={gated}
-                resized={resized}
-                resolved={state.resolved}
-                onResolve={state.resolve}
-                changes={changes}
-                edited={edited}
-                playground={playground}
                 error={error}
               />
             )}
           </Overlay>
+        }
+        aside={
+          <SceneNotes
+            // Výpočet kroku platí pre šírku kroku.
+            step={resized ? { ...meta, math: undefined } : meta}
+            changes={changes}
+            edited={edited}
+            resized={resized}
+            playground={playground}
+            error={error}
+          />
         }
       />
       <Announcement text={announcement(state, playground)} />

@@ -8,7 +8,7 @@ import {
 
 const path = "/uvod/ako-funguje-web/"
 
-test("HTTP správy, výber paketu, predpoveď, časová os a výsledok", async ({
+test("HTTP správy, výber paketu, časová os a výsledok", async ({
   page,
 }) => {
   await page.emulateMedia({ reducedMotion: "reduce" })
@@ -38,11 +38,6 @@ test("HTTP správy, výber paketu, predpoveď, časová os a výsledok", async (
     scene.getByRole("button", { name: /Odpoveď.*GET \/index.html · 200/ })
   ).toBeVisible()
   await next.click()
-  await expect(scene.getByRole("button", { name: "Preskočiť" })).toBeVisible()
-  await expect(
-    scene.getByRole("button", { name: /Požiadavka.*styly.css/ })
-  ).toHaveCount(0)
-  await scene.getByRole("button", { name: "Preskočiť" }).click()
   const css = scene.getByRole("button", { name: /Požiadavka.*styly.css/ })
   await css.click()
   const mobileCode = scene.getByRole("tab", { name: "Kód", exact: true })

@@ -94,17 +94,17 @@ Cieľ je 0 chýb a 0 varovaní (`npm run lint`). Súbor, ktorý prerastie limit,
    toChangeRows (výber, farby, px, zlúčenie) ──> ChangeRows
         │
         v
-   SceneResult: Predict · ChangeLog · Explain         CodePanel (značky riadkov)
+   SceneNotes: ChangeLog · Explain                    CodePanel (značky riadkov)
 ```
 
 Krok za krokom:
 
 1. **MDX a `.steps.ts`.** MDX importuje exporty zo `.steps.ts` a odovzdá ich komponentom (`<Scene scenario={tabulka} />`). Súbor `.steps.ts` volá `cssScenario` z `lib/scenario/css`. Builder skontroluje vstup (`validate.ts`), rozparsuje CSS každého kroku (`css-parse.ts`, iba ploché pravidlá), zlúči pravidlá rovnakého selektora do jedného bloku (`css-merge.ts`), zlúči Tailwind triedy (`tailwind-merge.ts`) a pre každú záložku vyrobí `CodeVersions`. Pri chybe vyhodí `ScenarioError`, takže zlý scenár zlyhá už pri builde.
-2. **Scene.** Vytvorí `StepPlayer` a vo vnútri `SceneBody` zavolá `useScene`. Ten drží sandbox (`useSandbox`), množinu odhalených predpovedí, výber záložky a zloží výstupy ostatných hookov.
+2. **Scene.** Vytvorí `StepPlayer` a vo vnútri `SceneBody` zavolá `useScene`. Ten drží sandbox (`useSandbox`), výber záložky a zloží výstupy ostatných hookov.
 3. **Sandbox.** `useSandbox` vyrobí `srcdoc` (`buildSrcdoc`), most (`createBridge`) a typovaný klient (`createClient`). Iframe má `sandbox="allow-scripts"` bez `allow-same-origin`. `ready` sa nastaví po správe `ready` z iframe, `generation` rastie pri každom novom načítaní iframe.
 4. **useCssScene.** Po `ready` zavolá `client.render(html, base + css, tailwind)`, v Tailwind režime potom `setClasses`. Pre každý krok: `highlight(target, "target")` (zacielenie, 600 ms), potom `patchCss(base + cssAt(krok), watch)` alebo `setClasses(mapa, watch)`. Zastarané behy sa zahodia (`live()`), takže rýchle prechádzanie krokov nenechá náhľad v zlom stave.
 5. **Zmeny.** Runtime porovná vypočítané štýly a rozmery sledovaných prvkov pred a po a vráti `changes.items`. Ručne zadané `changes` kroku majú prednosť pred vypočítanými.
-6. **toChangeRows.** Z `Change[]` vyrobí riadky panelu (pravidlá v [engine.md](engine.md#changelog)). `SceneResult` zobrazí `Predict`, `ChangeLog` a `Explain`; čítačom obrazovky povie krok a zmeny vizuálne skrytý `aria-live` odsek v `Scene`.
+6. **toChangeRows.** Z `Change[]` vyrobí riadky panelu (pravidlá v [engine.md](engine.md#changelog)). `SceneNotes` zobrazí `ChangeLog` a `Explain` v paneli vpravo, `SceneResult` náhľad, ovládače a vizualizér; čítačom obrazovky povie krok a zmeny vizuálne skrytý `aria-live` odsek v `Scene`.
 7. **Prepojenie kódu a náhľadu.** `useSceneLinking`: prechod myšou alebo fokus na riadok v záložke CSS zvýrazní prvky jeho selektora (`highlight(..., "hover")`); klik na prvok v iframe (správa `click`) zablikne zodpovedajúce pravidlo (`useLineFlash`).
 8. **Prekrytia.** `Overlay` vyberie podľa `scenario.overlay` modul z `components/learn/overlay/`. Jeho hook cez `query` a `measure` zistí zhody a obdĺžniky (aj znova po správach `size` a `scroll`) a vizualizér ich nakreslí nad iframe a pod ním ([engine.md](engine.md#prekrytia)).
 
@@ -190,7 +190,9 @@ Zvolená záložka sa pamätá globálne v `localStorage` (`webte:code-tab`) cez
 | `components/shell/progress/` | zapisuje otvorenie, krok a kvíz; `useProgress` | nevykresľuje |
 | `components/shell/home/`, `glossary/` | domovská stránka a glosár nad dátami zo servera | nečíta `content/` |
 | `components/shell/step-link/` | posun na scénu z odkazu `#krok-…` | scénu pozná iba podľa atribútov `data-step-*` |
-| `components/shell/testing/`, `lib/testing.ts` | prepínač testovania a uložená voľba | kvíz o voľbe nevie, skrýva ho CSS |
+| `components/shell/switches/`, `lib/page-switch.ts` | prepínače Vysvetlenie a Testovanie, pamäť bočného panela | komponenty o voľbe nevedia, vzhľad riadi CSS podľa atribútu na `<html>` |
+| `lib/content/mark-explanations.mjs` | rehype plugin: pri builde označí v lekcii text, ktorý skryje prepínač Vysvetlenie | nepozná React; nové cvičenie alebo text s kódom treba doplniť do jeho zoznamov |
+| `components/learn/scene-layout.tsx` | rozloženie scény: kód, výsledok, zmeny a vysvetlenie | nepozná kroky ani sandbox |
 | `components/shell/page-layout.tsx` | stĺpec obsahu a hlavička stránky | nečíta obsah |
 | `components/shell/cards/` | karty lekcií a ich kresby; kresbu vykreslí server | nepridáva kresby do JavaScriptu klienta |
 | `components/learn/scene-frame.tsx` | spoločný rám scén | nepozná kroky ani sandbox |

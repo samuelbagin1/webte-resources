@@ -45,12 +45,6 @@ export const sirenie = cssScenario({
       tw: { main: "border border-solid" },
       target: "main",
       watch: { selector: "main, main *", props: ["border-width"] },
-      predict: {
-        question:
-          "Koľko prvkov dostane rámik po `main { border: 1px solid; }`?",
-        options: ["Iba `main`", "`main` a všetci potomkovia", "Iba priame deti"],
-        answer: 0,
-      },
       explain:
         "`border` sa nededí, preto má rámik iba `main`. Bez zadanej farby má rámik farbu textu prvku.",
     },
@@ -153,11 +147,6 @@ export const zoznamy = cssScenario({
       css: `h1 h2 { background-color: #fde68a; }`,
       tw: { h1: "[&_h2]:bg-[#fde68a]" },
       watch: { selector: "h1 h2", props: ["background-color"] },
-      predict: {
-        question: "Koľko prvkov vyberie `h1 h2`?",
-        options: ["Žiadny", "Dva: `h1` aj `h2`", "Jeden: `h2`"],
-        answer: 0,
-      },
       explain:
         "Bez čiarky je `h1 h2` kontextový selektor: `h2` vnútri `h1`. Taký prvok v stránke nie je, preto sa nič nezmení.",
     },

@@ -96,3 +96,11 @@ export async function copyFrom(button: Locator): Promise<string> {
   }).toPass()
   return text
 }
+
+/** Zarovná celú scénu (kód, výsledok, panel zmien aj ovládanie) k spodku okna a výsledok vráti na začiatok. */
+export async function alignScene(result: Locator) {
+  await result.evaluate((node) => {
+    node.scrollTop = 0
+    node.closest("[data-step-scene], [data-scene]")!.scrollIntoView({ block: "end" })
+  })
+}

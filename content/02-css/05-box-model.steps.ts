@@ -78,12 +78,6 @@ export const vrstvy = cssScenario({
       css: `.druha { margin: 16px; }`,
       tw: { ".druha": "m-4" },
       watch: boxWatch(["margin"]),
-      predict: {
-        question:
-          "Prvá karta má `margin` 16px, druhá ho teraz dostane tiež. Aká bude medzera medzi nimi?",
-        options: ["16 px", "32 px", "0 px"],
-        answer: 0,
-      },
       math: "max(16, 16) = 16 px, nie 16 + 16",
       explain:
         "Zvislé marginy susedných blokov sa zlúčia do väčšieho z nich. Medzera ostane 16 px.",

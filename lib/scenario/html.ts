@@ -12,7 +12,7 @@ import type { ChangeRow } from "@/lib/diff/style-diff"
 import { landmarks, type Landmark } from "@/lib/html/landmarks"
 
 import { ScenarioError } from "./errors"
-import type { Predict, StepMeta } from "./types"
+import type { StepMeta } from "./types"
 import { STEP_ID } from "./validate"
 
 /** Krok: celý stav HTML po kroku. */
@@ -22,7 +22,6 @@ export interface HtmlStep {
   explain: string
   html: string
   math?: string
-  predict?: Predict
 }
 
 /** Stav po kroku. */
@@ -142,12 +141,11 @@ export function htmlScenario(options: { steps: HtmlStep[] }): HtmlScenario {
   const all = states(steps)
   return {
     kind: "html",
-    steps: steps.map(({ id, title, explain, math, predict }) => ({
+    steps: steps.map(({ id, title, explain, math }) => ({
       id,
       title,
       explain,
       math,
-      predict,
     })),
     states: all,
     rows: rowsOf(steps, all),

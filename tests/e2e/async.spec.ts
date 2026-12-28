@@ -1,6 +1,6 @@
 import { expect, test, type Locator, type Page } from "./test"
 
-import { expectNoAxeViolationsBothThemes, trackErrors } from "./helpers"
+import { alignScene, expectNoAxeViolationsBothThemes, trackErrors } from "./helpers"
 
 const LOOP = "/javascript/event-loop/"
 const PROMISE = "/javascript/promise-async/"
@@ -29,8 +29,6 @@ async function walk(page: Page, scene: Locator) {
   const count = await scene.getByRole("button", { name: /^Krok \d+:/ }).count()
   expect(count).toBeGreaterThanOrEqual(4)
   for (let i = 0; i < count; i++) {
-    const skip = scene.getByRole("button", { name: "Preskočiť" })
-    if (await skip.isVisible()) await skip.click()
     await expect(changes(scene).locator("li").first()).toBeVisible()
     expect(await overflow(page)).toBeLessThanOrEqual(0)
     if (i < count - 1) await scene.getByRole("button", { name: "Ďalší krok" }).click()
@@ -56,27 +54,10 @@ test.describe("event loop", () => {
 
   test("microtask sa presunie na stack pred taskom", async ({ page }) => {
     const scene = await open(page, `${LOOP}#krok-a-microtask-7`)
-    await scene.getByRole("button", { name: "Preskočiť" }).click()
     const board = scene.getByRole("region", { name: "Model event loopu" })
     await expect(board.locator('[data-lane="stack"] [data-flip="cb-c"]')).toHaveAttribute("data-mark", "→")
     await expect(board.locator('[data-lane="task"] [data-flip="cb-b"]')).toBeVisible()
     await expect(changes(scene).getByText("callback C: Microtask Queue → Call Stack", { exact: true })).toBeVisible()
-  })
-
-  test("predpoveď poradia ide z klávesnice", async ({ page }) => {
-    await page.goto(LOOP)
-    const quiz = page.getByRole("region", { name: "Predpoveď poradia: Code 1 · časovač", exact: true })
-    await expect(page.getByRole("tab", { name: "Code 1 · časovač", exact: true })).toBeVisible()
-    // Správne poradie A, C, B: položku B posuň o jedno miesto nižšie.
-    const b = quiz.getByRole("button", { name: "B", exact: true })
-    await b.focus()
-    await page.keyboard.press("Space")
-    await expect(b).toHaveAttribute("aria-pressed", "true")
-    await page.keyboard.press("ArrowDown")
-    await page.keyboard.press("Space")
-    await expect(b).toHaveAttribute("aria-pressed", "false")
-    await quiz.getByRole("button", { name: "Skontroluj poradie" }).click()
-    await expect(quiz.getByRole("status")).toContainText("Správne.")
   })
 
   test("zablokovanie, kúsky a worker dokončia výpočet", async ({ page }) => {
@@ -190,12 +171,9 @@ test("typický krok sa zmestí do 1280 × 800", async ({ page }, info) => {
   for (const [url, index, visual] of cases) {
     const scene = await open(page, url, index)
     const panel = scene.getByRole("region", { name: "Výsledok", exact: true })
-    await panel.evaluate((node) => {
-      node.scrollTop = 0
-      node.scrollIntoView({ block: "center" })
-    })
+    await alignScene(panel)
     await expect(panel.getByRole("region", { name: visual }), url).toBeInViewport({ ratio: 0.99 })
-    await expect(changes(panel), url).toBeInViewport({ ratio: 0.99 })
-    await expect(changes(panel).locator("xpath=following-sibling::p[1]"), url).toBeInViewport({ ratio: 0.99 })
+    await expect(changes(scene), url).toBeInViewport({ ratio: 0.99 })
+    await expect(changes(scene).locator("xpath=following-sibling::p[1]"), url).toBeInViewport({ ratio: 0.99 })
   }
 })

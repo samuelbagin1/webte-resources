@@ -207,7 +207,7 @@ async function checkExport(name: string, value: unknown, out: Findings) {
   const models = modelsOf(value)
   if (models.length) return checkModels(name, models, out)
   const traces = tracesOf(value)
-  if (traces.length) checkTraces(name, value, traces, out)
+  if (traces.length) traces.forEach((trace) => checkTrace(name, trace, out))
   else if (isDom(value)) checkDom(name, value, out)
   else if (isScenario(value)) checkScenario(name, value, out)
   else checkByKind(name, value, out)
@@ -256,27 +256,6 @@ function checkLinked(name: string, value: LinkedCodeData, out: Findings) {
 function tracesOf(value: unknown): TraceScenario[] {
   const list = Array.isArray(value) ? value.map((item) => item?.scenario) : [value]
   return list.filter((item): item is TraceScenario => item?.kind === "trace")
-}
-
-/** Trace scenáre exportu a predpovede poradia pri úryvkoch. */
-function checkTraces(name: string, value: unknown, traces: TraceScenario[], out: Findings) {
-  traces.forEach((trace) => checkTrace(name, trace, out))
-  checkSnippetOrders(name, value, out)
-}
-
-/** Predpoveď pri úryvku musí mať poradie, ktoré dá skutočný beh. */
-function checkSnippetOrders(name: string, value: unknown, out: Findings) {
-  if (!Array.isArray(value)) return
-  for (const { id, scenario, order } of value) {
-    if (!order) continue
-    const label = (key: string) =>
-      (order as OrderQuestion).items.find((i) => i.id === key)?.label.replaceAll("`", "")
-    const written = (order as OrderQuestion).answer.map(label).join(" ")
-    const real = runTrace(scenario, false).console.map((o) => o.text).join(" ")
-    if (written !== real) {
-      out.errors.push(`${name}: úryvok „${id}“: poradie [${written}], beh dal [${real}]`)
-    }
-  }
 }
 
 /** Trace bez `verify` alebo s rozdielom oproti skutočnému behu je chyba. */

@@ -123,11 +123,6 @@ export const chyba404 = modelScenario<FetchState>({
       title: "Príde 404",
       lines: [3],
       state: missing,
-      predict: {
-        question: "Server odpovie `404 Not Found`. Čo urobí `await fetch(url)`?",
-        options: ["Vyhodí chybu", "Vráti objekt `Response`"],
-        answer: 1,
-      },
       rows: ["await fetch → Response, Promise sa nezamietol", "res.status = 404, res.ok = false"],
       explain: "Aj `404` je doručená odpoveď, preto sa Promise splní. `fetch` ho zamietne iba vtedy, keď odpoveď nedostane.",
     },

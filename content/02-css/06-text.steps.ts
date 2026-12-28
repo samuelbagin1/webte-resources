@@ -69,12 +69,6 @@ export const pismo = cssScenario({
       css: `p { line-height: 1.6; }`,
       tw: { p: "leading-[1.6]" },
       watch: { selector: "p", props: ["line-height", "height"] },
-      predict: {
-        question:
-          "`font-size` odseku je 16px. Aký vysoký bude jeden riadok pri `line-height: 1.6`?",
-        options: ["16 px", "25,6 px", "160 px"],
-        answer: 1,
-      },
       explain:
         "Hodnota bez jednotky je násobok veľkosti písma: 1,6 × 16 = 25,6 px na riadok.",
     },

@@ -89,11 +89,6 @@ export const selektory = cssScenario({
       css: `#ovocie > li { border-left: 4px solid #15803d; }`,
       tw: { "#ovocie": "[&>li]:border-l-4 [&>li]:border-l-[#15803d]" },
       watch: { selector: "#ovocie > li", props: ["border-left-width"] },
-      predict: {
-        question: "Koľko položiek vyberie `#ovocie > li`?",
-        options: ["3 položky", "5 položiek", "2 položky"],
-        answer: 0,
-      },
       explain:
         "`>` vyberie iba priame deti, preto zhody klesnú z 5 na 3. Vnorené `li` sú deťmi vnútorného `ul`, nie `#ovocie`.",
     },

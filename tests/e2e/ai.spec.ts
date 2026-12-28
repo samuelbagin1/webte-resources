@@ -117,8 +117,7 @@ test.describe("nástroje WebMCP", () => {
     await expect(page.getByText(/krok 2\/7 ·/).first()).toBeVisible()
 
     expect(await tool<Scene>(page, "go_to_step", { step: 7 })).toMatchObject({ step: 7 })
-    // Krok 6 čaká na predpoveď, preto neposiela zmeny ani vysvetlenie.
-    expect(await tool<Scene>(page, "previous_step")).toMatchObject({ step: 6, changes: null, explanation: null })
+    expect(await tool<Scene>(page, "previous_step")).toMatchObject({ step: 6, explanation: expect.any(String) })
     expect(await tool<Scene>(page, "previous_step")).toMatchObject({ step: 5 })
     await expect(page).toHaveURL(/#krok-a-5$/)
     await expect.poll(async () => (await tool(page, "read_step")).scenes[0].changes?.length).toBeGreaterThan(0)
@@ -139,19 +138,15 @@ test.describe("nástroje WebMCP", () => {
     expect(await tool<Scene>(page, "next_step", { scene: "b" })).toMatchObject({ scene: "b", step: 2 })
   })
 
-  test("nezverejnia zmeny kroku, ktorý čaká na predpoveď, ani odmietnuté vstupy", async ({ page }) => {
+  test("odmietnu krok mimo rozsahu a čítajú vysvetlenie aj pri vypnutom prepínači", async ({ page }) => {
     await open(page, "/javascript/kopie/")
     await expect.poll(async () => (await tool(page, "read_step")).scenes.length).toBeGreaterThan(0)
     const bad = await tool<{ error: string }>(page, "go_to_step", { step: 99 })
     expect(bad.error).toContain("od 1 do")
-    let gated: Scene | undefined
-    const { steps } = (await tool(page, "read_step")).scenes[0]
-    for (let step = 2; step <= steps && !gated; step++) {
-      const scene = await tool<Scene>(page, "go_to_step", { step })
-      if (await page.locator("[data-predict-open]").count()) gated = scene
-    }
-    expect(gated).toBeDefined()
-    expect(gated).toMatchObject({ changes: null, explanation: null })
+    await page.getByRole("switch", { name: "Vysvetlenie" }).click()
+    const scene = await tool<Scene>(page, "go_to_step", { step: 4 })
+    expect(scene).toMatchObject({ step: 4, explanation: expect.any(String) })
+    expect(scene.changes?.length).toBeGreaterThan(0)
   })
 
   test("bez WebMCP sa nástroje nenačítajú", async ({ page }) => {
