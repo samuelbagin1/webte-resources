@@ -14,6 +14,7 @@ import {
   computeLineMarks,
   copyTextAt,
   type CodeVersions,
+  type LineState,
 } from "@/lib/code/line-marks"
 import { lineToStep } from "@/lib/code/line-to-step"
 import type { CodeTabId } from "@/lib/code/tabs"
@@ -33,7 +34,7 @@ export type CodePanelTab = {
   id: CodeTabId
   /** Vlastný názov záložky, napríklad názov súboru. */
   label?: string
-  /** Posúva vlastnú oblasť kódu na zvýraznený riadok. */
+  /** Dlhý kód má aj mimo rámu scény (na mobile) vlastnú posuvnú oblasť. */
   followFocus?: boolean
   code: CodeVersions
   /** Políčka a ťahateľné čísla v riadkoch. */
@@ -184,6 +185,13 @@ function useRovingLines(targets: readonly (number | null)[]) {
   return { root, rovingLine, setRoving, onKeyDown }
 }
 
+/** Riadok, ktorý má krok ukázať: zvýraznený, inak prvý nový, zmenený alebo odstránený. */
+function followedLine(focus: readonly number[] | undefined, states: readonly LineState[]) {
+  if (focus?.length) return focus[0]
+  const changed = states.findIndex(({ mark }) => mark === "new" || mark === "changed" || mark === "removed")
+  return changed < 0 ? undefined : changed
+}
+
 /** Riadky jednej záložky, prípadne s políčkami a ťahateľnými číslami. */
 function CodeTabBody(props: BodyProps) {
   const { tab, step, stepCount, canJump, onLineClick, onLineHover } = props
@@ -196,7 +204,7 @@ function CodeTabBody(props: BodyProps) {
   )
   const { root, rovingLine, setRoving, onKeyDown } = useRovingLines(targets)
   const tokens = useHighlightedLines(text, LANG[id], root)
-  useFollowLines(root, tab.followFocus ? code.focusAt?.[step] : undefined)
+  useFollowLines(root, followedLine(code.focusAt?.[step], states))
 
   return (
     <div
@@ -206,7 +214,7 @@ function CodeTabBody(props: BodyProps) {
       // Bez riadkov s cieľom musí byť posuvná oblasť dostupná z klávesnice.
       tabIndex={rovingLine < 0 ? 0 : undefined}
       onMouseLeave={() => onLineHover?.(null)}
-      className={`relative overflow-x-auto py-3 font-mono text-sm leading-6 ${TOKEN_COLORS} ${tab.followFocus ? "max-h-[28rem]" : ""}`}
+      className={`relative overflow-auto py-3 font-mono text-sm leading-6 ${TOKEN_COLORS} ${tab.followFocus ? "max-h-[28rem]" : ""}`}
     >
       {lines.map((line, i) => {
         const jump = targets[i] !== null

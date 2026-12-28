@@ -6,25 +6,14 @@ import { Button } from "@/components/ui/button"
 import type { ChangeRows } from "@/lib/diff/style-diff"
 import type { StepMeta } from "@/lib/scenario/types"
 
-import { ChangeLog } from "./change-log"
 import { Explain } from "./explain"
-import { Predict } from "./predict"
+import { StepLog } from "./step-log"
 
-/** Props pravej strany scény. */
-export type SceneResultProps = {
-  /** Iframe náhľadu (vyrába ho `Scene`). */
-  preview: ReactNode
-  /** Ovládače vlastností pod náhľadom. */
-  controls?: ReactNode
-  /** Vizualizér za vysvetlením (box model, tabuľa špecificity, `NthRuler`, …). */
-  details?: ReactNode
+/** Props panelu zmien a vysvetlenia. */
+export type SceneNotesProps = {
   step: StepMeta
-  /** Výsledok kroku je skrytý, kým používateľ neodpovie alebo nepreskočí. */
-  gated: boolean
-  /** Predpoveď tohto kroku už bola odhalená. */
-  resolved: boolean
-  onResolve: () => void
   changes: ChangeRows | null
+  /** Krok sa nepodarilo aplikovať: panel zmien sa neukáže. */
   error: string | null
   /** Používateľ zmenil šírku náhľadu oproti kroku. */
   resized?: boolean
@@ -55,14 +44,14 @@ function Changes({
   changes,
   edited,
   playground,
-}: Pick<SceneResultProps, "step" | "changes" | "edited" | "playground">) {
+}: Pick<SceneNotesProps, "step" | "changes" | "edited" | "playground">) {
   if (playground && !edited) return null
   // Výpočet kroku neplatí pre upravené hodnoty.
   const [shown, title, math] = edited
     ? [edited.changes, "Čo zmenili tvoje úpravy", undefined]
     : [changes, undefined, step.math]
   return (
-    <ChangeLog
+    <StepLog
       title={title}
       rows={shown?.rows ?? []}
       more={shown?.more}
@@ -77,17 +66,17 @@ function Changes({
 }
 
 /** Upozornenie, že vysvetlenie kroku neplatí pre zmenený stav. */
-function Caveats({ edited, resized, playground }: SceneResultProps) {
+function Caveats({ edited, resized, playground }: SceneNotesProps) {
   if (playground) return null
   return (
     <>
       {edited && (
-        <p className="text-xs text-muted-foreground">
+        <p data-explanation className="text-xs text-muted-foreground">
           Vysvetlenie platí pre pôvodné hodnoty kroku.
         </p>
       )}
       {resized && (
-        <p className="text-xs text-muted-foreground">
+        <p data-explanation className="text-xs text-muted-foreground">
           Vysvetlenie platí pre šírku náhľadu v kroku; panel zmien ukazuje
           zvolenú šírku.
         </p>
@@ -96,15 +85,32 @@ function Caveats({ edited, resized, playground }: SceneResultProps) {
   )
 }
 
-/**
- * Pravá strana scény: náhľad, ovládače, predpoveď (ak ju krok má), po jej
- * odhalení panel zmien s vysvetlením a na konci vizualizér prekrytia. Iba skladá
- * hotové časti.
- */
-export function SceneResult(props: SceneResultProps) {
-  const { preview, controls, details, step, gated, error } = props
+/** Bočný panel scény: zmeny kroku alebo úprav a vysvetlenie. */
+export function SceneNotes(props: SceneNotesProps) {
   return (
-    <div className="@container flex flex-col gap-2">
+    <>
+      {!props.error && <Changes {...props} />}
+      <Explain text={props.step.explain} />
+      <Caveats {...props} />
+    </>
+  )
+}
+
+/** Props výsledku scény. */
+export type SceneResultProps = {
+  /** Iframe náhľadu (vyrába ho `Scene`). */
+  preview: ReactNode
+  /** Ovládače vlastností pod náhľadom. */
+  controls?: ReactNode
+  /** Vizualizér pod ovládačmi (box model, tabuľa špecificity, `NthRuler`, …). */
+  details?: ReactNode
+  error: string | null
+}
+
+/** Výsledok scény: náhľad na voľnú výšku, ovládače a vizualizér prekrytia. */
+export function SceneResult({ preview, controls, details, error }: SceneResultProps) {
+  return (
+    <div className="@container flex min-h-full flex-col gap-2">
       {preview}
       {controls}
       {error && (
@@ -112,17 +118,6 @@ export function SceneResult(props: SceneResultProps) {
           {error}
         </p>
       )}
-      {step.predict && (
-        <Predict
-          key={step.id}
-          predict={step.predict}
-          resolved={props.resolved}
-          onResolve={props.onResolve}
-        />
-      )}
-      {!gated && !error && <Changes {...props} />}
-      {!gated && <Explain text={step.explain} />}
-      {!gated && <Caveats {...props} />}
       {details}
     </div>
   )

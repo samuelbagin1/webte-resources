@@ -54,7 +54,6 @@ export type {
   SwitchOption,
   ViewportOptions,
   LineRange,
-  Predict,
   StepBase,
   StepMeta,
   Watch,
@@ -126,8 +125,8 @@ function stepTarget(step: CssStep, rules: ParsedRule[]): string {
 }
 
 function stepMeta(step: CssStep): StepMeta {
-  const { id, title, explain, math, predict, changes, width } = step
-  return { id, title, explain, math, predict, changes, width }
+  const { id, title, explain, math, changes, width } = step
+  return { id, title, explain, math, changes, width }
 }
 
 /** Ručné zvýraznenie z `focus` krokov premení na `focusAt[n]`. */

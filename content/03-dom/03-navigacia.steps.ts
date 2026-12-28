@@ -24,7 +24,6 @@ export const navigator = domScenario({
       inspect: { odsek: "odsek" }, focus: "odsek",
       explain: "Za otváracou značkou `body` nasleduje hneď značka `p`, takže `firstChild` vráti odsek." },
     { id: "text", title: "Prvé dieťa odseku", code: "const text = odsek.childNodes[0];",
-      predict: { question: "Aký typ má `odsek.childNodes[0]`?", options: ["Prvok `b`", "Textový uzol"], answer: 1 },
       inspect: { nodeType: "text.nodeType", nodeName: "text.nodeName", nodeValue: "text.nodeValue", text: "text" }, focus: "text",
       explain: "Pred vnoreným `b` je text. `childNodes` obsahuje všetky detské uzly v poradí, preto je text na indexe 0." },
     { id: "b", title: "Druhé dieťa odseku", code: "const nazov = document.firstChild.lastChild.firstChild.childNodes[1].nodeName;",

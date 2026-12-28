@@ -6,7 +6,7 @@ import { useSpecificityOverlay } from "./use-specificity-overlay"
 /** Prekrytie `specificity`: tabuľa súťažiacich pravidiel pod náhľadom. */
 export function SpecificityKind({ context, children }: OverlayProps) {
   const boards = useSpecificityOverlay(context)
-  const note = context.tailwind && !context.gated && (
+  const note = context.tailwind && (
     <p className="text-sm text-muted-foreground">
       Porovnanie špecificity sa ukazuje v záložke CSS.
     </p>

@@ -7,8 +7,8 @@ import type { CodeVersions } from "@/lib/code/line-marks"
 
 import { ScenarioError } from "./errors"
 import { programCode } from "./model"
-import type { Predict, StepMeta } from "./types"
-import { checkPredict, STEP_ID } from "./validate"
+import type { StepMeta } from "./types"
+import { STEP_ID } from "./validate"
 
 /** Vstup jedného kroku. */
 export interface StorageStepInput {
@@ -17,7 +17,6 @@ export interface StorageStepInput {
   explain: string
   /** Úsek kódu, ktorý krok pridá a vykoná. */
   code: string
-  predict?: Predict
   /** Riadok panelu zmien navyše, napríklad keď sa úložisko nezmení. */
   note?: string
   /** Cookie s obmedzenou životnosťou, ktorú krok vytvorí. */
@@ -61,7 +60,6 @@ export function storageScenario({ own, steps }: { own: OwnKeys; steps: StorageSt
     if (!step.title.trim() || !step.explain.trim() || !step.code.trim()) {
       throw new ScenarioError(`${where}: chýba title, explain alebo code.`)
     }
-    if (step.predict) checkPredict(step.predict, where)
     const added = step.code.split("\n")
     const range = added.map((_, i) => lines.length + i + 1)
     lines.push(...added)

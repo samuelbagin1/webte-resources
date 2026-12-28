@@ -2,14 +2,12 @@
 
 import type { TraceData, TraceStep } from "@/lib/scenario/trace"
 
-import { ChangeLog } from "../change-log"
 import { CodePanel } from "../code-panel/code-panel"
 import { Explain } from "../explain"
-import { Predict } from "../predict"
 import { SceneLayout } from "../scene-layout"
+import { StepLog } from "../step-log"
 import { summaryRow } from "../summary-row"
 import { useStep } from "../step-player/use-step"
-import { useReveal } from "../use-reveal"
 import { TraceConsole } from "./trace-console"
 import { TraceVisual, hasOwnConsole } from "./trace-visual"
 
@@ -17,10 +15,8 @@ type Props = { scenario: TraceData; title: string }
 
 type ResultProps = {
   scenario: TraceData
-  step: TraceStep<unknown>
   /** Index kroku, ktorého stav je zobrazený. */
   shown: number
-  reveal: ReturnType<typeof useReveal>
 }
 
 /** Stav a konzola po kroku `shown`; `-1` je stav pred prvým krokom. */
@@ -34,41 +30,35 @@ function viewAt({ steps, empty }: TraceData, shown: number) {
   }
 }
 
-/** Predpoveď, vizuál, panel zmien, vysvetlenie a pod nimi konzola. */
-function Result({ scenario, step, shown, reveal }: ResultProps) {
+/** Vizuál a pod ním konzola. */
+function Result({ scenario, shown }: ResultProps) {
   const view = viewAt(scenario, shown)
   return (
     <div className="flex min-w-0 flex-col gap-2">
-      {step.predict && (
-        <Predict key={step.id} predict={step.predict} resolved={reveal.resolved} onResolve={reveal.resolve} />
-      )}
       <TraceVisual view={scenario.view} declarations={scenario.declarations} {...view} />
-      {!reveal.gated && (
-        <>
-          <ChangeLog rows={step.rows.map(summaryRow)} />
-          <Explain text={step.explain} />
-        </>
-      )}
       {!hasOwnConsole(scenario.view) && <TraceConsole log={view.log} added={view.added} />}
     </div>
   )
 }
 
-/** Kód vľavo, výsledok kroku vpravo a oznámenie pre čítače obrazovky. */
+/** Kód, stav po kroku, zmeny s vysvetlením a oznámenie pre čítače obrazovky. */
 export function TraceBody({ scenario, title }: Props) {
   const { index } = useStep()
   const step = scenario.steps[index]
-  const reveal = useReveal(index, !!step.predict)
-  // Kým je predpoveď zakrytá, vizuál a konzola ostávajú v stave pred krokom.
-  const shown = reveal.gated ? index - 1 : index
   return (
     <>
       <SceneLayout
         code={<CodePanel label={`Kód: ${title}`} tabs={[{ id: "js", code: scenario.code, copy: scenario.source }]} />}
-        result={<Result scenario={scenario} step={step} shown={shown} reveal={reveal} />}
+        result={<Result scenario={scenario} shown={index} />}
+        aside={
+          <>
+            <StepLog rows={step.rows.map(summaryRow)} entryAt={(i) => ({ rows: scenario.steps[i].rows.map(summaryRow) })} />
+            <Explain text={step.explain} />
+          </>
+        }
       />
       <p aria-live="polite" className="sr-only">
-        {reveal.gated ? "Najprv odpovedz na otázku." : `Krok ${index + 1}: ${step.title}. ${step.rows.join("; ")}`}
+        {`Krok ${index + 1}: ${step.title}. ${step.rows.join("; ")}`}
       </p>
     </>
   )

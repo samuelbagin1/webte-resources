@@ -14,7 +14,7 @@ export function TraceSections() {
       <CatalogSection id="trace-scene" name="TraceScene"
         purpose="Krokovanie vopred napísaných stavov, ktoré testy porovnajú so skutočným behom."
         source="components/learn/trace/trace-scene.tsx">
-        <CatalogState title="Dva odkazy a predpoveď" props={{ scenario: "traceFixture" }}>
+        <CatalogState title="Dva odkazy na objekt" props={{ scenario: "traceFixture" }}>
           <TraceScene id="katalog-trace" title="Dva odkazy" scenario={traceFixture} />
         </CatalogState>
       </CatalogSection>

@@ -127,14 +127,6 @@ describe("useCssScene", () => {
     await waitFor(() => expect(client.render).toHaveBeenCalledTimes(2))
   })
 
-  it("gated: náhľad ostane pred zmenou a nič sa neaplikuje", async () => {
-    const { client } = mockClient()
-    renderHook(() => useCssScene({ ...opts, client, step: 0, gated: true }))
-    await waitFor(() => expect(client.render).toHaveBeenCalled())
-    expect(client.patchCss).not.toHaveBeenCalled()
-    expect(client.highlight).not.toHaveBeenCalled()
-  })
-
   it("neprichystaný iframe nevolá nič", () => {
     const { client } = mockClient()
     renderHook(() => useCssScene({ ...opts, client, ready: false, step: 0 }))

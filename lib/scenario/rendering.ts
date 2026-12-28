@@ -1,10 +1,9 @@
 import { ScenarioError } from "./errors"
-import type { Predict } from "./types"
 
 /** Zdroje dokumentu jedného kroku. */
 export type RenderingFiles = { html: string; css?: string; js?: string }
 /** Spoločné polia kroku vykresľovania. */
-export type RenderingStep = { id: string; title: string; explain: string; predict?: Predict }
+export type RenderingStep = { id: string; title: string; explain: string }
 /** Stanica cesty od HTML k pixelom. */
 export type PipelineStage = "dom" | "cssom" | "render" | "layout" | "paint"
 /** Krok ukážky od klikateľného `div` po natívne tlačidlo. */
@@ -23,11 +22,6 @@ export function renderingSource({ html, css, js }: RenderingFiles) {
     .filter(Boolean).join("\n")
 }
 
-function validPrediction(predict: Predict, index: number) {
-  return index > 0 && predict.options.length >= 2 && Number.isInteger(predict.answer) &&
-    predict.answer >= 0 && predict.answer < predict.options.length
-}
-
 /** Overí malú sadu ukážok s vlastným zdrojom a označením riadkov pre každý krok. */
 export function renderingScenario(scenario: Omit<RenderingScenario, "kind">): RenderingScenario {
   const expected = scenario.mode === "pipeline"
@@ -36,14 +30,11 @@ export function renderingScenario(scenario: Omit<RenderingScenario, "kind">): Re
   if (scenario.steps.map((step) => step.id).join() !== expected.join()) {
     throw new ScenarioError("Neplatné poradie krokov vykresľovania.")
   }
-  scenario.steps.forEach(({ id, files, focus, explain, predict }, index) => {
+  scenario.steps.forEach(({ id, files, focus, explain }) => {
     const lines = renderingSource(files).split("\n")
     if (!files.html.includes('id="ukazka"') || !explain.trim() ||
         !focus.length || focus.some((line) => !Number.isInteger(line) || line < 0 || line >= lines.length)) {
       throw new ScenarioError(`Neplatná ukážka v kroku ${id}.`)
-    }
-    if (predict && !validPrediction(predict, index)) {
-      throw new ScenarioError(`Neplatná predpoveď v kroku ${id}.`)
     }
     if (files.js) new Function(files.js)
   })

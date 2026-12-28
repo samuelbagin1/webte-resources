@@ -59,8 +59,7 @@ describe("lekcia 2.7 Tabuľka", () => {
     }
   })
 
-  it("aspoň jedna predpoveď a východiskové CSS vo vrstve base", () => {
-    expect(tabulka.steps.some((s) => s.predict)).toBe(true)
+  it("východiskové CSS vo vrstve base", () => {
     expect(tabulka.base).toMatch(/^@layer base/)
   })
 })

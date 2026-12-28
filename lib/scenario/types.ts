@@ -14,7 +14,7 @@ export interface Watch {
   props: string[]
 }
 
-/** Predpoveď pred odhalením kroku. */
+/** Samostatná otázka v texte lekcie (`PredictCard`). */
 export interface Predict {
   question: string
   options: string[]
@@ -45,7 +45,6 @@ export interface StepBase {
   changes?: Change[]
   /** Výpočet, napr. `200 + 20 + 20 = 240`. */
   math?: string
-  predict?: Predict
   /** Ručné zvýraznenie riadkov finálneho kódu v danej záložke. */
   focus?: Partial<Record<CodeTabId, LineRange>>
 }
@@ -220,7 +219,6 @@ export interface StepMeta {
   title: string
   explain: string
   math?: string
-  predict?: Predict
   changes?: Change[]
   width?: number
 }

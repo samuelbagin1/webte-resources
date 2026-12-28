@@ -20,10 +20,8 @@ const rewrite = <S>(scenario: TraceScenario<S>, id: string, state: S) =>
   verifyTrace({ ...scenario, steps: scenario.steps.map((s) => (s.id === id ? { ...s, state } : s)) }).join("\n")
 
 describe("úryvky event loopu", () => {
-  it.each(uryvky)("$id: poradie v predpovedi aj poslednom kroku dá skutočný beh", ({ scenario, order }) => {
+  it.each(uryvky)("$id: výpisy v poslednom kroku dá skutočný beh", ({ scenario }) => {
     const real = texts(scenario.source)
-    const label = (id: string) => order.items.find((i) => i.id === id)!.label.replaceAll("`", "")
-    expect(order.answer.map(label)).toEqual(real)
     expect(scenario.steps.at(-1)!.log.map((o) => o.text)).toEqual(real)
     expect(scenario.code.lines.filter((l) => l.length > 40)).toEqual([])
   })

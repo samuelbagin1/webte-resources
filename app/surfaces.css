@@ -57,6 +57,26 @@
     :root[data-testing="off"] [data-slot="quiz"] {
         display: none;
     }
+    /* Vypnuté vysvetlenie: ostane popis lekcie, nadpisy ukážok a ukážky. Text označuje
+       `lib/content/mark-explanations.mjs`. */
+    :root[data-explanations="off"] :is([data-explanation], [data-step-explain]) {
+        display: none;
+    }
+    /* Zbalený panel má šírku ikon už pred hydratáciou, server ho vždy vykreslí rozbalený. */
+    :root[data-sidebar-open="off"] :is([data-slot="sidebar-gap"], [data-slot="sidebar-container"]) {
+        width: var(--sidebar-width-icon);
+    }
+    :root[data-sidebar-open="off"] [data-slot="sidebar-container"] [data-slot="sidebar-menu-sub"] {
+        display: none;
+    }
+    :root[data-sidebar-open="off"] [data-slot="sidebar-container"] [data-slot="sidebar-group"] {
+        padding-block: calc(var(--spacing) * 0.5);
+    }
+    /* Panel zmien má vlastný okraj, čiara nad prvou časťou by bola navyše. */
+    [data-slot="scene-aside"] > [data-step-changes]:first-child {
+        border-top: 0;
+        padding-top: 0;
+    }
 
     /* Kód v odkaze: sivá plocha by modrému textu nechala 4,2 : 1. */
     :root a.text-primary code {
@@ -88,12 +108,21 @@
         background-color: var(--border);
     }
 
-    /* V ráme scény nemá kód vlastný box: od výsledku ho delí jedna vlasová čiara. */
+    /* V ráme scény nemá kód vlastný box: od výsledku ho delí jedna vlasová čiara.
+       Záložky stoja, posúvajú sa iba riadky pod nimi. */
     [data-slot="scene-code"] [data-slot="code-panel"] {
-        min-height: 100%;
+        height: 100%;
         border: 0;
         border-radius: 0;
         background: transparent;
+    }
+    [data-slot="scene-code"] :is([data-slot="code-panel"] > *, [data-slot="tabs-panel"]) {
+        height: 100%;
+        min-height: 0;
+    }
+    [data-slot="scene-code"] [data-code-tab] {
+        height: 100%;
+        max-height: none;
     }
     /* Obrys posuvnej oblasti na okraji rámu sa kreslí dovnútra, aby ho nič neorezalo. */
     [data-slot="scene-frame"] [role="region"][tabindex]:focus-visible {

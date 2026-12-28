@@ -32,7 +32,6 @@ tlacidlo.onclick = ukaz;`,
         "click()": 'domLab.layers().find(({ members }) => members.includes("click")).name',
         disabled: 'domLab.layers().find(({ members }) => members.includes("disabled")).name' },
       focus: "uzol", result: ["click()", "disabled"],
-      predict: { question: "Ktorý prototyp vlastní `click()`?", options: ["`HTMLElement.prototype`", "`HTMLButtonElement.prototype`"], answer: 0 },
       explain: "`in` overí dostupnosť člena vrátane dedenia. `Object.hasOwn` overí, či skúmaný prototyp člena priamo vlastní." },
     { id: "instanceof", title: "Kontrola pomocou instanceof", code: `uzol instanceof EventTarget;
 uzol instanceof Node;

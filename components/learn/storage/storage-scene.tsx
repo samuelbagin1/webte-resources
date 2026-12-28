@@ -7,11 +7,13 @@ import { Button } from "@/components/ui/button"
 import type { StorageScenario } from "@/lib/scenario/storage"
 
 import { CodePanel } from "../code-panel/code-panel"
+import { Explain } from "../explain"
 import { SceneLayout } from "../scene-layout"
 import { ShortcutsHelp } from "../shortcuts-help"
+import { StepLog } from "../step-log"
 import { StepPlayer } from "../step-player/step-player"
 import { useStep } from "../step-player/use-step"
-import { useReveal } from "../use-reveal"
+import { summaryRow } from "../summary-row"
 import { cleanStorage } from "./demo-storage"
 import { StorageResult } from "./storage-result"
 import { useStorageRun } from "./use-storage-run"
@@ -27,10 +29,7 @@ export type StorageSceneProps = {
 function Body({ scenario, title }: Omit<StorageSceneProps, "id">) {
   const { index } = useStep()
   const step = scenario.steps[index]
-  const reveal = useReveal(index, !!step.predict)
-  // Kým je predpoveď zakrytá, beží iba kód pred krokom.
-  const shown = reveal.gated ? index - 1 : index
-  const run = useStorageRun(scenario, shown)
+  const run = useStorageRun(scenario, index)
   const [cleaned, setCleaned] = useState<number | null>(null)
   return (
     <>
@@ -38,7 +37,7 @@ function Body({ scenario, title }: Omit<StorageSceneProps, "id">) {
         code={<CodePanel label={`Kód: ${title}`} tabs={[{ id: "js", code: scenario.code, copy: scenario.source }]} />}
         result={
           <div className="flex min-w-0 flex-col gap-2">
-            <StorageResult step={step} run={run} reveal={reveal} />
+            <StorageResult step={step} run={run} />
             {run?.error && (
               <Alert variant="destructive">
                 <AlertTitle>Úložisko nie je dostupné alebo je plné</AlertTitle>
@@ -62,9 +61,15 @@ function Body({ scenario, title }: Omit<StorageSceneProps, "id">) {
             </div>
           </div>
         }
+        aside={
+          <>
+            <StepLog rows={(run?.rows ?? []).map(summaryRow)} pending={!run} />
+            <Explain text={step.explain} />
+          </>
+        }
       />
       <p aria-live="polite" className="sr-only">
-        {reveal.gated ? "Najprv odpovedz na otázku." : `Krok ${index + 1}: ${step.title}. ${run?.rows.join("; ") ?? ""}`}
+        {`Krok ${index + 1}: ${step.title}. ${run?.rows.join("; ") ?? ""}`}
       </p>
     </>
   )

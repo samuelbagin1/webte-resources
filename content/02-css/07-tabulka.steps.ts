@@ -86,15 +86,6 @@ export const tabulka = cssScenario({
       math: "n+2: n = 0, 1, 2 → bunky 2, 3, 4",
       explain:
         "`n+2` vyberie bunky s poradím 2, 3, 4 a ďalej, teda všetky okrem prvej. V riadkoch s `colspan` je druhou bunkou suma.",
-      predict: {
-        question: "Ktoré bunky vyberie `td:nth-child(n+2)`?",
-        options: [
-          "Iba bunky druhého stĺpca",
-          "V každom riadku všetky bunky od druhej ďalej",
-          "Všetky bunky okrem prvého riadku",
-        ],
-        answer: 1,
-      },
     },
     {
       id: "posledny-riadok",
@@ -143,15 +134,6 @@ export const tabulka = cssScenario({
       math: "-n+3: n = 0, 1, 2 → od konca 3, 2, 1 → posledné tri riadky",
       explain:
         "`-n+3` dáva poradia 3, 2, 1, preto vyberie posledné tri riadky. Ich prvé bunky (popisky) sa zarovnajú doprava k sumám.",
-      predict: {
-        question: "Ktoré riadky vyberie `tr:nth-last-child(-n+3)`?",
-        options: [
-          "Prvé tri riadky",
-          "Posledné tri riadky",
-          "Každý tretí riadok",
-        ],
-        answer: 1,
-      },
     },
   ],
 })

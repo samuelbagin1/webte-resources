@@ -33,11 +33,6 @@ export const karta = cssScenario({
       title: "Okraj",
       css: `.karta { border: 4px solid #71717b; }`,
       tw: { ".karta": "border-4 border-zinc-500" },
-      predict: {
-        question: "Aký široký bude box po pridaní okraja 4 px?",
-        options: ["240 px", "244 px", "248 px"],
-        answer: 0,
-      },
       explain:
         "Pri `border-box` sa okraj počíta do `width`. Box ostane 240 px a na text ostane 192 px.",
     },

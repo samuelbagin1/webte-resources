@@ -36,8 +36,6 @@ async function goToLastStep(page: Page) {
   const dots = page.getByRole("button", { name: /^Krok \d+:/ })
   const count = await dots.count()
   for (let i = 0; i < count; i++) {
-    const skip = page.getByRole("button", { name: "Preskočiť" })
-    if (await skip.isVisible()) await skip.click()
     if (i < count - 1) await page.getByRole("button", { name: "Ďalší krok" }).click()
   }
 }
@@ -82,15 +80,9 @@ test("Tailwind záložka dá v poslednom kroku rovnaký vzhľad ako CSS", async 
     .toBe(JSON.stringify(css))
 })
 
-/** Krok vpred (predpoveď preskočí) a riadky panelu po dobehnutí. */
+/** Krok vpred a riadky panelu po dobehnutí. */
 async function nextStep(page: Page) {
   await page.getByRole("button", { name: "Ďalší krok" }).click()
-  await skipPredict(page)
-}
-
-async function skipPredict(page: Page) {
-  const skip = page.getByRole("button", { name: "Preskočiť" })
-  if (await skip.isVisible()) await skip.click()
 }
 
 /** Riadky panelu v krokoch 1..n tak, ako ich vidí študent, ktorý ide po poradí. */
@@ -119,7 +111,6 @@ test("panel zmien ukazuje účinok kroku aj po odkaze, skoku a návrate", async 
   const scene = page.locator('[data-slot="step-player"]').first()
   const goTo = async (n: number) => {
     await page.getByRole("button", { name: new RegExp(`^Krok ${n}:`) }).click()
-    await skipPredict(page)
     expect(wholePixels(await settledRows(scene)), `krok ${n}`).toEqual(wholePixels(expected[n - 1]))
   }
   await goTo(6) // späť o dva
@@ -131,7 +122,6 @@ test("panel zmien ukazuje účinok kroku aj po odkaze, skoku a návrate", async 
   await page.goto(`${URL}#krok-a-6`)
   await waitSandboxReady(page)
   await showResult(page)
-  await skipPredict(page)
   expect(wholePixels(await settledRows(scene)), "odkaz na krok 6").toEqual(wholePixels(expected[5]))
 })
 

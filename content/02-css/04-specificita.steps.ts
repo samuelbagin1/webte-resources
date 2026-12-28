@@ -26,11 +26,6 @@ export const nadpis = cssScenario({
       id: "trieda",
       title: "Trieda",
       css: `.title { color: crimson; }`,
-      predict: {
-        question: "Akú farbu bude mať nadpis po `.title { color: crimson; }`?",
-        options: ["Čiernu", "Karmínovú", "Sivú"],
-        answer: 1,
-      },
       explain:
         "Trieda má `(0,1,0)`, prvok `(0,0,1)`. Vyhráva vyššia špecificita, preto je nadpis karmínový.",
     },
@@ -38,12 +33,6 @@ export const nadpis = cssScenario({
       id: "remiza",
       title: "Remíza",
       css: `.nadpis { color: teal; }`,
-      predict: {
-        question:
-          "Obe triedy majú `(0,1,0)`. Ktorá farba platí po `.nadpis { color: teal; }`?",
-        options: ["Karmínová z `.title`", "Tyrkysová z `.nadpis`"],
-        answer: 1,
-      },
       explain:
         "Pri rovnakej špecificite vyhráva pravidlo, ktoré je v kóde neskôr. Poradie tried v atribúte `class` na tom nič nemení.",
     },
@@ -98,12 +87,6 @@ export const nula = cssScenario({
       id: "prvok",
       title: "Prvok prebije :where",
       css: `h2 { color: teal; }`,
-      predict: {
-        question:
-          "Prvé pravidlo obsahuje ID aj triedu. Vyhrá nad `h2 { color: teal; }`?",
-        options: ["Áno, má ID", "Nie, `:where` má nulu"],
-        answer: 1,
-      },
       explain: "`h2` má `(0,0,1)` a to je viac než `(0,0,0)` z `:where()`.",
     },
     {

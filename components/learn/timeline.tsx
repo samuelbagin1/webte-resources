@@ -41,7 +41,7 @@ export function Timeline({
       </TabsList>
       {items.map((item) => (
         <TabsContent key={item.id} value={item.id}>
-          <p className="text-sm">
+          <p data-explanation className="text-sm">
             <InlineText text={item.note} />
           </p>
           <Playground

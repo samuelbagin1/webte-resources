@@ -33,7 +33,7 @@ export function guideLines(course: Course, url: Url): string[] {
     "",
     "Hranice:",
     "",
-    "- Nástroje nepíšu do polí, nespúšťajú ukážky a neodpovedajú na predpovede a kvízy. Kým krok čaká na predpoveď, jeho zmeny a vysvetlenie sa agentovi neposielajú.",
+    "- Nástroje nepíšu do polí, nespúšťajú ukážky a neodpovedajú na kvízy.",
     "- Postup študenta je iba v úložisku jeho prehliadača. Z webu ani zo súborov sa nedá zistiť.",
     "- Prepínač „Testovanie“ v hornej lište lekcie skryje kvízy „Over sa“. Chýbajúci kvíz preto neznamená, že ho lekcia nemá.",
     "- Lekcie nie sú oficiálne materiály predmetu.",

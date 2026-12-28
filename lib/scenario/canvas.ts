@@ -11,8 +11,8 @@ import type { CanvasSize } from "@/lib/canvas/types"
 import type { CodeVersions } from "@/lib/code/line-marks"
 
 import { ScenarioError } from "./errors"
-import type { Predict, StepMeta } from "./types"
-import { checkPredict, STEP_ID } from "./validate"
+import type { StepMeta } from "./types"
+import { STEP_ID } from "./validate"
 
 /** Úchyt na plátne: dvojica parametrov `x`, `y`. */
 export interface CanvasHandle {
@@ -33,7 +33,6 @@ export interface CanvasStepInput {
   explain: string
   /** Riadky, ktoré krok pridáva, od 1. */
   lines: number[]
-  predict?: Predict
 }
 
 /** Vstup buildera `canvasScenario`. */
@@ -135,7 +134,6 @@ function checkStep(step: CanvasStepInput, count: number, previous: number, seen:
   if (!step.lines.length || !valid) {
     throw new ScenarioError(`${where}: lines musia byť riadky ${previous + 1}–${count}.`)
   }
-  if (step.predict) checkPredict(step.predict, where)
 }
 
 /** Overí kroky, každý z nich vykoná a vráti scenár. */

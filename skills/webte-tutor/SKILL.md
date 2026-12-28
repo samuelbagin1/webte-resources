@@ -52,5 +52,4 @@ Web registruje tieto nástroje. Ak ich nemáš k dispozícii, pošli iba odkaz.
 | `set_code_language` | prepne kód medzi `css` a `tailwind` |
 
 - Pred ovládaním krokov zavolaj `read_step`. Zistíš id scén a aktuálny krok.
-- Keď krok čaká na predpoveď, `read_step` nevráti zmeny ani vysvetlenie. Nechaj študenta odpovedať.
 - Nástroje nevedia písať do polí, spúšťať ukážky ani meniť úložiská. Také kroky urobí študent sám.

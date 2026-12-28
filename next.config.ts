@@ -1,3 +1,5 @@
+import { join } from "node:path"
+
 import createMDX from "@next/mdx"
 import type { NextConfig } from "next"
 
@@ -11,10 +13,11 @@ const nextConfig: NextConfig = {
   pageExtensions: ["ts", "tsx", "md", "mdx"],
 }
 
-// Pluginy sú reťazce so serializovateľnými parametrami (požiadavka Turbopacku).
+// Pluginy sú reťazce (balík alebo absolútna cesta) so serializovateľnými parametrami (požiadavka Turbopacku).
 const withMDX = createMDX({
   options: {
     remarkPlugins: ["remark-frontmatter", ["remark-mdx-frontmatter", { name: "frontmatter" }]],
+    rehypePlugins: [join(process.cwd(), "lib/content/mark-explanations.mjs")],
   },
 })
 

@@ -72,17 +72,10 @@ function layerRows(flags: Flags, changed?: Layer) {
   )
 }
 
-function LayersResult({
-  files,
-  flags,
-  changed,
-}: {
-  files: WebLayersDemo
-  flags: Flags
-  changed?: Layer
-}) {
-  const [click, setClick] = useState<{ before: number; after: number }>()
-  const rows = layerRows(flags, changed)
+type Click = { key: string; before: number; after: number }
+
+/** Zmena vrstvy, alebo po kliknutí v náhľade počet položiek v DOM. */
+function LayersNotes({ flags, changed, click }: { flags: Flags; changed?: Layer; click?: Click }) {
   const row = click && {
     selector: "li",
     prop: "click",
@@ -91,25 +84,10 @@ function LayersResult({
     after: String(click.after),
     count: 1,
   }
-  const enabled = {
-    html: flags.html ? files.html : "",
-    css: flags.css ? files.css : "",
-    js: flags.js ? files.js : "",
-  }
   return (
     <>
-      {!flags.html && (
-        <p className="text-sm text-muted-foreground">
-          HTML je vypnuté. Náhľad nemá tlačidlo ani zoznam.
-        </p>
-      )}
-      <WebPreview
-        files={enabled}
-        watch={files.watch}
-        onChange={(before, after) => setClick({ before, after })}
-      />
       <ChangeLog
-        rows={row ? [row] : rows}
+        rows={row ? [row] : layerRows(flags, changed)}
         math={
           row && row.before === row.after
             ? "Po kliknutí: žiadna zmena v DOM."
@@ -127,10 +105,37 @@ function LayersResult({
   )
 }
 
+function LayersResult({
+  files,
+  flags,
+  onClick,
+}: {
+  files: WebLayersDemo
+  flags: Flags
+  onClick: (before: number, after: number) => void
+}) {
+  const enabled = {
+    html: flags.html ? files.html : "",
+    css: flags.css ? files.css : "",
+    js: flags.js ? files.js : "",
+  }
+  return (
+    <>
+      {!flags.html && (
+        <p className="text-sm text-muted-foreground">
+          HTML je vypnuté. Náhľad nemá tlačidlo ani zoznam.
+        </p>
+      )}
+      <WebPreview files={enabled} watch={files.watch} onChange={onClick} />
+    </>
+  )
+}
+
 /** Tri prepínače nad rovnakými súbormi. Zmenu počtu uzlov číta z izolovaného náhľadu. */
 export function WebLayers({ files }: { files: WebLayersDemo }) {
   const [flags, setFlags] = useState<Flags>({ html: true, css: true, js: true })
   const [changed, setChanged] = useState<Layer>()
+  const [click, setClick] = useState<Click>()
   const tabs = LAYERS.map(({ id, name }) => {
     const lines = (
       id === "html" ? (files.document ?? files.html) : files[id]
@@ -161,9 +166,16 @@ export function WebLayers({ files }: { files: WebLayersDemo }) {
                 key={key}
                 files={files}
                 flags={flags}
-                changed={changed}
+                onClick={(before, after) => setClick({ key, before, after })}
               />
             </div>
+          }
+          aside={
+            <LayersNotes
+              flags={flags}
+              changed={changed}
+              click={click?.key === key ? click : undefined}
+            />
           }
         />
       </SceneFrame>

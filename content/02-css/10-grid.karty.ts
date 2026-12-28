@@ -37,11 +37,6 @@ export const karty = cssScenario({
       css: `.karty { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }`,
       tw: { ".karty": "grid-cols-[repeat(auto-fit,minmax(150px,1fr))]" },
       watch: { selector: ".karty", props: ["grid-template-columns"] },
-      predict: {
-        question: "Mriežka má 344 px a `gap` 8 px. Koľko stĺpcov po aspoň 150 px sa zmestí?",
-        options: ["Jeden", "Dva", "Tri"],
-        answer: 1,
-      },
       math: "2 × 150 + 8 = 308 ≤ 344 < 3 × 150 + 16 = 466",
       explain:
         "`auto-fit` vytvorí toľko stĺpcov po aspoň 150 px, koľko sa zmestí, a zvyšok im rozdelí cez `1fr`. Posuň šírku náhľadu a počet sa zmení.",

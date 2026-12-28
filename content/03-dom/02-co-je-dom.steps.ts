@@ -36,7 +36,6 @@ export const parser = domParserScenario({
       explain: "Parser vloží text pod otvorený `p`. Cesta cez `childNodes` preto pokračuje z odseku do textového uzla." },
     { id: "odsek", title: "Implicitné ukončenie odseku", html: "<p>Druhý odsek", tokens: ["<p>", "Druhý odsek"], target: "body > p:last-of-type",
       stack: ["html", "body", "p"],
-      predict: { question: "Kde vznikne druhý prvok `p`?", options: ["Vedľa prvého `p`", "Vnútri prvého `p`"], answer: 0 },
       explain: "Nové `<p>` implicitne uzavrie otvorený odsek. Oba prvky `p` preto majú spoločného rodiča `body`." },
     { id: "tabulka", title: "Doplnené tbody", html: "<table><tr><td>Bunka</td></tr></table>",
       tokens: ["<table>", "<tr>", "<td>", "Bunka", "</td>", "</tr>", "</table>"], target: "tbody",

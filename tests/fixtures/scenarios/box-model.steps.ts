@@ -39,11 +39,6 @@ export const boxModel = cssScenario({
       tw: { ".karta": "my-4" },
       explain:
         "Zvislé marginy susedných prvkov sa zlúčia: medzera je 16 px, nie 32 px.",
-      predict: {
-        question: "Aká bude medzera medzi prvkami?",
-        options: ["16 px", "32 px", "0 px"],
-        answer: 0,
-      },
     },
   ],
 })

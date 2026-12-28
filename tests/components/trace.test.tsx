@@ -51,13 +51,10 @@ describe("TraceScene", () => {
     ])
   })
 
-  it("do odpovede na predpoveď drží predošlý stav a skryje zmeny", async () => {
+  it("skok na krok hneď ukáže jeho výpis aj zmeny", async () => {
     render(<TraceScene id="t" title="Ukážka" scenario={traceFixture} />)
     fireEvent.click(await screen.findByRole("tab", { name: "Výsledok" }))
     fireEvent.click(screen.getByRole("button", { name: /^Krok 4:/ }))
-    expect(screen.queryByRole("region", { name: "Čo sa zmenilo" })).toBeNull()
-    expect(screen.getByRole("region", { name: "Konzola" }).textContent).toContain("Zatiaľ bez výpisu")
-    fireEvent.click(screen.getByRole("button", { name: "Preskočiť" }))
     expect(screen.getByRole("region", { name: "Čo sa zmenilo" }).textContent).toContain('konzola: + "2" [Riadok 4]')
     expect(screen.getByRole("region", { name: "Konzola" }).textContent).toContain("[Riadok 4]")
   })

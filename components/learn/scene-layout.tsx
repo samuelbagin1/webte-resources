@@ -9,48 +9,90 @@ import {
 } from "@/components/ui/resizable"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { useIsMobile } from "@/hooks/use-mobile"
+import { cn } from "@/lib/utils"
 
 /** Props rozloženia scény. */
 export type SceneLayoutProps = {
-  /** Ľavá strana: panel kódu. */
+  /** Horná časť: panel kódu. */
   code: ReactNode
-  /** Pravá strana: náhľad, zmeny, vysvetlenie. */
+  /** Dolná časť: náhľad, ovládače a vizualizér. */
   result: ReactNode
+  /** Úzky panel vpravo: zmeny a vysvetlenie. */
+  aside: ReactNode
+  /** Vizualizér a ovládanie v paneli vpravo nad zmenami; panel je potom širší. */
+  tools?: ReactNode
 }
 
-function Desktop({ code, result }: SceneLayoutProps) {
+/** Oblasť nástrojov: strom DOM, navigátor, konzola. */
+function Tools({ children, className }: { children: ReactNode; className: string }) {
   return (
-    <ResizablePanelGroup
-      autoSaveId="scene-layout"
-      className="h-[36rem]"
+    <div
+      tabIndex={0}
+      role="region"
+      aria-label="Nástroje ukážky"
+      data-slot="scene-tools"
+      className={cn("@container min-w-0", className)}
     >
-      <ResizablePanel id="kod" defaultSize={40} minSize={25}>
-        <div
-          tabIndex={0}
-          role="region"
-          aria-label="Kód"
-          data-slot="scene-code"
-          className="h-full overflow-auto rounded-tl-xl bg-inset"
-        >
-          {code}
-        </div>
-      </ResizablePanel>
-      <ResizableHandle withHandle aria-label="Zmeniť šírku panelov" />
-      <ResizablePanel id="vysledok" defaultSize={60} minSize={30}>
-        <div
-          tabIndex={0}
-          role="region"
-          aria-label="Výsledok"
-          className="h-full overflow-auto p-4"
-        >
-          {result}
-        </div>
-      </ResizablePanel>
-    </ResizablePanelGroup>
+      <div className="flex min-w-0 flex-col gap-2">{children}</div>
+    </div>
   )
 }
 
-function Mobile({ code, result }: SceneLayoutProps) {
+function Desktop({ code, result, aside, tools }: SceneLayoutProps) {
+  return (
+    <div className="@container [--scene-height:clamp(40rem,100svh-11rem,60rem)]">
+      <div className="flex flex-col @3xl:h-(--scene-height) @3xl:flex-row">
+        <div className="h-(--scene-height) min-w-0 shrink-0 @3xl:h-full @3xl:flex-1 @3xl:shrink">
+          <ResizablePanelGroup orientation="vertical" autoSaveId="scene-rows">
+            <ResizablePanel id="kod" defaultSize={42} minSize={20}>
+              <div
+                role="region"
+                aria-label="Kód"
+                data-slot="scene-code"
+                className="h-full overflow-hidden rounded-t-xl bg-inset @3xl:rounded-tr-none"
+              >
+                {code}
+              </div>
+            </ResizablePanel>
+            <ResizableHandle withHandle aria-label="Zmeniť výšku panelov" />
+            <ResizablePanel id="vysledok" defaultSize={58} minSize={30}>
+              <div
+                tabIndex={0}
+                role="region"
+                aria-label="Výsledok"
+                className="h-full overflow-auto px-4 py-3"
+              >
+                {result}
+              </div>
+            </ResizablePanel>
+          </ResizablePanelGroup>
+        </div>
+        <div
+          className={cn(
+            "flex min-w-0 flex-col border-t @3xl:shrink-0 @3xl:border-t-0 @3xl:border-l",
+            tools ? "@3xl:w-88 @5xl:w-104" : "@3xl:w-72"
+          )}
+        >
+          {tools && <Tools className="border-b p-3 @3xl:min-h-0 @3xl:flex-1 @3xl:overflow-auto">{tools}</Tools>}
+          <div
+            tabIndex={0}
+            role="region"
+            aria-label="Zmeny a vysvetlenie"
+            data-slot="scene-aside"
+            className={cn(
+              "flex flex-col gap-3 p-4 @3xl:overflow-auto",
+              tools ? "@3xl:max-h-[45%] @3xl:shrink-0" : "@3xl:min-h-0 @3xl:flex-1"
+            )}
+          >
+            {aside}
+          </div>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+function Mobile({ code, result, aside, tools }: SceneLayoutProps) {
   const [tab, setTab] = useState("kod")
   return (
     <Tabs value={tab} onValueChange={(v) => setTab(String(v))} className="p-2">
@@ -63,15 +105,26 @@ function Mobile({ code, result }: SceneLayoutProps) {
       </TabsContent>
       <TabsContent value="vysledok" keepMounted>
         {result}
+        {tools && <Tools className="mt-2">{tools}</Tools>}
+        <div
+          role="region"
+          aria-label="Zmeny a vysvetlenie"
+          data-slot="scene-aside"
+          className="mt-3 flex flex-col gap-3 border-t pt-3"
+        >
+          {aside}
+        </div>
       </TabsContent>
     </Tabs>
   )
 }
 
 /**
- * Rozloženie scény: na šírke od 768 px dva panely 40 : 60 s ťahateľným
- * deličom (šírka sa pamätá v `localStorage`), na mobile záložky [Kód | Výsledok].
- * Obe záložky ostávajú pripojené, aby iframe neprišiel o stav.
+ * Rozloženie scény: od 768 px kód hore a výsledok dole s ťahateľným deličom
+ * (pomer sa pamätá v `localStorage`) a vpravo úzky panel zmien a vysvetlenia na
+ * celú výšku. S `tools` je panel širší a delí sa: hore nástroje, dole zmeny. Keď je scéna užšia než 48 rem, panel ide pod výsledok; mení to iba
+ * CSS, takže sa iframe nepripája znova. Na mobile sú záložky [Kód | Výsledok];
+ * obe ostávajú pripojené, aby iframe neprišiel o stav.
  */
 export function SceneLayout(props: SceneLayoutProps) {
   return useIsMobile() ? <Mobile {...props} /> : <Desktop {...props} />

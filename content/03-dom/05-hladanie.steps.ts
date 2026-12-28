@@ -38,7 +38,6 @@ tlacidlo.onclick = () => {
   document.getElementById("zoznam").append(nova);
 };`,
       inspect: { HTMLCollection: "zive", NodeList: "staticke" }, focus: "HTMLCollection",
-      predict: { question: "Ktorá už získaná kolekcia po pridaní položky zväčší svoju dĺžku?", options: ["Obe", "Iba `HTMLCollection`", "Iba `NodeList`"], answer: 1 },
       explain: "Po kliknutí živá kolekcia zahŕňa aj nový prvok. Starší statický zoznam má naďalej len pôvodné zhody." },
     { id: "null", title: "Chýbajúci prvok", code: `const chyba = document.getElementById("neexistuje");
 console.log(chyba);
