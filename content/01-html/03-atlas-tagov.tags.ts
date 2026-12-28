@@ -403,10 +403,10 @@ export const tagy = tagAtlas([
   {
     name: "source",
     group: "Odkazy a médiá",
-    display: "none",
+    display: "inline",
     categories: [],
     purpose:
-      "Alternatívny zdroj pre `picture`, `video` alebo `audio`. Nezobrazuje sa; štandard mu určuje `display: none`, Chromium pri ňom môže hlásiť `inline`.",
+      "Alternatívny zdroj pre `picture`, `video` alebo `audio`. Sám nič nezobrazí, iba ponúkne zdroj.",
     code: `<source srcset="foto.avif" type="image/avif">`,
   },
   {

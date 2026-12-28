@@ -40,7 +40,7 @@ Kaskádové štýly: výber prvkov, box model, rozloženie a vzhľad stránky.
   Tagy: css, text · prednáška 1, 2
 - **Tabuľka krok po kroku** `/css/tabulka/`: Ako sa HTML tabuľka mení pridávaním CSS vlastností riadok po riadku
   Tagy: css · prednáška 2
-- **Layout kedysi a dnes** `/css/layout/`: Ako sa rozloženie stránky stavalo tabuľkami, pozíciovaním a floatmi a ako dnes flexboxom a gridom
+- **Layout kedysi a dnes** `/css/layout/`: Ako sa rozloženie stránky stavalo tabuľkami, pozicovaním a floatmi a ako dnes flexboxom a gridom
   Tagy: css · prednáška 3
 - **Flexbox** `/css/flexbox/`: Ako vlastnosti flex kontajnera a položiek rozmiestnia prvky v jednom smere
   Tagy: css · prednáška 3

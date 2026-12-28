@@ -213,7 +213,7 @@ export const kviz = [
     options: ["`styly.css`", "`index.html`", "`app.js`"],
     answer: 1,
     explain:
-      "Cesta v zadanej URL smeruje na `index.html`. Odkazy na ďalšie súbory sú v jeho tele.",
+      "Cesta v zadanej URL smeruje na `index.html`. Odkazy na ďalšie súbory nájde prehliadač až v jeho hlavičke `head`.",
   },
   {
     question: "Ktorý údaj hovorí, že telo odpovede obsahuje HTML?",

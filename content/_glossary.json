@@ -31,7 +31,7 @@
   },
   {
     "term": "riadkový prvok",
-    "definition": "Prvok, ktorý tečie v texte a neuplatňuje `width` ani `height`, napríklad `span`.",
+    "definition": "Prvok, ktorý tečie v texte a okrem prvkov ako `img` neuplatňuje `width` ani `height`, napríklad `span`.",
     "lesson": "html/kostra",
     "step": "#krok-b-1"
   },
@@ -214,7 +214,7 @@
   },
   {
     "term": "render tree",
-    "definition": "Strom viditeľných uzlov so štýlmi, z ktorého prehliadač počíta rozloženie.",
+    "definition": "Strom uzlov, ktoré majú box, spolu so štýlmi; z neho prehliadač počíta rozloženie.",
     "lesson": "dom/od-html-k-pixelom",
     "step": "#krok-a-3"
   },

@@ -77,7 +77,7 @@ export const prvky = cssScenario({
       title: "Druhý div",
       add: "#druhy",
       changes: [
-        { selector: "#druhy", prop: "display", before: "none", after: "block" },
+        { selector: "#druhy", prop: "display", before: "—", after: "block" },
         {
           selector: "#druhy",
           prop: "poloha od vrchu stránky",
@@ -132,7 +132,7 @@ export const zobrazenie = cssScenario({
         answer: 1,
       },
       explain:
-        "Na riadkový (`inline`) prvok sa `width` neuplatňuje. Šírku ďalej určuje text v ňom.",
+        "Na riadkový (`inline`) prvok s textom sa `width` neuplatňuje. Šírku ďalej určuje text v ňom.",
     },
     {
       id: "inline-block",
@@ -232,7 +232,7 @@ export const kviz = [
       "Skryje `span`",
     ],
     answer: 1,
-    explain: "`width` sa na neobrázkové riadkové prvky neuplatňuje.",
+    explain: "`width` sa na riadkový prvok s textom neuplatňuje. Výnimkou sú prvky ako `img` alebo `video`.",
   },
   {
     question: "Ktorá hodnota dovolí nastaviť šírku a nechá prvok v riadku?",
