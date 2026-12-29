@@ -1,142 +1,130 @@
-import { apiUrl, siteRoot } from "@/lib/scenario/api-files"
-import { modelScenario } from "@/lib/scenario/model"
-import type { EchoState } from "@/lib/scenario/model-states"
+import { siteRoot } from "@/lib/scenario/api-files"
 import { storageScenario } from "@/lib/scenario/storage"
 
-const root = siteRoot()
+const paths = [siteRoot(), "/"]
 
-export const uloziska = storageScenario({
-  own: {
-    local: ["webte-demo:tema", "webte-demo:nastavenia"],
-    session: ["webte-demo:krok"],
-    cookies: ["webte-demo:navstevy", "webte-demo:velka"],
-    paths: [root, "/"],
-  },
+const local = storageScenario({
+  area: "local", paths,
   steps: [
-    { id: "citanie", title: "Kľúč neexistuje",
+    { id: "zapis", title: "Zápis",
       code: `const tema = "webte-demo:tema";
-console.log(
+localStorage.setItem(tema, "tmava");`,
+      explain: "`setItem` uloží hodnotu pod kľúčom. Ostane v prehliadači aj po jeho zatvorení, preto sa hodí na nastavenia, napríklad tému." },
+    { id: "citanie", title: "Čítanie",
+      code: `console.log(
   localStorage.getItem(tema));`,
-      explain: "`getItem` pre chýbajúci kľúč vráti `null`, nevyhodí chybu." },
-    { id: "zapis", title: "setItem",
-      code: `localStorage.setItem(tema, "tmava");`,
-      explain: "Zápis uloží dvojicu reťazcov. Ostane v tomto prehliadači aj po zatvorení stránky." },
-    { id: "session", title: "sessionStorage",
-      code: `sessionStorage.setItem(
-  "webte-demo:krok", "3");`,
-      explain: "Rovnaké metódy, iná životnosť: hodnota patrí iba tomuto tabu a po jeho zatvorení zmizne." },
-    { id: "kluce", title: "key a length",
-      code: `for (let i = 0;
-  i < localStorage.length; i++) {
-  const k = localStorage.key(i);
-  if (k.startsWith("webte-demo:"))
-    console.log(k);
-}`,
-      note: "úložisko sa nezmenilo, kód iba čítal",
-      explain: "`length` a `key(i)` prechádzajú všetky kľúče pôvodu, aj tie, ktoré zapísal web. Preto filtruj podľa predpony." },
-    { id: "objekt", title: "Objekt bez JSON",
+      explain: "`getItem` vráti hodnotu podľa kľúča. Takto stránka po novom otvorení zistí, akú tému si mal." },
+    { id: "bez-json", title: "Objekt bez JSON",
       code: `const nast = "webte-demo:nastavenia";
 localStorage.setItem(
-  nast, { vel: 18 });
+  nast, { pismo: 18 });
 console.log(
   localStorage.getItem(nast));`,
-      predict: { question: "Čo vypíše `getItem` po uložení objektu `{ vel: 18 }`?", options: ['`{"vel":18}`', "`[object Object]`", "Vznikne chyba"], answer: 1 },
-      explain: "Web Storage ukladá iba reťazce. Objekt sa prevedie na text `[object Object]` a údaje sa stratia." },
-    { id: "json", title: "JSON.stringify",
+      explain: "Úložisko vie uložiť iba text. Objekt sa zmení na `[object Object]` a číslo 18 sa stratí." },
+    { id: "stringify", title: "JSON.stringify",
       code: `localStorage.setItem(
-  nast, JSON.stringify({ vel: 18 }));
-const text =
+  nast, JSON.stringify({ pismo: 18 }));`,
+      explain: "`JSON.stringify` spraví z objektu text so všetkými údajmi. Zápis s rovnakým kľúčom prepíše starú hodnotu." },
+    { id: "parse", title: "JSON.parse",
+      code: `const text =
   localStorage.getItem(nast);
-console.log(JSON.parse(text).vel);`,
-      explain: "`JSON.stringify` uloží celý objekt ako text a `JSON.parse` ho po prečítaní obnoví." },
-    { id: "remove", title: "removeItem",
+console.log(JSON.parse(text).pismo);`,
+      explain: "`JSON.parse` spraví z textu znova objekt, preto z neho prečítaš `pismo`." },
+    { id: "zmazanie", title: "Zmazanie",
       code: `localStorage.removeItem(tema);
 console.log(
   localStorage.getItem(tema));`,
-      explain: "`removeItem` zmaže jeden kľúč. `localStorage.clear()` by zmazal všetky kľúče pôvodu, aj tému a postup tohto webu." },
-    { id: "cookie", title: "Cookie s max-age",
-      code: `const cesta = "${root}";
-document.cookie =
-  "webte-demo:navstevy=3; max-age=10" +
-  "; path=" + cesta + "; SameSite=Lax";
-console.log(document.cookie.includes(
-  "webte-demo:navstevy=3"));`,
-      expires: { name: "webte-demo:navstevy", seconds: 10 },
-      explain: "Zápis do `document.cookie` pridá jednu cookie. `max-age=10` určuje, že ju prehliadač po 10 sekundách odstráni." },
-    { id: "velka", title: "Príliš veľká cookie",
-      code: `const velka = "x".repeat(5000);
-document.cookie =
-  "webte-demo:velka=" + velka +
-  "; path=" + cesta + "; SameSite=Lax";
-console.log(document.cookie.includes(
-  "webte-demo:velka"));`,
-      expires: { name: "webte-demo:navstevy", seconds: 10 },
-      attempt: { label: "Cookie webte-demo:velka", bytes: 5016, limit: 4096 },
-      note: "cookies: bez nového záznamu, prehliadač ho zahodil",
-      explain: "Názov a hodnota spolu smú mať najviac 4096 bajtov. Väčšiu cookie prehliadač ticho zahodí, chybu nevyhodí." },
+      explain: "`removeItem` zmaže jeden kľúč, ostatné ostanú. Pre chýbajúci kľúč vráti `getItem` hodnotu `null`, nie chybu." },
   ],
 })
 
-const path = `${root}javascript/`
-const sent = "webte-demo:id=7"
-const stored: EchoState = { stored: true }
-
-export const server = modelScenario<EchoState>({
-  view: "echo",
-  empty: { stored: false },
-  code: `document.cookie =
-  "webte-demo:id=7;" +
-  " path=${path}";
-localStorage.setItem(
-  "webte-demo:kosik", "3");
-
-fetch("${path}uloziska/");
-fetch("${path}fetch/");
-fetch("${apiUrl("data.json")}");
-fetch("${path}uloziska/", {
-  method: "POST",
-  body: localStorage.getItem(
-    "webte-demo:kosik"),
-});`,
+const session = storageScenario({
+  area: "session", paths,
   steps: [
-    { id: "ulozenie", title: "Dve uloženia", lines: [1, 2, 3, 4, 5], state: stored,
-      rows: ["cookies: + webte-demo:id=7", "localStorage: + webte-demo:kosik"],
-      explain: "Obe hodnoty sú zatiaľ iba v prehliadači." },
-    { id: "prva", title: "Prvý request", lines: [7], state: { ...stored, request: { url: `${path}uloziska/`, cookie: sent } },
-      predict: { question: "Ktoré z uložených hodnôt prehliadač pridá do požiadavky sám?", options: ["Cookie aj localStorage", "Iba cookie", "Žiadnu"], answer: 1 },
-      rows: ["požiadavka: + hlavička Cookie", "localStorage: neodoslané"],
-      explain: "Adresa zodpovedá `Path` cookie, preto ju prehliadač pridá do hlavičky `Cookie`." },
-    { id: "dalsia", title: "Ďalší request", lines: [8], state: { ...stored, request: { url: `${path}fetch/`, cookie: sent } },
-      rows: ["ďalšia požiadavka: Cookie sa posiela znova"],
-      explain: "Cookie ide s každou zodpovedajúcou požiadavkou, aj na obrázky a štýly. Veľké cookies preto spomaľujú." },
-    { id: "mimo", title: "Mimo Path", lines: [9], state: { ...stored, request: { url: apiUrl("data.json") } },
-      rows: ["požiadavka mimo Path: bez hlavičky Cookie"],
-      explain: "Cesta `/api/` nezačína cestou z `Path`, preto sa cookie neodošle." },
-    { id: "telo", title: "Iba ručne", lines: [10, 11, 12, 13, 14], state: { ...stored, request: { url: `${path}uloziska/`, cookie: sent, body: "3" } },
-      rows: ["telo požiadavky: + hodnota z localStorage", "do tela ju vložil kód, nie prehliadač"],
-      explain: "Hodnota z `localStorage` sa dostane na server iba vtedy, keď ju kód sám vloží do požiadavky." },
+    { id: "zapis", title: "Zápis",
+      code: `const krok = "webte-demo:krok";
+sessionStorage.setItem(krok, "2");`,
+      explain: "Metódy sú rovnaké ako pri `localStorage`. Hodnota však patrí iba tomuto tabu: obnovenie stránky prežije, zatvorenie tabu nie." },
+    { id: "citanie", title: "Čítanie",
+      code: `console.log(
+  sessionStorage.getItem(krok));`,
+      explain: "Stránka zistí, pri ktorom kroku formulára si skončil. Hodnota je text `\"2\"`, nie číslo." },
+    { id: "stringify", title: "Objekt cez JSON",
+      code: `const form = "webte-demo:formular";
+const udaje = { meno: "Anna" };
+sessionStorage.setItem(
+  form, JSON.stringify(udaje));`,
+      explain: "Aj `sessionStorage` ukladá iba text, preto objekt najprv prevedieš cez `JSON.stringify`." },
+    { id: "parse", title: "JSON.parse",
+      code: `const text =
+  sessionStorage.getItem(form);
+console.log(JSON.parse(text).meno);`,
+      explain: "`JSON.parse` vráti objekt. Rozpísaný formulár tak po obnovení stránky vieš znova vyplniť." },
+    { id: "zmazanie", title: "Zmazanie",
+      code: `sessionStorage.removeItem(form);
+console.log(
+  sessionStorage.getItem(form));`,
+      explain: "Po odoslaní formulára údaje zmažeš. Kľúč `krok` ostane, kým nezatvoríš tab." },
   ],
 })
 
-/** Zápisy, ktoré robia tlačidlá ukážky dvoch tabov. */
-export const taby = `const kluc = "webte-demo:vzhlad";
-localStorage.setItem(kluc, "tmavy");
+const cookie = storageScenario({
+  area: "cookies", paths,
+  steps: [
+    { id: "zapis", title: "Zápis",
+      code: `document.cookie =
+  "webte-demo:navstevy=3; max-age=10";`,
+      expires: { name: "webte-demo:navstevy", seconds: 10 },
+      explain: "Zápis pridá jednu cookie. `max-age=10` je životnosť v sekundách: počkaj a cookie po 10 sekundách sama zmizne." },
+    { id: "citanie", title: "Čítanie",
+      code: `const najdi = (nazov) =>
+  document.cookie.split("; ")
+    .find((c) => c.startsWith(nazov));
+console.log(
+  najdi("webte-demo:navstevy"));`,
+      explain: "`document.cookie` vráti všetky cookies v jednom texte. Metódu ako `getItem` nemá, preto text rozdelíš a cookie nájdeš podľa názvu." },
+    { id: "zmena", title: "Zmena",
+      code: `document.cookie =
+  "webte-demo:navstevy=4; max-age=10";`,
+      expires: { name: "webte-demo:navstevy", seconds: 10 },
+      explain: "Zápis s rovnakým názvom prepíše iba túto cookie, ostatné ostanú. Životnosť sa počíta odznova." },
+    { id: "stringify", title: "Objekt cez JSON",
+      code: `const json =
+  JSON.stringify({ pismo: 18 });
+document.cookie =
+  "webte-demo:nastavenia=" +
+  encodeURIComponent(json) +
+  "; max-age=10";`,
+      expires: { name: "webte-demo:nastavenia", seconds: 10 },
+      explain: "Aj cookie je iba text. `encodeURIComponent` navyše zakóduje znaky ako `{` alebo `;`, lebo bodkočiarka v cookie oddeľuje jej časti." },
+    { id: "parse", title: "JSON.parse",
+      code: `const hodnota =
+  najdi("webte-demo:nastavenia")
+    .split("=")[1];
+const text =
+  decodeURIComponent(hodnota);
+console.log(JSON.parse(text).pismo);`,
+      explain: "Čítanie ide opačne: vezmeš časť za `=`, odkóduješ ju a `JSON.parse` z nej spraví objekt." },
+    { id: "zmazanie", title: "Zmazanie",
+      code: `document.cookie =
+  "webte-demo:navstevy=; max-age=0";`,
+      explain: "Metódu `removeItem` cookies nemajú. Zmažeš ju tak, že jej nastavíš nulovú životnosť." },
+  ],
+})
 
-window.addEventListener("storage", (e) => {
-  console.log(e.key, e.newValue);
-});
-
-window.open(location.href, "_blank");
-window.open(location.href,
-  "_blank", "noopener");`
+export const uloziska = [
+  { id: "local", label: "localStorage", scenario: local },
+  { id: "session", label: "sessionStorage", scenario: session },
+  { id: "cookie", label: "Cookie", scenario: cookie },
+]
 
 export const kviz = [
   { question: "Čo vráti `localStorage.getItem` po uložení objektu bez `JSON.stringify`?", options: ["Objekt", "Reťazec `[object Object]`", "`null`"], answer: 1,
     explain: "Hodnota sa pri zápise prevedie na reťazec." },
   { question: "Čo prehliadač posiela na server automaticky?", options: ["Cookies", "`localStorage`", "`sessionStorage`"], answer: 0,
     explain: "Web Storage číta iba JavaScript na stránke." },
-  { question: "Ktorý tab dostane udalosť `storage` po zápise do `localStorage`?", options: ["Ten, ktorý zapisoval", "Ostatné taby rovnakého pôvodu"], answer: 1,
-    explain: "Zapisujúci tab udalosť nedostane." },
+  { question: "Kde ostane hodnota po zatvorení tabu?", options: ["V `localStorage`", "V `sessionStorage`", "V oboch"], answer: 0,
+    explain: "`sessionStorage` patrí jednému tabu a po jeho zatvorení zmizne." },
   { question: "Čo znamená atribút `HttpOnly`?", options: ["Cookie ide iba cez HTTP, nie HTTPS", "JavaScript cookie neprečíta ani nenastaví"], answer: 1,
     explain: "`HttpOnly` nastavuje server hlavičkou `Set-Cookie`." },
 ]

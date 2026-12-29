@@ -8,7 +8,7 @@ export function PageBody({ children, wide, className }: { children: ReactNode; w
     <div
       className={cn(
         "mx-auto flex w-full min-w-0 flex-col px-4 pt-8 pb-16 sm:px-6 md:pt-14 md:pb-24",
-        wide ? "max-w-5xl" : "max-w-3xl",
+        wide ? "max-w-7xl" : "max-w-3xl",
         className
       )}
     >

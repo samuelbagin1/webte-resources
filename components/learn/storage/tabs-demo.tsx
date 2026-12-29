@@ -22,7 +22,7 @@ function Box({ title, note, children }: { title: string; note: string; children:
   )
 }
 
-/** Nový tab tej istej lekcie pri tejto ukážke; bez `noopener` dostane kópiu `sessionStorage`. */
+/** Nový tab tej istej stránky pri tejto ukážke; bez `noopener` dostane kópiu `sessionStorage`. */
 function open(features?: string) {
   window.open(`${window.location.pathname}#taby`, "_blank", features)
 }

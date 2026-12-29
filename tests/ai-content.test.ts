@@ -44,7 +44,7 @@ function expectStepExists(link: string) {
 
 describe("údaje kurzu", () => {
   it("obsahujú všetky lekcie so zhrnutím", () => {
-    expect(lessonFiles.length).toBeGreaterThanOrEqual(30)
+    expect(lessonFiles.length).toBeGreaterThanOrEqual(27)
     expect(lessons()).toHaveLength(lessonFiles.length)
     for (const lesson of lessons()) expect(lesson.summary.length, lesson.path).toBeGreaterThan(0)
   })
@@ -65,7 +65,7 @@ describe("údaje kurzu", () => {
 
   it("rozloží záložky úryvkov na samostatné scény v poradí stránky", () => {
     const kopie = lessons().find((l) => l.key === "javascript/kopie")!
-    expect(kopie.scenes.map((s) => s.id).slice(0, 3)).toEqual(["a-objekty", "a-polia", "a-plytka"])
+    expect(kopie.scenes.map((s) => s.id).slice(0, 3)).toEqual(["a-objekty", "a-plytka", "a-hlboka"])
   })
 
   it("nájde značky iba mimo blokov kódu a prečíta atribúty", () => {

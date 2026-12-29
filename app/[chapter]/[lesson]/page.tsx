@@ -3,7 +3,7 @@ import { notFound } from "next/navigation"
 import { HeaderTools } from "@/components/shell/header-tools"
 import { LessonHeader } from "@/components/shell/lesson-header"
 import { LessonPager } from "@/components/shell/lesson-pager"
-import { TestingSwitch } from "@/components/shell/testing/testing-switch"
+import { LessonSwitches } from "@/components/shell/switches/lesson-switches"
 import { PageBody, PageHeader } from "@/components/shell/page-layout"
 import { getChapter, getLesson, listLessons } from "@/lib/content"
 import { getAdjacent } from "@/lib/content/nav"
@@ -38,7 +38,7 @@ export default async function Page({
   return (
     <>
       <LessonHeader chapter={parent} lesson={entry}>
-        <TestingSwitch />
+        <LessonSwitches />
         <HeaderTools />
       </LessonHeader>
       <PageBody wide>

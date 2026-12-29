@@ -68,7 +68,7 @@ function Row({ row }: { row: ChangeRow }) {
   )
 }
 
-function Body({ rows, isEmpty, pending }: ChangeLogProps) {
+function Rows({ rows, isEmpty, pending }: ChangeLogProps) {
   const note = pending
     ? "Aplikuje sa zmena…"
     : (isEmpty ?? rows.length === 0)
@@ -84,13 +84,29 @@ function Body({ rows, isEmpty, pending }: ChangeLogProps) {
   )
 }
 
+/** Riadky zmien, počet ďalších a výpočet; spoločné pre panel aj časovú os krokov. */
+export function ChangeBody(props: ChangeLogProps) {
+  const { more = 0, math, pending = false } = props
+  return (
+    <>
+      <Rows {...props} />
+      {!pending && more > 0 && (
+        <p className="text-xs text-muted-foreground">+{more} ďalšie</p>
+      )}
+      {!pending && math && (
+        <p className="font-mono text-sm tabular-nums">{math}</p>
+      )}
+    </>
+  )
+}
+
 /**
  * Panel „Čo sa zmenilo“: riadky `selektor vlastnosť pred → po`, „+N ďalšie“
  * a prázdny stav „Bez viditeľnej zmeny“ (v lekciách to býva poučné, napr.
  * `width` na inline prvku). Iba zobrazuje; zmeny počíta `toChangeRows`.
  */
 export function ChangeLog(props: ChangeLogProps) {
-  const { more = 0, math, pending = false, action } = props
+  const { pending = false, action } = props
   const title = props.title ?? "Čo sa zmenilo"
   return (
     <section
@@ -104,13 +120,7 @@ export function ChangeLog(props: ChangeLogProps) {
         <p className="text-xs font-medium text-muted-foreground">{title}</p>
         {action}
       </div>
-      <Body {...props} />
-      {!pending && more > 0 && (
-        <p className="text-xs text-muted-foreground">+{more} ďalšie</p>
-      )}
-      {!pending && math && (
-        <p className="font-mono text-sm tabular-nums">{math}</p>
-      )}
+      <ChangeBody {...props} />
     </section>
   )
 }

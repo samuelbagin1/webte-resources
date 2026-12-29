@@ -70,9 +70,11 @@ Príkaz `npm run format` (Prettier) nespúšťaj na celý repozitár, preformát
 
 Lekcia je súbor `.mdx` v priečinku kapitoly v `content/` (napr. `content/02-css/07-tabulka.mdx`). Poradie určuje číselná predpona, kapitola má `_meta.json`. V dev režime sa nový súbor objaví po obnovení stránky. Podrobný postup, frontmatter a zápis scény sú v [docs/obsah.md](docs/obsah.md), postup pre AI agenta v [skills/webte-author](skills/webte-author/SKILL.md).
 
-## Testovanie znalostí
+## Prepínače lekcie
 
-Na konci lekcie je kvíz „Over sa“. Prepínač „Testovanie“ v hornej lište lekcie kvízy skryje alebo ukáže vo všetkých lekciách; voľba sa pamätá v tomto prehliadači ([ADR 0026](docs/rozhodnutia/0026-prepinac-testovania.md)). Predpovede v krokoch scén sa nevypínajú.
+„Vysvetlenie“ v hornej lište lekcie skryje text, zhrnutie, ťahák a vysvetlenia krokov; ostane popis lekcie a ukážky ([ADR 0029](docs/rozhodnutia/0029-prepinac-vysvetleni.md)). Rovnako sa pamätá zbalenie bočného panela.
+
+Na konci lekcie je kvíz „Over sa“. Prepínač „Testovanie“ v hornej lište lekcie kvízy skryje alebo ukáže vo všetkých lekciách; voľba sa pamätá v tomto prehliadači ([ADR 0026](docs/rozhodnutia/0026-prepinac-testovania.md)).
 
 ## AI asistenti
 

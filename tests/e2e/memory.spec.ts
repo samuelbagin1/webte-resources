@@ -1,6 +1,6 @@
 import { expect, test, type Locator, type Page } from "./test"
 
-import { copyFrom, expectNoAxeViolationsBothThemes, trackErrors } from "./helpers"
+import { alignScene, copyFrom, expectNoAxeViolationsBothThemes, trackErrors } from "./helpers"
 
 const URL = "/dom/memory-leaks/"
 
@@ -43,8 +43,6 @@ test("dosiahnuteľnosť sa dá prekrokovať, mark a sweep menia graf", async ({ 
   const root = await open(page)
   const graph = root.getByRole("region", { name: "Graf dosiahnuteľnosti" })
   for (let i = 0; i < 7; i++) {
-    const skip = root.getByRole("button", { name: "Preskočiť" })
-    if (await skip.isVisible()) await skip.click()
     await expect(changes(root).locator("li").first()).toBeVisible()
     expect(await overflow(page)).toBeLessThanOrEqual(0)
     if (i === 3) await expect(graph.locator('[data-card="3"]')).toHaveAttribute("data-status", "unreachable")
@@ -149,8 +147,7 @@ test("skopírovaný kód beží a prísny režim odmietne globálnu premennú", 
 
 test("axe v oboch režimoch s bežiacimi ukážkami", async ({ page }) => {
   const errors = trackErrors(page)
-  const root = await open(page, "#krok-a-6")
-  await root.getByRole("button", { name: "Preskočiť" }).click()
+  await open(page, "#krok-a-6")
   await runButton(demo(page)).click()
   await expectNoAxeViolationsBothThemes(page)
   expect(errors).toEqual([])
@@ -162,13 +159,10 @@ test("typický krok a úniky sa zmestia do 1280 × 800", async ({ page }, info) 
   for (const step of [1, 3, 4, 5, 7]) {
     const root = await open(page, `#krok-a-${step}`)
     const panel = root.getByRole("region", { name: "Výsledok", exact: true })
-    await panel.evaluate((node) => {
-      node.scrollTop = 0
-      node.scrollIntoView({ block: "center" })
-    })
+    await alignScene(panel)
     await expect(panel.getByRole("region", { name: "Graf dosiahnuteľnosti" }), `krok ${step}`).toBeInViewport({ ratio: 0.99 })
-    await expect(changes(panel), `krok ${step}`).toBeInViewport({ ratio: 0.99 })
-    await expect(changes(panel).locator("xpath=following-sibling::p[1]"), `krok ${step}`).toBeInViewport({ ratio: 0.99 })
+    await expect(changes(root), `krok ${step}`).toBeInViewport({ ratio: 0.99 })
+    await expect(changes(root).locator("xpath=following-sibling::p[1]"), `krok ${step}`).toBeInViewport({ ratio: 0.99 })
   }
   await page.goto(URL)
   for (const item of CASES) {

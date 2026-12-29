@@ -6,7 +6,7 @@ import { ChangeLog } from "@/components/learn/change-log"
 import { Explain } from "@/components/learn/explain"
 import { Predict } from "@/components/learn/predict"
 import { Quiz, quizScore } from "@/components/learn/quiz"
-import { SceneResult } from "@/components/learn/scene-result"
+import { SceneNotes } from "@/components/learn/scene-result"
 
 beforeAll(() => {
   globalThis.ResizeObserver ??= class {
@@ -79,26 +79,21 @@ describe("Predict", () => {
   })
 })
 
-describe("SceneResult: bránenie výsledku", () => {
-  const step = { id: "x", title: "X", explain: "Vysvetlenie", predict }
+describe("SceneNotes", () => {
   const base = {
-    preview: <div>náhľad</div>,
-    step,
-    resolved: false,
-    onResolve: () => {},
+    step: { id: "x", title: "X", explain: "Vysvetlenie" },
     changes: { rows: [row], more: 0, isEmpty: false },
     error: null,
   }
-  it("kým sa neodpovie, nie je panel zmien ani vysvetlenie", () => {
-    render(<SceneResult {...base} gated />)
-    expect(screen.queryByText("Čo sa zmenilo")).toBeNull()
-    expect(screen.queryByText("Vysvetlenie")).toBeNull()
-    expect(screen.getByText("Čo bude?")).toBeTruthy()
-  })
-  it("po odhalení sa ukážu", () => {
-    render(<SceneResult {...base} gated={false} resolved />)
+  it("ukáže zmeny kroku aj vysvetlenie", () => {
+    render(<SceneNotes {...base} />)
     expect(screen.getByText("Čo sa zmenilo")).toBeTruthy()
     expect(screen.getByText("Vysvetlenie")).toBeTruthy()
+  })
+  it("pri chybe kroku neukáže zmeny, upozornenie pri úprave je vysvetlenie", () => {
+    render(<SceneNotes {...base} error="chyba" edited={{ changes: null, onReset: () => {} }} />)
+    expect(screen.queryByText("Čo zmenili tvoje úpravy")).toBeNull()
+    expect(screen.getByText(/pôvodné hodnoty/).hasAttribute("data-explanation")).toBe(true)
   })
 })
 

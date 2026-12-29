@@ -72,7 +72,7 @@ test("postup neposunie obsah domovskej stránky", async ({ page, browser, baseUR
   await page.addInitScript(() =>
     localStorage.setItem(
       "webte:progress",
-      JSON.stringify({ version: 1, visited: ["css/tabulka"], finished: [], last: { lesson: "javascript/promise-async", step: "#krok-d-3" } })
+      JSON.stringify({ version: 1, visited: ["css/tabulka"], finished: [], last: { lesson: "javascript/promise-async", step: "#krok-c-3" } })
     )
   )
   await page.goto("/")
@@ -96,13 +96,14 @@ test("zakázané úložisko domovskú stránku nezhodí", async ({ page }) => {
   expect(errors).toEqual([])
 })
 
-test("panel označí dokončenú lekciu a ukáže celé názvy", async ({ page }) => {
+test("panel označí dokončenú lekciu a ukáže celé názvy", async ({ page, isMobile }) => {
   await page.goto("/html/semantika/")
   await answerQuiz(page)
-  await page.getByRole("button", { name: "Prepnúť bočný panel" }).click()
+  // Na počítači je panel rozbalený, na mobile sa otvára tlačidlom.
+  if (isMobile) await page.getByRole("button", { name: "Prepnúť bočný panel" }).click()
   const link = page.getByRole("link", { name: /^Sémantické tagy a stavebnica ?, dokončená$/ })
   await expect(link).toBeVisible()
-  const long = page.getByRole("link", { name: "Dedičnosť, hromadná a kontextová deklarácia", exact: true }).locator("span").first()
+  const long = page.getByRole("link", { name: "Anatómia pravidla, pripojenie CSS a Tailwind", exact: true }).locator("span").first()
   await expect(long).toBeAttached()
   // Názov sa zalomí, nič z neho nie je orezané.
   await expect.poll(() => long.evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(0)

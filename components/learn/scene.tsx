@@ -1,6 +1,7 @@
 "use client"
 
 import type { CssScenario } from "@/lib/scenario/css"
+import { linesInStep } from "@/lib/step/line-time"
 
 import { SceneBody } from "./scene-body"
 import { ShortcutsHelp } from "./shortcuts-help"
@@ -53,6 +54,7 @@ export function Scene({ id, title, scenario, tabs }: SceneProps) {
       <StepPlayer
         scene={id}
         steps={scenario.steps}
+        linesAt={(i) => linesInStep(scenario.code.css, i) || linesInStep(scenario.code.html, i)}
         label={title}
         tools={<ShortcutsHelp codeToggle={tabIds.includes("tailwind")} />}
       >

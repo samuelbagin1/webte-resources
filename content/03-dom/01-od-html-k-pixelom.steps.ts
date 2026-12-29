@@ -22,7 +22,6 @@ export const vykreslovanie = renderingScenario({
     { id: "cssom", title: "CSS → CSSOM", files: karta, focus: [1, 7],
       explain: "Prehliadač spracuje CSS na pravidlá v CSSOM. Zhodné selektory a kaskáda určia, ktoré deklarácie sa na prvok uplatnia." },
     { id: "render", title: "Render tree", files: karta, focus: [7],
-      predict: { question: "Bude mať `span` s `display: none` svoj box?", options: ["Áno", "Nie"], answer: 1 },
       explain: "`display: none` vynechá box prvku aj jeho potomkov. Uzly prvku a textu Koncept ostávajú v DOM." },
     { id: "layout", title: "Layout", files: karta, focus: [2, 3],
       explain: "Layout určí polohu a rozmery boxu. K šírke obsahu 140 px sa pripočíta po 8 px paddingu na oboch stranách." },

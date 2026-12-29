@@ -228,9 +228,7 @@ describe("cssScenario: validácia", () => {
     expect(make([karta[0]], " ")).toThrow(/html/)
     expect(make([])).toThrow(/žiadne kroky/)
   })
-  it("predict a tw selektor", () => {
-    const predict = { question: "?", options: ["a", "b"], answer: 2 }
-    expect(make([{ ...karta[0], predict }])).toThrow(/predict\.answer/)
+  it("tw selektor", () => {
     expect(make([{ ...karta[0], tw: { ".nie": "p-1" } }])).toThrow(/nenašiel/)
     expect(make([{ ...karta[0], tw: { "a:hover": "p-1" } }])).toThrow(
       /nepodporovaný/

@@ -11,4 +11,5 @@ export const SCENE_TAGS = [
   "ModelScene",
   "ModelSnippets",
   "StorageScene",
+  "StorageSnippets",
 ] as const

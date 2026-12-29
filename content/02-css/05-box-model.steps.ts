@@ -78,12 +78,6 @@ export const vrstvy = cssScenario({
       css: `.druha { margin: 16px; }`,
       tw: { ".druha": "m-4" },
       watch: boxWatch(["margin"]),
-      predict: {
-        question:
-          "Prvá karta má `margin` 16px, druhá ho teraz dostane tiež. Aká bude medzera medzi nimi?",
-        options: ["16 px", "32 px", "0 px"],
-        answer: 0,
-      },
       math: "max(16, 16) = 16 px, nie 16 + 16",
       explain:
         "Zvislé marginy susedných blokov sa zlúčia do väčšieho z nich. Medzera ostane 16 px.",
@@ -116,50 +110,23 @@ export const zoznam = cssScenario({
   overlay: "box",
   steps: [
     {
-      id: "ul-ram",
-      title: "Box zoznamu",
-      css: `ul { background-color: #fde68a; }`,
-      tw: { ul: "bg-[#fde68a]" },
-      watch: { selector: "ul", props: ["background-color"] },
-      explain:
-        "Pozadie ukáže box prvku `ul`. Odrážky sú v jeho ľavom paddingu 24 px.",
-    },
-    {
       id: "ul-padding",
       title: "Padding zoznamu",
-      css: `ul { padding: 16px 32px; }`,
-      tw: { ul: "py-4 px-8" },
-      watch: { selector: "ul", props: ["padding"] },
+      css: `ul { padding: 16px 32px; background-color: #fde68a; }`,
+      tw: { ul: "py-4 px-8 bg-[#fde68a]" },
+      watch: { selector: "ul", props: ["padding", "background-color"] },
       explain:
-        "`padding` na `ul` odsadí všetky položky od hrany žltej plochy. Plocha ostane súvislá.",
-    },
-    {
-      id: "li-ram",
-      title: "Box položiek",
-      css: `li { background-color: #bfdbfe; }`,
-      tw: { li: "bg-[#bfdbfe]" },
-      watch: { selector: "li", props: ["background-color"] },
-      explain:
-        "Každý `li` je samostatný box. Jeho pozadie vyplní iba plochu položky, nie padding zoznamu.",
+        "`padding` na `ul` odsadí všetky položky od hrany žltej plochy. Odrážky sú v jeho ľavom paddingu.",
     },
     {
       id: "li-margin",
       title: "Margin položiek",
-      css: `li { margin: 8px 0; }`,
-      tw: { li: "my-2" },
-      watch: { selector: "li", props: ["margin"] },
+      css: `li { margin: 8px 0; background-color: #bfdbfe; }`,
+      tw: { li: "my-2 bg-[#bfdbfe]" },
+      watch: { selector: "li", props: ["margin", "background-color"] },
       math: "medzi položkami 8 px, nie 16 px",
       explain:
         "`margin` na `li` oddelí položky medzerou, cez ktorú vidno pozadie zoznamu. Susedné marginy sa zlúčia na 8 px.",
-    },
-    {
-      id: "li-padding",
-      title: "Padding položiek",
-      css: `li { padding: 8px; }`,
-      tw: { li: "p-2" },
-      watch: { selector: "li", props: ["padding", "height"] },
-      explain:
-        "`padding` na `li` zväčší plochu každej položky vrátane jej pozadia. Text sa posunie dovnútra.",
     },
   ],
 })

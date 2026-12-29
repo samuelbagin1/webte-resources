@@ -77,7 +77,7 @@ export const prvky = cssScenario({
       title: "Druhý div",
       add: "#druhy",
       changes: [
-        { selector: "#druhy", prop: "display", before: "none", after: "block" },
+        { selector: "#druhy", prop: "display", before: "—", after: "block" },
         {
           selector: "#druhy",
           prop: "poloha od vrchu stránky",
@@ -85,11 +85,6 @@ export const prvky = cssScenario({
           after: "36px",
         },
       ],
-      predict: {
-        question: "Kde sa zobrazí druhý `div`?",
-        options: ["Vedľa prvého, ak sa zmestí", "Pod prvým", "Cez prvý"],
-        answer: 1,
-      },
       explain:
         "Blokové boxy sa skladajú pod seba. Prvý začína 12 px od vrchu (`padding` tela) a je vysoký 24 px, preto druhý začína na 36 px.",
     },
@@ -126,13 +121,8 @@ export const zobrazenie = cssScenario({
       css: `.slovo { width: 200px; }`,
       tw: { ".slovo": "w-[200px]" },
       watch: { selector: ".slovo", props: ["box-width"] },
-      predict: {
-        question: "Aký široký bude `span` po `width: 200px`?",
-        options: ["200 px", "Rovnaký ako predtým", "Široký ako celý riadok"],
-        answer: 1,
-      },
       explain:
-        "Na riadkový (`inline`) prvok sa `width` neuplatňuje. Šírku ďalej určuje text v ňom.",
+        "Na riadkový (`inline`) prvok s textom sa `width` neuplatňuje. Šírku ďalej určuje text v ňom.",
     },
     {
       id: "inline-block",
@@ -232,7 +222,7 @@ export const kviz = [
       "Skryje `span`",
     ],
     answer: 1,
-    explain: "`width` sa na neobrázkové riadkové prvky neuplatňuje.",
+    explain: "`width` sa na riadkový prvok s textom neuplatňuje. Výnimkou sú prvky ako `img` alebo `video`.",
   },
   {
     question: "Ktorá hodnota dovolí nastaviť šírku a nechá prvok v riadku?",

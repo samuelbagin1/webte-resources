@@ -1,6 +1,6 @@
 # 0026 · Prepínač testovania skrýva kvízy „Over sa“
 
-Dátum: 2026-12-22 · Stav: prijaté
+Dátum: 2026-12-22 · Stav: prijaté; `lib/testing.ts` zovšeobecnil a šírku lišty zmenil [ADR 0029](0029-prepinac-vysvetleni.md)
 
 ## Kontext
 

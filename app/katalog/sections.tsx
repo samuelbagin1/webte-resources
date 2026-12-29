@@ -77,7 +77,7 @@ export function PredictSection() {
     <CatalogSection
       id="predict"
       name="Predict"
-      purpose="Opýta sa na výsledok kroku skôr, než sa ukáže."
+      purpose="Samostatná otázka v texte lekcie s odhalením odpovede."
       source="components/learn/predict.tsx"
     >
       {predictFixtures.map((f) => (

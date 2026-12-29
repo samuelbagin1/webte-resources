@@ -7,37 +7,50 @@ level: stredne
 tags: [javascript, callback, promise, async, await]
 ---
 
-import { callbacky, retazenie, prepis, cakanie, kviz, tahak } from "./04-promise-async.steps"
+import { callbacky, prepis, cakanie, kviz, tahak } from "./04-promise-async.steps"
 
 Asynchrónna operácia odovzdá výsledok neskôr. Zápis určuje, kam patrí ďalší krok a kde sa zachytí chyba. Poradie vykonania vysvetľuje [lekcia Event loop](/javascript/event-loop/).
 
 ## A · Vnorené callbacky
 
+Tri načítania idú po sebe a každé potrebuje výsledok predošlého. Funkcia `nacitaj(h, hotovo)` napodobňuje pomalú operáciu: hodnotu `h` nevráti, ale neskôr ju odovzdá funkcii `hotovo`, teda callbacku. Ďalšie volanie preto musí byť zapísané vo vnútri callbacku.
+
+Každý callback má dva parametre. Prvý (`e1`, `e2`, `e3`) je chyba a `null` znamená, že nenastala. Druhý (`meno`, `obj`, `d`) je výsledok. Sleduj, kedy ktorá premenná dostane hodnotu.
+
 <TraceScene id="a" title="Tri načítania za sebou" scenario={callbacky} />
 
 ## B · Stav Promise
 
+Promise je objekt, ktorý zastupuje výsledok, ktorý ešte nemusí byť známy, napríklad odpoveď servera. Na rozdiel od callbacku z časti A ho funkcia vráti hneď a ďalší krok naň pripojíš cez `.then`, bez vnárania.
+
+Promise začína v stave `pending` (čaká) a zmení sa iba raz: na `fulfilled` (má hodnotu) alebo `rejected` (má chybu). Ďalšie volanie `resolve` alebo `reject` už nič nezmení.
+
+- `resolve(hodnota)` ho splní, `reject(chyba)` ho zamietne. Volá ich kód, ktorý Promise vytvoril.
+- `.then(f)` spustí `f` s hodnotou po splnení.
+- `.catch(f)` spustí `f` s chybou po zamietnutí.
+- `.finally(f)` spustí `f` v oboch prípadoch a nedostane nič.
+
+V ukážke `nacitaj` vráti Promise a o sekundu ho vyrovná. Vyber úspech alebo chybu a cestu si spusti celú, alebo ju prejdi po krokoch. Sleduj, ktorou vetvou diagram prejde a čo sa kedy vypíše. Zelená znamená, že prebehla celá cesta až po `.finally`.
+
 <PromiseCard />
 
-## C · Reťaz then, catch, finally
+## C · async/await
 
-<TraceScene id="c" title="Hodnoty v reťazi" scenario={retazenie} />
+`async` a `await` sú iný zápis práce s Promise. Kód sa číta zhora nadol ako synchrónny, bez reťaze `.then`.
 
-## D · async/await
+- `async` pred funkciou: funkcia vždy vráti Promise.
+- `await p` počká, kým sa Promise `p` vyrovná, a vráti jeho hodnotu. Funguje v `async` funkcii a na najvyššej úrovni modulu.
+- Zamietnutý Promise vyhodí na riadku s `await` chybu, ktorú zachytí `try/catch`.
 
-Tá istá reťaz zapísaná cez `async` a `await`. Vyber časť a porovnaj riadky.
+Vľavo je reťaz: každé `then` dostane hodnotu, ktorú vrátilo predošlé, a `catch` zachytí chybu. Vpravo je ten istý postup cez `async` a `await`. Vyber časť a porovnaj riadky.
 
 <LinkedCode data={prepis} />
 
-`await` pozastaví iba svoju funkciu. Zvyšok funkcie sa zaradí ako microtask, rovnako ako callback `then` v [lekcii Event loop](/javascript/event-loop/).
+`await` pozastaví iba svoju funkciu, nie celú stránku. Po splnení Promise sa jej zvyšok zaradí ako microtask, rovnako ako callback `then` v [lekcii Event loop](/javascript/event-loop/). Platí to aj pre Promise, ktorý je splnený už vopred.
 
-<TraceScene id="d" title="Čo urobí await" scenario={cakanie} />
+Funkcia `nacitaj` je z časti B. Sleduj, kam sa `pozdrav` podeje počas čakania a kedy dostane hodnotu `meno`.
 
-## E · Promise.all a Promise.race
-
-<PromiseCombinators />
-
-`Promise.allSettled` počká na všetky a vráti stav každého. `Promise.any` vráti prvú splnenú hodnotu a zamietne sa až po zamietnutí všetkých.
+<TraceScene id="c" title="Čo urobí await" scenario={cakanie} />
 
 ## queueMicrotask a Promise
 
@@ -67,8 +80,8 @@ Obe cesty zaradia callback do tej istej Microtask Queue.
 - Callback hell vzniká, keď ďalší krok musí byť zapísaný vo vnútri predošlého.
 - Promise je `pending`, `fulfilled` alebo `rejected` a vyrovná sa iba raz.
 - `then` posiela návratovú hodnotu ďalej; chyba preskočí články až po `catch`.
+- `async` funkcia vždy vráti Promise.
 - `await` pokračuje v microtasku a chybu zamietnutia vyhodí.
-- `all` sa zamietne pri prvej chybe, `race` preberie prvý výsledok. Operácie sa tým nerušia.
 
 <Quiz id="promise" questions={kviz} />
 

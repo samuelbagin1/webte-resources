@@ -5,7 +5,7 @@ export type Autoplay = {
   readonly running: boolean
 }
 
-/** Vytvorí časovač. `interval` sa číta pri každom tiku, takže zmena `autoplayMs` platí hneď. */
+/** Vytvorí časovač. `interval` sa číta pri každom tiku, takže každý krok môže trvať inak dlho. */
 export function createAutoplay(options: {
   interval: () => number
   step: () => boolean

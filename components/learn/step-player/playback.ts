@@ -1,8 +1,5 @@
-import {
-  autoplayTick,
-  DEFAULT_AUTOPLAY_MS,
-  playStartIndex,
-} from "@/lib/step/state"
+import { stepMs } from "@/lib/step/line-time"
+import { autoplayTick, playStartIndex } from "@/lib/step/state"
 
 import { createAutoplay } from "./autoplay"
 import type { StepContext, createCursor } from "./cursor"
@@ -18,7 +15,7 @@ export function createPlayback(
   }
 
   const autoplay = createAutoplay({
-    interval: () => context.options().autoplayMs ?? DEFAULT_AUTOPLAY_MS,
+    interval: () => stepMs(context.options().linesAt?.(cursor.current()) ?? 1),
     step: () => {
       const tick = autoplayTick(cursor.current(), count())
       cursor.moveTo(tick.index, "timeout")
@@ -43,5 +40,10 @@ export function createPlayback(
 
   const toggle = () => (context.store.get().playing ? pause() : play())
 
-  return { play, pause, toggle }
+  /** Po ručnom posune počas prehrávania dostane nový krok celý svoj čas. */
+  const restart = () => {
+    if (autoplay.running) autoplay.start()
+  }
+
+  return { play, pause, toggle, restart }
 }

@@ -41,7 +41,7 @@ export function Root({
   value,
   defaultValue,
   onValueChange,
-  autoplayMs,
+  linesAt,
   children,
   ...props
 }: StepPlayerRootProps) {
@@ -49,7 +49,7 @@ export function Root({
     value,
     defaultValue,
     onValueChange,
-    autoplayMs,
+    linesAt,
     count: steps.length,
   })
   const api = handle.api

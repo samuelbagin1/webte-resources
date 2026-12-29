@@ -43,6 +43,7 @@ export const SpecificityBoard = dynamic(() => import("./specificity/specificity-
 export const SpecificityCalculator = dynamic(() => import("./specificity/specificity-calculator").then((m) => m.SpecificityCalculator))
 export const WhichWins = dynamic(() => import("./specificity/which-wins").then((m) => m.WhichWins))
 export const StorageScene = dynamic(() => import("./storage/storage-scene").then((m) => m.StorageScene))
+export const StorageSnippets = dynamic(() => import("./storage/storage-snippets").then((m) => m.StorageSnippets))
 export const TabsDemo = dynamic(() => import("./storage/tabs-demo").then((m) => m.TabsDemo))
 export const TermPopover = dynamic(() => import("./term-popover").then((m) => m.TermPopover))
 export const Timeline = dynamic(() => import("./timeline").then((m) => m.Timeline))

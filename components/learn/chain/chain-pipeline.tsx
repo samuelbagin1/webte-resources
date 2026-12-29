@@ -37,7 +37,7 @@ function Token({ link }: { link: ChainLink }) {
 
 function Link({ link, changed }: { link: ChainLink; changed: boolean }) {
   return (
-    <li data-link={link.id} data-status={link.status} style={{ marginLeft: `${(link.depth ?? 0) * 0.75}rem` }} className="min-w-0">
+    <li data-link={link.id} data-status={link.status} className="min-w-0">
       <div
         className={cn(
           "flex min-w-0 flex-wrap items-center justify-between gap-x-2 rounded-lg border px-2 py-0.5",
@@ -61,7 +61,7 @@ function Link({ link, changed }: { link: ChainLink; changed: boolean }) {
   )
 }
 
-/** Články reťaze pod sebou; odsadenie ukazuje hĺbku vnorenia. */
+/** Články reťaze pod sebou. */
 export function ChainPipeline({ state, previous }: ChainPipelineProps) {
   const before = new Map(previous.links.map((l) => [l.id, JSON.stringify(l)]))
   return (

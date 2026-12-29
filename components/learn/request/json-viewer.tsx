@@ -12,6 +12,8 @@ export type JsonViewerProps = {
   label: string
   /** Kľúč, ktorého riadky sa zvýraznia. */
   highlight?: string
+  /** Názov koreňa stromu. */
+  root?: string
 }
 
 type Node = { id: string; key: string; value: unknown }
@@ -63,8 +65,8 @@ function Item({ node, highlight }: { node: Node; highlight?: string }) {
 }
 
 /** Rozbaľovací strom hodnoty z JSON; ovláda sa šípkami. */
-export function JsonViewer({ value, label, highlight }: JsonViewerProps) {
-  const root: Node = { id: "data", key: "data", value }
+export function JsonViewer({ value, label, highlight, root: name = "data" }: JsonViewerProps) {
+  const root: Node = { id: "data", key: name, value }
   const open = ["data", ...childrenOf(root).filter((n) => isBranch(n.value)).map((n) => n.id)]
   return (
     <Tree aria-label={label} defaultExpanded={open} className="min-w-0 font-mono text-xs leading-5">

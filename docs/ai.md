@@ -72,8 +72,8 @@ Hranice:
 - Všeobecné nástroje UI SDK (`snapshot`, `query`, `act`) sa neregistrujú ([ADR 0019](rozhodnutia/0019-uzke-nastroje-webmcp.md)).
 - Kroky posúva UI SDK bridge. Jeho `allow` povolí iba `next`, `prev` a `goTo` na prehrávači krokov.
 - Vstup s neznámym poľom sa odmietne. `open_lesson` prijme iba cestu zo zoznamu.
-- Kým krok čaká na predpoveď, `read_step` nevráti zmeny ani vysvetlenie. Pri scéne s mini konzolou nevráti zmeny, lebo môžu obsahovať text používateľa.
-- `read_step` číta stránku cez atribúty `data-step-*`, `data-change`, `data-code`, `data-predict-open` a `data-user-input`. Nový vizualizér, do ktorého sa píše text, musí mať `data-user-input`.
+- Pri scéne s mini konzolou `read_step` nevráti zmeny, lebo môžu obsahovať text používateľa.
+- `read_step` číta stránku cez atribúty `data-step-*`, `data-change`, `data-code` a `data-user-input`. Vysvetlenie vráti aj vtedy, keď ho čitateľ skryl prepínačom. Nový vizualizér, do ktorého sa píše text, musí mať `data-user-input`.
 
 Kde to je: `lib/agent.ts` (nástroje), `lib/agent-steps.ts` (bridge), `components/shell/agent/` (registrácia a čítanie stránky).
 

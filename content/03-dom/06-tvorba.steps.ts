@@ -23,7 +23,6 @@ const odpojeny = uzol.removeChild(druhy);`,
       explain: "`appendChild` pripojí `hr` na koniec detí prvého odseku. DOM API takto umožní zostaviť aj štruktúru, ktorú by HTML parser pri čítaní značiek upravil." },
     { id: "insert", title: "Presuň čiaru pred odsek", code: "uzol.insertBefore(ciara, uzol.firstChild);",
       focus: "ciara", result: [],
-      predict: { question: "Koľko prvkov `hr` bude po `insertBefore` v dokumente?", options: ["Jeden", "Dva"], answer: 0 },
       explain: "`insertBefore` presunie už pripojený uzol. V tomto kroku sa `hr` stane prvým dieťaťom `body`." },
     { id: "src", title: "Zmeň zdroj obrázka",
       code: `const vzorka = uzol.querySelector("img");
@@ -83,8 +82,8 @@ export const kviz = [
     explain: "`removeChild` vráti odpojený uzol, ktorý môžeš znova pripojiť." },
   { question: "Čo použiješ na zobrazenie používateľského textu?", options: ["`innerHTML`", "`textContent`"], answer: 1,
     explain: "`textContent` vytvorí textový uzol bez parsovania značiek." },
-  { question: "Koľko detí zostane vo fragmente po `appendChild(fragment)`?", options: ["Nula", "Všetky"], answer: 0,
-    explain: "Vloženie presunie deti fragmentu k cieľovému rodičovi." },
+  { question: "Čo urobí `insertBefore` s uzlom, ktorý už v dokumente je?", options: ["Presunie ho", "Vytvorí jeho kópiu"], answer: 0,
+    explain: "Uzol môže mať iba jedného rodiča a jedno miesto, preto sa premiestni." },
 ]
 
 export const tahak = `const uzol = document.createElement("p");
@@ -92,8 +91,4 @@ uzol.textContent = "Obsah";
 rodic.appendChild(uzol);
 rodic.insertBefore(uzol, referencia);
 const odpojeny = rodic.removeChild(uzol);
-odpojeny.setAttribute("class", "poznamka");
-
-const fragment = document.createDocumentFragment();
-fragment.appendChild(odpojeny);
-rodic.appendChild(fragment);`
+odpojeny.setAttribute("class", "poznamka");`

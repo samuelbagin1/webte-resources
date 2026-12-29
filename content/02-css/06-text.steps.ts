@@ -16,7 +16,6 @@ const base = `@layer base {
   :root em { font-style: italic; }
   :root pre, :root code { font-family: monospace; font-size: 13px; }
   :root pre { max-width: 180px; }
-  :root .karta { padding: 12px; }
 }`
 
 const article = `<article class="clanok">
@@ -50,9 +49,9 @@ export const pismo = cssScenario({
       css: `.clanok { color: #27272a; background-color: #fafaf9; }`,
       tw: { ".clanok": "text-[#27272a] bg-[#fafaf9]" },
       watch: { selector: ".clanok", props: ["color", "background-color"] },
-      math: "kontrast 21 : 1 → 14.3 : 1",
+      math: "kontrast 21 : 1 → 14,3 : 1",
       explain:
-        "Tmavosivý text na takmer bielom pozadí má nižší kontrast než čierna na bielej, ale ďaleko nad minimom 4.5 : 1.",
+        "Tmavosivý text na takmer bielom pozadí má nižší kontrast než čierna na bielej, ale ďaleko nad minimom 4,5 : 1.",
     },
     {
       id: "nadpis",
@@ -69,14 +68,8 @@ export const pismo = cssScenario({
       css: `p { line-height: 1.6; }`,
       tw: { p: "leading-[1.6]" },
       watch: { selector: "p", props: ["line-height", "height"] },
-      predict: {
-        question:
-          "`font-size` odseku je 16px. Aký vysoký bude jeden riadok pri `line-height: 1.6`?",
-        options: ["16 px", "25.6 px", "160 px"],
-        answer: 1,
-      },
       explain:
-        "Hodnota bez jednotky je násobok veľkosti písma: 1.6 × 16 = 25.6 px na riadok.",
+        "Hodnota bez jednotky je násobok veľkosti písma: 1,6 × 16 = 25,6 px na riadok.",
     },
     {
       id: "sirka",
@@ -124,10 +117,9 @@ export const pismo = cssScenario({
 })
 
 const blocks = `<p>Lorem ipsum <a href="#a">dolor sit amet</a>, consectetuer <a href="#b">adipiscing elit</a>.</p>
-<pre tabindex="0"><code>h1 { color: teal; margin: 0; }</code></pre>
-<div class="karta">Lorem ipsum dolor sit amet.</div>`
+<pre tabindex="0"><code>h1 { color: teal; margin: 0; }</code></pre>`
 
-/** Scéna B: odkazy, blok kódu a kartička. */
+/** Scéna B: odkazy a blok kódu. */
 export const bloky = cssScenario({
   html: blocks,
   base,
@@ -180,24 +172,6 @@ export const bloky = cssScenario({
       watch: { selector: "pre", props: ["overflow-x"] },
       explain:
         "`overflow-x: auto` ponechá presah vnútri bloku. Zvyšok riadku sa ukáže vodorovným posunom.",
-    },
-    {
-      id: "okraj",
-      title: "Okraj kartičky",
-      css: `.karta { border: 2px solid #475569; }`,
-      tw: { ".karta": "border-2 border-solid border-[#475569]" },
-      watch: { selector: ".karta", props: ["border-width", "border-color"] },
-      explain:
-        "`border` ohraničí kartičku. Zapisuje sa ako šírka, štýl a farba.",
-    },
-    {
-      id: "zaoblenie",
-      title: "Zaoblenie",
-      css: `.karta { border-radius: 12px; }`,
-      tw: { ".karta": "rounded-[12px]" },
-      watch: { selector: ".karta", props: ["border-radius"] },
-      explain:
-        "`border-radius` zaoblí rohy okraja aj pozadia. Rozmery sa nezmenia.",
     },
   ],
 })

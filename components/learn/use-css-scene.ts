@@ -31,8 +31,6 @@ export type CssSceneOptions = {
   tailwind: boolean
   /** Aktuálny krok (0-based). */
   step: number
-  /** Výsledok kroku je zatiaľ skrytý (čaká sa na predpoveď): náhľad ostane pred zmenou. */
-  gated?: boolean
   /** Bez čakania na zacielenie; zvýraznenie sa ukáže naraz so zmenou. */
   reducedMotion?: boolean
   /** Dĺžka zacielenia v ms (predvolene 600). */
@@ -143,12 +141,11 @@ const EDITED = -2
  * „pred krokom“; potom pri každom kroku zacieli na prvok, po zacielení
  * aplikuje kumulatívny stav (celé CSS alebo triedy) a z rozdielu oproti
  * predchádzajúcemu kroku vyrobí riadky panelu. Rýchle prechádzanie krokov
- * zahodí zastarané behy. Pri `gated` ostáva náhľad v stave predchádzajúceho
- * kroku. Úpravy (`override`) aplikuje `useOverride` nad hotovým krokom.
+ * zahodí zastarané behy. Úpravy (`override`) aplikuje `useOverride` nad
+ * hotovým krokom.
  */
 export function useCssScene(options: CssSceneOptions): CssSceneState {
-  const { scenario, client, ready, tailwind, step, gated, generation } = options
-  const applied = gated ? step - 1 : step
+  const { scenario, client, ready, tailwind, step, generation } = options
   const shown = useRef<number | null>(null)
   const dirtyRef = useRef(false)
   const latest = useRef(options)
@@ -168,17 +165,16 @@ export function useCssScene(options: CssSceneOptions): CssSceneState {
     const live = () => alive
     const o = latest.current
     const done = (result: CssSceneState) =>
-      live() && setDrawn({ ...result, step: applied, tailwind })
+      live() && setDrawn({ ...result, step, tailwind })
     if (dirtyRef.current && shown.current !== null) shown.current = EDITED
     dirtyRef.current = false
     async function run() {
       try {
         // Iframe musí prevziať šírku kroku skôr, než sa zmeria stav.
         if (o.scenario.viewport) await wait(RESIZE_MS)
-        if (shown.current === null) await renderBefore(o, applied - 1, shown)
+        if (shown.current === null) await renderBefore(o, step - 1, shown)
         if (!live()) return
-        const changes =
-          applied < 0 ? null : await applyStep(o, applied, shown, live)
+        const changes = await applyStep(o, step, shown, live)
         done({ changes, error: null })
       } catch (e) {
         done({ changes: null, error: (e as Error).message })
@@ -188,22 +184,22 @@ export function useCssScene(options: CssSceneOptions): CssSceneState {
     return () => {
       alive = false
     }
-  }, [ready, generation, client, scenario, tailwind, applied])
+  }, [ready, generation, client, scenario, tailwind, step])
 
-  const resize = { latest, step: applied, drawn, setDrawn }
+  const resize = { latest, step, drawn, setDrawn }
   useResizeDiff({ ...resize, userWidth: options.userWidth })
 
-  const settled = drawn.step === applied && drawn.tailwind === tailwind
+  const settled = drawn.step === step && drawn.tailwind === tailwind
   const override = useOverride({
     latest,
     dirtyRef,
     ready: ready && settled,
-    step: applied,
+    step,
     drawn,
     override: options.override ?? null,
   })
   return {
-    ...current(drawn, applied, tailwind),
+    ...current(drawn, step, tailwind),
     edited: override.edited,
     drawn: override.redrawn ?? drawn,
   }

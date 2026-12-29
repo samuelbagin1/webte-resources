@@ -19,6 +19,8 @@ import {
 
 import { uloziska } from "../../content/04-javascript/06-uloziska.steps"
 
+const [local, , cookie] = uloziska.map((u) => u.scenario)
+
 vi.mock("@/hooks/use-mobile", () => ({ useIsMobile: () => true }))
 
 beforeAll(() => {
@@ -42,6 +44,19 @@ describe("vizualizéry požiadaviek", () => {
     expect(card.textContent).toContain("404 Not Found")
     expect(card.textContent).toContain("false")
     expect(screen.getByText(/Error: HTTP 404/)).toBeTruthy()
+  })
+
+  it("Promise z res.json() je pending, kým sa telo číta, a chyba nie je v stránke", () => {
+    const [headers, missing] = fetchFixtures.map((f) => f.state)
+    const card = () => screen.getByRole("region", { name: "Dáta z res.json()" }).textContent
+    const { rerender } = render(<FetchStage state={headers} />)
+    expect(card()).toContain("nezavolané")
+    rerender(<FetchStage state={{ ...headers, body: "reading", partial: '{ "polo' }} />)
+    expect(card()).toContain("pending")
+    expect(card()).toContain('{ "polo…')
+    rerender(<FetchStage state={missing} />)
+    expect(card()).toContain("throw Error: HTTP 404")
+    expect(screen.getByRole("region", { name: "Stránka" }).textContent).not.toContain("404")
   })
 
   it("synchrónny klik čaká", () => {
@@ -70,8 +85,8 @@ const settle = () => act(() => new Promise((resolve) => setTimeout(resolve, 20))
 
 describe("úložisko v prehliadači", () => {
   it("cookie pri zápise neblikne ako odstránená", async () => {
-    window.location.hash = "#krok-u-7"
-    const { container } = render(<StorageScene id="u" title="Úložisko" scenario={uloziska} />)
+    window.location.hash = "#krok-u-6"
+    const { container } = render(<StorageScene id="u" title="Úložisko" scenario={cookie} />)
     await settle()
     const removed: string[] = []
     const watch = new MutationObserver(() => {
@@ -79,10 +94,10 @@ describe("úložisko v prehliadači", () => {
       if (row) removed.push(row.textContent ?? "")
     })
     watch.observe(container, { subtree: true, childList: true, attributes: true })
-    fireEvent.click(screen.getByRole("button", { name: "Ďalší krok" }))
+    fireEvent.click(screen.getByRole("button", { name: "Predchádzajúci krok" }))
     await settle()
     watch.disconnect()
-    expect(container.querySelector('[data-key="webte-demo:navstevy"]')?.getAttribute("data-mark")).toBe("+")
+    expect(container.querySelector('[data-key="webte-demo:navstevy"]')?.getAttribute("data-mark")).toBe("")
     expect(removed).toEqual([])
   })
 
@@ -90,13 +105,15 @@ describe("úložisko v prehliadači", () => {
     localStorage.setItem("theme", "dark")
     sessionStorage.setItem("cudzi", "1")
     document.cookie = "cudzia=1"
-    window.location.hash = "#krok-u-6"
+    window.location.hash = "#krok-u-5"
     const clear = vi.spyOn(Storage.prototype, "clear")
-    render(<StorageScene id="u" title="Úložisko" scenario={uloziska} />)
+    render(<StorageScene id="u" title="Úložisko" scenario={local} />)
     await settle()
-    expect(localStorage.getItem("webte-demo:nastavenia")).toBe('{"vel":18}')
+    expect(localStorage.getItem("webte-demo:nastavenia")).toBe('{"pismo":18}')
     const log = screen.getByRole("region", { name: "Čo sa zmenilo", hidden: true })
-    expect(within(log).getByText("konzola: 18", { exact: true })).toBeTruthy()
+    expect(within(log).getByText(/^konzola: 18 \[Riadok \d+\]$/)).toBeTruthy()
+    const output = screen.getByRole("region", { name: "Konzola", hidden: true })
+    expect(within(output).getAllByRole("listitem", { hidden: true }).map((li) => li.textContent)).toHaveLength(3)
     expect(screen.queryByText("cudzi")).toBeNull()
     fireEvent.click(screen.getByRole("button", { name: "Vyčistiť demo", hidden: true }))
     expect(Object.keys(localStorage)).toEqual(["theme"])
@@ -109,8 +126,8 @@ describe("úložisko v prehliadači", () => {
     vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
       throw new DOMException("plné", "QuotaExceededError")
     })
-    window.location.hash = "#krok-u-2"
-    render(<StorageScene id="u" title="Úložisko" scenario={uloziska} />)
+    window.location.hash = "#krok-u-1"
+    render(<StorageScene id="u" title="Úložisko" scenario={local} />)
     await settle()
     expect(screen.getByRole("alert", { hidden: true }).textContent).toContain("QuotaExceededError")
   })

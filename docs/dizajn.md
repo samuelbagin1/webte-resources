@@ -51,15 +51,15 @@ Rozhodnutie: [ADR 0025](rozhodnutia/0025-vizualny-smer.md).
 |---|---|
 | Plocha | stránka, horná lišta a bočný panel majú jedno pozadie bez deliacich čiar; hierarchiu nesie odstup, veľkosť a farba textu |
 | Horná lišta | `components/shell/lesson-header.tsx`, drží sa hore, výška `--header-height` (4 rem). Obsah pod ňou mizne do stratena (1 rem, `app/surfaces.css`). `scroll-padding-top` z toho istého tokenu drží kotvy, odkazy na kroky a fokus pod lištou. |
-| Bočný panel | kapitola je „priečinok“: ikona a názov (odkaz na kapitolu). Lekcie sú odsadené s tichou vodiacou čiarou, v sekundárnom texte; aktuálna má zaoblené pozadie. Po zbalení ostanú ikony na spoločnej osi (stred panela). |
+| Bočný panel | kapitola je „priečinok“: ikona a názov (odkaz na kapitolu). Lekcie sú odsadené s tichou vodiacou čiarou, v sekundárnom texte; aktuálna má zaoblené pozadie. Po zbalení ostanú ikony na spoločnej osi (stred panela). Zbalenie sa pamätá medzi stránkami; pred hydratáciou ho drží `app/surfaces.css`. |
 | Hlavička stránky | `PageHeader` v `components/shell/page-layout.tsx`: riadok v `font-mono` nad nadpisom, nadpis 30 px (od 768 px 40 px), úvodný odsek 18 px v sekundárnej farbe, riadok s pravdivými údajmi |
-| Stĺpec obsahu | `PageBody`: 48 rem, lekcia 64 rem kvôli scénam; text lekcie najviac 42 rem |
+| Stĺpec obsahu | `PageBody`: 48 rem, lekcia 80 rem kvôli scénam ([ADR 0028](rozhodnutia/0028-rozlozenie-ukazky.md)); text lekcie najviac 42 rem |
 | Próza | nadpis sekcie 20 px, odstup pred ním 56 px; odseky a zoznamy v sekundárnej farbe, zvýraznený text v primárnej; odrážka je pomlčka |
-| Rám scény | `components/learn/scene-frame.tsx`: vonkajší obrys, medzera 6 px a vnútorný rám. Kód a výsledok delí jedna čiara, ovládanie krokov je spodný riadok toho istého rámu (na úzkom displeji horný). Do 639 px vonkajší obrys odpadá. |
+| Rám scény | `components/learn/scene-frame.tsx`: vonkajší obrys, medzera 6 px a vnútorný rám. Kód je nad výsledkom a delí ich jedna čiara, vpravo je úzky panel zmien a vysvetlenia, ovládanie krokov je spodný riadok toho istého rámu (na úzkom displeji horný). Do 639 px vonkajší obrys odpadá. |
 | Karta lekcie | `components/shell/cards/`: rám, tmavá obrazovka s kresbou, názov a popis; celá karta je jeden odkaz |
 | Hlavné tlačidlo | prechod z `--primary` do `--primary-hover` s 1 px svetlou hornou hranou; biely text má na oboch koncoch prechodu aspoň 4,7 : 1. Ostatné tlačidlá sú bez výplne. |
 | Záložky | nevybraná má plnú farbu `--muted-foreground` (60 % textu malo 4,2 : 1); vybraná v tmavom režime `--border` |
-| Prepínač testovania | `components/shell/testing/`, iba na lekciách: popis a dráha od 640 px, pod tým ikona. Stav vzhľadu riadi variant `testing-off:` z atribútu na `<html>`. |
+| Prepínače lekcie | `components/shell/switches/` („Vysvetlenie“, „Testovanie“), iba na lekciách: popis a dráha od 1280 px, pod tým ikona. Stav vzhľadu riadia varianty `explanations-off:` a `testing-off:` z atribútov na `<html>`. Vyhľadávanie je pod 1024 px iba ikona. |
 | Kód v odkaze | bez sivej plochy, s vlasovým obrysom; modrý text na `--muted` mal 4,19 : 1 |
 | Pohyb | pribudol iba posun gombíka prepínača (vypnutý pri obmedzenom pohybe); ostatné sú krátke farebné prechody komponentov |
 

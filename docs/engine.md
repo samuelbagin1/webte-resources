@@ -1,6 +1,6 @@
 # Engine lekcie
 
-Tu nájdeš verejné API a správanie častí, z ktorých je zložená scéna: `Scene`, `StepPlayer`, `CodePanel`, panel zmien, predpoveď, obmedzený pohyb a klienta sandboxu.
+Tu nájdeš verejné API a správanie častí, z ktorých je zložená scéna: `Scene`, `StepPlayer`, `CodePanel`, panel zmien, obmedzený pohyb a klienta sandboxu.
 
 ## Čo tu nájdeš
 
@@ -9,7 +9,6 @@ Tu nájdeš verejné API a správanie častí, z ktorých je zložená scéna: `
 - [Úpravy nad krokom](#úpravy-nad-krokom)
 - [CodePanel](#codepanel)
 - [ChangeLog](#changelog)
-- [Predict](#predict)
 - [Obmedzený pohyb](#obmedzený-pohyb)
 - [Klient sandboxu](#klient-sandboxu)
 - [Súvisiace](#súvisiace)
@@ -18,7 +17,7 @@ Tu nájdeš verejné API a správanie častí, z ktorých je zložená scéna: `
 
 Všetky scény zdieľajú rám `SceneFrame` (`components/learn/scene-frame.tsx`): `StepPlayer` doň vkladá obsah a ovládanie krokov, ihrisko, „Tri vrstvy“ a „Tri stromy“ ho používajú bez ovládania. Panel zmien a ovládače vo výsledku nemajú vlastný box.
 
-`components/learn/scene.tsx`. Zloží prehrávač krokov, panel kódu, náhľad v iframe, panel zmien, vysvetlenie a predpoveď.
+`components/learn/scene.tsx`. Zloží prehrávač krokov, panel kódu, náhľad v iframe, panel zmien a vysvetlenie.
 
 | Prop | Typ | Význam |
 |---|---|---|
@@ -27,7 +26,7 @@ Všetky scény zdieľajú rám `SceneFrame` (`components/learn/scene-frame.tsx`)
 | `scenario` | `CssScenario` | výsledok `cssScenario` ([obsah.md](obsah.md#css-scéna-v-stepsts)) |
 | `tabs` | `("css" \| "tailwind" \| "html")[]` | záložky; predvolene `css`, `tailwind` (ak má scenár `tw`), `html` |
 
-Poradie vo výsledku: náhľad, ovládače, predpoveď, panel zmien, vysvetlenie a až potom vizualizér prekrytia (vysoké diagramy tak neodsunú zmeny a vysvetlenie mimo obraz).
+Výsledok obsahuje náhľad, ovládače a vizualizér prekrytia. Panel zmien a vysvetlenie majú vlastný panel, takže ich vysoký diagram neodsunie mimo obraz.
 
 **Nastaviteľná šírka.** So `scenario.viewport` má iframe zvolenú šírku (voľba používateľa, inak `width` kroku, inak `viewport.width`) a do panela sa zmenší celý (`preview.tsx`, `use-viewport.ts`, `viewport-controls.tsx`). Scéna pred meraním kroku počká 80 ms, kým iframe šírku prevezme.
 
@@ -35,7 +34,12 @@ Poradie vo výsledku: náhľad, ovládače, predpoveď, panel zmien, vysvetlenie
 
 **Široký obsah.** Ak je najmenšia šírka obsahu náhľadu (min-content, správa `size`) väčšia než panel, `Preview` dá iframe väčšiu šírku a zmenší ho cez `transform: scale()` aj s prekrytím (`use-fit-preview.ts`). V iframe ostávajú skutočné px, takže merania a zmeny sa nemenia. Najmenšia mierka je 0,6, zvyšok sa v náhľade posúva; mierka je vypísaná v rohu.
 
-Rozloženie: od šírky 768 px dva panely 40 : 60 s ťahateľným deličom (šírka sa pamätá v `localStorage`), pod ňou záložky „Kód“ a „Výsledok“.
+**Rozloženie** (`scene-layout.tsx`, [ADR 0028](rozhodnutia/0028-rozlozenie-ukazky.md)) používajú všetky scény. Dostane tri časti: `code`, `result` a `aside` (zmeny a vysvetlenie).
+
+- Od 768 px je kód hore, výsledok dole (42 : 58, ťahateľný delič, pomer sa pamätá v `localStorage`) a `aside` je panel široký 18 rem vpravo na celú výšku. Výška je `clamp(40rem, 100svh - 11rem, 60rem)`; každá časť sa posúva samostatne.
+- Ak je samotná scéna užšia než 48 rem (tablet s otvoreným bočným panelom), `aside` je pod výsledkom. Prepína to container query, iframe sa znova nepripája.
+- Do 767 px sú záložky „Kód“ a „Výsledok“; `aside` je vo „Výsledku“ pod náhľadom.
+- Voliteľné `tools` (DOM scéna) pridá do panela vpravo oblasť „Nástroje ukážky“ nad zmeny. Panel je potom široký 22 až 26 rem a zmeny majú najviac 45 % jeho výšky; obe časti sa posúvajú samostatne.
 
 Priebeh kroku (`use-css-scene.ts`):
 
@@ -59,9 +63,9 @@ Prepnutie medzi CSS a Tailwind načíta iframe znova a vykreslí rovnaký krok. 
 | `specificity` | nič | `SpecificityBoard` | `specificity-overlay-kind.tsx`, `use-specificity-overlay.ts` |
 | `flex`, `grid` | `AxisOverlay` | `AxisFacts` | `axis-overlay-kind.tsx`, `use-axis-overlay.ts` |
 
-„Pod náhľadom“ znamená za panelom zmien a vysvetlením.
+„Pod náhľadom“ znamená v časti výsledku za ovládačmi.
 
-Spoločné správanie (`use-overlay-data.ts`): dáta sa merajú po každom prekreslení náhľadu a znova pri správach `size` a `scroll` z iframe, takže prekrytia ostávajú na mieste aj po posune a zmene veľkosti. Počas neodhalenej predpovede sa nekreslí nič. Vrstva nad náhľadom je `PreviewLayer` (odsadená o 1 px okraja iframe, skrytá pre čítače).
+Spoločné správanie (`use-overlay-data.ts`): dáta sa merajú po každom prekreslení náhľadu a znova pri správach `size` a `scroll` z iframe, takže prekrytia ostávajú na mieste aj po posune a zmene veľkosti. Vrstva nad náhľadom je `PreviewLayer` (odsadená o 1 px okraja iframe, skrytá pre čítače).
 
 ## Úpravy nad krokom
 
@@ -88,7 +92,7 @@ Jeden model pre políčka, ťahateľné čísla a ovládače (`lib/edit/`, čist
 | `scene` | `string` | | id scény v hashi |
 | `steps` | `{ id, title }[]` | | kroky, aspoň jeden |
 | `label` | `string` | | `aria-label` skupiny |
-| `autoplayMs` | `number` | 1200 | interval prehrávania |
+| `linesAt` | `(index) => number` | 1 | počet riadkov kódu v kroku; prehrávanie dá každému sekundu (`LINE_MS` v `lib/step/line-time.ts`) |
 | `className` | `string` | | |
 | `tools` | `ReactNode` | | ďalšie tlačidlá v ovládacej lište (`Scene` sem dáva nápovedu skratiek) |
 | `children` | `ReactNode` | | obsah scény |
@@ -152,6 +156,8 @@ Zvolená záložka sa pamätá v `localStorage` pod kľúčom `webte:code-tab` a
 
 Syntax sa zvýrazní, až keď je panel najviac 200 px od výhľadu (`use-near-viewport.ts`). Dovtedy sa ukazuje rovnaký text bez farieb, takže výška sa nemení.
 
+**Sledovanie zmeny** (`use-follow-lines.ts`): po zmene kroku sa oblasť kódu posunie na zvýraznený riadok, inak na prvý nový, zmenený alebo odstránený. Posúva sa iba táto oblasť, nikdy nie stránka; riadok, ktorý už vidieť, ňou nepohne.
+
 ## ChangeLog
 
 `change-log.tsx` iba zobrazuje; riadky počíta `toChangeRows` v `lib/diff/style-diff.ts`.
@@ -172,13 +178,11 @@ Pri dlhých hodnotách `data:` sa v riadku aj v jeho texte pre čítačky zobraz
 
 Ručné `changes` kroku nahradia vypočítané a nefiltrujú sa podľa `watch`. Bez riadkov sa zobrazí „Bez viditeľnej zmeny“.
 
-## Predict
+**Časová os** (`step-log.tsx`): krokované scény vkladajú panel cez `StepLog`. Zmeny predošlých krokov sú pod sebou v poradí (oblasť „Predchádzajúce zmeny“, vlastný posun na najnovší záznam) a za nimi „Čo sa zmenilo“ aktuálneho kroku s vysvetlením.
 
-Props: `predict` (`question`, `options`, `answer`), `resolved`, `onResolve`. V otázke a možnostiach platí `**tučné**` a `` `kód` `` (rovnako v `Quiz`, aj vo vysvetlení otázky).
-
-Po odhalení dostane fokus zhrnutie (tlačidlá zmizli, `components/learn/focus-after.ts`; rovnako `Quiz` po overení otázky). Zobrazí sa kompaktne: otázka, „Správne“ alebo „Nesprávne“ a správna odpoveď (pri chybe aj tip), bez zoznamu možností.
-
-Kým používateľ neklikne na „Ukáž odpoveď“ (po voľbe možnosti) alebo „Preskočiť“, `Scene` drží náhľad v stave predchádzajúceho kroku a skrýva panel zmien, vysvetlenie, odznaky poradia a `NthRuler`. Panel kódu skrytý nie je. Prechod na iný krok je povolený. Odhalené kroky si scéna pamätá do obnovenia stránky.
+- Po návrate na skorší krok os končí pred ním.
+- Scény, ktorých zmeny pozná scenár (trace, model, sieť, HTML, canvas), ich dodajú cez `entryAt`. Ostatné sa zapisujú až po zobrazení kroku, preto preskočený krok má iba názov a text „Preskočený krok“.
+- Úpravy používateľa sa do osi nezapisujú. Nástroj `read_step` číta iba aktuálny krok.
 
 ## Obmedzený pohyb
 
@@ -215,21 +219,23 @@ Požiadavka bez odpovede zlyhá po 3 s. Neplatný selektor odmietne volanie s ch
 
 ## HtmlScene a stavebnica
 
-`HtmlScene` (`components/learn/html-scene/`) používa ten istý `StepPlayer`, `CodePanel`, `ChangeLog`, `Predict` a `Explain` ako `Scene`, ale bez sandboxu. Kým predpoveď kroku nie je odhalená, nákres a orientačné body ostávajú v stave predchádzajúceho kroku.
+`HtmlScene` (`components/learn/html-scene/`) používa ten istý `StepPlayer`, `CodePanel`, `ChangeLog` a `Explain` ako `Scene`, ale bez sandboxu.
 
 Stavebnica (`components/learn/builder/`) má vlastný primitive nad `createTransfer`: jeden zoznam na paletu, `body` a každý blok. Strom drží React a primitive hlási iba dokončený presun (`onMove`). `createTransfer` pri ukazovateli nad vnorenými zoznamami vyberie prvý prihlásený, preto ich `nested-lists.ts` po každej zmene prihlási od najhlbšieho.
 
 ## Sieťová scéna a Tri vrstvy
 
-`NetworkScene` spája `StepPlayer`, `CodePanel`, `NetworkWire` a `WaterfallView`. Scenár určuje čas a správy každého kroku. Kód pozná interval riadkov každej správy, takže kliknutie na paket či riadok časovej osi zvýrazní správu a kliknutie na riadok kódu otvorí príslušný krok. Predpoveď ponechá posledný odhalený stav. Režim `page` pripojí náhľad zo zdrojov `page`.
+`NetworkScene` spája `StepPlayer`, `CodePanel`, `NetworkWire` a `WaterfallView`. Scenár určuje čas a správy každého kroku. Kód pozná interval riadkov každej správy, takže kliknutie na paket či riadok časovej osi zvýrazní správu a kliknutie na riadok kódu otvorí príslušný krok. Režim `page` pripojí náhľad zo zdrojov `page`.
 
 `WebLayers` používa `CodePanel` s názvami súborov a iframe `WebPreview`. Každá zmena prepínača vytvorí čerstvý dokument. Náhľad pošle existujúcu udalosť `click` a rodič pomocou `query` porovná počet prvkov zadaných cez `watch.items` pred kliknutím a po ňom.
 
 ## DOM scéna
 
-`DomScene` používa `StepPlayer` a iframe s nepriehľadným pôvodom. Každý skok vytvorí nový dokument, prehrá bloky 1 až N a porovná snímky N−1 a N. Predikcia drží náhľad na predchádzajúcom kroku až do odhalenia.
+`DomScene` používa `StepPlayer` a iframe s nepriehľadným pôvodom. Každý skok vytvorí nový dokument, prehrá bloky 1 až N a porovná snímky N−1 a N.
 
-Klient `domRender` vráti identifikátor prehratia, snímky `before` a `snapshot` a polohu navigátora. `domNavigate` číta natívnu vlastnosť podľa požiadavky s identifikátorom rovnakého prehratia. `on` doručí `mutation { renderId, tree }` po 50 ms bez ďalšej mutácie. Pri zrušení prehratia sa staré výsledky ignorujú. Technické skripty sa odstránia pred vykonaním kódu a základné písmo aj CSS lekcie sa pripoja cez `adoptedStyleSheets`. Správa `size` v DOM scéne meria výšku obsahu bez zmeny DOM. Náhľad sa prispôsobí do výšky 148 px a dlhší obsah sa posúva v iframe.
+Klient `domRender` vráti identifikátor prehratia, snímky `before` a `snapshot` a polohu navigátora. `domNavigate` číta natívnu vlastnosť podľa požiadavky s identifikátorom rovnakého prehratia. `on` doručí `mutation { renderId, tree }` po 50 ms bez ďalšej mutácie. Pri zrušení prehratia sa staré výsledky ignorujú. Technické skripty sa odstránia pred vykonaním kódu a základné písmo aj CSS lekcie sa pripoja cez `adoptedStyleSheets`. Správa `size` v DOM scéne meria výšku obsahu bez zmeny DOM. Podľa nej má náhľad najmenšiu výšku (64 až 240 px), inak vypĺňa celú časť výsledku.
+
+HTML a JavaScript sú vedľa seba s ťahateľným deličom a zalomenými riadkami (`dom-code.tsx`), na mobile v záložkách. Pod nimi je iba náhľad. Strom DOM, vrstvy rozhraní, cesta a objekt udalosti, navigátor, výsledné hodnoty, konzola, mini konzola a ovládanie parsera sú v paneli vpravo (`dom-tools.tsx`).
 
 Snímka nesie uzly s identitou, rodičom a poradím, hodnoty výrazov vrátane referencií, výpisy konzoly a prípadnú výnimku. Odpojené uzly dosiahnuteľné z pomenovaných hodnôt sú v zóne „Mimo stromu“. `domDiff` počíta zmeny podľa identity. Pozri [zápis scenára](obsah.md#dom-scény) a [protokol](sandbox-protokol.md).
 
@@ -237,10 +243,9 @@ Prototypy a udalosti sa prenášajú ako voliteľné údaje `snapshot.prototype`
 
 ## Trace scéna
 
-`traceScenario` (`lib/scenario/trace.ts`) skladá kroky z vopred napísaných stavov. Engine stav nečíta: porovnanie dodáva pohľad `TraceView` (`kind`, `empty`, `diff`) a komponent sa vyberá podľa `kind` v `components/learn/trace/trace-visual.tsx`. Pohľady sú `memoryView`, `scopeView`, `lanesView`, `chainView` a `reachView`; riadky panelu počítajú `lib/diff/trace-diff.ts`, `lane-diff.ts`, `chain-diff.ts` a `reach-diff.ts`. Úryvok v `TraceSnippets` smie mať `order` (`orderQuestion`): nad scénou sa zobrazí predpoveď poradia výpisov.
+`traceScenario` (`lib/scenario/trace.ts`) skladá kroky z vopred napísaných stavov. Engine stav nečíta: porovnanie dodáva pohľad `TraceView` (`kind`, `empty`, `diff`) a komponent sa vyberá podľa `kind` v `components/learn/trace/trace-visual.tsx`. Pohľady sú `memoryView`, `scopeView`, `lanesView`, `callbacksView`, `chainView` a `reachView`; riadky panelu počítajú `lib/diff/trace-diff.ts`, `lane-diff.ts`, `callback-diff.ts`, `chain-diff.ts` a `reach-diff.ts`. Pohľad môže mať aj diagram na spodku bočného panela (`DIAGRAMS`).
 
 - `TraceScene` a `TraceSnippets` sú serverové komponenty. Do prehliadača pošlú dáta bez funkcie `verify`.
-- Pri nezodpovedanej predpovedi ostáva vizuál a konzola v stave pred krokom; panel zmien a vysvetlenie sa zobrazia po odhalení.
 - StepPlayer, klávesy a hash sú rovnaké ako pri ostatných scénach.
 - `verify.roots` vymenuje globálne objekty (`window`), ktoré beh nahradí prázdnym objektom a zapíše do snímok.
 
@@ -251,12 +256,11 @@ Nový pohľad: súbor s pohľadom v `lib/scenario/`, porovnanie v `lib/diff/`, k
 `modelScenario` (`lib/scenario/model.ts`) skladá kroky z ručne napísaných stavov, riadkov panelu a výpisov. Vizuál sa vyberá podľa `view` v `components/learn/model/views.tsx` (`fetch`, `blocking`, `echo`, `chain`). Na rozdiel od trace scény sa kód nevykonáva vo `vm`, lebo používa `fetch`, XHR alebo knižnicu.
 
 - Celý program je viditeľný od prvého kroku; `CodeVersions.jumpAt` určuje, na ktorý krok skočí klik na riadok.
-- `newRun` na kroku začne konzolu odznova (krok opisuje iný beh, napríklad 404).
-- `verify` je voliteľné. `fetchVerify` (`lib/scenario/fetch-verify.ts`) spustí zobrazený kód s náhradným `fetch` a `document` a porovná adresu, výpisy a zoznam s posledným krokom.
+- `verify` je voliteľné. `fetchVerify` (`lib/scenario/fetch-verify.ts`) spustí zobrazený kód s náhradným `fetch`, `axios`, `$.ajax`, `XMLHttpRequest` a `document` a porovná adresu, výpisy a zoznam s posledným krokom.
 
 ## Scéna úložiska
 
-`storageScenario` (`lib/scenario/storage.ts`) zapisuje krok ako úsek kódu. `useStorageRun` pred každým krokom zmaže kľúče vymenované v `own`, vykoná kód predchádzajúcich krokov, odfotí úložisko, vykoná kód kroku a rozdiel zapíše do panelu zmien. Preto funguje aj skok a krok späť.
+`storageScenario` (`lib/scenario/storage.ts`) zapisuje krok ako úsek kódu. `useStorageRun` pred každým krokom zmaže záznamy s predponou `webte-demo:`, vykoná kód predchádzajúcich krokov, odfotí úložisko, vykoná kód kroku a rozdiel zapíše do panelu zmien. Preto funguje aj skok a krok späť.
 
 - Čistenie maže iba kľúče s predponou `webte-demo:`; `clear()` sa nevolá.
 - Chybu zápisu (zakázané alebo plné úložisko) scéna ukáže ako upozornenie.
@@ -266,7 +270,7 @@ Nový pohľad: súbor s pohľadom v `lib/scenario/`, porovnanie v `lib/diff/`, k
 
 `canvasScenario` (`lib/scenario/canvas.ts`) dostane jeden program a kroky so zoznamom riadkov. `canvasFrame(scenario, krok, hodnoty)` vykoná kód po posledný riadok kroku na prázdnom záznamovom plátne (`lib/canvas/`) a porovná ho s predošlým krokom. Výsledkom sú riadky panelu v poradí: nakreslené, pero, cesta, prechod, štýly, sústava a „pixely: bez zmeny“.
 
-- `CanvasScene` (`components/learn/canvas-scene/`): `StepPlayer`, `CodePanel`, `CanvasStage`, prepínače, predpoveď, `ChangeLog`, vysvetlenie a posuvníky. Kým predpoveď nie je odhalená, plátno ukazuje predošlý krok.
+- `CanvasScene` (`components/learn/canvas-scene/`): `StepPlayer`, `CodePanel`, `CanvasStage`, prepínače, `ChangeLog`, vysvetlenie a posuvníky.
 - `CanvasStage` (`components/learn/canvas-stage/`): skutočné pixely (ostré podľa `devicePixelRatio`, prekreslené po zmene veľkosti) a SVG prekrytie s mriežkou, perom, nenakreslenou cestou, uhlomerom, vodiacimi čiarami textu a osou gradientu. Plátno má `role="img"` s popisom stavu.
 - Úchyty sú posuvníky: šípky menia polohu po 5, so `Shift` po 1; neprepínajú krok.
 - `CanvasPlayground`: scenár s jedným krokom bez prehrávača; kód sa mení spolu s posuvníkmi.

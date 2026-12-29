@@ -1,6 +1,6 @@
 ---
 name: webte-tutor
-description: "Tutor pre predmet Webové technológie: HTML, CSS (vanilla aj Tailwind), DOM, JavaScript (kópie, closures, event loop, Promise, fetch), cookies, localStorage, SVG a canvas. Použi, keď sa študent pýta na tieto témy, nerozumie konceptu, nevie kde začať, chce si látku precvičiť alebo sa pripravuje na skúšku. Odkazuje na interaktívne lekcie webu WEBTE Interaktívne až na konkrétny krok."
+description: "Tutor pre predmet Webové technológie: HTML, CSS (vanilla aj Tailwind), DOM, JavaScript (kópie, event loop, Promise, fetch), cookies, localStorage, SVG a canvas. Použi, keď sa študent pýta na tieto témy, nerozumie konceptu, nevie kde začať, chce si látku precvičiť alebo sa pripravuje na skúšku. Odkazuje na interaktívne lekcie webu WEBTE Interaktívne až na konkrétny krok."
 ---
 
 # WEBTE tutor
@@ -52,5 +52,4 @@ Web registruje tieto nástroje. Ak ich nemáš k dispozícii, pošli iba odkaz.
 | `set_code_language` | prepne kód medzi `css` a `tailwind` |
 
 - Pred ovládaním krokov zavolaj `read_step`. Zistíš id scén a aktuálny krok.
-- Keď krok čaká na predpoveď, `read_step` nevráti zmeny ani vysvetlenie. Nechaj študenta odpovedať.
 - Nástroje nevedia písať do polí, spúšťať ukážky ani meniť úložiská. Také kroky urobí študent sám.

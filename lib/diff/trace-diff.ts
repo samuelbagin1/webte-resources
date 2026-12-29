@@ -4,7 +4,7 @@ import type { TraceOutput } from "@/lib/scenario/trace"
 import type { MemoryObject, MemoryState, MemoryValue } from "@/lib/scenario/trace-memory"
 import type { ScopeBox, ScopeState, ScopeValue } from "@/lib/scenario/trace-scope"
 
-/** `konzola: + "Peter" [Riadok 6]`; rovnaké susedné výpisy spojí (`3×`). */
+/** `konzola: "Peter" [Riadok 6]`; rovnaké susedné výpisy spojí (`3×`). */
 export function consoleRows(added: readonly TraceOutput[]): string[] {
   const groups: (TraceOutput & { count: number })[] = []
   for (const out of added) {
@@ -14,7 +14,7 @@ export function consoleRows(added: readonly TraceOutput[]): string[] {
   }
   return groups.map(
     ({ line, text, count }) =>
-      `konzola: + "${text}"${count > 1 ? ` ${count}×` : ""} [Riadok ${line}]`
+      `konzola: "${text}"${count > 1 ? ` ${count}×` : ""} [Riadok ${line}]`
   )
 }
 

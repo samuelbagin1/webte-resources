@@ -10,7 +10,6 @@ import { useCssScene } from "./use-css-scene"
 import { useEdits } from "./use-edits"
 import { useLineFlash } from "./use-line-flash"
 import { useReducedMotion } from "./use-reduced-motion"
-import { useReveal } from "./use-reveal"
 import { useSceneLinking } from "./use-scene-linking"
 import { useViewport } from "./use-viewport"
 
@@ -23,8 +22,8 @@ export function defaultTabs(scenario: CssScenario): SceneTabId[] {
 }
 
 /**
- * Stav jednej CSS scény v kroku `index`: sandbox, aplikovanie kroku a úprav,
- * odhaľovanie predpovedí a prepojenie kódu s náhľadom. `quiet` vypne
+ * Stav jednej CSS scény v kroku `index`: sandbox, aplikovanie kroku a úprav
+ * a prepojenie kódu s náhľadom. `quiet` vypne
  * zacielenie (ihrisko). `SceneBody` iba rozloží to, čo tu vyjde.
  */
 export function useScene(
@@ -38,8 +37,7 @@ export function useScene(
   const [active] = useCodeTab(tabIds)
   const tailwind = active === "tailwind"
   const sandbox = useSandbox({ tailwind })
-  const reveal = useReveal(index, !!meta.predict)
-  const edit = useEdits(scenario, index, tailwind, reveal.gated)
+  const edit = useEdits(scenario, index, tailwind)
   const reducedMotion = useReducedMotion()
   const viewport = useViewport(scenario, meta, index)
   const { changes, edited, error, drawn } = useCssScene({
@@ -49,7 +47,6 @@ export function useScene(
     generation: sandbox.generation,
     tailwind,
     step: index,
-    gated: reveal.gated,
     reducedMotion,
     quiet,
     override: edit.override,
@@ -60,7 +57,6 @@ export function useScene(
     ...{ client, ready, generation, scenario },
     step: index,
     css: edit.override?.css ?? css,
-    gated: reveal.gated,
     tailwind,
     refresh: drawn,
   }
@@ -70,7 +66,6 @@ export function useScene(
   const { onLineHover } = useSceneLinking(linking)
   const tabs = tabIds.map((id) => ({ id, code: scenario.code[id] }))
   return {
-    ...reveal,
     index,
     meta,
     sandbox,

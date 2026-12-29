@@ -131,19 +131,11 @@ exports[`scény lekcie 5.2 > kód a panel: prechody 1`] = `
   {
     "code": [
       "g.addColorStop(0, "gold");",
-    ],
-    "id": "zarazka-0",
-    "rows": [
-      "zarážka 0: gold",
-      "pixely: bez zmeny",
-    ],
-  },
-  {
-    "code": [
       "g.addColorStop(1, "teal");",
     ],
-    "id": "zarazka-1",
+    "id": "zarazky",
     "rows": [
+      "zarážka 0: gold",
       "zarážka 1: teal",
       "pixely: bez zmeny",
     ],
@@ -165,42 +157,6 @@ exports[`scény lekcie 5.2 > kód a panel: prechody 1`] = `
     "id": "obdlznik",
     "rows": [
       "nakreslené: obdĺžnik (20, 20) 260 × 70, lineárny prechod",
-    ],
-  },
-  {
-    "code": [
-      "const r =",
-      "  ctx.createRadialGradient(",
-      "    110, 135, 5,",
-      "    150, 145, 90);",
-    ],
-    "id": "radialny",
-    "rows": [
-      "prechod: radiálny (110, 135) r 5 → (150, 145) r 90",
-      "pixely: bez zmeny",
-    ],
-  },
-  {
-    "code": [
-      "r.addColorStop(0, "white");",
-      "r.addColorStop(1, "crimson");",
-      "ctx.fillStyle = r;",
-    ],
-    "id": "styl-radialny",
-    "rows": [
-      "zarážka 0: white",
-      "zarážka 1: crimson",
-      "fillStyle: lineárny prechod → radiálny prechod",
-      "pixely: bez zmeny",
-    ],
-  },
-  {
-    "code": [
-      "ctx.fillRect(20, 105, 260, 80);",
-    ],
-    "id": "kruhovy",
-    "rows": [
-      "nakreslené: obdĺžnik (20, 105) 260 × 80, radiálny prechod",
     ],
   },
 ]

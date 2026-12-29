@@ -26,7 +26,7 @@ npm run new -- css flex-wrap "Flex wrap"   # číslo sa doplní (najvyššie + 1
 npm run content:check
 ```
 
-`npm run new` vytvorí v existujúcej kapitole (`css` alebo `02-css`) dvojicu `NN-slug.mdx` a `NN-slug.steps.ts`: funkčnú scénu so štyrmi krokmi, predpoveď, kvíz, zhrnutie a ťahák. Lekcia sa dá hneď zobraziť; miesta označené `TODO` prepíš. Príkaz nič neprepíše: odmietne existujúci súbor a číslo alebo slug, ktoré v kapitole už sú. Novú kapitolu vytvor ručne ako priečinok `NN-slug`. Scéna je buď CSS (`cssScenario`: HTML, ku ktorému kroky pridávajú CSS pravidlá, Tailwind triedy alebo prvky), alebo HTML (`htmlScenario`: kroky menia samotné HTML).
+`npm run new` vytvorí v existujúcej kapitole (`css` alebo `02-css`) dvojicu `NN-slug.mdx` a `NN-slug.steps.ts`: funkčnú scénu so štyrmi krokmi, kvíz, zhrnutie a ťahák. Lekcia sa dá hneď zobraziť; miesta označené `TODO` prepíš. Príkaz nič neprepíše: odmietne existujúci súbor a číslo alebo slug, ktoré v kapitole už sú. Novú kapitolu vytvor ručne ako priečinok `NN-slug`. Scéna je buď CSS (`cssScenario`: HTML, ku ktorému kroky pridávajú CSS pravidlá, Tailwind triedy alebo prvky), alebo HTML (`htmlScenario`: kroky menia samotné HTML).
 
 `npm run content:check` skontroluje celý `content/` vrátane konceptov; beží aj v CI. Scenáre kontroluje v súboroch `NN-slug.steps.ts` a `NN-slug.*.steps.ts` vedľa lekcie; ostatné pomocné súbory overí až build pri importe.
 
@@ -152,7 +152,6 @@ Krok N zobrazí pravidlá a triedy krokov 1 až N.
 | `target` | nie | selektor, ktorý sa pred zmenou zvýrazní; predvolene selektory z `css` |
 | `width` | nie | šírka náhľadu v px v tomto kroku (vyžaduje `viewport` scenára) |
 | `math` | nie | výpočet pod zoznamom zmien, napr. `200 + 20 + 20 = 240` |
-| `predict` | nie | `{ question, options, answer }`: otázka pred odhalením; `answer` je index od 0, možnosti aspoň 2 |
 | `changes` | nie | ručný zoznam `{ selector, prop, before, after }`, ktorý nahradí zmeny vypočítané v náhľade |
 | `focus` | nie | `{ css: [od, do] }` (aj `tailwind`, `html`): riadky finálneho kódu so zvýraznením, číslované od 0 |
 
@@ -221,7 +220,7 @@ Tabuľa špecificity porovnáva celé názvy vlastností: `background` a `backgr
 
 ## Úpravy používateľom a ihrisko
 
-Používateľ môže nad stavom kroku meniť hodnoty. Stav kroku sa tým nemení: **úpravy platia pre jeden krok a jednu záložku, po zmene kroku alebo záložky sa zahodia**. Kým sú úpravy, panel má nadpis „Čo zmenili tvoje úpravy“, ukazuje rozdiel oproti stavu kroku, `math` je skryté a tlačidlo „Obnoviť krok“ ich zruší. Pri neodhalenej predpovedi sa upravovať nedá.
+Používateľ môže nad stavom kroku meniť hodnoty. Stav kroku sa tým nemení: **úpravy platia pre jeden krok a jednu záložku, po zmene kroku alebo záložky sa zahodia**. Kým sú úpravy, panel má nadpis „Čo zmenili tvoje úpravy“, ukazuje rozdiel oproti stavu kroku, `math` je skryté a tlačidlo „Obnoviť krok“ ich zruší.
 
 | Pole | Čo zapne | Záložka |
 |---|---|---|
@@ -351,7 +350,7 @@ export const semantika = htmlScenario({
 <HtmlScene id="a" title="Z div na sémantiku" scenario={semantika} />
 ```
 
-Krok má polia `id`, `title`, `explain`, `html` a voliteľne `math` a `predict`.
+Krok má polia `id`, `title`, `explain`, `html` a voliteľne `math`.
 
 ## DOM scény
 
@@ -386,7 +385,7 @@ Panel a tlačidlo „Kopírovať“ používajú iba `code`. Do `after` zapíš 
 
 V scéne s `lab: "prototype"` zavolaj `domLab.prototype(uzol, ["click", "disabled"], ["click"])` v `after`. Druhý argument vyberá členy, tretí zvýraznené členy. V `inspect` môžeš čítať `domLab.layers()`. Pri `lab: "events"` runtime automaticky zaznamenáva volania registrovaných poslucháčov vrátane `eventPhase`, `currentTarget` a `composedPath()`. V meraní použi `domLab.event()` a `domLab.listeners(tlacidlo)`. Náhľad obnoví snímku po kliknutí alebo zmene ovládacieho prvku.
 
-`lab: "markup"` dovoľuje použiť `execution` ako vykonateľnú náhradu `code`, napríklad pri inertnej analýze vstupu. Rozdiel vysvetli v texte lekcie. `lab: "console"` pridá mini konzolu s pevnou sadou príkazov. Príklady obsahujú [tvorba uzlov](../content/03-dom/06-tvorba.steps.ts) a [ukážka spracovania vstupu](../content/03-dom/06-tvorba.xss-fragment.steps.ts). [Rozhodnutie o izolácii](rozhodnutia/0012-obmedzena-dom-konzola.md).
+`lab: "markup"` dovoľuje použiť `execution` ako vykonateľnú náhradu `code`, napríklad pri inertnej analýze vstupu. Rozdiel vysvetli v texte lekcie. `lab: "console"` pridá mini konzolu s pevnou sadou príkazov. Príklady obsahujú [tvorba uzlov](../content/03-dom/06-tvorba.steps.ts) a [ukážka spracovania vstupu](../content/03-dom/06-tvorba.xss.steps.ts). [Rozhodnutie o izolácii](rozhodnutia/0012-obmedzena-dom-konzola.md).
 
 ## Vykresľovanie a ARIA
 
@@ -449,10 +448,10 @@ console.log(a.x);`,
 
 - `lines` sú čísla riadkov od 1; `state` je úplný stav po kroku; `log` sú iba nové výpisy.
 - Riadky panelu zmien sa vypočítajú z dvoch stavov. `note` pridá autorský riadok pred ne, napríklad keď sa stav nemení.
-- `predict` skryje výsledok kroku, kým študent neodpovie.
 - Scope scény používajú `scopeView` z `@/lib/scenario/trace-scope` a `verifyConsole` z `@/lib/scenario/trace-verify`.
-- Event loop: `lanesView`, `laneState` a `verifyLanes` z `@/lib/scenario/trace-lanes`. Každá karta má stále `id`; callback má aj `line`, riadok volania `setTimeout`, `then` alebo `queueMicrotask`, ktoré ho naplánovalo. Na jednom riadku naplánuj najviac jeden callback. `then` volaj iba na už splnenom Promise, inak `verifyLanes` nesedí.
-- Reťaz a vnorené callbacky: `chainView` z `@/lib/scenario/trace-chain`. `verifyChain` porovná hodnoty článkov s `line`.
+- Event loop: `lanesView`, `laneState` a `verifyLanes` z `@/lib/scenario/trace-lanes`. Každá karta má stále `id`; callback má aj `line`, riadok volania `setTimeout`, `then` alebo `queueMicrotask`, ktoré ho naplánovalo. Na jednom riadku naplánuj najviac jeden callback. `then` volaj iba na už splnenom Promise, inak `verifyLanes` nesedí. Funkciu, ktorú pozastavil `await`, uveď v `paused`; v pruhoch vtedy nie je.
+- Vnorené callbacky: `callbacksView` z `@/lib/scenario/trace-callbacks`. Hodnoty parametrov porovnáva s behom `tests/async-lessons.test.ts`.
+- Reťaz: `chainView` z `@/lib/scenario/trace-chain`. `verifyChain` porovná hodnoty článkov s `line`.
 - Porovnanie dvoch zápisov: `linkedCode` z `@/lib/scenario/linked-code` a `<LinkedCode data={…} />`. `content:check` oba zápisy spustí a porovná výpisy.
 - `<FreezeDemo />`, `<RuntimeMap />`, `<PromiseCard />`, `<PromiseCombinators />` sú bez props; ich zdroje sú v `lib/async/`.
 - Riadky kódu v lekciách o asynchrónnosti drž do 40 znakov.
@@ -483,7 +482,7 @@ export const tagy = tagAtlas([
 
 ## Modelové scény a scény úložiska
 
-Modelová scéna (`modelScenario`) sa používa, keď kód nemožno overiť vo `vm`. Každý krok má `id`, `title`, `explain`, `lines` (od 1), `state` (celý stav po kroku), `rows` (riadky panelu) a voliteľne `log`, `newRun` a `predict`. Zoznam v `rows` píše autor: uvádzaj iba to, čo sa v kroku zmenilo.
+Modelová scéna (`modelScenario`) sa používa, keď kód nemožno overiť vo `vm`. Každý krok má `id`, `title`, `explain`, `lines` (od 1), `state` (celý stav po kroku), `rows` (riadky panelu) a voliteľne `log`. Zoznam v `rows` píše autor: uvádzaj iba to, čo sa v kroku zmenilo.
 
 Scéna úložiska (`storageScenario`) má v kroku `code` namiesto `lines`; kroky spolu tvoria jeden program, ktorý sa naozaj vykoná.
 
@@ -491,7 +490,8 @@ Scéna úložiska (`storageScenario`) má v kroku `code` namiesto `lines`; kroky
 import { storageScenario } from "@/lib/scenario/storage"
 
 export const uloziska = storageScenario({
-  own: { local: ["webte-demo:tema"], session: [], cookies: [], paths: ["/"] },
+  area: "local",
+  paths: ["/"],
   steps: [
     { id: "zapis", title: "setItem", explain: "Zápis uloží dvojicu reťazcov.",
       code: `localStorage.setItem("webte-demo:tema", "tmava");` },
@@ -499,7 +499,10 @@ export const uloziska = storageScenario({
 })
 ```
 
-- Každý kľúč a cookie začína `webte-demo:` a je vymenovaný v `own`, inak sa pred krokom nezmaže.
+- Každý kľúč a cookie začína `webte-demo:`, inak ho model neukáže a pred krokom sa nezmaže.
+- `area` je úložisko scény (`local`, `session`, `cookies`), `paths` cesty, z ktorých sa mažú cookies.
+- Krok smie mať najviac jeden `console.log`; z neho sa určí číslo riadku v konzole. Riadky panelu zmien vznikajú samy.
+- Viac scén v záložkách: `<StorageSnippets id="a" title="…" snippets={zalozky} />`.
 - Adresy v spúšťanom kóde skladaj cez `apiUrl` a `siteRoot` (`lib/scenario/api-files.ts`), aby fungovali s `basePath`.
 - Riadky kódu drž do 40 znakov.
 
@@ -554,7 +557,7 @@ Tieto komponenty sú v každej lekcii bez importu (zoznam je v `components/mdx/i
 | `<DomScene>` | `id`, `title`, `scenario` z `domScenario` alebo `domParserScenario` |
 | `<DomOverview>` | `data` z `domOverview(source)` |
 | `<ModelScene>`, `<ModelSnippets>` | `id`, `title`, `scenario` alebo `snippets` z `modelScenario` |
-| `<StorageScene>` | `id`, `title`, `scenario` z `storageScenario` |
+| `<StorageScene>`, `<StorageSnippets>` | `id`, `title`, `scenario` alebo `snippets` zo `storageScenario` |
 | `<TabsDemo />` | `path` (nepovinné) |
 | `<LeakDemo />` | bez props |
 | `<CanvasScene>` | `id`, `title`, `scenario` z `canvasScenario` |
@@ -582,7 +585,23 @@ Tieto komponenty sú v každej lekcii bez importu (zoznam je v `components/mdx/i
 | `<LinkStates />` | žiadne |
 | `<SpecificityBoard>` | `property`, `rules` (`{ selector, value, inline? }[]` v poradí kódu, `value` smie končiť `!important`), `element`, `reorderable` (tlačidlá poradia) |
 
-V otázkach, možnostiach a vysvetleniach `Quiz` a `predict` platí `**tučné**` a `` `kód` ``. `Cheatsheet` dostane text cez premennú (`<Cheatsheet>{tahak}</Cheatsheet>`). Výraz v `{}` sa v cieli Markdown odkazu nevyhodnotí, takže `[text]({premenna})` dá nefunkčný odkaz; adresu napíš priamo do zátvorky.
+V otázkach, možnostiach a vysvetleniach `Quiz` a `PredictCard` platí `**tučné**` a `` `kód` ``. `Cheatsheet` dostane text cez premennú (`<Cheatsheet>{tahak}</Cheatsheet>`). Výraz v `{}` sa v cieli Markdown odkazu nevyhodnotí, takže `[text]({premenna})` dá nefunkčný odkaz; adresu napíš priamo do zátvorky.
+
+## Čo skryje prepínač „Vysvetlenie“
+
+Čitateľ si v hornej lište môže vysvetlenia vypnúť ([ADR 0029](rozhodnutia/0029-prepinac-vysvetleni.md)). Autor nič neoznačuje, pri builde to urobí `lib/content/mark-explanations.mjs`:
+
+| Časť lekcie | Vypnuté |
+|---|---|
+| popis sekcie: odseky a zoznamy medzi nadpisom a prvou ukážkou | ostane |
+| ostatné odseky a zoznamy, tabuľky, HTML bloky bez komponentu, `<Cheatsheet>` | skryté |
+| nadpis, pod ktorým je v jeho sekcii ukážka | ostane |
+| nadpis bez ukážky (Zhrnutie) | skrytý |
+| vysvetlenie kroku v scéne | skryté |
+| „Čo sa zmenilo“, ukážky a všetky ostatné komponenty vrátane `<TagAtlas>` | ostanú |
+| `<Quiz>`, `<OrderQuiz>`, `<PredictCard>` | ostanú, ale nadpis samy neudržia |
+
+Daj preto každej ukážke nadpis, ktorý hovorí, čo sa v nej mení. Pokyn, čo má čitateľ urobiť alebo sledovať, napíš pred ukážku, nie za ňu.
 
 ## Úplný príklad
 
@@ -626,11 +645,6 @@ export const karta = cssScenario({
       title: "Okraj",
       css: `.karta { border: 4px solid #71717b; }`,
       tw: { ".karta": "border-4 border-zinc-500" },
-      predict: {
-        question: "Aký široký bude box po pridaní okraja 4 px?",
-        options: ["240 px", "244 px", "248 px"],
-        answer: 0,
-      },
       explain:
         "Pri `border-box` sa okraj počíta do `width`. Box ostane 240 px a na text ostane 192 px.",
     },
@@ -695,8 +709,9 @@ import { karta, kviz, tahak } from "./99-priklad.steps"
 - [ ] `description` jednou vetou hovorí, čo lekcia ukazuje.
 - [ ] Scéna má 4–9 krokov (referenčná lekcia má 11, lebo ukážka má 11 pravidiel). Každý krok mení jednu vec, má `explain` a v paneli „Čo sa zmenilo“ aspoň jeden riadok, ak zmena má byť viditeľná.
 - [ ] Každý krok má `tw` a záložky CSS a Tailwind dávajú rovnaký výsledok.
-- [ ] Aspoň jedna predpoveď a záverečný kvíz s 3–5 otázkami.
+- [ ] Záverečný kvíz s 3–5 otázkami.
 - [ ] Zhrnutie s 3–5 bodmi a ťahák.
+- [ ] Pri vypnutom prepínači „Vysvetlenie“ sú ukážky zrozumiteľné z nadpisu a popisu lekcie.
 - [ ] Funguje klávesnica (← → medzera R T ?), mobil, tmavý režim a `prefers-reduced-motion`.
 - [ ] `npm run content:check`, `npm run lint`, `npm run typecheck`, `npm run test`, `npm run build` a `npm run e2e` prejdú. E2E otestuje novú lekciu sám vrátane axe a chýb v konzole, pozri [testovanie.md](testovanie.md).
 - [ ] `npm run docs` (prepíše zoznam použití vo [vizualizery.md](vizualizery.md)).

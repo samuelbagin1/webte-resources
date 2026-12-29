@@ -17,8 +17,6 @@ export type OverlayContext = {
   step: number
   /** Kumulatívne CSS, ktoré je v náhľade (s úpravami používateľa). */
   css: string
-  /** Výsledok kroku je skrytý (predpoveď), prekrytie sa nekreslí. */
-  gated: boolean
   tailwind: boolean
   /** Nová hodnota znamená, že sa náhľad prekreslil. */
   refresh: unknown
@@ -28,7 +26,7 @@ export type OverlayContext = {
 export type OverlayParts = {
   /** Nad náhľadom (iframe). */
   layer?: ReactNode
-  /** Pod náhľadom, až za panelom zmien a vysvetlením. */
+  /** Pod náhľadom a ovládačmi. */
   details?: ReactNode
 }
 
@@ -42,14 +40,13 @@ export type OverlayProps = {
  * Načíta z iframe dáta pre prekrytie po každom prekreslení náhľadu a znova pri
  * zmene veľkosti alebo posune. `load` sa číta až pri meraní, nie pri zmene
  * kroku, takže prekrytie neskočí na staré rozloženie počas zacielenia pred
- * zmenou. Kým nie je čo ukázať (alebo pri `gated`), vráti `null`.
+ * zmenou. Kým nie je čo ukázať, vráti `null`.
  */
 export function useOverlayData<T>(
   context: OverlayContext,
   load: (client: SandboxClient) => Promise<T>
 ): T | null {
-  const { client, ready, generation, refresh, gated } = context
-  const enabled = !gated
+  const { client, ready, generation, refresh } = context
   const latest = useRef(load)
   useEffect(() => {
     latest.current = load
@@ -58,14 +55,14 @@ export function useOverlayData<T>(
   const [data, setData] = useState<T | null>(null)
 
   useEffect(() => {
-    if (!ready || !enabled) return
+    if (!ready) return
     return client.on((e) => {
       if (e.type === "size" || e.type === "scroll") setMoved((n) => n + 1)
     })
-  }, [client, ready, enabled])
+  }, [client, ready])
 
   useEffect(() => {
-    if (!ready || !enabled) return
+    if (!ready) return
     let alive = true
     latest
       .current(client)
@@ -74,7 +71,7 @@ export function useOverlayData<T>(
     return () => {
       alive = false
     }
-  }, [client, ready, generation, enabled, refresh, moved])
+  }, [client, ready, generation, refresh, moved])
 
-  return ready && enabled ? data : null
+  return ready ? data : null
 }

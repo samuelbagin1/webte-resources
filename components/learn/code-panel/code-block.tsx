@@ -9,6 +9,8 @@ import { useHighlightedLines } from "./use-highlighted-lines"
 interface CodeBlockProps {
   code: string
   lang: HighlightLang
+  /** Riadky aktuálneho kroku, od 1; majú pozadie a pruh vľavo. */
+  marked?: readonly number[]
 }
 
 /** Obsah jedného riadku: zvýraznené tokeny, alebo obyčajný text, kým Shiki nie je pripravený. */
@@ -40,7 +42,7 @@ export const TOKEN_COLORS =
  * zvýrazneným. Písmo, riadkovanie aj počet riadkov sú v oboch stavoch rovnaké,
  * takže sa stránka neposúva. Farby tokenov riadia CSS premenné podľa tmavého režimu.
  */
-export function CodeBlock({ code, lang }: CodeBlockProps) {
+export function CodeBlock({ code, lang, marked }: CodeBlockProps) {
   const root = useRef<HTMLPreElement>(null)
   const lines = useHighlightedLines(code, lang, root)
 
@@ -48,7 +50,7 @@ export function CodeBlock({ code, lang }: CodeBlockProps) {
     <pre ref={root} tabIndex={0} className="overflow-x-auto rounded-lg bg-muted p-4 font-mono text-sm leading-6 text-foreground">
       <code className={TOKEN_COLORS}>
         {code.split("\n").map((line, i) => (
-          <span key={i} className="block min-h-6 whitespace-pre">
+          <span key={i} data-marked={marked?.includes(i + 1) || undefined} className="block min-h-6 whitespace-pre data-marked:bg-accent data-marked:shadow-[-0.25rem_0_0_var(--foreground)]">
             <CodeLineContent text={line} tokens={lines?.[i]} />
           </span>
         ))}

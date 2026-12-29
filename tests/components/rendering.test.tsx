@@ -17,11 +17,11 @@ afterEach(() => {
 })
 
 describe("vizualizéry vykresľovania", () => {
-  it("dosiahnuté stanice zostanú vyplnené a predpoveď odloží naplnenie ďalšej", () => {
-    const { rerender } = render(<PipelineView stage="cssom" pending="render" snapshot={renderingFixture} />)
+  it("dosiahnuté stanice zostanú vyplnené, ďalšie čakajú na svoj krok", () => {
+    const { rerender } = render(<PipelineView stage="cssom" snapshot={renderingFixture} />)
     const group = (name: string) => screen.getByRole("group", { name })
     expect(within(group("DOM")).getByText("<span>", { exact: true })).toBeTruthy()
-    expect(group("Render tree").getAttribute("aria-current")).toBe("step")
+    expect(group("CSSOM").getAttribute("aria-current")).toBe("step")
     expect(within(group("Render tree")).getByText("Čaká na krok", { exact: true })).toBeTruthy()
     rerender(<PipelineView stage="layout" snapshot={renderingFixture} />)
     expect(within(group("DOM")).getByText("<span>", { exact: true })).toBeTruthy()

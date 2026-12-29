@@ -1,10 +1,9 @@
-import { Meter } from "@ui-sdk/react/meter"
+import { ClockIcon, CookieIcon, HardDriveIcon, PanelTopIcon } from "lucide-react"
+import type { ReactNode } from "react"
 
-import { AREA_NAMES, AREAS, DEMO_PREFIX, type DemoArea, type DemoEntry, type DemoSnapshot } from "@/lib/storage/demo"
+import { Badge } from "@/components/ui/badge"
+import { AREA_NAMES, AREAS, DEMO_PREFIX, shortKey, type DemoArea, type DemoEntry, type DemoSnapshot } from "@/lib/storage/demo"
 import { cn } from "@/lib/utils"
-
-/** Pokus o zápis väčší než limit. */
-export type StorageAttempt = { label: string; bytes: number; limit: number }
 
 /** Props prehliadača úložísk. */
 export type StorageInspectorProps = {
@@ -16,16 +15,19 @@ export type StorageInspectorProps = {
   expires?: Record<string, number>
   /** Cookies s expiráciou; po vypršaní ostanú označené ako odstránené. */
   expiring?: DemoEntry[]
-  attempt?: StorageAttempt
+  /** Zobrazené úložiská, predvolene všetky tri. */
+  areas?: readonly DemoArea[]
 }
 
-const LIFETIME: Record<DemoArea, string> = {
-  local: "ostáva aj po zatvorení",
-  session: "iba tento tab",
-  cookies: "posiela sa na server",
+/** Dve vlastnosti, ktorými sa úložiská líšia: životnosť a cesta na server. */
+const FACTS: Record<DemoArea, string[]> = {
+  local: ["ostáva aj po zatvorení prehliadača", "neposiela sa na server"],
+  session: ["zmizne po zatvorení tabu", "neposiela sa na server"],
+  cookies: ["ostáva do vypršania", "posiela sa na server"],
 }
+const ICONS = { local: HardDriveIcon, session: PanelTopIcon, cookies: CookieIcon }
 
-type Row = DemoEntry & { mark: "" | "+" | "~" | "−" }
+type Row = DemoEntry & { mark: "" | "+" | "~" | "−"; expired?: boolean }
 
 function rowsOf(entries: DemoEntry[], previous: DemoEntry[] | undefined): Row[] {
   if (!previous) return entries.map((e) => ({ ...e, mark: "" }))
@@ -39,101 +41,100 @@ function rowsOf(entries: DemoEntry[], previous: DemoEntry[] | undefined): Row[] 
   return [...current, ...gone]
 }
 
-const MARK_TEXT = { "": "", "+": "nový", "~": "zmenený", "−": "odstránený" }
+const MARK_TEXT = { "+": "nový", "~": "zmenený", "−": "odstránený" }
+const COOKIE_TEXT = { "+": "nová", "~": "zmenená", "−": "odstránená" }
+const MARK_STYLE = { "": "bg-background", "+": "bg-diff-added", "~": "bg-diff-changed", "−": "border-dashed bg-diff-removed" }
 
-function EntryRow({ row, expires }: { row: Row; expires?: number }) {
+function Field({ label, removed, children }: { label: string; removed: boolean; children: ReactNode }) {
   return (
-    <tr data-key={row.key} data-mark={row.mark} className={cn("border-t align-top", row.mark === "+" && "bg-diff-added", row.mark === "~" && "bg-diff-changed", row.mark === "−" && "bg-diff-removed line-through")}>
-      <th scope="row" className="py-0.5 pr-2 text-left font-mono font-normal wrap-anywhere">
-        {row.mark && (
-          <>
-            <span aria-hidden>{row.mark} </span>
-            <span className="sr-only">{MARK_TEXT[row.mark]} </span>
-          </>
-        )}
-        {row.key}
-      </th>
-      <td className="py-0.5 pr-2 font-mono wrap-anywhere">
-        {row.value}
-        {expires !== undefined && row.mark !== "−" && (
-          <span className="block font-sans font-semibold">vyprší o {expires} s</span>
-        )}
-      </td>
-      <td className="py-0.5 text-right tabular-nums">{row.size}</td>
-    </tr>
+    <div className="min-w-0">
+      <dt className="text-muted-foreground">{label}</dt>
+      <dd className={cn("font-mono text-sm wrap-anywhere", removed && "line-through")}>{children}</dd>
+    </div>
   )
 }
 
-function Area({ area, rows, expires }: { area: DemoArea; rows: Row[]; expires?: Record<string, number> }) {
-  const unit = area === "cookies" ? "B" : "UTF-16"
+/** Čo sa so záznamom v kroku stalo a kedy cookie vyprší. */
+function States({ row, cookie, expires }: { row: Row; cookie: boolean; expires?: number }) {
+  const state = row.expired ? "vypršala" : row.mark && (cookie ? COOKIE_TEXT : MARK_TEXT)[row.mark]
+  if (!state && expires === undefined) return null
   return (
-    <section aria-label={AREA_NAMES[area]} className="rounded-lg border bg-card px-2 py-1">
-      <h3 className="flex flex-wrap items-baseline gap-x-2 font-semibold">
-        {AREA_NAMES[area]}
-        <span className="font-normal text-muted-foreground">{LIFETIME[area]}</span>
-      </h3>
+    <p className="flex shrink-0 flex-wrap gap-1">
+      {state && (
+        <Badge variant="outline" className="bg-background">
+          {state}
+        </Badge>
+      )}
+      {expires !== undefined && (
+        <Badge variant="outline" className="bg-background">
+          <ClockIcon aria-hidden />
+          vyprší o {expires} s
+        </Badge>
+      )}
+    </p>
+  )
+}
+
+/** Jeden záznam ako karta: kľúč, hodnota a čo sa s ním v kroku stalo. */
+function Entry({ row, area, expires }: { row: Row; area: DemoArea; expires?: number }) {
+  const cookie = area === "cookies"
+  const removed = row.mark === "−"
+  return (
+    <li data-key={row.key} data-mark={row.mark} className={cn("flex min-w-0 flex-col gap-1.5 rounded-lg border p-2 sm:flex-row sm:items-center", MARK_STYLE[row.mark])}>
+      <dl className="grid min-w-0 flex-1 gap-x-3 gap-y-1 sm:grid-cols-[13.5rem_1fr]">
+        <Field label={cookie ? "názov" : "kľúč"} removed={removed}>
+          <span className="text-muted-foreground">{DEMO_PREFIX}</span>
+          {shortKey(row.key)}
+        </Field>
+        <Field label="hodnota" removed={removed}>
+          {cookie ? row.value : `"${row.value}"`}
+        </Field>
+      </dl>
+      <States row={row} cookie={cookie} expires={removed ? undefined : expires} />
+    </li>
+  )
+}
+
+type AreaProps = { area: DemoArea; rows: Row[]; expires?: Record<string, number> }
+
+function Area({ area, rows, expires }: AreaProps) {
+  const Icon = ICONS[area]
+  return (
+    <section aria-label={AREA_NAMES[area]} className="flex min-w-0 flex-col gap-2 rounded-xl border bg-card p-3">
+      <div className="flex min-w-0 items-center gap-2">
+        <span className="flex size-8 shrink-0 items-center justify-center rounded-lg border bg-muted">
+          <Icon aria-hidden className="size-4" />
+        </span>
+        <div className="min-w-0">
+          <h3 className="font-mono text-sm font-semibold">{AREA_NAMES[area]}</h3>
+          <p className="text-muted-foreground">{FACTS[area].join(" · ")}</p>
+        </div>
+      </div>
       {rows.length === 0 ? (
-        <p className="text-muted-foreground">prázdne</p>
+        <p className="rounded-lg border border-dashed p-2 text-muted-foreground">prázdne</p>
       ) : (
-        <table className="w-full table-fixed">
-          <thead className="sr-only">
-            <tr>
-              <th scope="col">kľúč</th>
-              <th scope="col">hodnota</th>
-              <th scope="col">veľkosť ({unit})</th>
-            </tr>
-          </thead>
-          <colgroup>
-            <col className="w-[46%]" />
-            <col />
-            <col className="w-14" />
-          </colgroup>
-          <tbody>
-            {rows.map((row) => (
-              <EntryRow key={row.key} row={row} expires={area === "cookies" ? expires?.[row.key] : undefined} />
-            ))}
-          </tbody>
-        </table>
+        <ul className="flex flex-col gap-1.5">
+          {rows.map((row) => (
+            <Entry key={row.key} row={row} area={area} expires={area === "cookies" ? expires?.[row.key] : undefined} />
+          ))}
+        </ul>
       )}
     </section>
   )
 }
 
-function Attempt({ label, bytes, limit }: StorageAttempt) {
-  const width = (value: number) => `${(value / Math.max(bytes, limit)) * 100}%`
-  return (
-    <section aria-label="Limit cookie" className="rounded-lg border border-destructive bg-card px-2 py-1">
-      <p className="font-semibold">✗ {label}: zahodená</p>
-      {[
-        { name: "pokus", value: bytes, className: "bg-destructive" },
-        { name: "limit", value: limit, className: "bg-primary" },
-      ].map((bar) => (
-        <div key={bar.name} className="grid grid-cols-[3rem_1fr_4.5rem] items-center gap-2">
-          <span>{bar.name}</span>
-          <Meter value={bar.value} min={0} max={Math.max(bytes, limit)} aria-label={`${bar.name} v bajtoch`} className="block h-2 overflow-hidden rounded-full border border-input">
-            <span className={cn("block h-full", bar.className)} style={{ width: width(bar.value) }} />
-          </Meter>
-          <span className="text-right tabular-nums">{bar.value} B</span>
-        </div>
-      ))}
-    </section>
-  )
-}
-
 function withExpired(rows: Row[], expiring: DemoEntry[] = []): Row[] {
-  const shown = new Set(rows.map((row) => row.key))
-  return [...rows, ...expiring.filter((e) => !shown.has(e.key)).map((e): Row => ({ ...e, mark: "−" }))]
+  const live = new Set(rows.filter((row) => row.mark !== "−").map((row) => row.key))
+  const expired = expiring.filter((e) => !live.has(e.key))
+  const names = new Set(expired.map((e) => e.key))
+  return [...rows.filter((row) => !names.has(row.key)), ...expired.map((e): Row => ({ ...e, mark: "−", expired: true }))]
 }
 
-/** Tri úložiská v tabuľkách; ukazuje iba záznamy s predponou `webte-demo:`. */
-export function StorageInspector({ snapshot, previous, expires, expiring, attempt }: StorageInspectorProps) {
+/** Úložiská ako karty; ukazuje iba záznamy s predponou `webte-demo:`. */
+export function StorageInspector({ snapshot, previous, expires, expiring, areas = AREAS }: StorageInspectorProps) {
   return (
-    <section aria-label="Úložiská prehliadača" className="flex min-w-0 flex-col gap-1.5 rounded-xl border bg-muted/30 p-2 text-xs leading-5">
-      <p className="text-muted-foreground">
-        Skutočné úložisko, iba kľúče <code className="font-mono">{DEMO_PREFIX}</code>. Veľkosť: jednotky UTF-16, pri cookie bajty.
-      </p>
-      {attempt && <Attempt {...attempt} />}
-      {AREAS.map((area) => {
+    <section aria-label="Úložiská prehliadača" className="flex min-w-0 flex-col gap-2 text-xs leading-5">
+      {areas.map((area) => {
         const rows = rowsOf(snapshot[area], previous?.[area])
         return (
           <Area key={area} area={area} rows={area === "cookies" ? withExpired(rows, expiring) : rows} expires={expires} />

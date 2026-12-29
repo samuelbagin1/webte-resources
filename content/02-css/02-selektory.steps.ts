@@ -89,11 +89,6 @@ export const selektory = cssScenario({
       css: `#ovocie > li { border-left: 4px solid #15803d; }`,
       tw: { "#ovocie": "[&>li]:border-l-4 [&>li]:border-l-[#15803d]" },
       watch: { selector: "#ovocie > li", props: ["border-left-width"] },
-      predict: {
-        question: "Koľko položiek vyberie `#ovocie > li`?",
-        options: ["3 položky", "5 položiek", "2 položky"],
-        answer: 0,
-      },
       explain:
         "`>` vyberie iba priame deti, preto zhody klesnú z 5 na 3. Vnorené `li` sú deťmi vnútorného `ul`, nie `#ovocie`.",
     },
@@ -214,6 +209,16 @@ export const kviz = [
     explain: "`^=` porovnáva začiatok hodnoty, `$=` koniec.",
   },
   {
+    question: "Čo vyberie `h1, h2`?",
+    options: [
+      "`h2` vnútri `h1`",
+      "Všetky `h1` aj všetky `h2`",
+      "`h1` vnútri `h2`",
+    ],
+    answer: 1,
+    explain: "Čiarka je zoznam selektorov. `h2` vnútri `h1` by vybral zápis `h1 h2`.",
+  },
+  {
     question: "Čo robí selektor `*`?",
     options: [
       "Vyberie všetky prvky",
@@ -229,6 +234,7 @@ export const tahak = `p { }              /* typ */
 .cena { }          /* trieda */
 #akcia { }         /* id */
 * { }              /* všetky prvky */
+h1, h2 { }         /* h1 aj h2 */
 ul li { }          /* potomok */
 ul > li { }        /* priame dieťa */
 h2 + p { }         /* susedný súrodenec */

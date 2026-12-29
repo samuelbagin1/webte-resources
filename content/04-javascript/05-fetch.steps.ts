@@ -8,6 +8,8 @@ export const xml = apiText("data.xml")
 
 const url = apiUrl("data.json")
 const data = JSON.parse(json) as { polozky: { nazov: string }[] }
+/** Začiatok tela na jednom riadku, aby bolo vidno, že JSON ešte nie je celý. */
+const partial = json.replace(/\s+/g, " ").slice(0, 34)
 const names = data.polozky.map((p) => p.nazov)
 
 const code = `async function nacitajData(url) {
@@ -46,15 +48,15 @@ const request: ModelStepInput<FetchState> = {
   title: "Volanie fetch",
   lines: [1, 2, 3, 26, 27],
   state: sent,
-  rows: ["fetch(url): Promise je pending", "na server odišla požiadavka GET"],
+  rows: ["Promise z fetch: pending", "požiadavka GET: odoslaná na server"],
   explain: "`fetch` hneď vráti Promise a `await` pozastaví iba `nacitajData`. Stránka ďalej reaguje na kliknutia.",
 }
 
 /* 200 OK */
 
 const headers: FetchState = { ...sent, wire: "headers", promise: "fulfilled", status: 200, statusText: "OK", body: "unread" }
-const reading: FetchState = { ...headers, wire: "body", body: "reading", chunks: 4 }
-const parsed: FetchState = { ...headers, wire: "none", body: "read", chunks: 4, data }
+const reading: FetchState = { ...headers, wire: "body", body: "reading", partial }
+const parsed: FetchState = { ...headers, wire: "none", body: "read", data }
 
 export const uspech = modelScenario<FetchState>({
   view: "fetch",
@@ -68,15 +70,15 @@ export const uspech = modelScenario<FetchState>({
       title: "Prídu hlavičky",
       lines: [3],
       state: headers,
-      rows: ["await fetch → objekt Response", "res.status = 200, res.ok = true", "telo odpovede: ešte neprečítané"],
-      explain: "Prvá fáza: `await fetch` končí po prijatí hlavičiek. Telo môže byť ešte na ceste.",
+      rows: ["Promise z fetch: pending → fulfilled", "res: objekt Response", "res.status: 200", "res.ok: true"],
+      explain: "Prvý `await` končí po prijatí hlavičiek. Telo s dátami môže byť ešte na ceste.",
     },
     {
       id: "kontrola",
       title: "Kontrola res.ok",
       lines: [4],
       state: { ...headers, wire: "none" },
-      rows: ["!res.ok je false → throw sa preskočí"],
+      rows: ["podmienka !res.ok: false, throw sa preskočí"],
       explain: "`res.ok` je `true` pre stavy 200 až 299. Kód preto pokračuje na telo odpovede.",
     },
     {
@@ -84,23 +86,23 @@ export const uspech = modelScenario<FetchState>({
       title: "res.json()",
       lines: [7],
       state: reading,
-      rows: ["res.json(): nový Promise, pending", "telo: prijaté časti 1–4 zo 4"],
-      explain: "Druhá fáza: `json()` číta telo po častiach a preto vracia ďalší Promise.",
+      rows: ["Promise z res.json(): pending", "telo odpovede: sťahuje sa"],
+      explain: "`json()` musí počkať na celé telo, preto vracia ďalší Promise a kód má druhý `await`.",
     },
     {
       id: "data",
       title: "Objekt z JSON",
       lines: [7],
       state: parsed,
-      rows: ["res.json() → objekt JavaScriptu", `data.polozky: pole s ${names.length} prvkami`],
+      rows: ["telo odpovede: prijaté celé", "Promise z res.json(): pending → fulfilled", `data: objekt s poľom polozky (${names.length} prvky)`],
       explain: "Po prijatí celého tela sa text JSON sparsuje a `data` je obyčajný objekt.",
     },
     {
       id: "zoznam",
       title: "Vykreslenie",
       lines: [8, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23],
-      state: { ...parsed, data: undefined, items: names },
-      rows: [`document.body: + <ul> s ${names.length} prvkami <li>`],
+      state: { ...parsed, items: names },
+      rows: [`document.body: pridaný <ul> s ${names.length} prvkami <li>`],
       explain: "Stránku mení až tvoj kód: `fetch` dáta iba doručí, `zobraz` z nich vytvorí prvky.",
     },
   ],
@@ -123,12 +125,7 @@ export const chyba404 = modelScenario<FetchState>({
       title: "Príde 404",
       lines: [3],
       state: missing,
-      predict: {
-        question: "Server odpovie `404 Not Found`. Čo urobí `await fetch(url)`?",
-        options: ["Vyhodí chybu", "Vráti objekt `Response`"],
-        answer: 1,
-      },
-      rows: ["await fetch → Response, Promise sa nezamietol", "res.status = 404, res.ok = false"],
+      rows: ["Promise z fetch: pending → fulfilled", "res: objekt Response", "res.status: 404", "res.ok: false"],
       explain: "Aj `404` je doručená odpoveď, preto sa Promise splní. `fetch` ho zamietne iba vtedy, keď odpoveď nedostane.",
     },
     {
@@ -136,7 +133,7 @@ export const chyba404 = modelScenario<FetchState>({
       title: "Kontrola res.ok",
       lines: [4, 5],
       state: thrown,
-      rows: ["!res.ok je true → throw Error(404)", "res.json() sa nezavolá"],
+      rows: ["podmienka !res.ok: true, vyhodí sa Error: 404", "res.json(): nezavolá sa"],
       explain: "Bez tejto kontroly by kód čítal chybovú stránku ako dáta.",
     },
     {
@@ -144,7 +141,7 @@ export const chyba404 = modelScenario<FetchState>({
       title: "Blok catch",
       lines: [9, 10],
       state: thrown,
-      rows: ["catch dostal Error: 404", "zoznam v stránke nevznikol"],
+      rows: ["chyba: Error: 404", "zoznam v stránke: nevznikol"],
       log: [{ line: 10, text: "Error: 404" }],
       explain: "Vlastná chyba aj chyba siete skončia v tom istom `catch`.",
     },
@@ -167,7 +164,7 @@ export const offline = modelScenario<FetchState>({
       title: "Spojenie zlyhá",
       lines: [3],
       state: failed,
-      rows: ["await fetch: Promise je rejected", "vyhodená chyba: TypeError", "objekt Response nevznikol"],
+      rows: ["Promise z fetch: pending → rejected", "vyhodená chyba: TypeError", "res: nevznikne"],
       explain: "Bez spojenia neprídu hlavičky. `fetch` Promise zamietne a `await` vyhodí `TypeError`.",
     },
     {
@@ -175,7 +172,7 @@ export const offline = modelScenario<FetchState>({
       title: "Blok catch",
       lines: [9],
       state: failed,
-      rows: ["riadky 4 až 8 sa preskočia", "vykonávanie pokračuje v catch"],
+      rows: ["riadky 4 až 8: preskočené", "chyba: TypeError"],
       explain: "Kontrola `res.ok` sa nevykoná, lebo `res` neexistuje.",
     },
     {
@@ -183,7 +180,7 @@ export const offline = modelScenario<FetchState>({
       title: "Výpis chyby",
       lines: [10],
       state: failed,
-      rows: ["zoznam v stránke nevznikol"],
+      rows: ["zoznam v stránke: nevznikol"],
       log: [{ line: 10, text: "TypeError: Failed to fetch" }],
       explain: "Text chyby závisí od prehliadača, typ je vždy `TypeError`.",
     },
