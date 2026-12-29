@@ -14,18 +14,17 @@ async function open(page: Page, path: string, sceneIndex: number) {
   return scene
 }
 
-test("výber prvku a textu ukáže natívne vrstvy rozhraní", async ({ page }) => {
-  const scene = await open(page, "/dom/hierarchia/#krok-a-5", 0)
+test("prvok a text ukážu natívne vrstvy rozhraní", async ({ page }) => {
+  const scene = await open(page, "/dom/navigacia/#krok-c-1", 2)
   const layers = scene.getByRole("region", { name: "Vrstvy rozhraní" })
-  const select = scene.frameLocator("iframe").getByRole("combobox", { name: "Uzol" })
-  await expect(layers.getByText("CharacterData", { exact: true })).toBeVisible()
-  await select.selectOption("button")
   const html = layers.getByRole("listitem").filter({ has: page.getByText("HTMLElement", { exact: true }) })
   const button = layers.getByRole("listitem").filter({ has: page.getByText("HTMLButtonElement", { exact: true }) })
   await expect(html.getByText("click()", { exact: true })).toBeVisible()
   await expect(button.getByText("disabled", { exact: true })).toBeVisible()
-  await select.selectOption("div")
-  await expect(layers.getByText("HTMLDivElement", { exact: true })).toBeVisible()
+  await scene.getByRole("button", { name: /^Krok 2:/ }).click()
+  await ready(scene)
+  await expect(layers.getByText("CharacterData", { exact: true })).toBeVisible()
+  await expect(layers.getByText("HTMLElement", { exact: true })).toHaveCount(0)
 })
 
 test("mini konzola odmietne cyklus a vykoná povolené operácie v iframe", async ({ page }) => {
@@ -100,7 +99,7 @@ test("kompaktné výsledky pri 1280 × 800", async ({ page }, info) => {
   test.skip(info.project.name !== "desktop")
   await page.setViewportSize({ width: 1280, height: 800 })
   const cases = [
-    ["/dom/hierarchia/#krok-a-5", 0, "Vrstvy rozhraní"],
+    ["/dom/navigacia/#krok-c-2", 2, "Vrstvy rozhraní"],
     ["/dom/tvorba/#krok-a-4", 0, "Strom DOM"],
     ["/dom/udalosti/#krok-b-3", 1, "Cesta udalosti"],
   ] as const
@@ -116,7 +115,7 @@ test("kompaktné výsledky pri 1280 × 800", async ({ page }, info) => {
 })
 
 test("iframe CSS naďalej blokuje fragmentové odkazy a iframe HTML zachová select", async ({ page }) => {
-  await page.goto("/css/dedicnost/")
+  await page.goto("/css/selektory/")
   const scene = page.locator('[data-slot="step-player"]').nth(1)
   await ready(scene)
   await showResult(scene)
@@ -137,8 +136,16 @@ test("iframe CSS naďalej blokuje fragmentové odkazy a iframe HTML zachová sel
 })
 
 test("Enter neobnoví náhľad a runtime zruší udalosť submit", async ({ page }) => {
-  const scene = await open(page, "/dom/co-je-dom/", 2)
+  const scene = await open(page, "/dom/tvorba/", 0)
   const frame = scene.frameLocator("iframe")
+  // Žiadna lekcia formulár nemá, preto ho test vloží do dokumentu ukážky.
+  await frame.locator("body").evaluate((body) => {
+    const form = body.ownerDocument.createElement("form")
+    const field = body.ownerDocument.createElement("input")
+    field.setAttribute("aria-label", "Hľadaný text")
+    form.append(field)
+    body.append(form)
+  })
   const input = frame.getByRole("textbox", { name: "Hľadaný text", exact: true })
   await input.fill("DOM")
   await input.press("Enter")

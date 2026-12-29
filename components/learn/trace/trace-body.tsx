@@ -9,7 +9,7 @@ import { StepLog } from "../step-log"
 import { summaryRow } from "../summary-row"
 import { useStep } from "../step-player/use-step"
 import { TraceConsole } from "./trace-console"
-import { TraceVisual, hasOwnConsole } from "./trace-visual"
+import { TraceDiagram, TraceVisual, hasDiagram, hasOwnConsole } from "./trace-visual"
 
 type Props = { scenario: TraceData; title: string }
 
@@ -45,6 +45,7 @@ function Result({ scenario, shown }: ResultProps) {
 export function TraceBody({ scenario, title }: Props) {
   const { index } = useStep()
   const step = scenario.steps[index]
+  const { state, previous } = viewAt(scenario, index)
   return (
     <>
       <SceneLayout
@@ -52,8 +53,9 @@ export function TraceBody({ scenario, title }: Props) {
         result={<Result scenario={scenario} shown={index} />}
         aside={
           <>
-            <StepLog rows={step.rows.map(summaryRow)} entryAt={(i) => ({ rows: scenario.steps[i].rows.map(summaryRow) })} />
+            <StepLog keepHistory={hasDiagram(scenario.view)} rows={step.rows.map(summaryRow)} entryAt={(i) => ({ rows: scenario.steps[i].rows.map(summaryRow) })} />
             <Explain text={step.explain} />
+            <TraceDiagram view={scenario.view} state={state} previous={previous} />
           </>
         }
       />

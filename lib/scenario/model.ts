@@ -24,8 +24,6 @@ export interface ModelStepInput<S> {
   rows: string[]
   /** Výpisy, ktoré v kroku pribudli. */
   log?: TraceOutput[]
-  /** Krok opisuje iný beh: konzola začína odznova. */
-  newRun?: boolean
 }
 
 /** Hotový krok. */
@@ -102,8 +100,8 @@ export function modelScenario<S>({ view, code, html, empty, steps, verify }: Mod
   let log: TraceOutput[] = []
   const built = steps.map((step) => {
     checkStep(step, lines.length, seen)
-    const { log: added = [], newRun, ...rest } = step
-    log = [...(newRun ? [] : log), ...added]
+    const { log: added = [], ...rest } = step
+    log = [...log, ...added]
     return { ...rest, added, log }
   })
   return { kind: "model", view, source: code, code: programCode(lines, steps), html, empty, steps: built, verify }

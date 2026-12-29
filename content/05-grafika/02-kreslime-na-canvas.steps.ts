@@ -56,51 +56,26 @@ const g =
 g.addColorStop(0, "gold");
 g.addColorStop(1, "teal");
 ctx.fillStyle = g;
-ctx.fillRect(20, 20, 260, 70);
-
-const r =
-  ctx.createRadialGradient(
-    {{ax}}, {{ay}}, {{ar}},
-    {{bx}}, {{by}}, {{br}});
-r.addColorStop(0, "white");
-r.addColorStop(1, "crimson");
-ctx.fillStyle = r;
-ctx.fillRect(20, 105, 260, 80);`,
+ctx.fillRect(20, 20, 260, 70);`,
   params: {
     x0: { type: "number", label: "g: x0", value: 20, min: 0, max: 300 },
     y0: { type: "number", label: "g: y0", value: 55, min: 0, max: 200 },
     x1: { type: "number", label: "g: x1", value: 280, min: 0, max: 300 },
     y1: { type: "number", label: "g: y1", value: 55, min: 0, max: 200 },
-    ax: { type: "number", label: "r: x0", value: 110, min: 0, max: 300 },
-    ay: { type: "number", label: "r: y0", value: 135, min: 0, max: 200 },
-    ar: { type: "number", label: "r: r0", value: 5, min: 0, max: 60 },
-    bx: { type: "number", label: "r: x1", value: 150, min: 0, max: 300 },
-    by: { type: "number", label: "r: y1", value: 145, min: 0, max: 200 },
-    br: { type: "number", label: "r: r1", value: 90, min: 10, max: 160 },
   },
   handles: [
     { group: "linear", label: "Začiatok lineárneho prechodu", mark: "P0", x: "x0", y: "y0" },
     { group: "linear", label: "Koniec lineárneho prechodu", mark: "P1", x: "x1", y: "y1" },
-    { group: "radial", label: "Stred prvej kružnice", mark: "S0", x: "ax", y: "ay" },
-    { group: "radial", label: "Stred druhej kružnice", mark: "S1", x: "bx", y: "by" },
   ],
   steps: [
     { id: "linearny", title: "createLinearGradient", lines: [1, 2, 3, 5, 6, 7],
       explain: "Dva body určia os prechodu v súradniciach plátna. Samotné volanie nič nenakreslí." },
-    { id: "zarazka-0", title: "Prvá zarážka", lines: [8],
-      explain: "`addColorStop(0, …)` určí farbu v bode `P0`. Poloha je číslo od 0 do 1 pozdĺž osi." },
-    { id: "zarazka-1", title: "Druhá zarážka", lines: [9],
-      explain: "`addColorStop(1, …)` určí farbu v bode `P1`. Medzi zarážkami sa farba mení plynule." },
+    { id: "zarazky", title: "addColorStop", lines: [8, 9],
+      explain: "`addColorStop` určí farbu na osi: poloha 0 je bod `P0`, poloha 1 bod `P1`. Medzi zarážkami sa farba mení plynule." },
     { id: "styl", title: "fillStyle", lines: [10],
       explain: "Gradient sa priradí do `fillStyle` ako farba. Použije ho až ďalšie vyplnenie." },
     { id: "obdlznik", title: "fillRect", lines: [11],
       explain: "`fillRect` hneď vyplní obdĺžnik. Farby sa berú z osi prechodu, nie z rozmerov obdĺžnika." },
-    { id: "radialny", title: "createRadialGradient", lines: [13, 14, 15, 16],
-      explain: "Radiálny prechod určujú dve kružnice: stred a polomer začiatočnej a koncovej." },
-    { id: "styl-radialny", title: "Zarážky a fillStyle", lines: [17, 18, 19],
-      explain: "Poloha 0 patrí prvej kružnici a poloha 1 druhej. Priradenie do `fillStyle` nahradí lineárny prechod." },
-    { id: "kruhovy", title: "fillRect", lines: [20],
-      explain: "Obdĺžnik sa vyplní radiálnym prechodom. Body mimo druhej kružnice majú jej farbu." },
   ],
 })
 

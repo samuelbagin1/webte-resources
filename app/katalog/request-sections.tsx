@@ -23,11 +23,10 @@ const inspector = {
   snapshot: storageAfter,
   previous: storageBefore,
   expires: { "webte-demo:navstevy": 7 },
-  attempt: { label: "Cookie webte-demo:velka", bytes: 5016, limit: 4096 },
 }
 
 const ENTRIES = [
-  { id: "fetch-stage", name: "FetchStage", source: "request/fetch-stage.tsx", purpose: "Cesta požiadavky: správy, objekt Response a dáta v stránke.",
+  { id: "fetch-stage", name: "FetchStage", source: "request/fetch-stage.tsx", purpose: "Cesta požiadavky: správy, Promise z fetch a z res.json(), obsah stránky.",
     states: fetchFixtures.map((f) => ({ title: f.name, props: { state: f.state }, demo: <FetchStage state={f.state} /> })) },
   { id: "fetch-timing", name: "FetchTiming", source: "request/fetch-timing.tsx", purpose: "Latencia modelu a časová os dvoch fáz.",
     states: [{ title: "Latencia 200 ms", props: { state: fetchFixtures[0].state }, demo: <FetchTiming state={fetchFixtures[0].state} /> }] },
@@ -40,8 +39,8 @@ const ENTRIES = [
   { id: "json-xml", name: "JsonXml", source: "request/json-xml.tsx", purpose: "JSON a XML vedľa seba s veľkosťou a prepojenými kľúčmi.",
     states: [{ title: "Jedna položka", props: { json: jsonFixture, xml: xmlFixture }, demo: <JsonXml json={jsonFixture} xml={xmlFixture} /> }] },
   { id: "real-request", name: "RealRequest", source: "request/real-request.tsx", purpose: "Skutočná požiadavka na statický súbor.",
-    states: [{ title: "Pred odoslaním", props: { api: "fetch" }, demo: <RealRequest /> }] },
-  { id: "storage-inspector", name: "StorageInspector", source: "storage/storage-inspector.tsx", purpose: "Záznamy ukážok v troch úložiskách a limit cookie.",
+    states: [{ title: "Pred odoslaním", props: { api: "fetch" }, demo: <RealRequest /> }, { title: "Cez XMLHttpRequest", props: { api: "xhr" }, demo: <RealRequest api="xhr" /> }] },
+  { id: "storage-inspector", name: "StorageInspector", source: "storage/storage-inspector.tsx", purpose: "Záznamy ukážok v troch úložiskách.",
     states: [{ title: "Po kroku", props: inspector, demo: <StorageInspector {...inspector} /> }] },
   { id: "tabs-demo", name: "TabsDemo", source: "storage/tabs-demo.tsx", purpose: "sessionStorage tabu, spoločný localStorage a udalosť storage.",
     states: [{ title: "Živá ukážka", props: {}, demo: <TabsDemo /> }] },

@@ -57,7 +57,7 @@ test.describe("fetch", () => {
   test("všetky vetvy a zápisy sa dajú prekrokovať bez chýb", async ({ page }) => {
     const errors = trackErrors(page)
     await page.goto(FETCH)
-    for (const [list, index] of [["Cesta požiadavky", 0], ["Štyri zápisy", 2]] as const) {
+    for (const [list, index] of [["Cesta požiadavky", 0], ["XHR, jQuery a Axios", 1]] as const) {
       const tabs = page.getByRole("tablist", { name: `Variant: ${list}`, exact: true }).getByRole("tab")
       const count = await tabs.count()
       for (let i = 0; i < count; i++) {
@@ -68,9 +68,6 @@ test.describe("fetch", () => {
         await walk(page, scene)
       }
     }
-    const blocking = players(page).nth(1)
-    await showResult(blocking)
-    await walk(page, blocking)
     await expectNoAxeViolationsBothThemes(page)
     expect(errors).toEqual([])
   })
@@ -80,12 +77,22 @@ test.describe("fetch", () => {
     const card = scene.getByRole("region", { name: "Odpoveď fetch", exact: true })
     await expect(card).toContainText("404 Not Found")
     await expect(card).toContainText("fulfilled")
-    await expect(changes(scene).getByText("res.status = 404, res.ok = false", { exact: true })).toBeVisible()
+    await expect(changes(scene).getByText("res.ok: false", { exact: true })).toBeVisible()
     await page.getByRole("tab", { name: "Bez internetu", exact: true }).click()
     const offline = players(page).first()
     await showResult(offline)
     await offline.getByRole("button", { name: /^Krok 4:/ }).click()
     await expect(offline.getByRole("region", { name: "Konzola", exact: true })).toContainText("TypeError: Failed to fetch")
+  })
+
+  test("Axios vráti hotové dáta jedným Promise", async ({ page }) => {
+    const scene = await open(page, `${FETCH}#krok-b-axios-2`, 1)
+    const card = scene.getByRole("region", { name: "Odpoveď Axios", exact: true })
+    await expect(card).toContainText("pending")
+    await scene.getByRole("button", { name: /^Krok 4:/ }).click()
+    await expect(card).toContainText("fulfilled")
+    await expect(scene.getByRole("region", { name: "Dáta z res.json()", exact: true })).toHaveCount(0)
+    await expect(scene.getByRole("list", { name: "Zoznam v stránke" }).locator("li")).toHaveCount(3)
   })
 
   test("skopírovaný kód scény naozaj vytvorí zoznam", async ({ page }, info) => {
@@ -98,17 +105,17 @@ test.describe("fetch", () => {
     await paste(page, code)
     await expect(page.locator("body > ul")).toHaveCount(before + 1)
     await expect(page.locator("body > ul").last().locator("li")).toHaveText(["Položka 1", "Položka 2", "Položka 3"])
-    for (const [tab, output] of [["XMLHttpRequest", ["1", "2", "3", "4", "3"]], ["fetch", ["3", "koniec"]]] as const) {
-      await page.getByRole("tab", { name: tab, exact: true }).click()
-      await expect(page.getByRole("tab", { name: tab, exact: true })).toHaveAttribute("aria-selected", "true")
-      const lines = await paste(page, await copied(players(page).nth(2)))
-      expect([...new Set(lines)]).toEqual([...new Set(output)])
-    }
+    const tab = page.getByRole("tab", { name: "XMLHttpRequest", exact: true })
+    await tab.click()
+    await expect(tab).toHaveAttribute("aria-selected", "true")
+    await paste(page, await copied(players(page).nth(1)))
+    await expect(page.locator("body > ul")).toHaveCount(before + 2)
+    await expect(page.locator("body > ul").last().locator("li")).toHaveText(["Položka 1", "Položka 2", "Položka 3"])
     expect(errors).toEqual([])
   })
 
   test("skutočný fetch a XHR vrátia súbor, 404 a chybu siete", async ({ page, context }) => {
-    await page.goto(FETCH)
+    await page.goto("/katalog/")
     const real = page.getByRole("region", { name: "Skutočná požiadavka cez fetch", exact: true })
     const log = real.getByRole("log")
     await real.getByRole("button", { name: "Načítaj data.json", exact: true }).click()
@@ -125,12 +132,16 @@ test.describe("fetch", () => {
     await expect(xhr.getByRole("log")).toContainText("status 200")
   })
 
-  test("latencia, JSON a XML", async ({ page }) => {
+  test("dva Promise, JSON a XML", async ({ page }) => {
     const errors = trackErrors(page)
     const scene = await open(page, `${FETCH}#krok-a-ok-2`)
-    const timing = scene.getByRole("region", { name: "Časovanie", exact: true })
-    await timing.getByRole("button", { name: "Pomalé 3G", exact: true }).click()
-    await expect(timing).toContainText("čaká 2000 ms na hlavičky, druhý 500 ms na telo.")
+    const parsed = scene.getByRole("region", { name: "Dáta z res.json()", exact: true })
+    await expect(parsed).toContainText("nezavolané")
+    await scene.getByRole("button", { name: /^Krok 4:/ }).click()
+    await expect(parsed).toContainText("pending")
+    await scene.getByRole("button", { name: /^Krok 5:/ }).click()
+    await expect(parsed).toContainText("fulfilled")
+    await expect(scene.getByRole("region", { name: "Stránka", exact: true })).toContainText("zatiaľ bez zoznamu")
     const compare = page.getByRole("region", { name: "JSON a XML", exact: true })
     const [json, xml] = await Promise.all(
       ["data.json", "data.xml"].map(async (file) => (await (await page.request.get(`/api/${file}`)).body()).length)
@@ -171,12 +182,17 @@ test.describe("úložiská", () => {
     const errors = trackErrors(page)
     const scene = await open(page, STORE)
     await plantForeign(page)
-    await walk(page, scene)
     const inspector = scene.getByRole("region", { name: "Úložiská prehliadača", exact: true })
-    await expect(inspector).not.toContainText("cudzi")
-    await expect(inspector).not.toContainText("tajne")
-    await expect(changes(scene).getByText("konzola: false", { exact: true })).toBeVisible()
-    expect((await everything(page)).cookie).not.toContain("webte-demo:velka")
+    for (const name of ["localStorage", "sessionStorage", "Cookie"]) {
+      await page.getByRole("tab", { name, exact: true }).click()
+      await showResult(scene)
+      await walk(page, scene)
+      await expect(inspector).not.toContainText("cudzi")
+      await expect(inspector).not.toContainText("tajne")
+    }
+    await page.getByRole("tab", { name: "sessionStorage", exact: true }).click()
+    await showResult(scene)
+    await expect(inspector).toContainText("krok")
     await scene.getByRole("button", { name: "Vyčistiť demo", exact: true }).click()
     expect(await demoLeft(page)).toEqual([])
     const after = await everything(page)
@@ -188,14 +204,15 @@ test.describe("úložiská", () => {
   })
 
   test("objekt sa uloží ako [object Object] a cookie po 10 s zmizne", async ({ page }) => {
-    const scene = await open(page, `${STORE}#krok-a-5`)
-    await expect(changes(scene).getByText("konzola: [object Object]", { exact: true })).toBeVisible()
-    await scene.getByRole("button", { name: /^Krok 8:/ }).click()
+    const scene = await open(page, `${STORE}#krok-a-local-3`)
+    await expect(changes(scene).getByText(/^konzola: \[object Object\]/)).toBeVisible()
+    await page.getByRole("tab", { name: "Cookie", exact: true }).click()
+    await showResult(scene)
     const cookie = scene.locator('[data-key="webte-demo:navstevy"]')
     await expect(cookie).toContainText("vyprší o")
     await expect(cookie).toHaveAttribute("data-mark", "−", { timeout: 20_000 })
     expect((await everything(page)).cookie).not.toContain("webte-demo:navstevy")
-    await expect(scene.getByRole("region", { name: "cookies", exact: true })).toContainText("webte-demo:navstevy")
+    await expect(cookie).toContainText("vypršala")
   })
 
   test("zakázaný zápis ukáže upozornenie bez chyby stránky", async ({ page }) => {
@@ -207,25 +224,14 @@ test.describe("úložiská", () => {
         set.call(this, key, value)
       }
     })
-    const scene = await open(page, `${STORE}#krok-a-2`)
+    const scene = await open(page, `${STORE}#krok-a-local-1`)
     await expect(scene.getByRole("alert")).toContainText("QuotaExceededError")
-    expect(errors).toEqual([])
-  })
-
-  test("server dostane cookie iba pre zodpovedajúcu cestu", async ({ page }) => {
-    const errors = trackErrors(page)
-    const scene = await open(page, `${STORE}#krok-b-4`, 1)
-    await expect(scene.locator("[data-cookie]")).toHaveText("✗ bez hlavičky Cookie")
-    await scene.getByRole("button", { name: "Ďalší krok" }).click()
-    await expect(scene.locator("[data-cookie]")).toHaveText("✓ Cookie: webte-demo:id=7")
-    await showResult(players(page).nth(1))
-    await walk(page, await open(page, STORE, 1))
     expect(errors).toEqual([])
   })
 
   test("druhý tab: kópia sessionStorage, udalosť storage a obnovenie", async ({ page, context }) => {
     const errors = trackErrors(page)
-    await page.goto(STORE)
+    await page.goto("/katalog/")
     const demo = page.getByRole("region", { name: "Taby a udalosť storage", exact: true })
     const count = demo.getByRole("button", { name: "Zvýš počítadlo tabu", exact: true })
     await expect(count).toBeEnabled()
@@ -278,11 +284,12 @@ test("typický krok sa zmestí do 1280 × 800", async ({ page }, info) => {
   const cases = [
     [`${FETCH}#krok-a-ok-2`, 0, "Model požiadavky"],
     [`${FETCH}#krok-a-ok-5`, 0, "Model požiadavky"],
-    [`${FETCH}#krok-b-2`, 1, "Časové osi"],
-    [`${FETCH}#krok-c-xhr-3`, 2, "Model reťaze"],
-    [`${STORE}#krok-a-2`, 0, "Úložiská prehliadača"],
-    [`${STORE}#krok-a-8`, 0, "Úložiská prehliadača"],
-    [`${STORE}#krok-b-3`, 1, "Model servera"],
+    [`${FETCH}#krok-a-ok-6`, 0, "Model požiadavky"],
+    [`${FETCH}#krok-b-xhr-4`, 1, "Model požiadavky"],
+    [`${FETCH}#krok-b-ajax-4`, 1, "Model požiadavky"],
+    [`${FETCH}#krok-b-axios-4`, 1, "Model požiadavky"],
+    [`${STORE}#krok-a-local-6`, 0, "Úložiská prehliadača"],
+    [`${STORE}#krok-a-cookie-5`, 0, "Úložiská prehliadača"],
   ] as const
   for (const [url, index, visual] of cases) {
     const scene = await open(page, url, index)

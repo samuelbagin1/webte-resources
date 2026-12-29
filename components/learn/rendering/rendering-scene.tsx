@@ -41,7 +41,7 @@ function SceneBody({ scenario, title }: Omit<Props, "id">) {
 export function RenderingScene({ id, scenario, title }: Props) {
   return (
     <div className="my-6" data-scene={scenario.mode}>
-      <StepPlayer scene={id} steps={scenario.steps} label={title} tools={<ShortcutsHelp codeToggle={false} />}>
+      <StepPlayer scene={id} steps={scenario.steps} linesAt={(i) => scenario.steps[i].focus.length} label={title} tools={<ShortcutsHelp codeToggle={false} />}>
         <SceneBody scenario={scenario} title={title} />
       </StepPlayer>
     </div>

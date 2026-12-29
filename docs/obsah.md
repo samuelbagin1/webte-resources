@@ -385,7 +385,7 @@ Panel a tlačidlo „Kopírovať“ používajú iba `code`. Do `after` zapíš 
 
 V scéne s `lab: "prototype"` zavolaj `domLab.prototype(uzol, ["click", "disabled"], ["click"])` v `after`. Druhý argument vyberá členy, tretí zvýraznené členy. V `inspect` môžeš čítať `domLab.layers()`. Pri `lab: "events"` runtime automaticky zaznamenáva volania registrovaných poslucháčov vrátane `eventPhase`, `currentTarget` a `composedPath()`. V meraní použi `domLab.event()` a `domLab.listeners(tlacidlo)`. Náhľad obnoví snímku po kliknutí alebo zmene ovládacieho prvku.
 
-`lab: "markup"` dovoľuje použiť `execution` ako vykonateľnú náhradu `code`, napríklad pri inertnej analýze vstupu. Rozdiel vysvetli v texte lekcie. `lab: "console"` pridá mini konzolu s pevnou sadou príkazov. Príklady obsahujú [tvorba uzlov](../content/03-dom/06-tvorba.steps.ts) a [ukážka spracovania vstupu](../content/03-dom/06-tvorba.xss-fragment.steps.ts). [Rozhodnutie o izolácii](rozhodnutia/0012-obmedzena-dom-konzola.md).
+`lab: "markup"` dovoľuje použiť `execution` ako vykonateľnú náhradu `code`, napríklad pri inertnej analýze vstupu. Rozdiel vysvetli v texte lekcie. `lab: "console"` pridá mini konzolu s pevnou sadou príkazov. Príklady obsahujú [tvorba uzlov](../content/03-dom/06-tvorba.steps.ts) a [ukážka spracovania vstupu](../content/03-dom/06-tvorba.xss.steps.ts). [Rozhodnutie o izolácii](rozhodnutia/0012-obmedzena-dom-konzola.md).
 
 ## Vykresľovanie a ARIA
 
@@ -449,8 +449,9 @@ console.log(a.x);`,
 - `lines` sú čísla riadkov od 1; `state` je úplný stav po kroku; `log` sú iba nové výpisy.
 - Riadky panelu zmien sa vypočítajú z dvoch stavov. `note` pridá autorský riadok pred ne, napríklad keď sa stav nemení.
 - Scope scény používajú `scopeView` z `@/lib/scenario/trace-scope` a `verifyConsole` z `@/lib/scenario/trace-verify`.
-- Event loop: `lanesView`, `laneState` a `verifyLanes` z `@/lib/scenario/trace-lanes`. Každá karta má stále `id`; callback má aj `line`, riadok volania `setTimeout`, `then` alebo `queueMicrotask`, ktoré ho naplánovalo. Na jednom riadku naplánuj najviac jeden callback. `then` volaj iba na už splnenom Promise, inak `verifyLanes` nesedí.
-- Reťaz a vnorené callbacky: `chainView` z `@/lib/scenario/trace-chain`. `verifyChain` porovná hodnoty článkov s `line`.
+- Event loop: `lanesView`, `laneState` a `verifyLanes` z `@/lib/scenario/trace-lanes`. Každá karta má stále `id`; callback má aj `line`, riadok volania `setTimeout`, `then` alebo `queueMicrotask`, ktoré ho naplánovalo. Na jednom riadku naplánuj najviac jeden callback. `then` volaj iba na už splnenom Promise, inak `verifyLanes` nesedí. Funkciu, ktorú pozastavil `await`, uveď v `paused`; v pruhoch vtedy nie je.
+- Vnorené callbacky: `callbacksView` z `@/lib/scenario/trace-callbacks`. Hodnoty parametrov porovnáva s behom `tests/async-lessons.test.ts`.
+- Reťaz: `chainView` z `@/lib/scenario/trace-chain`. `verifyChain` porovná hodnoty článkov s `line`.
 - Porovnanie dvoch zápisov: `linkedCode` z `@/lib/scenario/linked-code` a `<LinkedCode data={…} />`. `content:check` oba zápisy spustí a porovná výpisy.
 - `<FreezeDemo />`, `<RuntimeMap />`, `<PromiseCard />`, `<PromiseCombinators />` sú bez props; ich zdroje sú v `lib/async/`.
 - Riadky kódu v lekciách o asynchrónnosti drž do 40 znakov.
@@ -481,7 +482,7 @@ export const tagy = tagAtlas([
 
 ## Modelové scény a scény úložiska
 
-Modelová scéna (`modelScenario`) sa používa, keď kód nemožno overiť vo `vm`. Každý krok má `id`, `title`, `explain`, `lines` (od 1), `state` (celý stav po kroku), `rows` (riadky panelu) a voliteľne `log` a `newRun`. Zoznam v `rows` píše autor: uvádzaj iba to, čo sa v kroku zmenilo.
+Modelová scéna (`modelScenario`) sa používa, keď kód nemožno overiť vo `vm`. Každý krok má `id`, `title`, `explain`, `lines` (od 1), `state` (celý stav po kroku), `rows` (riadky panelu) a voliteľne `log`. Zoznam v `rows` píše autor: uvádzaj iba to, čo sa v kroku zmenilo.
 
 Scéna úložiska (`storageScenario`) má v kroku `code` namiesto `lines`; kroky spolu tvoria jeden program, ktorý sa naozaj vykoná.
 
@@ -489,7 +490,8 @@ Scéna úložiska (`storageScenario`) má v kroku `code` namiesto `lines`; kroky
 import { storageScenario } from "@/lib/scenario/storage"
 
 export const uloziska = storageScenario({
-  own: { local: ["webte-demo:tema"], session: [], cookies: [], paths: ["/"] },
+  area: "local",
+  paths: ["/"],
   steps: [
     { id: "zapis", title: "setItem", explain: "Zápis uloží dvojicu reťazcov.",
       code: `localStorage.setItem("webte-demo:tema", "tmava");` },
@@ -497,7 +499,10 @@ export const uloziska = storageScenario({
 })
 ```
 
-- Každý kľúč a cookie začína `webte-demo:` a je vymenovaný v `own`, inak sa pred krokom nezmaže.
+- Každý kľúč a cookie začína `webte-demo:`, inak ho model neukáže a pred krokom sa nezmaže.
+- `area` je úložisko scény (`local`, `session`, `cookies`), `paths` cesty, z ktorých sa mažú cookies.
+- Krok smie mať najviac jeden `console.log`; z neho sa určí číslo riadku v konzole. Riadky panelu zmien vznikajú samy.
+- Viac scén v záložkách: `<StorageSnippets id="a" title="…" snippets={zalozky} />`.
 - Adresy v spúšťanom kóde skladaj cez `apiUrl` a `siteRoot` (`lib/scenario/api-files.ts`), aby fungovali s `basePath`.
 - Riadky kódu drž do 40 znakov.
 
@@ -552,7 +557,7 @@ Tieto komponenty sú v každej lekcii bez importu (zoznam je v `components/mdx/i
 | `<DomScene>` | `id`, `title`, `scenario` z `domScenario` alebo `domParserScenario` |
 | `<DomOverview>` | `data` z `domOverview(source)` |
 | `<ModelScene>`, `<ModelSnippets>` | `id`, `title`, `scenario` alebo `snippets` z `modelScenario` |
-| `<StorageScene>` | `id`, `title`, `scenario` z `storageScenario` |
+| `<StorageScene>`, `<StorageSnippets>` | `id`, `title`, `scenario` alebo `snippets` zo `storageScenario` |
 | `<TabsDemo />` | `path` (nepovinné) |
 | `<LeakDemo />` | bez props |
 | `<CanvasScene>` | `id`, `title`, `scenario` z `canvasScenario` |
@@ -588,14 +593,15 @@ V otázkach, možnostiach a vysvetleniach `Quiz` a `PredictCard` platí `**tučn
 
 | Časť lekcie | Vypnuté |
 |---|---|
-| odseky, zoznamy, tabuľky, HTML bloky bez komponentu, `<Cheatsheet>` | skryté |
+| popis sekcie: odseky a zoznamy medzi nadpisom a prvou ukážkou | ostane |
+| ostatné odseky a zoznamy, tabuľky, HTML bloky bez komponentu, `<Cheatsheet>` | skryté |
 | nadpis, pod ktorým je v jeho sekcii ukážka | ostane |
 | nadpis bez ukážky (Zhrnutie) | skrytý |
 | vysvetlenie kroku v scéne | skryté |
 | „Čo sa zmenilo“, ukážky a všetky ostatné komponenty vrátane `<TagAtlas>` | ostanú |
 | `<Quiz>`, `<OrderQuiz>`, `<PredictCard>` | ostanú, ale nadpis samy neudržia |
 
-Daj preto každej ukážke nadpis, ktorý hovorí, čo sa v nej mení.
+Daj preto každej ukážke nadpis, ktorý hovorí, čo sa v nej mení. Pokyn, čo má čitateľ urobiť alebo sledovať, napíš pred ukážku, nie za ňu.
 
 ## Úplný príklad
 

@@ -21,8 +21,8 @@ export type StepPlayerOptions = {
   ) => void
   /** Počet krokov. Ak chýba, spočíta sa z vykreslených `Step`. */
   count?: number
-  /** Interval autoplayu v ms (predvolene 1 200). */
-  autoplayMs?: number
+  /** Počet riadkov kódu v kroku; autoplay dá každému sekundu (`LINE_MS`). Predvolene 1. */
+  linesAt?: (index: number) => number
 }
 
 /** Stav primitivu: index, počet, prehrávanie a smer posledného pohybu. */

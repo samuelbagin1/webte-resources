@@ -27,7 +27,7 @@ function rows(kind: Combinator, result: NonNullable<CombinatorRun["result"]>) {
   const rejected = result.line.startsWith("catch")
   return [
     `Promise.${kind}: pending → ${rejected ? "rejected" : "fulfilled"} po ${Math.round(result.at)} ms`,
-    `konzola: + "${result.line}"`,
+    `konzola: "${result.line}"`,
     ...(result.running.length ? [`ešte bežia: ${result.running.join(", ")}`] : []),
   ].map(summaryRow)
 }

@@ -17,7 +17,8 @@ export function useStepHash(options: {
   onIndex: (index: number) => void
 }) {
   const { scene, count, index, onIndex } = options
-  const ready = useRef(false)
+  // Porovnáva sa krok, nie prvé spustenie: Strict Mode spustí efekt po pripojení dvakrát.
+  const shown = useRef(formatStepHash(scene, index))
 
   useEffect(() => {
     const read = () => parseStepHash(window.location.hash, scene, count)
@@ -32,11 +33,9 @@ export function useStepHash(options: {
   }, [scene, count, onIndex])
 
   useEffect(() => {
-    if (!ready.current) {
-      ready.current = true
-      return
-    }
     const hash = formatStepHash(scene, index)
+    if (shown.current === hash) return
+    shown.current = hash
     if (window.location.hash !== hash) {
       window.history.replaceState(
         window.history.state,

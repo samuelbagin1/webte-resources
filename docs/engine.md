@@ -92,7 +92,7 @@ Jeden model pre políčka, ťahateľné čísla a ovládače (`lib/edit/`, čist
 | `scene` | `string` | | id scény v hashi |
 | `steps` | `{ id, title }[]` | | kroky, aspoň jeden |
 | `label` | `string` | | `aria-label` skupiny |
-| `autoplayMs` | `number` | 1200 | interval prehrávania |
+| `linesAt` | `(index) => number` | 1 | počet riadkov kódu v kroku; prehrávanie dá každému sekundu (`LINE_MS` v `lib/step/line-time.ts`) |
 | `className` | `string` | | |
 | `tools` | `ReactNode` | | ďalšie tlačidlá v ovládacej lište (`Scene` sem dáva nápovedu skratiek) |
 | `children` | `ReactNode` | | obsah scény |
@@ -243,7 +243,7 @@ Prototypy a udalosti sa prenášajú ako voliteľné údaje `snapshot.prototype`
 
 ## Trace scéna
 
-`traceScenario` (`lib/scenario/trace.ts`) skladá kroky z vopred napísaných stavov. Engine stav nečíta: porovnanie dodáva pohľad `TraceView` (`kind`, `empty`, `diff`) a komponent sa vyberá podľa `kind` v `components/learn/trace/trace-visual.tsx`. Pohľady sú `memoryView`, `scopeView`, `lanesView`, `chainView` a `reachView`; riadky panelu počítajú `lib/diff/trace-diff.ts`, `lane-diff.ts`, `chain-diff.ts` a `reach-diff.ts`.
+`traceScenario` (`lib/scenario/trace.ts`) skladá kroky z vopred napísaných stavov. Engine stav nečíta: porovnanie dodáva pohľad `TraceView` (`kind`, `empty`, `diff`) a komponent sa vyberá podľa `kind` v `components/learn/trace/trace-visual.tsx`. Pohľady sú `memoryView`, `scopeView`, `lanesView`, `callbacksView`, `chainView` a `reachView`; riadky panelu počítajú `lib/diff/trace-diff.ts`, `lane-diff.ts`, `callback-diff.ts`, `chain-diff.ts` a `reach-diff.ts`. Pohľad môže mať aj diagram na spodku bočného panela (`DIAGRAMS`).
 
 - `TraceScene` a `TraceSnippets` sú serverové komponenty. Do prehliadača pošlú dáta bez funkcie `verify`.
 - StepPlayer, klávesy a hash sú rovnaké ako pri ostatných scénach.
@@ -256,12 +256,11 @@ Nový pohľad: súbor s pohľadom v `lib/scenario/`, porovnanie v `lib/diff/`, k
 `modelScenario` (`lib/scenario/model.ts`) skladá kroky z ručne napísaných stavov, riadkov panelu a výpisov. Vizuál sa vyberá podľa `view` v `components/learn/model/views.tsx` (`fetch`, `blocking`, `echo`, `chain`). Na rozdiel od trace scény sa kód nevykonáva vo `vm`, lebo používa `fetch`, XHR alebo knižnicu.
 
 - Celý program je viditeľný od prvého kroku; `CodeVersions.jumpAt` určuje, na ktorý krok skočí klik na riadok.
-- `newRun` na kroku začne konzolu odznova (krok opisuje iný beh, napríklad 404).
-- `verify` je voliteľné. `fetchVerify` (`lib/scenario/fetch-verify.ts`) spustí zobrazený kód s náhradným `fetch` a `document` a porovná adresu, výpisy a zoznam s posledným krokom.
+- `verify` je voliteľné. `fetchVerify` (`lib/scenario/fetch-verify.ts`) spustí zobrazený kód s náhradným `fetch`, `axios`, `$.ajax`, `XMLHttpRequest` a `document` a porovná adresu, výpisy a zoznam s posledným krokom.
 
 ## Scéna úložiska
 
-`storageScenario` (`lib/scenario/storage.ts`) zapisuje krok ako úsek kódu. `useStorageRun` pred každým krokom zmaže kľúče vymenované v `own`, vykoná kód predchádzajúcich krokov, odfotí úložisko, vykoná kód kroku a rozdiel zapíše do panelu zmien. Preto funguje aj skok a krok späť.
+`storageScenario` (`lib/scenario/storage.ts`) zapisuje krok ako úsek kódu. `useStorageRun` pred každým krokom zmaže záznamy s predponou `webte-demo:`, vykoná kód predchádzajúcich krokov, odfotí úložisko, vykoná kód kroku a rozdiel zapíše do panelu zmien. Preto funguje aj skok a krok späť.
 
 - Čistenie maže iba kľúče s predponou `webte-demo:`; `clear()` sa nevolá.
 - Chybu zápisu (zakázané alebo plné úložisko) scéna ukáže ako upozornenie.

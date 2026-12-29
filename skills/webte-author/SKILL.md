@@ -38,7 +38,7 @@ Potrebuje naklonovaný repozitár. Príkazy sa spúšťajú v jeho koreni.
 | HTTP požiadavky a ich poradie | `<NetworkScene>` | `networkScenario` | [sieťová scéna](../../docs/obsah.md#sieťová-scéna-a-tri-vrstvy) |
 | beh JavaScriptu: scope, pamäť, event loop, Promise | `<TraceScene>`, `<TraceSnippets>` | `traceScenario` | [trace scény](../../docs/obsah.md#trace-scény) |
 | stav, ktorý sa nedá overiť spustením vo `vm` | `<ModelScene>`, `<ModelSnippets>` | `modelScenario` | [modelové scény](../../docs/obsah.md#modelové-scény-a-scény-úložiska) |
-| localStorage, sessionStorage, cookies | `<StorageScene>` | `storageScenario` | [scény úložiska](../../docs/obsah.md#modelové-scény-a-scény-úložiska) |
+| localStorage, sessionStorage, cookies | `<StorageScene>`, `<StorageSnippets>` | `storageScenario` | [scény úložiska](../../docs/obsah.md#modelové-scény-a-scény-úložiska) |
 | kreslenie na canvas | `<CanvasScene>`, `<CanvasPlayground>` | `canvasScenario` | [canvas scény](../../docs/obsah.md#canvas-scény) |
 | nič z uvedeného | najprv hľadaj vizualizér vo [vizualizery.md](../../docs/vizualizery.md), až potom píš [nový](#nový-vizualizér) | | |
 

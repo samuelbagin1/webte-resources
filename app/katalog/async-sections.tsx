@@ -1,3 +1,5 @@
+import { CallbackFlow } from "@/components/learn/callbacks/callback-flow"
+import { CallbackModel } from "@/components/learn/callbacks/callback-model"
 import { ChainPipeline } from "@/components/learn/chain/chain-pipeline"
 import { PromiseCombinators } from "@/components/learn/combinators/promise-combinators"
 import { FpsMeter } from "@/components/learn/fps-meter/fps-meter"
@@ -7,7 +9,7 @@ import { LinkedCode } from "@/components/learn/linked-code/linked-code"
 import { PromiseCard } from "@/components/learn/promise-card/promise-card"
 import { RuntimeMap } from "@/components/learn/runtime-map"
 import { linkedCode } from "@/lib/scenario/linked-code"
-import { chainFixture, frameSamples, lanesAfter, lanesBefore, lanesLog } from "@/tests/fixtures/visualizers/async"
+import { callsAfter, callsBefore, chainFixture, frameSamples, lanesAfter, lanesBefore, lanesLog } from "@/tests/fixtures/visualizers/async"
 
 import { CatalogSection, CatalogState } from "./catalog-section"
 
@@ -21,11 +23,17 @@ const ENTRIES = [
   { id: "lane-board", name: "LaneBoard", source: "lane-board/lane-board.tsx", purpose: "Pruhy event loopu s kartami, ktoré sa presúvajú.",
     title: "Microtask na stacku, task čaká", props: { state: lanesAfter, previous: lanesBefore, log: lanesLog, added: 1 },
     demo: <LaneBoard state={lanesAfter} previous={lanesBefore} log={lanesLog} added={1} /> },
+  { id: "callback-model", name: "CallbackModel", source: "callbacks/callback-model.tsx", purpose: "Premenné vnorených callbackov s hodnotami.",
+    title: "Prvý callback prebehol, druhý čaká", props: { state: callsAfter, previous: callsBefore },
+    demo: <CallbackModel state={callsAfter} previous={callsBefore} /> },
+  { id: "callback-flow", name: "CallbackFlow", source: "callbacks/callback-flow.tsx", purpose: "Diagram poradia volaní a callbackov.",
+    title: "Prvý callback prebehol, druhý čaká", props: { state: callsAfter, previous: callsBefore },
+    demo: <CallbackFlow state={callsAfter} previous={callsBefore} /> },
   { id: "chain-pipeline", name: "ChainPipeline", source: "chain/chain-pipeline.tsx", purpose: "Články reťaze s hodnotami a preskočením.",
     title: "Chyba a preskočený článok", props: { state: chainFixture, previous: chainFixture },
     demo: <ChainPipeline state={chainFixture} previous={chainFixture} /> },
-  { id: "promise-card", name: "PromiseCard", source: "promise-card/promise-card.tsx", purpose: "Skutočný Promise, ktorý vyrovná študent.",
-    title: "Pred vyrovnaním", props: {}, demo: <PromiseCard /> },
+  { id: "promise-card", name: "PromiseCard", source: "promise-card/promise-card.tsx", purpose: "Cesta Promise po krokoch pre úspech a chybu.",
+    title: "Pred spustením", props: {}, demo: <PromiseCard /> },
   { id: "promise-combinators", name: "PromiseCombinators", source: "combinators/promise-combinators.tsx", purpose: "Promise.all a Promise.race s pruhmi priebehu.",
     title: "Pred spustením", props: {}, demo: <PromiseCombinators /> },
   { id: "linked-code", name: "LinkedCode", source: "linked-code/linked-code.tsx", purpose: "Dva zápisy s prepojenými riadkami.",

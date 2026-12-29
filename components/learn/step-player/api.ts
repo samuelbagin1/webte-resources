@@ -16,7 +16,7 @@ export function createStepApi(context: StepContext) {
     }))
   const count = () => context.options().count ?? steps().length
   const cursor = createCursor(context, count)
-  const { play, pause, toggle } = createPlayback(context, cursor, count)
+  const { play, pause, toggle, restart } = createPlayback(context, cursor, count)
 
   const goTo = (
     target: number | string,
@@ -29,13 +29,16 @@ export function createStepApi(context: StepContext) {
         : target
     if (index === undefined) return
     cursor.moveTo(index, reason, event)
+    restart()
     if (isLast(clampIndex(index, count()), count())) pause()
   }
 
   const step =
     (by: number) =>
-    (event?: Event, reason: StepChangeReason = "press") =>
+    (event?: Event, reason: StepChangeReason = "press") => {
       cursor.moveTo(cursor.current() + by, reason, event)
+      restart()
+    }
 
   return {
     steps: (): StepInfo[] =>

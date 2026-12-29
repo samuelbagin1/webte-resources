@@ -1,6 +1,7 @@
 "use client"
 
 import type { HtmlScenario } from "@/lib/scenario/html"
+import { linesInStep } from "@/lib/step/line-time"
 
 import { rowText } from "../change-log"
 import { CodePanel } from "../code-panel/code-panel"
@@ -72,6 +73,7 @@ export function HtmlScene({ id, title, scenario }: HtmlSceneProps) {
       <StepPlayer
         scene={id}
         steps={scenario.steps}
+        linesAt={(i) => linesInStep(scenario.code, i)}
         label={title}
         tools={<ShortcutsHelp codeToggle={false} />}
       >

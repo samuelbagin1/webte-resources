@@ -8,15 +8,15 @@ const url = "/api/data.json"
 export const fetchFixtures: { name: string; state: FetchState }[] = [
   {
     name: "Hlavičky 200, telo neprečítané",
-    state: { url, wire: "headers", promise: "fulfilled", status: 200, statusText: "OK", body: "unread", chunks: 0 },
+    state: { url, wire: "headers", promise: "fulfilled", status: 200, statusText: "OK", body: "unread" },
   },
   {
     name: "Chyba 404",
-    state: { url, wire: "none", promise: "fulfilled", status: 404, statusText: "Not Found", body: "unread", chunks: 0, error: "Error: HTTP 404" },
+    state: { url, wire: "none", promise: "fulfilled", status: 404, statusText: "Not Found", body: "unread", error: "Error: HTTP 404" },
   },
   {
     name: "Vykreslený zoznam",
-    state: { url, wire: "none", promise: "fulfilled", status: 200, statusText: "OK", body: "read", chunks: 4, items: ["Položka 1", "Položka 2"] },
+    state: { url, wire: "none", promise: "fulfilled", status: 200, statusText: "OK", body: "read", items: ["Položka 1", "Položka 2"] },
   },
 ]
 
@@ -37,13 +37,13 @@ export const xmlFixture = `<data>
 </data>`
 
 export const storageBefore: DemoSnapshot = {
-  local: [{ key: "webte-demo:tema", value: "tmava", size: 20 }],
+  local: [{ key: "webte-demo:tema", value: "tmava" }],
   session: [],
   cookies: [],
 }
 
 export const storageAfter: DemoSnapshot = {
-  local: [{ key: "webte-demo:nastavenia", value: "[object Object]", size: 36 }],
-  session: [{ key: "webte-demo:krok", value: "3", size: 16 }],
-  cookies: [{ key: "webte-demo:navstevy", value: "3", size: 20 }],
+  local: [{ key: "webte-demo:nastavenia", value: "[object Object]" }],
+  session: [{ key: "webte-demo:krok", value: "3" }],
+  cookies: [{ key: "webte-demo:navstevy", value: "3" }],
 }

@@ -32,10 +32,10 @@ async function blocks(source: string) {
 }
 
 describe("označenie vysvetlení", () => {
-  it("próza a ťahák sú vysvetlenie, nadpis s ukážkou ostane", async () => {
-    const result = await blocks(`Úvod\n\n## Float\n\nText\n\n<Scene id="a" />\n\n## Zhrnutie\n\n- bod\n\n<Quiz id="q" />\n\n<Cheatsheet>{x}</Cheatsheet>`)
-    expect(result.shown).toEqual(["Float", "Scene", "Quiz"])
-    expect(result.hidden.map((t) => t.trim())).toEqual(["Úvod", "Text", "Zhrnutie", "bod", "Cheatsheet"])
+  it("ostane nadpis s ukážkou a popis pred ňou, text za ukážkou a ťahák sa skryjú", async () => {
+    const result = await blocks(`Úvod\n\n## Float\n\nText\n\n<Scene id="a" />\n\nZa ukážkou\n\n## Zhrnutie\n\n- bod\n\n<Quiz id="q" />\n\n<Cheatsheet>{x}</Cheatsheet>`)
+    expect(result.shown).toEqual(["Float", "Text", "Scene", "Quiz"])
+    expect(result.hidden.map((t) => t.trim())).toEqual(["Úvod", "Za ukážkou", "Zhrnutie", "bod", "Cheatsheet"])
   })
 
   it("nadpis drží aj ukážka vo vnorenej sekcii, podnadpis bez ukážky sa skryje", async () => {
@@ -45,8 +45,8 @@ describe("označenie vysvetlení", () => {
 
   it("Term v odseku nie je ukážka, blok s ukážkou áno", async () => {
     const result = await blocks(`## A\n\nToto je <Term id="x">pojem</Term>.\n\n<div>\n\n<Scene />\n\n</div>\n\n<div>\n\ntext\n\n</div>`)
-    expect(result.shown).toEqual(["A", "div"])
-    expect(result.hidden).toHaveLength(2)
+    expect(result.shown).toEqual(["A", "Term", "div"])
+    expect(result.hidden).toHaveLength(1)
   })
 
   it("každá lekcia má bez vysvetlení aspoň jednu ukážku; atlas má katalóg tagov", async () => {
@@ -56,7 +56,7 @@ describe("označenie vysvetlení", () => {
       const { shown } = await blocks(readFileSync(`content/${file}`, "utf8").replace(/^---[\s\S]*?\n---/, ""))
       expect(shown.filter((n) => !["Quiz", "OrderQuiz", "PredictCard"].includes(n)), file).not.toEqual([])
       expect(shown, file).not.toContain("Zhrnutie")
-      if (file.includes("atlas")) expect(shown).toEqual(["PredictCard", "Tagy", "TagAtlas", "Quiz"])
+      if (file.includes("atlas")) expect(shown).toEqual(["PredictCard", "Tagy", expect.stringContaining("Ukážky na kartách"), "TagAtlas", "Quiz"])
     }
   })
 })

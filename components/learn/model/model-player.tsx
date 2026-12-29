@@ -1,6 +1,7 @@
 "use client"
 
 import type { ModelData } from "@/lib/scenario/model"
+import { linesInStep } from "@/lib/step/line-time"
 
 import { ShortcutsHelp } from "../shortcuts-help"
 import { StepPlayer } from "../step-player/step-player"
@@ -13,7 +14,7 @@ export type ModelPlayerProps = { id: string; title: string; scenario: ModelData 
 export function ModelPlayer({ id, title, scenario }: ModelPlayerProps) {
   return (
     <div className="my-6 [[role=tabpanel]_&]:my-0" data-scene="model">
-      <StepPlayer scene={id} steps={scenario.steps} label={title} tools={<ShortcutsHelp codeToggle={false} />}>
+      <StepPlayer scene={id} steps={scenario.steps} linesAt={(i) => linesInStep(scenario.code, i)} label={title} tools={<ShortcutsHelp codeToggle={false} />}>
         <ModelBody scenario={scenario} title={title} />
       </StepPlayer>
     </div>

@@ -35,6 +35,18 @@ Tu nájdeš zoznam architektonických rozhodnutí projektu a šablónu na ich p�
 | [0027](0027-pomoc-pre-agentov-a-autorov.md) | `llms.txt` s návodom a skill `webte-author` | prijaté |
 | [0028](0028-rozlozenie-ukazky.md) | Ukážka: kód nad výsledkom, panel vysvetlenia a koniec otázok v krokoch | prijaté |
 | [0029](0029-prepinac-vysvetleni.md) | Prepínač vysvetlení a pamäť bočného panela | prijaté |
+| [0030](0030-zlucenie-lekcii.md) | Zlúčenie lekcií a odstránenie opakovaného materiálu | prijaté |
+| [0031](0031-vyradenie-scope.md) | Vyradenie lekcie Scope a closures | prijaté |
+| [0032](0032-porovnanie-zamrznutia.md) | Zamrznutie stránky: porovnávacia tabuľka namiesto FPS | prijaté |
+| [0033](0033-diagram-callbackov.md) | Vnorené callbacky: hodnoty premenných a diagram volaní | prijaté |
+| [0034](0034-vyradenie-retaze-a-kombinatorov.md) | Vyradenie scén o reťazi a `Promise.all` | prijaté |
+| [0035](0035-diagram-promise.md) | Promise: funkcia s výsledkom a diagram cesty | prijaté |
+| [0036](0036-sekunda-na-riadok.md) | Prehrávanie: jeden riadok kódu za sekundu | prijaté |
+| [0037](0037-fetch-dva-promise.md) | Fetch: dva Promise v modeli, bez latencie | prijaté |
+| [0038](0038-axios-porovnanie.md) | XHR, jQuery a Axios: rovnaká úloha ako pri fetch, bez interceptorov | prijaté |
+| [0039](0039-uloziska-bez-tabov.md) | Úložiská bez ukážky dvoch tabov | prijaté |
+| [0040](0040-uloziska-tri-zalozky.md) | Úložiská v troch krátkych záložkách | prijaté |
+| [0041](0041-uloziska-bez-servera.md) | Úložiská bez scény o serveri | prijaté |
 
 ## Kedy napísať ADR
 

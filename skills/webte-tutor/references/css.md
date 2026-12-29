@@ -50,7 +50,7 @@
 ### Zhrnutie
 
 - `p`, `.trieda`, `#id` a `*` vyberajú podľa značky, triedy, identifikátora alebo všetko.
-- Medzera vyberá potomkov na každej úrovni, `>` iba priame deti.
+- Čiarka znamená „aj“, medzera „vnútri“ a záleží pri nej na poradí. `>` vyberá iba priame deti.
 - `+` vyberá hneď nasledujúceho súrodenca, `~` všetkých nasledujúcich.
 - `[atribút]` a `^=`, `$=`, `*=` vyberajú podľa atribútov.
 - Pseudotriedy (`:first-child`, `:nth-child`, `:not`, `:hover`) vyberajú podľa polohy alebo stavu.
@@ -73,44 +73,19 @@
 12. Negácia `/css/selektory/#krok-a-12`
 13. Stav pod myšou `/css/selektory/#krok-a-13`
 
-## Dedičnosť, hromadná a kontextová deklarácia
-
-- Cesta: `/css/dedicnost/`
-- Popis: Ktoré hodnoty sa šíria z rodiča na potomkov a ako čiarka a medzera v selektore menia výber prvkov
-- Tagy: css, selektory
-- Pojmy (glosar.md): dedičnosť
-
-### Zhrnutie
-
-- Textové vlastnosti sa dedia, rozmery, odsadenia a okraje nie.
-- Vlastná deklarácia prvku má prednosť pred zdedenou hodnotou.
-- `inherit` vynúti prevzatie hodnoty rodiča.
-- Čiarka v selektore znamená „aj“, medzera znamená „vnútri“ a záleží na poradí.
-
-### Scény a kroky
-
-#### Čo sa dedí
-
-1. Farba sa dedí `/css/dedicnost/#krok-a-1`
-2. Okraj sa nededí `/css/dedicnost/#krok-a-2`
-3. Padding sa nededí `/css/dedicnost/#krok-a-3`
-4. Vlastná hodnota v podstrome `/css/dedicnost/#krok-a-4`
-5. Vynútené dedenie `/css/dedicnost/#krok-a-5`
-
 #### Čiarka a medzera v selektore
 
-1. Hromadná deklarácia `/css/dedicnost/#krok-b-1`
-2. Chýbajúca čiarka `/css/dedicnost/#krok-b-2`
-3. Kontextová deklarácia `/css/dedicnost/#krok-b-3`
-4. Záleží na poradí `/css/dedicnost/#krok-b-4`
-5. Čiarka namiesto medzery `/css/dedicnost/#krok-b-5`
+1. Hromadná deklarácia `/css/selektory/#krok-b-1`
+2. Chýbajúca čiarka `/css/selektory/#krok-b-2`
+3. Čiarka namiesto medzery `/css/selektory/#krok-b-3`
+4. Záleží na poradí `/css/selektory/#krok-b-4`
 
-## Špecificita a kaskáda
+## Špecificita, kaskáda a dedičnosť
 
 - Cesta: `/css/specificita/`
-- Popis: Ktorá deklarácia vyhrá, keď viac pravidiel nastavuje tú istú vlastnosť toho istého prvku
-- Tagy: css, selektory, kaskada
-- Pojmy (glosar.md): kaskáda, špecificita
+- Popis: Ktorá deklarácia vyhrá, keď viac pravidiel nastavuje tú istú vlastnosť, a odkiaľ prvok berie hodnotu, keď ju nenastaví žiadne
+- Tagy: css, selektory, kaskada, dedicnost
+- Pojmy (glosar.md): dedičnosť, kaskáda, špecificita
 
 ### Zhrnutie
 
@@ -118,6 +93,7 @@
 - Špecificita je trojica (ID, trieda, prvok) a porovnáva sa zľava.
 - Neskoršie pravidlo vyhráva iba pri rovnakej špecificite.
 - `:where()`, `*` a kombinátory majú nulu, `:is()` preberá najsilnejší argument.
+- Textové vlastnosti sa dedia, rozmery, odsadenia a okraje nie. `inherit` dedenie vynúti.
 
 ### Scény a kroky
 
@@ -137,6 +113,14 @@
 3. Univerzálny selektor `/css/specificita/#krok-b-3`
 4. :is berie najsilnejší argument `/css/specificita/#krok-b-4`
 5. Kombinátory nepridávajú nič `/css/specificita/#krok-b-5`
+
+#### Čo sa dedí
+
+1. Farba sa dedí `/css/specificita/#krok-c-1`
+2. Okraj sa nededí `/css/specificita/#krok-c-2`
+3. Padding sa nededí `/css/specificita/#krok-c-3`
+4. Vlastná hodnota v podstrome `/css/specificita/#krok-c-4`
+5. Vynútené dedenie `/css/specificita/#krok-c-5`
 
 ## Box model
 
@@ -166,11 +150,8 @@
 
 #### ul a li
 
-1. Box zoznamu `/css/box-model/#krok-b-1`
-2. Padding zoznamu `/css/box-model/#krok-b-2`
-3. Box položiek `/css/box-model/#krok-b-3`
-4. Margin položiek `/css/box-model/#krok-b-4`
-5. Padding položiek `/css/box-model/#krok-b-5`
+1. Padding zoznamu `/css/box-model/#krok-b-1`
+2. Margin položiek `/css/box-model/#krok-b-2`
 
 ## Text pred CSS a po ňom
 
@@ -200,15 +181,13 @@
 7. Odsadenie prvého riadku `/css/text/#krok-a-7`
 8. Citát `/css/text/#krok-a-8`
 
-#### Odkazy, kód a kartička
+#### Odkazy a kód
 
 1. Farba odkazu `/css/text/#krok-b-1`
 2. Podčiarknutie `/css/text/#krok-b-2`
 3. Písmo kódu `/css/text/#krok-b-3`
 4. Blok kódu `/css/text/#krok-b-4`
 5. Posuvník v bloku `/css/text/#krok-b-5`
-6. Okraj kartičky `/css/text/#krok-b-6`
-7. Zaoblenie `/css/text/#krok-b-7`
 
 ## Tabuľka krok po kroku
 
@@ -264,13 +243,11 @@
 3. clear: both `/css/layout/#krok-a-3`
 4. flow-root `/css/layout/#krok-a-4`
 
-#### inline-block a position
+#### position
 
-1. width na inline `/css/layout/#krok-b-1`
-2. inline-block `/css/layout/#krok-b-2`
-3. relative `/css/layout/#krok-b-3`
-4. absolute `/css/layout/#krok-b-4`
-5. Pozicovaný predok `/css/layout/#krok-b-5`
+1. relative `/css/layout/#krok-b-1`
+2. absolute `/css/layout/#krok-b-2`
+3. Pozicovaný predok `/css/layout/#krok-b-3`
 
 ## Flexbox
 

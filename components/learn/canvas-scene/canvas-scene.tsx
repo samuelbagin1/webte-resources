@@ -20,7 +20,7 @@ export type CanvasSceneProps = {
 export function CanvasScene({ id, title, scenario }: CanvasSceneProps) {
   return (
     <div className="my-6" data-scene="canvas">
-      <StepPlayer scene={id} steps={scenario.steps} label={title} tools={<ShortcutsHelp codeToggle={false} />}>
+      <StepPlayer scene={id} steps={scenario.steps} linesAt={(i) => scenario.steps[i].lines.length} label={title} tools={<ShortcutsHelp codeToggle={false} />}>
         <CanvasBody scenario={scenario} title={title} />
       </StepPlayer>
     </div>

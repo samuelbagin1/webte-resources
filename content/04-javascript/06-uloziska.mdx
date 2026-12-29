@@ -7,37 +7,39 @@ level: stredne
 tags: [javascript, cookies, localstorage, sessionstorage, storage]
 ---
 
-import { uloziska, server, taby, kviz, tahak } from "./06-uloziska.steps"
+import { uloziska, kviz, tahak } from "./06-uloziska.steps"
 
-Prehliadač vie uložiť údaje pre stránku tromi jednoduchými spôsobmi. Líšia sa životnosťou, veľkosťou a tým, či ich dostane server.
+Stránka si po obnovení nič nepamätá, premenné v kóde vzniknú vždy odznova. Ak má hodnota vydržať, uloží sa v prehliadači. Sú na to tri jednoduché úložiská a každé sa hodí na niečo iné:
 
-## A · Tri úložiská
+<div className="my-4 overflow-x-auto rounded-xl border" tabIndex={0} role="region" aria-label="Porovnanie úložísk">
+  <table className="w-full border-collapse text-left text-sm">
+    <caption className="sr-only">Porovnanie localStorage, sessionStorage a cookies</caption>
+    <thead className="bg-muted">
+      <tr>
+        <th scope="col" className="px-3 py-2">Vlastnosť</th>
+        <th scope="col" className="px-3 py-2"><code>localStorage</code></th>
+        <th scope="col" className="px-3 py-2"><code>sessionStorage</code></th>
+        <th scope="col" className="px-3 py-2">cookies</th>
+      </tr>
+    </thead>
+    <tbody className="[&_td]:px-3 [&_td]:py-2 [&_th]:px-3 [&_th]:py-2 [&_tr]:border-t">
+      <tr><th scope="row">Ako dlho ostane</th><td>kým ju nezmaže kód alebo používateľ</td><td>do zatvorenia tabu</td><td>do vypršania</td></tr>
+      <tr><th scope="row">Posiela sa na server</th><td>nie</td><td>nie</td><td>áno, automaticky</td></tr>
+      <tr><th scope="row">Veľkosť</th><td>asi 5 MB</td><td>asi 5 MB</td><td>asi 4 KB na jednu</td></tr>
+      <tr><th scope="row">Na čo sa hodí</th><td>téma, nastavenia</td><td>rozpísaný formulár</td><td>prihlásenie</td></tr>
+    </tbody>
+  </table>
+</div>
 
-Kroky zapisujú do skutočného úložiska tohto webu, iba kľúče s predponou `webte-demo:`. Ostatné záznamy webu ukážka nečíta ani nemení. Otvor DevTools, záložku Application, a porovnaj.
+## Zápis a čítanie
 
-<StorageScene id="a" title="Zápis a čítanie" scenario={uloziska} />
+Vyber úložisko a prejdi kroky: zápis, čítanie, uloženie objektu cez JSON a zmazanie. Kód sa naozaj vykoná, záznamy nájdeš aj v DevTools na záložke Application. Všetky kľúče ukážky majú predponu `webte-demo:`, aby sa nepomiešali s nastaveniami tohto webu.
+
+<StorageSnippets id="a" title="Zápis a čítanie" snippets={uloziska} />
 
 Zápis môže zlyhať: zakázané úložisko alebo súkromný režim niektorých prehliadačov vyhodí chybu a plné úložisko chybu `QuotaExceededError`. Preto ho píš do `try`.
 
-Limit pre `localStorage` je typicky okolo 5 MB na pôvod, nie je to však daná hodnota a prehliadače ho počítajú rôzne ([MDN o kvótach](https://developer.mozilla.org/en-US/docs/Web/API/Storage_API/Storage_quotas_and_eviction_criteria)). Veľkosť v tabuľke je počet jednotiek UTF-16 kľúča a hodnoty.
-
-## B · Čo ide na server
-
-<ModelScene id="b" title="Hlavička Cookie" scenario={server} />
-
-## C · Dva taby
-
-Zapíš hodnotu, otvor lekciu v novom tabe a zmeň tému karty tam. Udalosť `storage` príde do ostatných tabov, nie do toho, ktorý zapisoval.
-
-<TabsDemo />
-
-`window.open` bez `noopener` dá novému tabu kópiu `sessionStorage` pôvodného tabu. Od tej chvíle sú to dve nezávislé úložiská. S `noopener`, pri odkaze `<a target="_blank">` alebo po zadaní adresy do prázdneho tabu začína nový tab s prázdnym `sessionStorage`.
-
-Stránka tlačidlami zapisuje a počúva takto:
-
-<Cheatsheet lang="javascript" title="Zápis a udalosť storage">{taby}</Cheatsheet>
-
-Po obnovení stránky (F5) ostane hodnota v `localStorage` aj v `sessionStorage`. Po zatvorení tabu ostane iba tá v `localStorage`.
+Limit pre `localStorage` je typicky okolo 5 MB na pôvod, nie je to však daná hodnota a prehliadače ho počítajú rôzne ([MDN o kvótach](https://developer.mozilla.org/en-US/docs/Web/API/Storage_API/Storage_quotas_and_eviction_criteria)).
 
 ## Atribúty cookies
 
@@ -72,7 +74,6 @@ IndexedDB je databáza v prehliadači pre väčšie množstvo štruktúrovaných
 - `localStorage` a `sessionStorage` ukladajú iba reťazce; objekty prevádzaj cez JSON.
 - `sessionStorage` patrí tabu, `localStorage` všetkým tabom pôvodu.
 - Cookie sa posiela na server s každou zodpovedajúcou požiadavkou a má limit okolo 4 KB.
-- Udalosť `storage` dostanú ostatné taby, nie zapisujúci.
 - Zápis do úložiska môže vyhodiť chybu.
 
 <Quiz id="uloziska" questions={kviz} />

@@ -129,7 +129,7 @@ test.describe("nástroje WebMCP", () => {
 
   test("krokujú scénu v záložke a ďalšiu scénu stránky", async ({ page }) => {
     await open(page, "/css/selektory/")
-    await expect.poll(async () => (await tool(page, "read_step")).scenes.length).toBe(1)
+    await expect.poll(async () => (await tool(page, "read_step")).scenes.map((s) => s.scene)).toEqual(["a", "b"])
     // Viac ako desať krokov: id cieľa sa zisťuje cez `query`.
     expect(await tool<Scene>(page, "go_to_step", { step: 12 })).toMatchObject({ step: 12, stepTitle: "Negácia" })
     await tool(page, "open_lesson", { path: "javascript/kopie" })

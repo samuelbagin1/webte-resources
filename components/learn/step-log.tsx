@@ -2,6 +2,8 @@
 
 import { useContext, useEffect, useRef, useState } from "react"
 
+import { cn } from "@/lib/utils"
+
 import { ChangeBody, ChangeLog, type ChangeLogProps } from "./change-log"
 import { StepContext, type StepContextValue } from "./step-player/use-step"
 
@@ -12,6 +14,8 @@ type Entry = Pick<ChangeLogProps, "rows" | "more" | "math" | "isEmpty">
 export type StepLogProps = ChangeLogProps & {
   /** Zmeny kroku, ktoré scenár pozná aj bez zobrazenia (preskočený krok tak nechýba). */
   entryAt?: (index: number) => Entry
+  /** Pod zmenami je ešte diagram: osi ostane aspoň pár riadkov a panel sa posúva. */
+  keepHistory?: boolean
 }
 
 /**
@@ -29,7 +33,7 @@ function useEntries(index: number, { rows, more, math, isEmpty, pending, action 
   return entries
 }
 
-function Past({ steps, index, entryAt }: { steps: StepContextValue["steps"]; index: number; entryAt: (index: number) => Entry | undefined }) {
+function Past({ steps, index, entryAt, keep }: { keep: boolean; steps: StepContextValue["steps"]; index: number; entryAt: (index: number) => Entry | undefined }) {
   const box = useRef<HTMLDivElement>(null)
   // Najnovší záznam susedí s aktuálnym krokom, starší sa odsunú nahor. Platí to aj
   // po domeraní kroku, keď aktuálne zmeny narastú a osi ostane menej miesta.
@@ -51,7 +55,7 @@ function Past({ steps, index, entryAt }: { steps: StepContextValue["steps"]; ind
       aria-label="Predchádzajúce zmeny"
       tabIndex={0}
       data-step-history
-      className="max-h-48 shrink-0 overflow-auto @3xl:max-h-none @3xl:shrink"
+      className={cn("max-h-48 shrink-0 overflow-auto @3xl:max-h-none @3xl:shrink", keep && "@3xl:min-h-24")}
     >
       <ol className="ml-1 flex flex-col gap-3 border-l pl-3">
         {steps.slice(0, index).map((step, i) => {
@@ -70,12 +74,12 @@ function Past({ steps, index, entryAt }: { steps: StepContextValue["steps"]; ind
   )
 }
 
-function Timeline({ context, entryAt, ...log }: StepLogProps & { context: StepContextValue }) {
+function Timeline({ context, entryAt, keepHistory = false, ...log }: StepLogProps & { context: StepContextValue }) {
   const { steps, index } = context
   const entries = useEntries(index, log)
   return (
     <>
-      {index > 0 && <Past steps={steps} index={index} entryAt={(i) => entryAt?.(i) ?? entries[i]?.entry} />}
+      {index > 0 && <Past keep={keepHistory} steps={steps} index={index} entryAt={(i) => entryAt?.(i) ?? entries[i]?.entry} />}
       <ChangeLog {...log} />
     </>
   )
@@ -86,7 +90,7 @@ function Timeline({ context, entryAt, ...log }: StepLogProps & { context: StepCo
  * a za nimi zmeny aktuálneho kroku. Po návrate na skorší krok os končí pred ním.
  * Mimo `StepPlayer` (ihrisko) je to obyčajný `ChangeLog`.
  */
-export function StepLog({ entryAt, ...log }: StepLogProps) {
+export function StepLog({ entryAt, keepHistory, ...log }: StepLogProps) {
   const context = useContext(StepContext)
-  return context ? <Timeline context={context} entryAt={entryAt} {...log} /> : <ChangeLog {...log} />
+  return context ? <Timeline context={context} entryAt={entryAt} keepHistory={keepHistory} {...log} /> : <ChangeLog {...log} />
 }

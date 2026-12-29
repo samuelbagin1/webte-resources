@@ -376,7 +376,7 @@ Jadro všetkých scén. Postavený ako vlastný primitive z `@ui-sdk/core` podľ
 // components/learn/step-player/primitive.ts (náčrt)
 definePrimitive({
   name: "step-player",
-  options: { value: "number", defaultValue: "number", onValueChange: "callback", count: "number", autoplayMs: "number" },
+  options: { value: "number", defaultValue: "number", onValueChange: "callback", count: "number", linesAt: "callback" },
   state: …, sync: …,
   api: (ctx) => ({ next, prev, goTo, reset, play, pause }),
   slots: {
@@ -391,7 +391,7 @@ definePrimitive({
 - **Stav:** `index`, `playing` a `direction` (pre smer animácie). Kontext poskytuje `step` všetkým deťom scény.
 - **Klávesy** (iba keď je fokus v scéne alebo na `body`): ← → krok, medzera prehrať alebo pauza, R reset, T prepnúť CSS ↔ Tailwind, ? nápoveda (`Dialog` so skratkami, `Kbd`).
 - **URL:** hash `#krok-<scena>-<n>` sa synchronizuje cez `history.replaceState`, takže história prehliadača sa nezahlcuje.
-- **Autoplay:** 1 200 ms na krok (rovnako ako `tabulka.html`). Na poslednom kroku sa zastaví.
+- **Autoplay:** 1 sekunda na riadok kódu, ktorý krok ukazuje ([ADR 0036](docs/rozhodnutia/0036-sekunda-na-riadok.md)). Na poslednom kroku sa zastaví.
 - **Časová os:** shadcn `Slider` (`value={[index]}`), body krokov s tooltipom (názov kroku) a progress.
 - **Prístupnosť:** po zmene kroku sa názov kroku, zmeny a vysvetlenie oznámia cez `aria-live="polite"`.
 
@@ -474,7 +474,7 @@ type StepBase = {
 | `WaterfallView` | Časovanie requestov (čakanie, sťahovanie) | UI SDK `Waterfall` | 0.1, 4.5 |
 | `JsonViewer` | Rozbaľovací strom JSON a prepojenie na XML | UI SDK `Tree` | 4.5 |
 | `ConsolePanel` | Výpisy s označením `[Riadok N]` (ako `kopie.html`) | `ScrollArea` | 3.x, 4.x |
-| `StorageInspector` | Živé tabuľky cookies, localStorage a sessionStorage a merače kvóty | `Table`, UI SDK `Meter` | 4.6 |
+| `StorageInspector` | Živé tabuľky cookies, localStorage a sessionStorage (merač kvóty vyradený, ADR 0040) | `Table` | 4.6 |
 | `CanvasStage` | Mriežka súradníc, pero, nenakreslená cesta pred `stroke`, uhlomer pre `arc` a úchyty gradientov | `<canvas>`, `Slider` | 5.1, 5.2 |
 | `FpsMeter` | Plynulosť hlavného vlákna (rAF) | UI SDK `Meter` | 4.3, 5.1 |
 | `Predict` / `Quiz` | Predpoveď pred odhalením, kvíz na konci | `RadioGroup`, poradie cez `createReorder` | všade |
@@ -689,6 +689,8 @@ Voliteľne v F8 je k dispozícii aj reťaz z [aiforui.dev/polish](https://aiforu
 
 ### 7.0 Prehľad (rozsah B, 30 lekcií)
 
+Lekcie 2.3 a 3.4 sú zlúčené do susedných, z ďalších sa vyradil opakovaný materiál ([ADR 0030](docs/rozhodnutia/0030-zlucenie-lekcii.md)). Lekcia 4.2 je vyradená ([ADR 0031](docs/rozhodnutia/0031-vyradenie-scope.md)). Web má 27 lekcií.
+
 | # | Lekcia | Prednáška | Scenár | Hlavný vizualizér |
 |---|---|---|---|---|
 | **00 Úvod** | | | | |
@@ -845,6 +847,8 @@ Pri každom kroku platí formát z [§5](#5-formát-vysvetlenia-kód--efekt): zm
 - **Kvíz:** „Ktoré prvky vyberie `div > p`?“ (klik na prvky v náhľade).
 
 #### 2.3 Dedičnosť, hromadná a kontextová deklarácia
+
+> Zlúčené do 2.2 a 2.4 ([ADR 0030](docs/rozhodnutia/0030-zlucenie-lekcii.md)).
 
 - **Zdroj:** P02 s. 12 a slajd „Deklarácie“.
 - **Čo ukazuje:** ktoré hodnoty sa šíria z rodiča na potomkov, a ako čiarka a medzera v selektore menia, čo sa vyberie.
@@ -1028,6 +1032,8 @@ Pri každom kroku platí formát z [§5](#5-formát-vysvetlenia-kód--efekt): zm
 
 #### 3.4 Hierarchia rozhraní
 
+> Zlúčené do 3.3 ([ADR 0030](docs/rozhodnutia/0030-zlucenie-lekcii.md)).
+
 - **Zdroj:** P06 s. 10–11 (Web IDL hierarchia a vrstvy HTMLButtonElement).
 - **Čo ukazuje:** z ktorej vrstvy rozhraní pochádza každá vlastnosť a metóda prvku.
 - **Scéna** (`LayerStack`, päť kariet ako na slajde: EventTarget → Node → Element → HTMLElement → HTMLButtonElement):
@@ -1122,6 +1128,8 @@ Pri každom kroku platí formát z [§5](#5-formát-vysvetlenia-kód--efekt): zm
 
 #### 4.2 Scope a closures
 
+> Vyradené ([ADR 0031](docs/rozhodnutia/0031-vyradenie-scope.md)).
+
 - **Zdroj:** P05 s. 7 (`var`/`let`/`const`), s. 12–14 (lexikálny scope, scope chain, closure, zapuzdrenie).
 - **Čo ukazuje:** kde JS hľadá premennú a prečo vnútorná funkcia vidí premenné vonkajšej funkcie aj po jej skončení.
 - **Scéna A · Vnorené scope** (oblasti global › funkcia › blok):
@@ -1147,7 +1155,7 @@ Pri každom kroku platí formát z [§5](#5-formát-vysvetlenia-kód--efekt): zm
   - Kroky (Code 2): `console.log("A")` na stack a do konzoly → `setTimeout` do Web APIs (časovač 0 ms) a potom do Task Queue → `Promise.resolve().then` do Microtask Queue → `console.log("D")` → stack je prázdny → event loop najprv vyprázdni Microtask Queue (C) → potom zoberie jeden task (B). Panel zmien pri každom kroku: `+ Task Queue: callback B`, `Call Stack: prázdny`, `Console: + "C"`.
   - Code 3: `queueMicrotask` zavolaný počas vybavovania microtasku sa zaradí **ešte pred** taskom, čiže 1, 6, 3, 4, 5, 2.
   - Vysvetlenie: „Event loop kód nevykonáva, iba plánuje, čo pôjde na stack“ (P07 s. 5).
-- **Scéna B · Zamrznuté vlákno** (skutočné, nie simulácia): točiaci sa spinner (rAF), tlačidlo s počítadlom klikov a `FpsMeter`.
+- **Scéna B · Zamrznuté vlákno** (`FpsMeter` nahradila porovnávacia tabuľka, [ADR 0032](docs/rozhodnutia/0032-porovnanie-zamrznutia.md); skutočné, nie simulácia): točiaci sa spinner (rAF), tlačidlo s počítadlom klikov a `FpsMeter`.
   1. „Zablokuj na 3 s“ (busy loop): spinner zamrzne, kliky sa hromadia a **vybavia sa až potom** (vidno rad taskov, `FPS 60 → 0`).
   2. „Rozdeľ na kúsky“ (`setTimeout` alebo `scheduler.yield`): zostane plynulé.
   3. „Web Worker“: výpočet beží v inom vlákne, hlavné vlákno je voľné (P09).
@@ -1156,10 +1164,12 @@ Pri každom kroku platí formát z [§5](#5-formát-vysvetlenia-kód--efekt): zm
 
 #### 4.4 Callback → Promise → async/await
 
+> Scény C a E sú vyradené ([ADR 0034](docs/rozhodnutia/0034-vyradenie-retaze-a-kombinatorov.md)).
+
 - **Zdroj:** P07 s. 7–13 (callbacky, Promise, tri stavy, prehľad asynchrónneho JS, `queueMicrotask`), P08 s. 13 (async/await).
 - **Čo ukazuje:** ako sa ten istý asynchrónny postup zapíše tromi spôsobmi a ako Promise mení stav a posiela hodnoty ďalej.
 - **Scéna A · Callback hell:** `nacitajPouzivatela(id, (u) => nacitajObjednavky(u, (o) => nacitajDetail(o, (d) => …)))`. Odsadenie rastie s každou úrovňou a ošetrenie chýb sa opakuje na každej.
-- **Scéna B · Stav Promise** (`PromiseCard`, interaktívne):
+- **Scéna B · Stav Promise** (`PromiseCard`, interaktívne; ovládanie zmenil [ADR 0035](docs/rozhodnutia/0035-diagram-promise.md)):
   - Stav `pending` (spinner). Tlačidlá **Resolve(hodnota)** / **Reject(chyba)**.
   - Po vyrovnaní sa tlačidlá zamknú. Ďalší klik nespraví nič a panel zmien ukáže `stav: fulfilled → fulfilled (nezmenené)` (P07 s. 11).
   - Pripojené `.then` (zelená vetva), `.catch` (červená) a `.finally` sa rozsvietia podľa stavu.
@@ -1180,14 +1190,14 @@ Pri každom kroku platí formát z [§5](#5-formát-vysvetlenia-kód--efekt): zm
   5. JSON sa sparsuje na JS objekt (`JsonViewer`).
   6. Dáta sa vykreslia do zoznamu na stránke. *Zmenilo sa:* `+ 5 <li> v DOM`.
   - **Prepínače chýb:** „Server vráti 404“ (**fetch sa nezamietne!**, `response.ok === false`, nutná kontrola) a „Bez internetu“ (TypeError, zvýrazní sa `catch`).
-  - **Ovládanie:** `Slider` latencie (0–3 000 ms) a predvoľba „Pomalé 3G“.
-  - **Reálny režim:** skutočný `fetch('/api/data.json')` (statický súbor) s návodom „otvor DevTools → Network“. Kroky bežia v deterministickej simulácii.
+  - **Ovládanie:** `Slider` latencie (0–3 000 ms) a predvoľba „Pomalé 3G“. *(Vyradené, [ADR 0037](docs/rozhodnutia/0037-fetch-dva-promise.md).)*
+  - **Reálny režim:** skutočný `fetch('/api/data.json')` (statický súbor) s návodom „otvor DevTools → Network“. Kroky bežia v deterministickej simulácii. *(Vyradené z lekcie, ostáva v katalógu, [ADR 0038](docs/rozhodnutia/0038-axios-porovnanie.md).)*
 - **Scéna B · Synchrónne vs asynchrónne** (dve časové osi vedľa seba): synchrónny XHR (`open(…, false)`), počas čakania je UI zamrznuté a kliky nereagujú (označené „simulácia“, synchrónny XHR je zastaraný). Pri asynchrónnom volaní UI pruh beží ďalej.
 - **Scéna C · Evolúcia** (`Tabs` s rovnakou požiadavkou):
-  - **XHR:** stavy `readyState` 0 → 4 ako progres, `onreadystatechange`.
+  - **XHR:** stavy `readyState` 0 → 4 ako progres, `onreadystatechange`. *(Nahradené obsluhou `onload`, ADR 0038.)*
   - **jQuery `$.ajax`:** callbacky `beforeSend`, `success`, `error`, `complete` (P08 s. 5).
   - **fetch:** Promise.
-  - **Axios:** automatický JSON, **zamietne pri 4xx a 5xx** (rozdiel oproti fetch) a **interceptory** ako krok, cez ktorý prejde request.
+  - **Axios:** automatický JSON, **zamietne pri 4xx a 5xx** (rozdiel oproti fetch) a **interceptory** ako krok, cez ktorý prejde request. *(Krok s interceptormi je vyradený, [ADR 0038](docs/rozhodnutia/0038-axios-porovnanie.md).)*
   - Porovnávacia `Table` (P08 s. 6).
 - **Scéna D · JSON vs XML:** rovnaké dáta (vizitka z P08 s. 17) vedľa seba s počtom bajtov. Hover nad kľúčom JSON zvýrazní XML prvok. `JSON.parse` a `JSON.stringify` tam a späť a prečo nie `eval` (P08 s. 17).
 - **Falošné API:** `public/api/data.json`, `public/api/data.xml`. 404 je skutočný request na neexistujúci súbor.
@@ -1196,7 +1206,7 @@ Pri každom kroku platí formát z [§5](#5-formát-vysvetlenia-kód--efekt): zm
 
 - **Zdroj:** P09 s. 6–11 (offline úložiská, cookies, web storage, storage objekt, IndexedDB, OPFS).
 - **Čo ukazuje:** kam sa každým volaním zapíše hodnota, ako dlho tam vydrží, kto ju vidí a či sa posiela na server.
-- **Scéna A · Tri úložiská** (`StorageInspector` so **skutočným** úložiskom webu; kľúče s prefixom `webte-demo:`, tlačidlo „Vyčistiť demo“):
+- **Scéna A · Tri úložiská** (`StorageInspector` so **skutočným** úložiskom webu; kľúče s prefixom `webte-demo:`, tlačidlo „Vyčistiť demo“). *(Rozdelená do troch záložiek bez `key`, `length` a veľkej cookie, [ADR 0040](docs/rozhodnutia/0040-uloziska-tri-zalozky.md).)*
   1. `localStorage.setItem('tema', 'tmava')`: v tabuľke pribudne riadok a ukážková stránka sa prepne na tmavú tému. *Zmenilo sa:* `localStorage +1 kľúč (9 B)`.
   2. `getItem`, `key(0)`, `length`.
   3. `setItem('nastavenia', {…})` bez `JSON.stringify` uloží `"[object Object]"` (pasca, **predpoveď**).
@@ -1204,9 +1214,9 @@ Pri každom kroku platí formát z [§5](#5-formát-vysvetlenia-kód--efekt): zm
   5. `removeItem` a `clear`.
   6. `document.cookie = "navstevy=3; max-age=10"`: cookie s **odpočtom** expirácie, po 10 s zmizne (skutočné, `cookies 1 → 0`).
   7. Kvóta: merače cookie 4 KB vs storage ~5 MB. Pokus o 5 KB cookie: prehliadač ju zahodí.
-- **Scéna B · Čo ide na server** (`NetworkWire`): každý request nesie hlavičku `Cookie: navstevy=3`, localStorage sa nikdy neposiela. Server je simulovaný („echo“), lebo web je statický.
-- **Scéna C · Taby:** tlačidlo „Otvor v novom tabe“. `sessionStorage` je pre každý tab vlastné, `localStorage` zdieľané a v druhom tabe príde udalosť `storage` ako toast (skutočné).
-- **Prakticky:** nastavenie témy prežije F5 (tlačidlo „Obnov stránku“), hodnota v `sessionStorage` prežije F5, ale nie zatvorenie tabu.
+- **Scéna B · Čo ide na server** (`NetworkWire`): každý request nesie hlavičku `Cookie: navstevy=3`, localStorage sa nikdy neposiela. Server je simulovaný („echo“), lebo web je statický. *(Vyradené z lekcie, ostáva v katalógu, [ADR 0041](docs/rozhodnutia/0041-uloziska-bez-servera.md).)*
+- **Scéna C · Taby:** tlačidlo „Otvor v novom tabe“. `sessionStorage` je pre každý tab vlastné, `localStorage` zdieľané a v druhom tabe príde udalosť `storage` ako toast (skutočné). *(Vyradené z lekcie, ostáva v katalógu, [ADR 0039](docs/rozhodnutia/0039-uloziska-bez-tabov.md).)*
+- **Prakticky:** nastavenie témy prežije F5 (tlačidlo „Obnov stránku“), hodnota v `sessionStorage` prežije F5, ale nie zatvorenie tabu. *(Ostáva iba v texte a v kvíze, ADR 0039.)*
 - **Ďalšie úložiská:** karta IndexedDB a OPFS (dve vety, P09 s. 10–11) a odkaz na rozsah C.
 - **Atribúty cookies:** `path`, `domain`, `secure`, `SameSite` a `HttpOnly` (vysvetlenie, prečo `HttpOnly` cez JS nenastavíš).
 

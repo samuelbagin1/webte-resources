@@ -163,6 +163,12 @@ export const kviz = [
     answer: 1,
     explain: "`:where()` sa nepočíta, ostáva iba trieda `.y`.",
   },
+  {
+    question: "Ktorá vlastnosť sa dedí z rodiča?",
+    options: ["`color`", "`border`", "`padding`", "`width`"],
+    answer: 0,
+    explain: "Textové vlastnosti ako `color` a `font-*` sa dedia, box vlastnosti nie.",
+  },
 ]
 
 export const tahak = `/* (ID, trieda, prvok), porovnáva sa zľava */
@@ -172,4 +178,6 @@ h1 { }          /* (0,0,1) */
 /* style="..." prebije selektory, !important prebije aj style */
 :where(#a) { }  /* (0,0,0) */
 :is(p, #a) { }  /* (1,0,0) */
-* { }           /* (0,0,0), kombinátory tiež nič */`
+* { }           /* (0,0,0), kombinátory tiež nič */
+main { color: brown; }     /* color a font-* sa dedia */
+aside { border: inherit; } /* vynútené dedenie */`

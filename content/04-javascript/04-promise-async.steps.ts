@@ -1,20 +1,30 @@
 import { linkedCode } from "@/lib/scenario/linked-code"
 import { traceScenario } from "@/lib/scenario/trace"
-import { chainView, verifyChain, type ChainLink, type ChainState, type LinkStatus } from "@/lib/scenario/trace-chain"
+import { callbacksView, type CallState } from "@/lib/scenario/trace-callbacks"
 import { laneState, lanesView, verifyLanes, type LaneItem } from "@/lib/scenario/trace-lanes"
 import { verifyConsole } from "@/lib/scenario/trace-verify"
 
 /* A · vnorené callbacky */
 
-const uroven = (n: number, status: LinkStatus, input?: string): ChainLink => ({
-  id: `u${n}`, label: `úroveň ${n} · if (e${n})`, depth: n - 1, status, ...(input && { input }),
+const UROVNE = [
+  { fn: "nacitaj", source: '"Anna"', arg: '"Anna"', params: ["e1", "meno"], values: ["null", '"Anna"'] },
+  { fn: "nacitaj", source: 'meno + " #7"', arg: '"Anna #7"', params: ["e2", "obj"], values: ["null", '"Anna #7"'] },
+  { fn: "nacitaj", source: 'obj + " kniha"', arg: '"Anna #7 kniha"', params: ["e3", "d"], values: ["null", '"Anna #7 kniha"'] },
+] as const
+/** Stav, v ktorom prebehlo `done` callbackov; nasledujúce volanie čaká. */
+const volania = (done: number, extra: Pick<CallState, "errors"> = {}): CallState => ({
+  levels: UROVNE.map((u, i) => ({ ...u, status: i < done ? "done" : i === done ? "waiting" : "planned" })),
+  body: "setTimeout(() => hotovo(null, h))",
+  last: { code: "console.log(d)", done: done === UROVNE.length },
+  ...extra,
 })
-const urovne = (...links: ChainLink[]): ChainState => ({ links })
 
 export const callbacky = traceScenario({
-  view: chainView,
+  view: callbacksView,
   verify: verifyConsole,
   code: `function nacitaj(h, hotovo) {
+  // setTimeout: spustí funkciu neskôr
+  // hotovo: callback, dostane h
   setTimeout(() => hotovo(null, h));
 }
 nacitaj("Anna", (e1, meno) => {
@@ -28,90 +38,27 @@ nacitaj("Anna", (e1, meno) => {
   });
 });`,
   steps: [
-    { id: "prve", title: "Prvé volanie", lines: [1, 2, 3, 4],
-      state: urovne(uroven(1, "waiting")),
-      explain: "`nacitaj` výsledok nevracia. Neskôr zavolá funkciu, ktorú dostal ako druhý argument." },
-    { id: "druhe", title: "Druhá úroveň", lines: [5, 6],
-      state: urovne(uroven(1, "done", '"Anna"'), uroven(2, "waiting")),
-      explain: "Druhé načítanie potrebuje `meno`, preto musí byť zapísané vo vnútri prvého callbacku." },
-    { id: "tretie", title: "Tretia úroveň", lines: [7, 8],
-      state: urovne(uroven(1, "done", '"Anna"'), uroven(2, "done", '"Anna #7"'), uroven(3, "waiting")),
-      explain: "Každý ďalší krok pridá ďalšie odsadenie a vlastnú kontrolu chyby." },
-    { id: "vysledok", title: "Výsledok", lines: [9, 10],
-      state: urovne(uroven(1, "done", '"Anna"'), uroven(2, "done", '"Anna #7"'), uroven(3, "done", '"Anna #7 kniha"')),
-      log: [{ line: 10, text: "Anna #7 kniha" }],
-      explain: "Konečnú hodnotu vidno iba v najhlbšom callbacku." },
-    { id: "chyby", title: "Ošetrenie chýb", lines: [5, 7, 9, 11, 12, 13],
-      state: urovne(uroven(1, "done", '"Anna"'), uroven(2, "done", '"Anna #7"'), uroven(3, "done", '"Anna #7 kniha"')),
+    { id: "prve", title: "Prvé volanie", lines: [1, 2, 3, 4, 5, 6],
+      state: volania(0),
+      explain: "`nacitaj` výsledok nevracia, iba naplánuje šípkovú funkciu. Tá neskôr zavolá `hotovo`, teda callback 1." },
+    { id: "druhe", title: "Druhá úroveň", lines: [7, 8],
+      state: volania(1),
+      explain: "Callback 1 dostal `meno`. Druhé volanie ho potrebuje, preto musí byť zapísané vo vnútri callbacku 1." },
+    { id: "tretie", title: "Tretia úroveň", lines: [9, 10],
+      state: volania(2),
+      explain: "Callback 2 dostal `obj` a z neho vznikne tretie volanie. Každý ďalší krok pridá odsadenie a vlastnú kontrolu chyby." },
+    { id: "vysledok", title: "Výsledok", lines: [11, 12],
+      state: volania(3),
+      log: [{ line: 12, text: "Anna #7 kniha" }],
+      explain: "Konečná hodnota `d` existuje iba v najhlbšom callbacku. Kód mimo neho ju nevidí." },
+    { id: "chyby", title: "Ošetrenie chýb", lines: [7, 9, 11, 13, 14, 15],
+      state: volania(3, { errors: true }),
       note: ["kontrola chyby if je v kóde 3×"],
       explain: "Chyba sa neprenesie vyššie sama. Ak `if` na niektorej úrovni chýba, chyba ostane nepovšimnutá." },
   ],
 })
 
-/* C · reťaz */
-
-type Extra = Partial<Pick<ChainLink, "input" | "output">>
-const CLANKY = [
-  { id: "start", label: "Promise.resolve(2)" },
-  { id: "krat", label: ".then(a * 10)", line: 2 },
-  { id: "throw", label: ".then(throw)", line: 3 },
-  { id: "c", label: ".then(c)", line: 6 },
-  { id: "catch", label: ".catch(e.message)", line: 7 },
-  { id: "d", label: ".then(d)", line: 8 },
-  { id: "fin", label: ".finally()", line: 9 },
-]
-/** Prvých `states.length` článkov má daný stav, ostatné čakajú. */
-const retaz = (...states: [LinkStatus, Extra?][]): ChainState => ({
-  links: CLANKY.map((link, i) => ({ ...link, status: states[i]?.[0] ?? "waiting", ...states[i]?.[1] })),
-})
-
-const start: [LinkStatus, Extra] = ["done", { output: "2" }]
-const krat: [LinkStatus, Extra] = ["done", { input: "2", output: "20" }]
-const hod: [LinkStatus, Extra] = ["failed", { input: "20", output: 'Error("chyba 20")' }]
-const skip: [LinkStatus] = ["skipped"]
-const chyt: [LinkStatus, Extra] = ["done", { input: 'Error("chyba 20")', output: '"chyba 20"' }]
-const dalej: [LinkStatus, Extra] = ["done", { input: '"chyba 20"' }]
-
-export const retazenie = traceScenario({
-  view: chainView,
-  verify: verifyChain,
-  code: `Promise.resolve(2)
-  .then((a) => a * 10)
-  .then((b) => {
-    throw new Error("chyba " + b);
-  })
-  .then((c) => console.log("c", c))
-  .catch((e) => e.message)
-  .then((d) => console.log(d))
-  .finally(() => console.log("fin"));`,
-  steps: [
-    { id: "zostavenie", title: "Zostavenie reťaze", lines: [1, 2, 3, 6, 7, 8, 9],
-      state: retaz(start),
-      explain: "Každé `then`, `catch` a `finally` vráti nový Promise. Callbacky ešte nebežali, ani pri splnenom Promise." },
-    { id: "krat", title: "Hodnota ide ďalej", lines: [2],
-      state: retaz(start, krat),
-      explain: "Návratová hodnota callbacku je vstupom ďalšieho článku." },
-    { id: "throw", title: "throw v strede", lines: [3, 4, 5],
-      state: retaz(start, krat, hod),
-      explain: "Vyhodená chyba zamietne Promise, ktorý tento `then` vrátil." },
-    { id: "skip", title: "Preskočený then", lines: [6],
-      state: retaz(start, krat, hod, skip),
-      explain: "Zamietnutie prejde cez `then` bez obsluhy chyby. Jeho callback sa nezavolá." },
-    { id: "catch", title: "catch", lines: [7],
-      state: retaz(start, krat, hod, skip, chyt),
-      explain: "`catch` dostane chybu. Hodnota, ktorú vráti, reťaz opäť splní." },
-    { id: "then-d", title: "Po catch", lines: [8],
-      state: retaz(start, krat, hod, skip, chyt, dalej),
-      log: [{ line: 8, text: "chyba 20" }],
-      explain: "Po zotavení sa ďalšie `then` vykonávajú normálne." },
-    { id: "finally", title: "finally", lines: [9],
-      state: retaz(start, krat, hod, skip, chyt, dalej, ["done"]),
-      log: [{ line: 9, text: "fin" }],
-      explain: "`finally` sa spustí po splnení aj po zamietnutí a nedostane hodnotu." },
-  ],
-})
-
-/* D · async/await */
+/* C · async/await */
 
 export const prepis = linkedCode({
   left: {
@@ -158,46 +105,52 @@ spusti();`,
 })
 
 const skript: LaneItem = { id: "skript", label: "skript (task)" }
-const fn: LaneItem = { id: "fn", label: "pozdrav()" }
-const ramec = (id: string, label: string): LaneItem => ({ id, label })
+const casovac: LaneItem = { id: "casovac", label: "callback časovača", line: 3 }
+const zvysok: LaneItem = { id: "zvysok", label: "zvyšok pozdrav()" }
+const caka = { webapi: [{ ...casovac, detail: "časovač 1000 ms" }], paused: "pozdrav()" }
 
 export const cakanie = traceScenario({
   view: lanesView,
   verify: verifyLanes,
-  code: `const p = new Promise((resolve) => {
-  console.log("executor");
-  resolve("Anna");
-});
+  code: `const nacitaj = (h) =>
+  new Promise((resolve) => {
+    setTimeout(() => resolve(h), 1000);
+  });
+
 async function pozdrav() {
   console.log("pred await");
-  const meno = await p;
+  const meno = await nacitaj("Anna");
   console.log("po await", meno);
 }
 pozdrav();
 console.log("za volaním");`,
   steps: [
-    { id: "executor", title: "Executor", lines: [1, 2, 3, 4],
-      state: laneState("script", { stack: [skript, ramec("executor", "executor")] }),
-      log: [{ line: 2, text: "executor" }],
-      explain: "Funkcia v `new Promise` sa vykoná hneď a synchrónne. `p` je po nej splnený." },
-    { id: "volanie", title: "Volanie async funkcie", lines: [5, 6, 10],
-      state: laneState("script", { stack: [skript, fn] }),
-      log: [{ line: 6, text: "pred await" }],
-      explain: "Telo `async` funkcie beží synchrónne až po prvé `await`." },
-    { id: "await", title: "await", lines: [7],
-      state: laneState("script", { stack: [skript], micro: [fn] }),
-      explain: "`await` vždy pokračuje v microtasku, aj pri splnenom Promise. Funkcia zatiaľ opustí stack." },
-    { id: "za", title: "Kód za volaním", lines: [11],
-      state: laneState("script", { stack: [skript, ramec("log", "console.log(…)")], micro: [fn] }),
-      log: [{ line: 11, text: "za volaním" }],
-      explain: "Volajúci kód pokračuje, lebo dostal Promise a nečaká." },
-    { id: "koniec", title: "Skript skončil", lines: [11],
-      state: laneState("idle", { micro: [fn] }),
-      explain: "Call Stack je prázdny. V Microtask Queue čaká zvyšok funkcie." },
-    { id: "navrat", title: "Funkcia pokračuje", lines: [8, 9],
-      state: laneState("micro", { stack: [fn] }),
-      log: [{ line: 8, text: "po await Anna" }],
-      explain: "Funkcia sa vráti na stack a pokračuje za `await` s hodnotou v `meno`." },
+    { id: "volanie", title: "Volanie async funkcie", lines: [7, 11],
+      state: laneState("script", { stack: [skript, { id: "fn", label: "pozdrav()" }] }),
+      log: [{ line: 7, text: "pred await" }],
+      explain: "Telo `async` funkcie beží po prvé `await` ako bežná funkcia." },
+    { id: "await", title: "await", lines: [3, 8],
+      state: laneState("script", { stack: [skript], ...caka }),
+      explain: "Funkcia v `new Promise` sa vykoná hneď a spustí časovač. Promise je `pending`, preto `await` pozastaví `pozdrav` a tá opustí Call Stack." },
+    { id: "za", title: "Kód za volaním", lines: [12],
+      state: laneState("script", { stack: [skript, { id: "log", label: "console.log(…)" }], ...caka }),
+      log: [{ line: 12, text: "za volaním" }],
+      explain: "`pozdrav` pri `await` vrátila vlastný Promise. Kód za volaním preto pokračuje hneď." },
+    { id: "volno", title: "Vlákno je voľné", lines: [3],
+      state: laneState("idle", caka),
+      explain: "Skript skončil, časovač ešte beží. Stránka medzitým reaguje na kliknutia." },
+    { id: "vyprsal", title: "Časovač uplynul", lines: [3],
+      state: laneState("idle", { task: [casovac], paused: "pozdrav()" }),
+      explain: "Po sekunde zaradí prehliadač callback časovača do Task Queue." },
+    { id: "resolve", title: "resolve", lines: [3],
+      note: ["Promise: pending → fulfilled"],
+      state: laneState("task", { stack: [casovac], micro: [zvysok] }),
+      explain: "`resolve(h)` splní Promise hodnotou `\"Anna\"`. Zvyšok funkcie za `await` sa zaradí do Microtask Queue." },
+    { id: "navrat", title: "Funkcia pokračuje", lines: [9],
+      note: ['meno: "Anna"'],
+      state: laneState("micro", { stack: [{ ...zvysok, detail: 'meno = "Anna"' }] }),
+      log: [{ line: 9, text: "po await Anna" }],
+      explain: "`await` vráti hodnotu Promise do `meno` a funkcia pokračuje ďalším riadkom." },
   ],
 })
 
@@ -208,8 +161,6 @@ export const kviz = [
     explain: "Asynchrónne sú až callbacky `then`, `catch` a `finally`." },
   { question: "Ktorý článok sa spustí po `throw` v `then`?", options: ["Ďalší `then`", "Najbližší `catch`"], answer: 1,
     explain: "`then` bez obsluhy chyby zamietnutie iba prepustí ďalej." },
-  { question: "Ako sa vyrovná `Promise.race`?", options: ["Podľa prvého vyrovnaného Promise, aj zamietnutého", "Podľa prvého splneného"], answer: 0,
-    explain: "Prvé splnenie hľadá `Promise.any`." },
   { question: "Kedy pokračuje funkcia po `await` splneného Promise?", options: ["Hneď", "V microtasku po dokončení bežiaceho kódu"], answer: 1,
     explain: "`await` vždy uvoľní stack." },
 ]
@@ -221,9 +172,4 @@ async function f() {
   try {
     const hodnota = await p;
   } catch (chyba) {}
-}
-
-Promise.all([p, q]);        // všetky, 1. chyba
-Promise.race([p, q]);       // prvý vyrovnaný
-Promise.allSettled([p, q]); // všetky výsledky
-Promise.any([p, q]);        // prvý splnený`
+}`

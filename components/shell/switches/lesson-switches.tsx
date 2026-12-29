@@ -72,7 +72,7 @@ export function LessonSwitches() {
         store={explanationsSwitch}
         label="Vysvetlenie"
         icons={{ on: BookOpen, off: BookX }}
-        hints={{ on: "Vysvetlenia sa ukazujú", off: "Ukazuje sa iba popis lekcie a ukážky" }}
+        hints={{ on: "Vysvetlenia sa ukazujú", off: "Ukazujú sa iba popisy a ukážky" }}
         off={{
           hideIcon: "explanations-off:hidden",
           showIcon: "explanations-off:max-xl:block",
