@@ -28,16 +28,15 @@ function viewAt({ steps, empty }: ModelData, shown: number) {
   }
 }
 
-/** Vizuál a pod ním konzola a doplnky. */
+/** Vizuál a pod ním konzola. */
 function Result({ scenario, shown }: ResultProps) {
   const { current, state, previous } = viewAt(scenario, shown)
-  const { Main, Extra } = MODEL_VIEWS[scenario.view]
+  const { Main } = MODEL_VIEWS[scenario.view]
   const hasConsole = scenario.steps.some((s) => s.added.length > 0)
   return (
     <div className="flex min-w-0 flex-col gap-2">
       <Main state={state} previous={previous} />
       {hasConsole && <TraceConsole log={current?.log ?? []} added={current?.added.length ?? 0} />}
-      {Extra && <Extra state={state} previous={previous} />}
     </div>
   )
 }

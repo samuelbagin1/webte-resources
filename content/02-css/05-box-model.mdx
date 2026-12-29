@@ -17,6 +17,8 @@ Každý prvok je obdĺžnik zo štyroch vrstiev: obsah, `padding`, `border` a `m
 
 <Scene id="a" title="Vrstvy boxu" scenario={vrstvy} />
 
+`border-radius` zaoblí rohy okraja aj pozadia, rozmery boxu nemení.
+
 ### Margin rodiča a dieťaťa
 
 Zvislé marginy sa zlučujú aj medzi rodičom a prvým alebo posledným dieťaťom, ak medzi nimi nie je okraj, padding ani obsah. Margin dieťaťa sa vtedy prejaví nad rodičom, nie vnútri neho. Zabráni tomu napríklad `padding-top` na rodičovi alebo `display: flow-root`. Vizualizér tento prípad nekreslí, kolaps vypíše iba medzi susednými prvkami.

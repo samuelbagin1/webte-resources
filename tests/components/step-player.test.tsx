@@ -174,7 +174,7 @@ describe("StepPlayer: klávesy", () => {
 describe("StepPlayer: autoplay", () => {
   it("posúva po intervale a na poslednom kroku sa zastaví", () => {
     vi.useFakeTimers()
-    mount({ autoplayMs: 1000 })
+    mount()
     fireEvent.click(screen.getByRole("button", { name: "Prehrať" }))
     expect(current()).toBe("0:a1")
     act(() => void vi.advanceTimersByTime(1000))
@@ -186,9 +186,25 @@ describe("StepPlayer: autoplay", () => {
     expect(current()).toBe("3:a4")
   })
 
+  it("krok trvá sekundu na každý riadok, aj po ručnom posune", () => {
+    vi.useFakeTimers()
+    mount({ linesAt: (i: number) => [2, 1, 3, 1][i] })
+    fireEvent.click(screen.getByRole("button", { name: "Prehrať" }))
+    act(() => void vi.advanceTimersByTime(1999))
+    expect(current()).toBe("0:a1")
+    act(() => void vi.advanceTimersByTime(1))
+    expect(current()).toBe("1:a2")
+    act(() => void vi.advanceTimersByTime(500))
+    fireEvent.click(screen.getByRole("button", { name: "Krok 3: Tretí" }))
+    act(() => void vi.advanceTimersByTime(2999))
+    expect(current()).toBe("2:a3")
+    act(() => void vi.advanceTimersByTime(1))
+    expect(current()).toBe("3:a4")
+  })
+
   it("pauza zastaví posun", () => {
     vi.useFakeTimers()
-    mount({ autoplayMs: 1000 })
+    mount()
     fireEvent.click(screen.getByRole("button", { name: "Prehrať" }))
     act(() => void vi.advanceTimersByTime(1000))
     fireEvent.click(screen.getByRole("button", { name: "Pozastaviť" }))
@@ -198,7 +214,7 @@ describe("StepPlayer: autoplay", () => {
 
   it("prehrávanie na poslednom kroku začne odznova", () => {
     vi.useFakeTimers()
-    mount({ autoplayMs: 1000 })
+    mount()
     fireEvent.click(screen.getByRole("button", { name: "Krok 4: Štvrtý" }))
     fireEvent.click(screen.getByRole("button", { name: "Prehrať" }))
     expect(current()).toBe("0:a1")

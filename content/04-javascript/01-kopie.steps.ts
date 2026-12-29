@@ -172,33 +172,6 @@ console.log(b);`,
   ]
 )
 
-const polia = trace(
-  `const cisla = [1, 2, 3];
-const dalsie = cisla;
-dalsie.push(4);
-console.log(cisla.length);
-console.log(cisla === dalsie);`,
-  [
-    { id: "pole", title: "Vytvor pole", lines: [1],
-      state: { vars: { cisla: ref(1) }, objects: { 1: [1, 2, 3] } },
-      explain: "Pole je objekt. Premenná `cisla` drží odkaz naň." },
-    { id: "priradenie", title: "Priraď pole", lines: [2],
-      state: { vars: { cisla: ref(1), dalsie: ref(1) }, objects: { 1: [1, 2, 3] } },
-      explain: "Priradenie poľa skopíruje iba odkaz." },
-    { id: "push", title: "Pridaj prvok", lines: [3],
-      state: { vars: { cisla: ref(1), dalsie: ref(1) }, objects: { 1: [1, 2, 3, 4] } },
-      explain: "`push` mení existujúce pole `#1`, nevytvára nové." },
-    { id: "dlzka", title: "Dĺžka cez cisla", lines: [4],
-      state: { vars: { cisla: ref(1), dalsie: ref(1) }, objects: { 1: [1, 2, 3, 4] } },
-      log: [{ line: 4, text: "4" }],
-      explain: "`cisla` aj `dalsie` čítajú to isté pole so štyrmi prvkami." },
-    { id: "identita", title: "Porovnaj identitu", lines: [5],
-      state: { vars: { cisla: ref(1), dalsie: ref(1) }, objects: { 1: [1, 2, 3, 4] } },
-      log: [{ line: 5, text: "true" }],
-      explain: "Obe premenné odkazujú na jedno pole." },
-  ]
-)
-
 const prvky = [{ id: 1 }, { id: 2 }]
 const zdielane = { povodne: ref(1), kopia: ref(4) }
 const poZmene = {
@@ -240,7 +213,6 @@ console.log(povodne[0].id);`,
 /** Záložky scény A v poradí zobrazenia. */
 export const zalozky = [
   { id: "objekty", label: "Objekty", scenario: objekty },
-  { id: "polia", label: "Polia", scenario: polia },
   { id: "plytka", label: "Shallow copy", scenario: plytka },
   { id: "hlboka", label: "Deep copy", scenario: hlboka },
   { id: "const", label: "Mutácia const", scenario: mutacia },

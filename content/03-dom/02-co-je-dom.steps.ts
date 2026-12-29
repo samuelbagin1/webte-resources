@@ -1,4 +1,4 @@
-import { domParserScenario, domScenario } from "@/lib/scenario/dom"
+import { domParserScenario } from "@/lib/scenario/dom"
 import { domOverview } from "@/lib/scenario/dom-overview"
 
 export const prehlad = domOverview(`<html lang="sk">
@@ -61,42 +61,13 @@ export const bezZnaciek = domParserScenario({
   ],
 })
 
-export const historia = domScenario({
-  html: `<!doctype html><html lang="sk"><head><title>Formuláre</title></head><body>
-<button id="poradie" type="button">Prehoď poradie formulárov</button>
-<div id="formularove-polia">
-  <form name="myForm"><label>E-mail <input id="email" name="stlacMa" type="email"></label></form>
-  <form name="searchForm"><label>Hľadaný text <input id="hladanie" name="dotaz"></label></form>
-</div></body></html>`,
-  css: "form { margin: 0.5rem 0; }",
-  steps: [
-    { id: "index", title: "Prístup podľa poradia",
-      code: `const podlaPoradia = () => document.forms[0].elements[0];
-document.getElementById("poradie").onclick = () => {
-  const box = document.getElementById("formularove-polia");
-  box.prepend(box.lastElementChild);
-};`,
-      inspect: { "document.forms[0].elements[0]": "podlaPoradia()" }, focus: "document.forms[0].elements[0]",
-      explain: "Index `0` vyberie prvý formulár v aktuálnom poradí. Po prehodení formulárov ten istý výraz ukáže na iné pole." },
-    { id: "meno", title: "Prístup podľa mena", code: 'const podlaMena = document.forms.namedItem("myForm").elements.namedItem("stlacMa");',
-      inspect: { podlaMena: "podlaMena", "document.forms[0].elements[0]": "podlaPoradia()" },
-      focus: "podlaMena",
-      explain: "Pomenovaný prístup hľadá formulár a pole podľa ich mien. Zmena poradia preto nemení, na ktoré pole výraz ukazuje." },
-    { id: "id", title: "DOM Level 1", code: 'const podlaId = document.getElementById("email");',
-      inspect: { podlaId: "podlaId" }, focus: "podlaId",
-      explain: "`getElementById` vyberie prvok priamo podľa jeho identifikátora. Výraz už nepotrebuje poznať meno ani polohu formulára." },
-    { id: "selektor", title: "Selectors API", code: 'const podlaSelektora = document.querySelector("form input[type=email]");',
-      inspect: { podlaSelektora: "podlaSelektora" }, focus: "podlaSelektora",
-      explain: "`querySelector` používa syntax CSS selektorov. Tu vyberie prvé e-mailové pole v ľubovoľnom formulári." },
-  ],
-})
-
 export const kviz = [
   { question: "Čo vloží parser medzi `table` a `tr`, ak zdroj vrstvu vynechá?", options: ["`tbody`", "`thead`", "`td`"], answer: 0, explain: "Značka `tr` priamo v `table` vyvolá vloženie `tbody`." },
   { question: "Kam parser vloží druhé `p` po otvorenom odseku?", options: ["Vedľa prvého odseku", "Ako dieťa prvého odseku", "Do `head`"], answer: 0, explain: "Nové `<p>` implicitne ukončí otvorený odsek." },
-  { question: "Ktorý výraz zmení výsledok po prehodení formulárov?", options: ["`document.getElementById('email')`", "`document.forms[0].elements[0]`"], answer: 1, explain: "Index `0` vždy vyberie aktuálne prvý formulár. Výber podľa jedinečného `id` ostane pri rovnakom prvku." },
+  { question: "Zdroj obsahuje iba `<title>` a `<p>`. Ktoré prvky doplní parser?", options: ["`html`, `head` a `body`", "Iba `body`", "Žiadne"], answer: 0, explain: "Parser doplní celú kostru: `title` patrí do `head`, odsek do `body`." },
 ]
 
-export const tahak = `document.forms[0].elements[0] // podľa poradia
-document.getElementById("email") // podľa id
-document.querySelector("form input[type=email]") // prvá zhoda selektora`
+export const tahak = `document.documentElement // <html>
+document.head, document.body
+// strom po spracovaní parserom, aj s doplnenými prvkami
+document.documentElement.outerHTML`

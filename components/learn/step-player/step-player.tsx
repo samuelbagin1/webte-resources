@@ -18,8 +18,8 @@ export type StepPlayerProps = {
   steps: readonly StepMeta[]
   /** Prístupný názov scény (aria-label skupiny). */
   label: string
-  /** Interval autoplayu v ms (predvolene 1 200). */
-  autoplayMs?: number
+  /** Počet riadkov kódu v kroku; autoplay dá každému sekundu. Predvolene 1. */
+  linesAt?: (index: number) => number
   className?: string
   /** Ďalšie tlačidlá na konci ovládacej lišty (napr. nápoveda skratiek). */
   tools?: ReactNode
@@ -40,7 +40,7 @@ export function StepPlayer({
   scene,
   steps,
   label,
-  autoplayMs,
+  linesAt,
   className,
   tools,
   children,
@@ -55,7 +55,7 @@ export function StepPlayer({
       steps={steps}
       value={index}
       onValueChange={onIndex}
-      autoplayMs={autoplayMs}
+      linesAt={linesAt}
       aria-label={label}
       className={cn("scroll-mt-4 rounded-[1.125rem] outline-ring focus-visible:outline-2 focus-visible:outline-offset-4", className)}
       // Stav kroku pre nástroje WebMCP (components/shell/agent/read-scenes.ts).

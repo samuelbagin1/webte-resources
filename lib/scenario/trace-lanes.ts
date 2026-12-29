@@ -37,10 +37,14 @@ export interface LaneItem {
 export type LoopPhase = "idle" | "script" | "micro" | "task"
 
 /** Stav po kroku; `stack` je od spodku po vrch, fronty od najstaršej položky. */
-export type LaneState = Record<LaneId, LaneItem[]> & { phase: LoopPhase }
+export type LaneState = Record<LaneId, LaneItem[]> & {
+  phase: LoopPhase
+  /** Funkcia, ktorú `await` pozastavil: nie je na stacku ani v žiadnom fronte. */
+  paused?: string
+}
 
 /** Neuvedené pruhy sú prázdne. */
-export function laneState(phase: LoopPhase, lanes: Partial<Record<LaneId, LaneItem[]>> = {}): LaneState {
+export function laneState(phase: LoopPhase, lanes: Partial<Omit<LaneState, "phase">> = {}): LaneState {
   return { phase, stack: [], webapi: [], micro: [], task: [], ...lanes }
 }
 
@@ -53,10 +57,11 @@ export const lanesView: TraceView<LaneState> = {
 
 /** Textová podoba diagramu pre čítače obrazovky. */
 export function describeLanes(state: LaneState): string[] {
-  return LANES.map((lane) => {
+  const lanes = LANES.map((lane) => {
     const items = state[lane].map((item) => item.label).join(", ")
     return `${LANE_NAMES[lane]}: ${items || "prázdne"}.`
   })
+  return state.paused ? [...lanes, `Pozastavené: ${state.paused}.`] : lanes
 }
 
 const laneOf = (state: LaneState, id: string) =>

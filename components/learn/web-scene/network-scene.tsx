@@ -5,6 +5,7 @@ import { useState } from "react"
 import { Badge } from "@/components/ui/badge"
 import type { NetworkPacket } from "@/lib/network/http"
 import { packetKey, type NetworkScenario } from "@/lib/scenario/network"
+import { linesInStep } from "@/lib/step/line-time"
 import type { WebPreviewFiles } from "@/lib/scenario/web-preview"
 
 import { rowText } from "../change-log"
@@ -164,6 +165,7 @@ export function NetworkScene({ id, ...props }: NetworkSceneProps) {
       <StepPlayer
         scene={id}
         steps={props.scenario.steps}
+        linesAt={(i) => linesInStep(props.scenario.code, i)}
         label={props.title}
         tools={<ShortcutsHelp codeToggle={false} />}
       >

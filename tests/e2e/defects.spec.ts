@@ -36,20 +36,22 @@ for (const [path, id] of [
 }
 
 test("cookie pri zápise neblikne ako odstránená", async ({ page }) => {
-  await page.goto("/javascript/uloziska/#krok-a-7")
-  const scene = page.locator('[data-step-scene="a"]')
-  await expect(page.getByText(/krok 7\//).first()).toBeVisible()
+  await page.goto("/javascript/uloziska/#krok-a-cookie-6")
+  const scene = page.locator('[data-step-scene="a-cookie"]')
+  await expect(page.getByText(/krok 6\//).first()).toBeVisible()
   const tab = scene.getByRole("tab", { name: "Výsledok", exact: true })
   if (await tab.isVisible()) await tab.click()
   await page.evaluate(() => {
     const seen: string[] = []
     Object.assign(window, { removedRows: seen })
     new MutationObserver(() => {
-      if (document.querySelector('[data-key="webte-demo:navstevy"][data-mark="−"]')) seen.push("−")
+      // Na kroku 6 je cookie odstránená správne, sleduje sa až krok 5.
+      const step = document.querySelector<HTMLElement>('[data-step-scene="a-cookie"]')?.dataset.step
+      if (step === "5" && document.querySelector('[data-key="webte-demo:navstevy"][data-mark="−"]')) seen.push("−")
     }).observe(document.body, { subtree: true, childList: true, attributes: true })
   })
-  await scene.getByRole("button", { name: "Ďalší krok" }).click()
-  await expect(scene.locator('[data-key="webte-demo:navstevy"]')).toHaveAttribute("data-mark", "+")
+  await scene.getByRole("button", { name: "Predchádzajúci krok" }).click()
+  await expect(scene.locator('[data-key="webte-demo:navstevy"]')).toHaveAttribute("data-mark", "")
   expect(await page.evaluate(() => (window as unknown as { removedRows: string[] }).removedRows)).toEqual([])
 })
 

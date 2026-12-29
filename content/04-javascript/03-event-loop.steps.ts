@@ -11,38 +11,6 @@ const callback = (name: string, line: number, detail?: string): LaneItem => ({
 })
 const timer = (name: string, line: number) => callback(name, line, "časovač 0 ms")
 
-const b1 = callback("B", 2)
-const casovac = trace(
-  `console.log("A");
-setTimeout(() => {
-  console.log("B");
-}, 0);
-console.log("C");`,
-  [
-    { id: "a", title: "Výpis A", lines: [1],
-      state: laneState("script", { stack: [script, frame("log-a", 'console.log("A")')] }),
-      log: [{ line: 1, text: "A" }],
-      explain: "Aj samotný skript je task. Jeho príkazy sa vykonávajú na Call Stacku jeden po druhom." },
-    { id: "casovac", title: "setTimeout", lines: [2, 3, 4],
-      state: laneState("script", { stack: [script, frame("timeout", "setTimeout(…)")], webapi: [timer("B", 2)] }),
-      explain: "`setTimeout` odovzdá callback časovaču prehliadača a hneď skončí. Callback sa zatiaľ nevykoná." },
-    { id: "vyprsal", title: "Časovač uplynul", lines: [4],
-      state: laneState("script", { stack: [script], task: [b1] }),
-      explain: "Po uplynutí oneskorenia zaradí prehliadač callback do Task Queue. Skript ešte beží, preto callback čaká." },
-    { id: "c", title: "Výpis C", lines: [5],
-      state: laneState("script", { stack: [script, frame("log-c", 'console.log("C")')], task: [b1] }),
-      log: [{ line: 5, text: "C" }],
-      explain: "Skript pokračuje, hoci časovač s 0 ms už uplynul." },
-    { id: "koniec", title: "Skript skončil", lines: [5],
-      state: laneState("idle", { task: [b1] }),
-      explain: "Task so skriptom skončil a Call Stack je prázdny. Až teraz môže event loop vybrať ďalší task." },
-    { id: "task", title: "Ďalší task", lines: [3],
-      state: laneState("task", { stack: [b1] }),
-      log: [{ line: 3, text: "B" }],
-      explain: "Event loop presunie najstarší task na Call Stack. Preto sa `B` vypíše po `C`." },
-  ]
-)
-
 const b2 = callback("B", 2)
 const c2 = callback("C", 5)
 const mikrotask = trace(
@@ -58,16 +26,16 @@ console.log("D");`,
     { id: "a", title: "Výpis A", lines: [1],
       state: laneState("script", { stack: [script, frame("log-a", 'console.log("A")')] }),
       log: [{ line: 1, text: "A" }],
-      explain: "Skript beží ako prvý task." },
+      explain: "Aj samotný skript je task. Jeho príkazy sa vykonávajú na Call Stacku jeden po druhom." },
     { id: "casovac", title: "setTimeout", lines: [2, 3, 4],
       state: laneState("script", { stack: [script, frame("timeout", "setTimeout(…)")], webapi: [timer("B", 2)] }),
-      explain: "Callback `B` čaká v časovači prehliadača." },
+      explain: "`setTimeout` odovzdá callback časovaču prehliadača a hneď skončí. Callback sa zatiaľ nevykoná." },
     { id: "then", title: "Promise then", lines: [5, 6, 7],
       state: laneState("script", { stack: [script, frame("then", ".then(…)")], webapi: [timer("B", 2)], micro: [c2] }),
       explain: "Promise je už splnený, ale callback `then` sa nespustí hneď. Zaradí sa do Microtask Queue." },
     { id: "vyprsal", title: "Časovač uplynul", lines: [4],
       state: laneState("script", { stack: [script], micro: [c2], task: [b2] }),
-      explain: "Callback `B` prejde z časovača do Task Queue." },
+      explain: "Po uplynutí oneskorenia zaradí prehliadač callback `B` do Task Queue. Skript ešte beží, preto callback čaká." },
     { id: "d", title: "Výpis D", lines: [8],
       state: laneState("script", { stack: [script, frame("log-d", 'console.log("D")')], micro: [c2], task: [b2] }),
       log: [{ line: 8, text: "D" }],
@@ -137,9 +105,8 @@ console.log(6);`,
 )
 
 export const uryvky = [
-  { id: "casovac", label: "Code 1 · časovač", scenario: casovac },
-  { id: "microtask", label: "Code 2 · Promise", scenario: mikrotask },
-  { id: "front", label: "Code 3 · queueMicrotask", scenario: retazene },
+  { id: "microtask", label: "Code 1 · Promise", scenario: mikrotask },
+  { id: "front", label: "Code 2 · queueMicrotask", scenario: retazene },
 ]
 
 export const kviz = [

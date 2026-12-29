@@ -5,6 +5,7 @@ import { useState } from "react"
 import { domStepRows } from "@/lib/diff/dom-step-rows"
 import type { DomSnapshot } from "@/lib/dom/types"
 import type { DomScenario } from "@/lib/scenario/dom"
+import { linesInStep } from "@/lib/step/line-time"
 
 import type { CodePanelTab } from "../code-panel/code-panel"
 import { SceneLayout } from "../scene-layout"
@@ -88,7 +89,7 @@ function Body({ scenario, title }: Omit<Props, "id">) {
 export function DomScene({ id, ...props }: Props) {
   return (
     <div className="my-6" data-scene="dom">
-      <StepPlayer scene={id} steps={props.scenario.steps} label={props.title} tools={<ShortcutsHelp codeToggle={false} />}>
+      <StepPlayer scene={id} steps={props.scenario.steps} linesAt={(i) => linesInStep(props.scenario.code, i)} label={props.title} tools={<ShortcutsHelp codeToggle={false} />}>
         <Body {...props} />
       </StepPlayer>
     </div>

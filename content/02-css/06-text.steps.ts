@@ -16,7 +16,6 @@ const base = `@layer base {
   :root em { font-style: italic; }
   :root pre, :root code { font-family: monospace; font-size: 13px; }
   :root pre { max-width: 180px; }
-  :root .karta { padding: 12px; }
 }`
 
 const article = `<article class="clanok">
@@ -118,10 +117,9 @@ export const pismo = cssScenario({
 })
 
 const blocks = `<p>Lorem ipsum <a href="#a">dolor sit amet</a>, consectetuer <a href="#b">adipiscing elit</a>.</p>
-<pre tabindex="0"><code>h1 { color: teal; margin: 0; }</code></pre>
-<div class="karta">Lorem ipsum dolor sit amet.</div>`
+<pre tabindex="0"><code>h1 { color: teal; margin: 0; }</code></pre>`
 
-/** Scéna B: odkazy, blok kódu a kartička. */
+/** Scéna B: odkazy a blok kódu. */
 export const bloky = cssScenario({
   html: blocks,
   base,
@@ -174,24 +172,6 @@ export const bloky = cssScenario({
       watch: { selector: "pre", props: ["overflow-x"] },
       explain:
         "`overflow-x: auto` ponechá presah vnútri bloku. Zvyšok riadku sa ukáže vodorovným posunom.",
-    },
-    {
-      id: "okraj",
-      title: "Okraj kartičky",
-      css: `.karta { border: 2px solid #475569; }`,
-      tw: { ".karta": "border-2 border-solid border-[#475569]" },
-      watch: { selector: ".karta", props: ["border-width", "border-color"] },
-      explain:
-        "`border` ohraničí kartičku. Zapisuje sa ako šírka, štýl a farba.",
-    },
-    {
-      id: "zaoblenie",
-      title: "Zaoblenie",
-      css: `.karta { border-radius: 12px; }`,
-      tw: { ".karta": "rounded-[12px]" },
-      watch: { selector: ".karta", props: ["border-radius"] },
-      explain:
-        "`border-radius` zaoblí rohy okraja aj pozadia. Rozmery sa nezmenia.",
     },
   ],
 })

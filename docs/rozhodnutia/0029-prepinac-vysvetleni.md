@@ -32,6 +32,8 @@ Jeden skript v `<head>` nastaví atribúty pred prvým vykreslením, takže nič
 
 V lište sú dva prepínače, preto majú popis až od 1280 px a vyhľadávanie je pod 1024 px iba ikona.
 
+**Doplnené 2026-12-29:** pri vypnutí ostáva aj popis sekcie, teda odseky a zoznamy medzi nadpisom a prvou ukážkou. Bez neho nebolo jasné, čo má čitateľ v ukážke robiť. Text za ukážkou sa skryje.
+
 ## Dôsledky
 
 - Nový komponent v lekcii je predvolene ukážka a ostane viditeľný. Ak je to iba text alebo cvičenie, treba ho doplniť do zoznamov v plugine.

@@ -55,7 +55,7 @@ describe("TraceScene", () => {
     render(<TraceScene id="t" title="Ukážka" scenario={traceFixture} />)
     fireEvent.click(await screen.findByRole("tab", { name: "Výsledok" }))
     fireEvent.click(screen.getByRole("button", { name: /^Krok 4:/ }))
-    expect(screen.getByRole("region", { name: "Čo sa zmenilo" }).textContent).toContain('konzola: + "2" [Riadok 4]')
+    expect(screen.getByRole("region", { name: "Čo sa zmenilo" }).textContent).toContain('konzola: "2" [Riadok 4]')
     expect(screen.getByRole("region", { name: "Konzola" }).textContent).toContain("[Riadok 4]")
   })
 

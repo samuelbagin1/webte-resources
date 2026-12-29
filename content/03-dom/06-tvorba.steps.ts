@@ -82,8 +82,8 @@ export const kviz = [
     explain: "`removeChild` vráti odpojený uzol, ktorý môžeš znova pripojiť." },
   { question: "Čo použiješ na zobrazenie používateľského textu?", options: ["`innerHTML`", "`textContent`"], answer: 1,
     explain: "`textContent` vytvorí textový uzol bez parsovania značiek." },
-  { question: "Koľko detí zostane vo fragmente po `appendChild(fragment)`?", options: ["Nula", "Všetky"], answer: 0,
-    explain: "Vloženie presunie deti fragmentu k cieľovému rodičovi." },
+  { question: "Čo urobí `insertBefore` s uzlom, ktorý už v dokumente je?", options: ["Presunie ho", "Vytvorí jeho kópiu"], answer: 0,
+    explain: "Uzol môže mať iba jedného rodiča a jedno miesto, preto sa premiestni." },
 ]
 
 export const tahak = `const uzol = document.createElement("p");
@@ -91,8 +91,4 @@ uzol.textContent = "Obsah";
 rodic.appendChild(uzol);
 rodic.insertBefore(uzol, referencia);
 const odpojeny = rodic.removeChild(uzol);
-odpojeny.setAttribute("class", "poznamka");
-
-const fragment = document.createDocumentFragment();
-fragment.appendChild(odpojeny);
-rodic.appendChild(fragment);`
+odpojeny.setAttribute("class", "poznamka");`

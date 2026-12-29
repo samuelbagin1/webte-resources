@@ -1,6 +1,5 @@
 /**
- * Pohľad `chain`: články reťaze (alebo úrovne vnorených callbackov), ich stav
- * a odovzdávané hodnoty. `verifyChain` porovná vstup, výstup a preskočenie
+ * Pohľad `chain`: články reťaze, ich stav a odovzdávané hodnoty. `verifyChain` porovná vstup, výstup a preskočenie
  * článkov `then`, `catch` a `finally` so skutočným behom.
  */
 
@@ -19,8 +18,6 @@ export interface ChainLink {
   status: LinkStatus
   /** Riadok volania `then`, `catch` alebo `finally`; bez neho sa neoveruje. */
   line?: number
-  /** Úroveň vnorenia od 0. */
-  depth?: number
   /** Hodnota, ktorú callback dostal. */
   input?: string
   /** Hodnota, ktorú vrátil alebo vyhodil. */

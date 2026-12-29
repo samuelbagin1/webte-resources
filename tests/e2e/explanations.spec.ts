@@ -1,4 +1,4 @@
-/** Prepínač „Vysvetlenie“: na stránke ostane popis lekcie a ukážky. */
+/** Prepínač „Vysvetlenie“: na stránke ostanú popisy lekcie a sekcií a ukážky. */
 import { expect, test, type Page } from "./test"
 
 import { expectNoAxeViolationsBothThemes, showResult, trackErrors, waitSandboxReady } from "./helpers"
@@ -20,7 +20,8 @@ test("vypnutie nechá popis, nadpisy ukážok, ukážky a zmeny", async ({ page 
   await toggle(page).click()
   await expect(toggle(page)).not.toBeChecked()
   await expect(explain).toBeHidden()
-  await expect(page.locator("article > p:visible")).toHaveCount(0)
+  // Ostane iba popis sekcie pred ukážkou.
+  await expect(page.locator("article > p:visible")).toHaveText(["Čísla v kóde sa dajú ťahať vodorovne."])
   for (const name of ["Zhrnutie", "Tailwind"]) await expect(section(name)).toHaveCount(0)
   for (const name of ["Vrstvy boxu", "Zoznam a položky", "Vyskúšaj"]) await expect(section(name)).toBeVisible()
   await expect(page.getByText(/^Ako width, padding, border/)).toBeVisible()
@@ -77,7 +78,7 @@ test("zmena v inej karte sa prejaví hneď", async ({ page, context }) => {
   await other.goto("/css/anatomia/")
   await toggle(other).click()
   await expect(toggle(page)).not.toBeChecked()
-  await expect(page.locator("article > p:visible")).toHaveCount(0)
+  await expect(page.locator("article > p:visible")).toHaveCount(1)
 })
 
 test("stránka bez vysvetlení je bez porušení axe a nepretečie pri 360 px", async ({ page }) => {

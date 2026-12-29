@@ -51,6 +51,31 @@ export const whitespace = domScenario({
   ],
 })
 
+export const rozhrania = domScenario({
+  lab: "prototype",
+  html: `<!doctype html><html lang="sk"><head><title>Rozhrania uzlov</title></head><body>
+<button type="button" id="tlacidlo">Uložiť</button>
+</body></html>`,
+  steps: [
+    { id: "prvok", title: "Vrstvy prvku", code: `const tlacidlo = document.querySelector("#tlacidlo");
+tlacidlo instanceof Node;
+tlacidlo instanceof Element;`,
+      after: `const cleny = ["addEventListener", "appendChild", "classList", "click", "disabled"];
+domLab.prototype(tlacidlo, cleny, cleny);`,
+      inspect: { tlacidlo: "tlacidlo", Reťaz: 'domLab.layers().map(({ name }) => name).join(" → ")' },
+      focus: "tlacidlo", result: ["Reťaz"],
+      explain: "Každá vrstva pridáva vlastné členy: `appendChild` patrí do `Node`, `classList` do `Element` a `disabled` iba tlačidlu. Oba testy `instanceof` vrátia `true`." },
+    { id: "text", title: "Vrstvy textového uzla", code: `const popis = tlacidlo.firstChild;
+popis instanceof Node;
+popis instanceof Element;
+"classList" in popis;`,
+      after: "domLab.prototype(popis, cleny, cleny);",
+      inspect: { popis: "popis", Reťaz: 'domLab.layers().map(({ name }) => name).join(" → ")', classList: '"classList" in popis' },
+      focus: "popis", result: ["Reťaz", "classList"],
+      explain: "Text má po `Node` vrstvy `CharacterData` a `Text`. `Element` v reťazi chýba, preto druhý test `instanceof` aj `in` vrátia `false`." },
+  ],
+})
+
 export const kviz = [
   { question: "Čo vráti `document.firstChild`, keď dokument začína doctype?", options: ["`DocumentType`", "`HTMLHtmlElement`", "`Document`"], answer: 0,
     explain: "Deklarácia doctype vytvorí prvý uzol dokumentu. Prvok `html` vráti `document.documentElement`." },
@@ -60,6 +85,8 @@ export const kviz = [
     explain: "`nextElementSibling` prechádza iba súrodenecké prvky." },
   { question: "Aktualizuje sa už získaný `childNodes` po vložení dieťaťa?", options: ["Áno, je to živý `NodeList`", "Nie, každý `NodeList` je statický"], answer: 0,
     explain: "Zoznam z `childNodes` sleduje aktuálne deti uzla, takže sa aktualizuje aj jeho dĺžka." },
+  { question: "Čo vráti `document.createTextNode('a') instanceof Element`?", options: ["`true`", "`false`"], answer: 1,
+    explain: "Textový uzol má rozhrania `Node`, `CharacterData` a `Text`. `Element` medzi nimi nie je." },
 ]
 
 export const tahak = `document.documentElement // <html>
@@ -69,4 +96,5 @@ uzol.previousSibling, uzol.nextSibling
 uzol.childNodes[0] // živý NodeList
 prvok.children[0] // živá HTMLCollection
 prvok.firstElementChild, prvok.nextElementSibling
-uzol.nodeName, uzol.nodeType, uzol.nodeValue`
+uzol.nodeName, uzol.nodeType, uzol.nodeValue
+uzol instanceof Element // false pre text a komentár`

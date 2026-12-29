@@ -41,7 +41,7 @@ describe("riadky panelu zmien", () => {
 
   it("rovnaké výpisy spojí", () => {
     const out = { line: 2, text: "3" }
-    expect(consoleRows([out, out, out])).toEqual(['konzola: + "3" 3× [Riadok 2]'])
+    expect(consoleRows([out, out, out])).toEqual(['konzola: "3" 3× [Riadok 2]'])
   })
 
   it("scope: hľadanie, držaný scope a zánik", () => {

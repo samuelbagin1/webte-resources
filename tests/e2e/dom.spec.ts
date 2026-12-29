@@ -30,17 +30,6 @@ test("parser doplní kostru a tbody do skutočného náhľadu", async ({ page })
   await expect(implied.getByRole("button", { name: /<body>.*pridal parser/ })).toBeVisible()
 })
 
-test("zmena poradia formulárov zmení iba výsledok indexovaného výrazu", async ({ page }) => {
-  await page.goto("/dom/co-je-dom/#krok-c-2")
-  const scene = page.locator('[data-scene="dom"]').nth(2)
-  await openResult(scene)
-  await go(scene, 2)
-  const frame = scene.frameLocator("iframe")
-  await frame.getByRole("button", { name: "Prehoď poradie formulárov", exact: true }).click()
-  await expect(scene.getByLabel("Výsledné hodnoty")).toContainText("<input#hladanie>")
-  await expect(scene.getByLabel("Výsledné hodnoty")).toContainText("<input#email>")
-})
-
 test("navigátor nájde druhý odsek a zmeria skutočné odsadenie", async ({ page }) => {
   await page.goto("/dom/navigacia/")
   await expect(page.getByRole("table", { name: "Hodnoty nodeType" })).toHaveCount(1)

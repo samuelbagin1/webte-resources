@@ -1,8 +1,5 @@
 /** Čistá logika indexu kroku: orezanie, krajné kroky a posun autoplayu. Žiadny React. */
 
-/** Predvolený interval autoplayu v milisekundách (rovnaký ako v `tabulka.html`). */
-export const DEFAULT_AUTOPLAY_MS = 1200
-
 /** Orezá index do rozsahu `0..count-1`. Pri `count <= 0` vráti 0, nečíselná hodnota je 0. */
 export function clampIndex(index: number, count: number): number {
   if (!Number.isFinite(index) || count <= 0) return 0

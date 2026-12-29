@@ -113,8 +113,23 @@ describe("scény lekcie 5.2", () => {
     expect(activeParams(cesta, 0)).toEqual([])
     expect(activeParams(cesta, 6)).toEqual(["smer"])
     expect(activeHandles(prechody, 0).map((h) => h.mark)).toEqual(["P0", "P1"])
-    expect(activeHandles(prechody, 4).map((h) => h.mark)).toEqual(["P0", "P1"])
-    expect(activeHandles(prechody, 5).map((h) => h.mark)).toEqual(["S0", "S1"])
+    expect(activeHandles(prechody, 3).map((h) => h.mark)).toEqual(["P0", "P1"])
+  })
+
+  it("úchyty novej skupiny nahradia predošlé", () => {
+    const number = (label: string) => ({ type: "number" as const, label, value: 10, min: 0, max: 20 })
+    const step = { title: "A", explain: "B" }
+    const scenario = canvasScenario({
+      code: 'const ctx = document.querySelector("canvas").getContext("2d");\nctx.moveTo({{a}}, {{b}});\nctx.lineTo({{c}}, {{d}});',
+      params: { a: number("a"), b: number("b"), c: number("c"), d: number("d") },
+      handles: [
+        { group: "prva", label: "Prvý", mark: "P0", x: "a", y: "b" },
+        { group: "druha", label: "Druhý", mark: "S0", x: "c", y: "d" },
+      ],
+      steps: [{ ...step, id: "a", lines: [1, 2] }, { ...step, id: "b", lines: [3] }],
+    })
+    expect(activeHandles(scenario, 0).map((h) => h.mark)).toEqual(["P0"])
+    expect(activeHandles(scenario, 1).map((h) => h.mark)).toEqual(["S0"])
   })
 
   it("chybný scenár zlyhá pri zostavení", () => {

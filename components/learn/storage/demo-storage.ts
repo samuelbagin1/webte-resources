@@ -17,18 +17,15 @@ export function readStorage(): DemoRead {
   }
 }
 
-/** Ktoré záznamy zmazať; bez zoznamu všetky s predponou ukážok. */
-export type CleanupScope = { local?: string[]; session?: string[]; cookies?: string[] }
-
 /** Zmaže kľúče a cookies ukážok. Iných záznamov sa nedotkne; `clear()` nevolá. */
-export function cleanStorage(paths: readonly string[], only: CleanupScope = {}): void {
+export function cleanStorage(paths: readonly string[]): void {
   try {
-    const names = only.cookies ?? readCookies(document.cookie).map((c) => c.key)
+    const names = readCookies(document.cookie).map((c) => c.key)
     for (const name of names) {
       for (const write of expireCookie(name, paths)) document.cookie = write
     }
-    removeDemoKeys(window.localStorage, only.local)
-    removeDemoKeys(window.sessionStorage, only.session)
+    removeDemoKeys(window.localStorage)
+    removeDemoKeys(window.sessionStorage)
   } catch {
     // Zakázané úložisko nemá čo mazať; dôvod ukáže `readStorage`.
   }

@@ -1,13 +1,12 @@
 "use client"
 
-import type { StorageStep } from "@/lib/scenario/storage"
-import { emptySnapshot } from "@/lib/storage/demo"
+import { emptySnapshot, type DemoArea } from "@/lib/storage/demo"
 
 import { StorageInspector } from "./storage-inspector"
 import { useDemoSnapshot } from "./use-demo-snapshot"
 import type { StorageRun } from "./use-storage-run"
 
-type Props = { step: StorageStep; run: StorageRun | null }
+type Props = { area: DemoArea; run: StorageRun | null }
 
 /** Sekundy do expirácie; odpočet obnovuje živá snímka. */
 function remaining(run: StorageRun | null) {
@@ -18,15 +17,15 @@ function remaining(run: StorageRun | null) {
 }
 
 /** Živé úložiská so zmenami kroku. */
-export function StorageResult({ step, run }: Props) {
+export function StorageResult({ area, run }: Props) {
   const live = useDemoSnapshot()
   return (
     <StorageInspector
+      areas={[area]}
       snapshot={live?.snapshot ?? emptySnapshot()}
       previous={run?.before}
       expires={remaining(run)}
       expiring={run?.expiring}
-      attempt={step.attempt}
     />
   )
 }

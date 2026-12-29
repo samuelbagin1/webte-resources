@@ -96,8 +96,8 @@
   {
     "term": "dedičnosť",
     "definition": "Prevzatie hodnoty niektorých vlastností, najmä textových, od rodiča.",
-    "lesson": "css/dedicnost",
-    "step": "#krok-a-1"
+    "lesson": "css/specificita",
+    "step": "#krok-c-1"
   },
   {
     "term": "špecificita",
@@ -162,7 +162,7 @@
     "term": "pozicovanie",
     "definition": "Umiestnenie prvku vlastnosťou `position` voči jeho pôvodnému miestu alebo pozicovanému predkovi.",
     "lesson": "css/layout",
-    "step": "#krok-b-4"
+    "step": "#krok-b-2"
   },
   {
     "term": "flexbox",
@@ -251,8 +251,8 @@
   {
     "term": "prototyp",
     "definition": "Objekt, v ktorom JavaScript hľadá vlastnosť, keď ju objekt sám nemá.",
-    "lesson": "dom/hierarchia",
-    "step": "#krok-a-1"
+    "lesson": "dom/navigacia",
+    "step": "#krok-c-1"
   },
   {
     "term": "živá kolekcia",
@@ -277,12 +277,6 @@
     "definition": "Útok, pri ktorom sa do stránky dostane a vykoná cudzí skript cez neošetrený vstup.",
     "lesson": "dom/tvorba",
     "step": "#krok-c-3"
-  },
-  {
-    "term": "DocumentFragment",
-    "definition": "Odpojený kontajner, ktorého deti sa pri vložení presunú do dokumentu naraz.",
-    "lesson": "dom/tvorba",
-    "step": "#krok-d-4"
   },
   {
     "term": "poslucháč udalosti",
@@ -332,34 +326,21 @@
     "step": "#krok-a-hlboka-4"
   },
   {
-    "term": "scope",
-    "definition": "Oblasť kódu, v ktorej je meno premennej dostupné.",
-    "lesson": "javascript/scope",
-    "step": "#krok-a-4"
-  },
-  {
-    "term": "temporal dead zone",
-    "definition": "Úsek bloku pred deklaráciou `let` alebo `const`, v ktorom čítanie premennej vyvolá chybu.",
-    "lesson": "javascript/scope",
-    "step": "#krok-b-3"
-  },
-  {
     "term": "closure",
-    "definition": "Funkcia spolu s väzbou na scope, v ktorom vznikla.",
-    "lesson": "javascript/scope",
-    "step": "#krok-c-5"
+    "definition": "Funkcia spolu s väzbou na premenné miesta, v ktorom vznikla.",
+    "lesson": "dom/memory-leaks"
   },
   {
     "term": "event loop",
     "definition": "Mechanizmus, ktorý po dokončení synchrónneho kódu vyberá čakajúce microtasky a tasky.",
     "lesson": "javascript/event-loop",
-    "step": "#krok-a-casovac-6"
+    "step": "#krok-a-microtask-8"
   },
   {
     "term": "task",
     "definition": "Jednotka práce z frontu event loopu, napríklad skript alebo callback časovača.",
     "lesson": "javascript/event-loop",
-    "step": "#krok-a-casovac-3"
+    "step": "#krok-a-microtask-4"
   },
   {
     "term": "microtask",
@@ -376,14 +357,13 @@
   {
     "term": "Promise",
     "definition": "Objekt výsledku operácie, ktorý je `pending`, `fulfilled` alebo `rejected`.",
-    "lesson": "javascript/promise-async",
-    "step": "#krok-c-1"
+    "lesson": "javascript/promise-async"
   },
   {
     "term": "await",
     "definition": "Operátor, ktorý pozastaví `async` funkciu do vyrovnania Promise bez blokovania vlákna.",
     "lesson": "javascript/promise-async",
-    "step": "#krok-d-3"
+    "step": "#krok-c-2"
   },
   {
     "term": "AJAX",
@@ -401,19 +381,19 @@
     "term": "localStorage",
     "definition": "Úložisko textových dvojíc kľúč a hodnota spoločné pre karty jedného pôvodu bez časovej expirácie.",
     "lesson": "javascript/uloziska",
-    "step": "#krok-a-2"
+    "step": "#krok-a-local-1"
   },
   {
     "term": "sessionStorage",
     "definition": "Úložisko textových dvojíc kľúč a hodnota, ktoré patrí jednej karte.",
     "lesson": "javascript/uloziska",
-    "step": "#krok-a-3"
+    "step": "#krok-a-session-1"
   },
   {
     "term": "cookie",
     "definition": "Malý textový údaj, ktorý prehliadač posiela serveru so zodpovedajúcimi požiadavkami.",
     "lesson": "javascript/uloziska",
-    "step": "#krok-b-2"
+    "step": "#krok-a-cookie-1"
   },
   {
     "term": "SVG",

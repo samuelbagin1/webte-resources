@@ -10,7 +10,7 @@ tags: [css]
 import { floaty, pozicie, kviz, tahak } from "./08-layout.steps"
 import { ery } from "./08-layout.ery"
 
-Rozloženie stránky sa postupne presunulo od tabuliek a plávajúcich prvkov k flexboxu a gridu. Najprv dve scény ukazujú, ako sa správajú `float`, `clear`, `inline-block` a `position`.
+Rozloženie stránky sa postupne presunulo od tabuliek a plávajúcich prvkov k flexboxu a gridu. Najprv dve scény ukazujú, ako sa správajú `float`, `clear` a `position`.
 
 ## Float a clear
 
@@ -18,9 +18,9 @@ Rozloženie stránky sa postupne presunulo od tabuliek a plávajúcich prvkov k 
 
 Starší spôsob, ako obklopiť floaty, je clearfix: `.obal::after { content: ""; display: block; clear: both; }`. `display: flow-root` robí to isté bez pseudoprvku.
 
-## inline-block a position
+## position
 
-<Scene id="b" title="inline-block a position" scenario={pozicie} />
+<Scene id="b" title="position" scenario={pozicie} />
 
 ## Päť techník, jedno rozloženie
 

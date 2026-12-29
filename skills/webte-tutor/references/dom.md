@@ -35,18 +35,17 @@
 5. Oznám stav `/dom/od-html-k-pixelom/#krok-c-5`
 6. Použi button `/dom/od-html-k-pixelom/#krok-c-6`
 
-## Čo je DOM a jeho história
+## Čo je DOM
 
 - Cesta: `/dom/co-je-dom/`
-- Popis: Ako HTML parser zostaví strom uzlov a ako sa vyvíjal prístup k prvkom dokumentu
-- Tagy: dom, html, parser, historia
+- Popis: Ako HTML parser zostaví strom uzlov a ktoré prvky doplní sám
+- Tagy: dom, html, parser
 - Pojmy (glosar.md): DOM, parser
 
 ### Zhrnutie
 
 - HTML je zdrojový text a DOM je strom objektov vytvorený jeho spracovaním.
 - Parser môže implicitne ukončiť odsek a doplniť prvky `html`, `head`, `body` alebo `tbody`.
-- Výber podľa poradia reaguje na premiestnenie prvkov. Výber podľa jedinečného `id` ostane pri rovnakom prvku.
 - Aktuálne rozhrania opisuje WHATWG DOM Standard.
 
 ### Scény a kroky
@@ -67,19 +66,12 @@
 3. Uzol komentára `/dom/co-je-dom/#krok-b-3`
 4. Druhý prvok v tele `/dom/co-je-dom/#krok-b-4`
 
-#### Výber po zmene poradia formulárov
-
-1. Prístup podľa poradia `/dom/co-je-dom/#krok-c-1`
-2. Prístup podľa mena `/dom/co-je-dom/#krok-c-2`
-3. DOM Level 1 `/dom/co-je-dom/#krok-c-3`
-4. Selectors API `/dom/co-je-dom/#krok-c-4`
-
 ## Navigácia v strome: Node vs Element
 
 - Cesta: `/dom/navigacia/`
 - Popis: Ktoré navigačné vlastnosti vracajú všetky typy uzlov a ktoré vyberajú iba prvky
-- Tagy: dom, node, element, navigacia
-- Pojmy (glosar.md): textový uzol, uzol
+- Tagy: dom, node, element, navigacia, prototyp, rozhrania
+- Pojmy (glosar.md): prototyp, textový uzol, uzol
 
 ### Zhrnutie
 
@@ -87,6 +79,7 @@
 - `firstElementChild` a `nextElementSibling` vyberajú iba prvky.
 - `childNodes` je živý `NodeList` a `children` je živá `HTMLCollection` prvkov.
 - Doctype je uzol dokumentu. Na prístup ku koreňu použi `document.documentElement`.
+- Textový uzol má rozhranie `Node`, ale nie `Element`, preto nemá `classList`.
 
 ### Scény a kroky
 
@@ -105,29 +98,10 @@
 3. firstElementChild `/dom/navigacia/#krok-b-3`
 4. Deti a súrodenci `/dom/navigacia/#krok-b-4`
 
-## Hierarchia rozhraní
+#### Rozhrania prvku a textu
 
-- Cesta: `/dom/hierarchia/`
-- Popis: V ktorej vrstve prototypov vznikajú metódy a vlastnosti tlačidla, iných prvkov a textového uzla
-- Tagy: dom, prototyp, rozhrania
-- Pojmy (glosar.md): prototyp
-
-### Zhrnutie
-
-- `Object.getPrototypeOf` vráti bezprostredný prototyp objektu.
-- `Object.hasOwn` rozlíši vlastný člen prototypu od zdedeného člena.
-- `instanceof` skúma prítomnosť prototypu konštruktora v reťazi.
-- Textový uzol má rozhranie `Node`, preto sa dá pripojiť ako dieťa prvku. Nemá rozhranie `Element`, takže nemá `classList`.
-
-### Scény a kroky
-
-#### Rozhrania prvku a textového uzla
-
-1. Reťaz prototypov `/dom/hierarchia/#krok-a-1`
-2. Vlastníci členov `/dom/hierarchia/#krok-a-2`
-3. Kontrola pomocou instanceof `/dom/hierarchia/#krok-a-3`
-4. Iný HTML prvok `/dom/hierarchia/#krok-a-4`
-5. Textový uzol `/dom/hierarchia/#krok-a-5`
+1. Vrstvy prvku `/dom/navigacia/#krok-c-1`
+2. Vrstvy textového uzla `/dom/navigacia/#krok-c-2`
 
 ## Hľadanie prvkov
 
@@ -159,15 +133,14 @@
 
 - Cesta: `/dom/tvorba/`
 - Popis: Ako DOM metódy vytvoria, pripoja, presunú alebo odpoja uzly a kedy sa vstup spracuje ako HTML
-- Tagy: dom, innerhtml, textcontent, documentfragment, xss
-- Pojmy (glosar.md): DocumentFragment, innerHTML, textContent, XSS
+- Tagy: dom, innerhtml, textcontent, xss
+- Pojmy (glosar.md): innerHTML, textContent, XSS
 
 ### Zhrnutie
 
 - `createElement` vytvorí odpojený prvok a `appendChild` ho pripojí.
 - `insertBefore` môže premiestniť existujúci uzol. `removeChild` vráti odpojený uzol.
 - `innerHTML` spracuje značky, kým `textContent` uloží text.
-- Vloženie `DocumentFragment` presunie jeho deti do cieľového rodiča jedným volaním.
 
 ### Scény a kroky
 
@@ -193,13 +166,6 @@
 2. Vlož pevný testovací script `/dom/tvorba/#krok-c-2`
 3. Rozpoznaj atribút onerror `/dom/tvorba/#krok-c-3`
 4. Vlož iba text `/dom/tvorba/#krok-c-4`
-
-#### Priame vkladanie a DocumentFragment
-
-1. Priprav položky `/dom/tvorba/#krok-d-1`
-2. Sto priamych zápisov `/dom/tvorba/#krok-d-2`
-3. Naplň odpojený fragment `/dom/tvorba/#krok-d-3`
-4. Vlož fragment naraz `/dom/tvorba/#krok-d-4`
 
 ## Udalosti
 
@@ -241,7 +207,7 @@
 - Cesta: `/dom/memory-leaks/`
 - Popis: Prečo objekt s cestou odkazov od koreňa ostáva v pamäti a ako takú cestu nechajú štyri časté chyby
 - Tagy: dom, javascript, pamat, garbage-collection, devtools
-- Pojmy (glosar.md): garbage collection, memory leak
+- Pojmy (glosar.md): closure, garbage collection, memory leak
 
 ### Zhrnutie
 

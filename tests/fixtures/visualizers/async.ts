@@ -1,3 +1,4 @@
+import type { CallState, CallStatus } from "@/lib/scenario/trace-callbacks"
 import type { ChainState } from "@/lib/scenario/trace-chain"
 import { laneState } from "@/lib/scenario/trace-lanes"
 
@@ -25,3 +26,18 @@ export const chainFixture: ChainState = {
 
 /** FPS s dvoma zablokovanými oknami. */
 export const frameSamples = [60, 60, 59, 0, 0, 60]
+
+const calls = (first: CallStatus, second: CallStatus): CallState => ({
+  levels: [
+    { fn: "nacitaj", source: '"Anna"', arg: '"Anna"', params: ["e1", "meno"], values: ["null", '"Anna"'], status: first },
+    { fn: "nacitaj", source: 'meno + " #7"', arg: '"Anna #7"', params: ["e2", "obj"], values: ["null", '"Anna #7"'], status: second },
+  ],
+  body: "setTimeout(() => hotovo(null, h))",
+  last: { code: "console.log(obj)", done: false },
+})
+
+/** Prvé volanie čaká na callback. */
+export const callsBefore = calls("waiting", "planned")
+
+/** Prvý callback prebehol a zavolal druhé načítanie. */
+export const callsAfter = calls("done", "waiting")

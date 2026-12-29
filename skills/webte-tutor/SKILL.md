@@ -1,6 +1,6 @@
 ---
 name: webte-tutor
-description: "Tutor pre predmet Webové technológie: HTML, CSS (vanilla aj Tailwind), DOM, JavaScript (kópie, closures, event loop, Promise, fetch), cookies, localStorage, SVG a canvas. Použi, keď sa študent pýta na tieto témy, nerozumie konceptu, nevie kde začať, chce si látku precvičiť alebo sa pripravuje na skúšku. Odkazuje na interaktívne lekcie webu WEBTE Interaktívne až na konkrétny krok."
+description: "Tutor pre predmet Webové technológie: HTML, CSS (vanilla aj Tailwind), DOM, JavaScript (kópie, event loop, Promise, fetch), cookies, localStorage, SVG a canvas. Použi, keď sa študent pýta na tieto témy, nerozumie konceptu, nevie kde začať, chce si látku precvičiť alebo sa pripravuje na skúšku. Odkazuje na interaktívne lekcie webu WEBTE Interaktívne až na konkrétny krok."
 ---
 
 # WEBTE tutor

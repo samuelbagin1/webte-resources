@@ -1,11 +1,10 @@
 // @vitest-environment jsdom
 import { describe, expect, it, vi } from "vitest"
 
-import { bezZnaciek, historia, parser } from "@/content/03-dom/02-co-je-dom.steps"
-import { navigator, whitespace } from "@/content/03-dom/03-navigacia.steps"
-import { hierarchia } from "@/content/03-dom/04-hierarchia.steps"
+import { bezZnaciek, parser } from "@/content/03-dom/02-co-je-dom.steps"
+import { navigator, rozhrania, whitespace } from "@/content/03-dom/03-navigacia.steps"
 import { operacie, dvaZapisy } from "@/content/03-dom/06-tvorba.steps"
-import { fragment, xss } from "@/content/03-dom/06-tvorba.xss-fragment.steps"
+import { xss } from "@/content/03-dom/06-tvorba.xss.steps"
 import { cesta, posluchaci } from "@/content/03-dom/07-udalosti.steps"
 import { hladanie } from "@/content/03-dom/05-hladanie.steps"
 import { copyTextAt } from "@/lib/code/line-marks"
@@ -37,11 +36,11 @@ function renderDom(scenario: DomScenario, index: number, formatted = false) {
 
 describe("DOM runtime", () => {
   it.each([
-    ["3.2 Parser", parser], ["3.2 Vynechané značky", bezZnaciek], ["3.2 História", historia],
+    ["3.2 Parser", parser], ["3.2 Vynechané značky", bezZnaciek],
     ["3.3 Navigácia", navigator], ["3.3 Biele znaky", whitespace], ["3.5 Hľadanie", hladanie],
-    ["3.4 Hierarchia", hierarchia], ["3.6 A Operácie", operacie],
+    ["3.3 Rozhrania", rozhrania], ["3.6 A Operácie", operacie],
     ["3.6 B Dva zápisy", dvaZapisy], ["3.6 C Inertný vstup", xss],
-    ["3.6 D Fragment", fragment], ["3.7 A Poslucháči", posluchaci], ["3.7 B Cesta", cesta],
+    ["3.7 A Poslucháči", posluchaci], ["3.7 B Cesta", cesta],
   ] as const)("riadky panelu po krokoch · %s", (title, scenario) => {
     const lines = scenario.steps.map((meta, index) => {
       const pair = renderDom(scenario, index)
@@ -70,20 +69,8 @@ describe("DOM runtime", () => {
     expect(snapshot.values).toEqual({})
     const shorthand = renderDom(bezZnaciek, 3).snapshot
     expect(shorthand.nodes.filter((n) => n.implied).map((n) => n.nodeName)).toEqual(["HTML", "HEAD", "BODY"])
-    expect(shorthand.nodes.find((n) => n.nodeType === 8)?.nodeValue).toBe(" poznámka ")
-  })
-
-  it("poradie formulárov zmení indexovaný prístup a zachová pomenovaný prístup", async () => {
-    const initial = renderDom(historia, 1)
-    expect(initial.snapshot.values["document.forms[0].elements[0]"].text).toBe("<input#email>")
-    expect(initial.snapshot.values.podlaMena.text).toBe("<input#email>")
-    document.querySelector<HTMLButtonElement>("#poradie")?.click()
-    await new Promise((resolve) => setTimeout(resolve, 100))
-    const changed = initial.replies.find((reply) => reply.type === "mutation")?.tree
-    expect(changed?.values["document.forms[0].elements[0]"].text).toBe("<input#hladanie>")
-    expect(changed?.values.podlaMena.text).toBe("<input#email>")
-    expect(domStepRows({ ...initial, snapshot: changed!, liveBefore: initial.snapshot }).rows.map(rowText)).toMatchSnapshot()
     expect(parser.mode === "parser" && parserSource(parser, 4, 2)).toMatch(/<table><tr>$/)
+    expect(shorthand.nodes.find((n) => n.nodeType === 8)?.nodeValue).toBe(" poznámka ")
   })
 
   it("naviguje skutočným dokumentom bez doctype a runtime uzlov", () => {
@@ -140,9 +127,9 @@ describe("DOM runtime", () => {
 
 describe("Zobrazený JavaScript F4", () => {
   it.each([
-    ["3.4 A Hierarchia", hierarchia], ["3.6 A Operácie", operacie],
+    ["3.3 C Rozhrania", rozhrania], ["3.6 A Operácie", operacie],
     ["3.6 B Dva zápisy", dvaZapisy], ["3.6 C Inertný vstup", xss],
-    ["3.6 D Fragment", fragment], ["3.7 A Poslucháči", posluchaci], ["3.7 B Cesta", cesta],
+    ["3.7 A Poslucháči", posluchaci], ["3.7 B Cesta", cesta],
   ] as const)("%s", (_, scenario) => {
     if (scenario.mode !== "js") throw new Error("Očakávaný JS scenár")
     const shown = scenario.steps.map((meta, index) => {
@@ -170,7 +157,7 @@ describe("Zobrazený JavaScript F4", () => {
 
 describe("Interaktívne DOM scény", () => {
   it("odčíta členy z natívneho prototypu tlačidla a reťaz Text", () => {
-    const { snapshot } = renderDom(hierarchia, 1)
+    const { snapshot } = renderDom(rozhrania, 0)
     expect(snapshot.prototype?.layers).toEqual([
       { name: "EventTarget", members: ["addEventListener"] },
       { name: "Node", members: ["appendChild"] },
@@ -178,23 +165,18 @@ describe("Interaktívne DOM scény", () => {
       { name: "HTMLElement", members: ["click"] },
       { name: "HTMLButtonElement", members: ["disabled"] },
     ])
-    const text = renderDom(hierarchia, 4).snapshot
+    const text = renderDom(rozhrania, 1).snapshot
     expect(text.prototype?.layers.map(({ name }) => name)).toEqual(["EventTarget", "Node", "CharacterData", "Text"])
     expect(text.values.classList.text).toBe("false")
   })
 
-  it("zachová odpojený odsek a počíta vkladania do pripojeného rodiča", () => {
+  it("zachová odpojený odsek", () => {
     const { snapshot } = renderDom(operacie, 4)
     expect(document.doctype).toBeNull()
     expect(document.body.children[0]?.localName).toBe("hr")
     expect(document.body.querySelectorAll("p")).toHaveLength(1)
     const removed = snapshot.values.odpojeny.nodes[0]
     expect(snapshot.nodes.find(({ id }) => id === removed)?.connected).toBe(false)
-    const inserted = renderDom(fragment, 3).snapshot
-    expect(inserted.values["Zápisy priamo"].text).toBe("100")
-    expect(inserted.values["Zápisy cez fragment"].text).toBe("1")
-    expect(inserted.values["Deti fragmentu"].text).toBe("0")
-    expect(document.querySelectorAll("#po-davke > li")).toHaveLength(100)
   })
 
   it("drží parsované značky v inertnom fragmente, režim textu vytvorí iba text", () => {

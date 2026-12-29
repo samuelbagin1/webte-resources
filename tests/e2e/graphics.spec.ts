@@ -76,14 +76,14 @@ test("cesta: pixely sa menia až pri stroke a fill", async ({ page }) => {
 
 test("gradient: klávesnica a ťahanie menia kód aj pixely", async ({ page }, info) => {
   const errors = trackErrors(page)
-  const root = await open(page, DRAW, "#krok-b-5", scenes(page).nth(1))
+  const root = await open(page, DRAW, "#krok-b-4", scenes(page).nth(1))
   // Pod úchytmi nič nie je: úchyty sú mimo pixelov plátna.
   await expect.poll(() => scenePixel(root, 21, 30)).toMatch(/^25\d,2[01]\d,\d+$/)
   const p0 = root.getByRole("slider", { name: "Začiatok lineárneho prechodu: šípky menia x a y" })
   await p0.focus()
   await p0.press("ArrowRight")
   await expect(p0).toHaveAttribute("aria-valuetext", "x 25, y 55")
-  await expect(page).toHaveURL(/#krok-b-5$/)
+  await expect(page).toHaveURL(/#krok-b-4$/)
   await expect(changes(root).getByText("nakreslené: obdĺžnik (20, 20) 260 × 70, lineárny prechod", { exact: true })).toBeVisible()
   await root.getByRole("button", { name: "Obnoviť hodnoty" }).click()
   await expect(p0).toHaveAttribute("aria-valuetext", "x 20, y 55")
@@ -153,7 +153,7 @@ test("displej s hustotou 2 má dvojnásobnú bitmapu", async ({ browser }, info)
 })
 
 test("skopírovaný kód beží a nastavenie width vynuluje stav", async ({ page }) => {
-  for (const [hash, index] of [["#krok-a-9", 0], ["#krok-b-8", 1], ["#krok-c-8", 2]] as const) {
+  for (const [hash, index] of [["#krok-a-9", 0], ["#krok-b-4", 1], ["#krok-c-8", 2]] as const) {
     const root = scenes(page).nth(index)
     await page.goto("about:blank")
     await page.goto(`${DRAW}${hash}`)
@@ -276,7 +276,7 @@ test("meranie spustí používateľ, dá sa zastaviť a skončí pri odchode", a
 })
 
 test("axe v oboch režimoch s úchytmi a klikmi", async ({ page }) => {
-  await open(page, DRAW, "#krok-b-7", scenes(page).nth(1))
+  await open(page, DRAW, "#krok-b-3", scenes(page).nth(1))
   await expectNoAxeViolationsBothThemes(page)
   await open(page, COMPARE, "#krok-a-3", compare(page))
   await expectNoAxeViolationsBothThemes(page)
@@ -288,7 +288,7 @@ test("každý krok sa zmestí do 1280 × 800 s rezervou", async ({ page }, info)
   await page.setViewportSize({ width: 1280, height: 800 })
   const cases = [
     { url: DRAW, id: "a", steps: 9, root: () => scenes(page).nth(0), visual: '[data-slot="canvas-stage"]' },
-    { url: DRAW, id: "b", steps: 8, root: () => scenes(page).nth(1), visual: '[data-slot="canvas-stage"]' },
+    { url: DRAW, id: "b", steps: 4, root: () => scenes(page).nth(1), visual: '[data-slot="canvas-stage"]' },
     { url: DRAW, id: "c", steps: 8, root: () => scenes(page).nth(2), visual: '[data-slot="canvas-stage"]' },
     { url: COMPARE, id: "a", steps: 5, root: () => compare(page), visual: '[data-slot="svg-canvas"]' },
   ]

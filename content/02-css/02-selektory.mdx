@@ -2,17 +2,24 @@
 title: Selektory
 description: Ktoré prvky stránky vyberie selektor, ukázané v náhľade aj v strome prvkov
 lecture: [2, 3]
-slides: "P02 s. 10, P03 s. 2–6"
+slides: "P02 s. 10, 12, P03 s. 2–6"
 level: zaklad
 tags: [css, selektory]
 ---
 
 import { selektory, html, kviz, tahak } from "./02-selektory.steps"
+import { ciarka, apply } from "./02-selektory.ciarka.steps"
 import { golf } from "./02-selektory.golf"
 
 Selektor určuje, na ktoré prvky sa pravidlo použije. V scéne má každý krok vlastnú vlastnosť, takže vidno, čo pribudlo; pod vysvetlením je zoznam zhôd v strome prvkov.
 
 <Scene id="a" title="Selektory krok po kroku" scenario={selektory} />
+
+## Čiarka a medzera
+
+Čiarka zapíše jedno pravidlo pre viac selektorov (hromadná deklarácia). Medzera vyberá potomkov (kontextová deklarácia).
+
+<Scene id="b" title="Čiarka a medzera v selektore" scenario={ciarka} />
 
 ## Vyskúšaj: selektorový golf
 
@@ -37,12 +44,16 @@ Triedy sa píšu priamo na prvky. Selektor, ktorý opisuje vzťah medzi prvkami,
 - `[data-akcia]` → `data-akcia:`, `:not(.vypredane)` → `not-[.vypredane]:`
 - stav rodiča → `group-hover:`, stav predchádzajúceho súrodenca → `peer-checked:`
 
+Hromadnú deklaráciu ako zápis Tailwind nemá, triedy sa opakujú na každom prvku. Opakovaniu sa dá predísť komponentom alebo vlastnou triedou s `@apply`:
+
+<Cheatsheet title="Vlastná trieda cez @apply">{apply}</Cheatsheet>
+
 `hover:` v Tailwinde 4 platí iba na zariadeniach, ktoré vedia prejsť myšou nad prvok (`@media (hover: hover)`).
 
 ## Zhrnutie
 
 - `p`, `.trieda`, `#id` a `*` vyberajú podľa značky, triedy, identifikátora alebo všetko.
-- Medzera vyberá potomkov na každej úrovni, `>` iba priame deti.
+- Čiarka znamená „aj“, medzera „vnútri“ a záleží pri nej na poradí. `>` vyberá iba priame deti.
 - `+` vyberá hneď nasledujúceho súrodenca, `~` všetkých nasledujúcich.
 - `[atribút]` a `^=`, `$=`, `*=` vyberajú podľa atribútov.
 - Pseudotriedy (`:first-child`, `:nth-child`, `:not`, `:hover`) vyberajú podľa polohy alebo stavu.

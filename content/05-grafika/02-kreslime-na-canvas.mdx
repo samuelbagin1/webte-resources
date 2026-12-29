@@ -15,11 +15,13 @@ import { cesta, prechody, text, ihrisko, kviz, tahak } from "./02-kreslime-na-ca
 
 <CanvasScene id="a" title="Cesta, výplň a oblúk" scenario={cesta} />
 
-## B · Gradienty
+## B · Gradient
 
 Body prechodu môžeš ťahať na plátne, posúvať šípkami (so `Shift` po 1 px) alebo meniť posuvníkmi pod vysvetlením.
 
-<CanvasScene id="b" title="Lineárny a radiálny prechod" scenario={prechody} />
+<CanvasScene id="b" title="Lineárny prechod" scenario={prechody} />
+
+Radiálny prechod `createRadialGradient(x0, y0, r0, x1, y1, r1)` má namiesto dvoch bodov dve kružnice. Zarážky aj `fillStyle` fungujú rovnako.
 
 ## C · Text a transformácie
 
