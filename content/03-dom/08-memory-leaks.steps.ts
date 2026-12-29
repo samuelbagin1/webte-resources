@@ -62,7 +62,6 @@ b = null;
       state: state(zrusene, odpojene),
       explain: "Cyklus ostal, ale od koreňa k nemu nevedie cesta. `A` aj `B` sú nedosiahnuteľné." },
     { id: "mark", title: "Mark: označ dosiahnuteľné", lines: [12, 13],
-      predict: { question: "`A` a `B` odkazujú na seba. Označí ich mark?", options: ["Áno", "Nie"], answer: 1 },
       state: state(zrusene, odpojene, "mark"),
       explain: "Mark vychádza iba z koreňov. Vzájomné odkazy objekt nedosiahnuteľný od koreňa nezachránia." },
     { id: "sweep", title: "Sweep: uvoľni ostatné", lines: [14],

@@ -18,7 +18,7 @@ export const stepPlayer = definePrimitive({
     defaultValue: "number",
     onValueChange: "callback",
     count: "number",
-    autoplayMs: "number",
+    linesAt: "callback",
   },
   controlled: ["value"],
   state: (options: StepPlayerOptions): StepPlayerState => ({

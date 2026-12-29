@@ -2,12 +2,12 @@
 title: "Navigácia v strome: Node vs Element"
 description: Ktoré navigačné vlastnosti vracajú všetky typy uzlov a ktoré vyberajú iba prvky
 lecture: [6]
-slides: "P06 s. 13–17"
+slides: "P06 s. 10–11, 13–17"
 level: zaklad
-tags: [dom, node, element, navigacia]
+tags: [dom, node, element, navigacia, prototyp, rozhrania]
 ---
 
-import { navigator, whitespace, kviz, tahak } from "./03-navigacia.steps"
+import { navigator, whitespace, rozhrania, kviz, tahak } from "./03-navigacia.steps"
 
 Prvok je jeden z typov uzlov DOM. Vlastnosti `Node` pri prechode stromom zahŕňajú aj text a komentáre. Vlastnosti s názvom `Element` vyberajú iba prvky.
 
@@ -50,12 +50,19 @@ Prejdi na krok `firstChild` a zapni „HTML naformátované s odsadením“. Por
   </table>
 </div>
 
+## Rozhrania uzlov
+
+Metódy a vlastnosti uzla pochádzajú z vrstiev rozhraní, ktoré na seba nadväzujú cez prototypy. Prvok a text majú spoločné vrstvy po `Node`, preto má `classList` iba prvok.
+
+<DomScene id="c" title="Rozhrania prvku a textu" scenario={rozhrania} />
+
 ## Zhrnutie
 
 - `firstChild` a `nextSibling` môžu vrátiť textové uzly vrátane odsadenia.
 - `firstElementChild` a `nextElementSibling` vyberajú iba prvky.
 - `childNodes` je živý `NodeList` a `children` je živá `HTMLCollection` prvkov.
 - Doctype je uzol dokumentu. Na prístup ku koreňu použi `document.documentElement`.
+- Textový uzol má rozhranie `Node`, ale nie `Element`, preto nemá `classList`.
 
 <Quiz id="navigacia" questions={kviz} />
 

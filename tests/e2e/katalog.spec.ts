@@ -38,6 +38,8 @@ const SECTIONS = [
   "MemoryDiagram",
   "ScopeDiagram",
   "LaneBoard",
+  "CallbackModel",
+  "CallbackFlow",
   "ChainPipeline",
   "PromiseCard",
   "PromiseCombinators",

@@ -62,7 +62,6 @@ export const porovnanie = compareScenario({
     { id: "posun", title: "Posun", lines: [15, 16, 17],
       state: { x: 140, circles: 1, zoom: 1, listeners: false },
       rows: ["<circle> cx: 60 → 140", "canvas: celé plátno zmazané a kruh nakreslený znova"],
-      predict: { question: "Stačí na canvase zavolať `draw(140)`, aby sa kruh posunul?", options: ["Áno", "Nie, ostal by aj starý kruh"], answer: 1 },
       explain: "V SVG stačí zmeniť atribút a prehliadač prekreslí sám. Na canvase sa nakreslený tvar nedá posunúť, iba zmazať a nakresliť znova." },
     { id: "klik", title: "Klik", lines: [19, 20, 21, 22, 23, 24, 25, 26, 27, 28],
       state: { x: 140, circles: 1, zoom: 1, listeners: true },

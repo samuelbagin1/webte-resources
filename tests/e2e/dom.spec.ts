@@ -1,6 +1,6 @@
 import { expect, test, type Locator } from "./test"
 
-import { showResult, trackErrors } from "./helpers"
+import { alignScene, showResult, trackErrors } from "./helpers"
 
 async function openResult(scene: Locator) {
   await expect(scene.locator('[data-sandbox-ready="true"]')).toBeAttached()
@@ -9,8 +9,6 @@ async function openResult(scene: Locator) {
 
 async function go(scene: Locator, step: number) {
   await scene.getByRole("button", { name: new RegExp(`^Krok ${step}:`) }).click()
-  const skip = scene.getByRole("button", { name: "Preskočiť", exact: true })
-  if (await skip.isVisible()) await skip.click()
   await expect(scene.locator('[data-sandbox-ready="true"]')).toBeAttached()
 }
 
@@ -30,17 +28,6 @@ test("parser doplní kostru a tbody do skutočného náhľadu", async ({ page })
   await go(implied, 3)
   await expect(implied.getByRole("button", { name: /<!-- poznámka -->.*komentár/ })).toBeVisible()
   await expect(implied.getByRole("button", { name: /<body>.*pridal parser/ })).toBeVisible()
-})
-
-test("zmena poradia formulárov zmení iba výsledok indexovaného výrazu", async ({ page }) => {
-  await page.goto("/dom/co-je-dom/#krok-c-2")
-  const scene = page.locator('[data-scene="dom"]').nth(2)
-  await openResult(scene)
-  await go(scene, 2)
-  const frame = scene.frameLocator("iframe")
-  await frame.getByRole("button", { name: "Prehoď poradie formulárov", exact: true }).click()
-  await expect(scene.getByLabel("Výsledné hodnoty")).toContainText("<input#hladanie>")
-  await expect(scene.getByLabel("Výsledné hodnoty")).toContainText("<input#email>")
 })
 
 test("navigátor nájde druhý odsek a zmeria skutočné odsadenie", async ({ page }) => {
@@ -111,14 +98,38 @@ test("strom, zmeny a vysvetlenie sú pri typickom kroku v prvom pohľade", async
     await openResult(scene)
     await go(scene, step)
     const panel = scene.getByRole("region", { name: "Výsledok", exact: true })
-    await panel.evaluate((node) => {
-      node.scrollTop = 0
-      node.scrollIntoView({ block: "center" })
-    })
+    await alignScene(panel)
     await expect(panel.locator("iframe")).toBeInViewport({ ratio: 0.99 })
-    await expect(panel.getByRole("region", { name: "Strom DOM", exact: true })).toBeInViewport({ ratio: 0.99 })
-    await expect(panel.getByRole("region", { name: "Čo sa zmenilo", exact: true })).toBeInViewport({ ratio: 0.99 })
-    await expect(panel.locator("[data-dom-reading] > p").last()).toBeInViewport({ ratio: 0.99 })
-    if (target) await expect(panel.getByRole("button", { name: target })).toBeInViewport({ ratio: 0.9 })
+    await expect(scene.getByRole("region", { name: "Nástroje ukážky", exact: true }).getByRole("region", { name: "Strom DOM", exact: true })).toBeInViewport({ ratio: 0.99 })
+    await expect(scene.getByRole("region", { name: "Čo sa zmenilo", exact: true })).toBeInViewport({ ratio: 0.99 })
+    await expect(scene.getByRole("region", { name: "Zmeny a vysvetlenie", exact: true }).locator("> p").last()).toBeInViewport({ ratio: 0.99 })
+    if (target) await expect(scene.getByRole("button", { name: target })).toBeInViewport({ ratio: 0.9 })
   }
+})
+
+test("HTML je vedľa JavaScriptu, pod nimi stránka a vpravo nástroje", async ({ page, isMobile }) => {
+  await page.goto("/dom/udalosti/#krok-b-4")
+  const scene = page.locator('[data-scene="dom"]').nth(1)
+  await openResult(scene)
+  const tools = scene.getByRole("region", { name: "Nástroje ukážky", exact: true })
+  for (const name of ["Cesta udalosti", "Objekt udalosti"]) await expect(tools.getByRole("region", { name })).toBeVisible()
+  await expect(scene.locator("iframe")).toBeVisible()
+  if (isMobile) {
+    await scene.getByRole("tab", { name: "Kód", exact: true }).click()
+    await expect(scene.getByRole("tab", { name: "HTML", exact: true })).toBeVisible()
+    await expect(scene.getByRole("tab", { name: "JavaScript", exact: true })).toBeVisible()
+    return
+  }
+  const box = async (name: RegExp) => (await scene.getByRole("region", { name }).boundingBox())!
+  const [html, js, result, right] = [await box(/^Kód: .* · HTML$/), await box(/^Kód: .* · JavaScript$/), await box(/^Výsledok$/), (await tools.boundingBox())!]
+  expect(html.y).toBe(js.y)
+  expect(html.x + html.width).toBeLessThanOrEqual(js.x)
+  expect(result.y).toBeGreaterThanOrEqual(js.y + js.height)
+  expect(right.x).toBeGreaterThanOrEqual(js.x + js.width)
+  // Dlhé riadky sa zalomia, kód sa neposúva do strany.
+  for (const id of ["html", "js"]) {
+    expect(await scene.locator(`[data-code-tab="${id}"]`).evaluate((node) => node.scrollWidth - node.clientWidth)).toBeLessThanOrEqual(1)
+  }
+  // Náhľad vypĺňa celú časť výsledku.
+  expect((await scene.locator("iframe").boundingBox())!.height).toBeGreaterThan(result.height - 40)
 })

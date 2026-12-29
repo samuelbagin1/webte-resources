@@ -1,23 +1,23 @@
 "use client"
 
-import { useState, type ReactNode } from "react"
+import { useState } from "react"
 
 import { Badge } from "@/components/ui/badge"
 import type { NetworkPacket } from "@/lib/network/http"
 import { packetKey, type NetworkScenario } from "@/lib/scenario/network"
+import { linesInStep } from "@/lib/step/line-time"
 import type { WebPreviewFiles } from "@/lib/scenario/web-preview"
 
-import { ChangeLog, rowText } from "../change-log"
+import { rowText } from "../change-log"
 import { CodePanel } from "../code-panel/code-panel"
 import { Explain } from "../explain"
 import { NetworkWire } from "../network/network-wire"
 import { WaterfallView } from "../network/waterfall-view"
-import { Predict } from "../predict"
 import { SceneLayout } from "../scene-layout"
 import { ShortcutsHelp } from "../shortcuts-help"
+import { StepLog } from "../step-log"
 import { StepPlayer } from "../step-player/step-player"
 import { useStep } from "../step-player/use-step"
-import { useReveal } from "../use-reveal"
 import { WebPreview } from "./web-preview"
 
 /** Props sieťovej scény z dát `networkScenario`. */
@@ -26,32 +26,6 @@ export type NetworkSceneProps = {
   title: string
   scenario: NetworkScenario
   page?: WebPreviewFiles
-}
-
-function NetworkBody({ scenario, page, title }: Omit<NetworkSceneProps, "id">) {
-  const { index } = useStep()
-  const step = scenario.steps[index]
-  const reveal = useReveal(index, !!step.predict)
-  const shown = reveal.gated ? Math.max(0, index - 1) : index
-  return (
-    <NetworkFrame
-      scenario={scenario}
-      shown={shown}
-      page={page}
-      title={title}
-      question={
-        step.predict && (
-          <Predict
-            key={step.id}
-            predict={step.predict}
-            resolved={reveal.resolved}
-            onResolve={reveal.resolve}
-          />
-        )
-      }
-      gated={reveal.gated}
-    />
-  )
 }
 
 function useMessageFocus(scenario: NetworkScenario, shown: number) {
@@ -82,26 +56,21 @@ function useMessageFocus(scenario: NetworkScenario, shown: number) {
   }
 }
 
-function NetworkFrame({
-  scenario,
-  shown,
-  page,
-  title,
-  question,
-  gated,
-}: Omit<NetworkSceneProps, "id"> & {
-  shown: number
-  question: ReactNode
-  gated: boolean
-}) {
-  const focus = useMessageFocus(scenario, shown)
-  const step = scenario.steps[shown]
-  const rows = step.changes.map((change) => ({
+/** Riadky panelu zmien pre krok. */
+function rowsOf(step: NetworkScenario["steps"][number]) {
+  return step.changes.map((change) => ({
     ...change,
     prop: change.label,
     selector: "",
     count: 1,
   }))
+}
+
+function NetworkBody({ scenario, page, title }: Omit<NetworkSceneProps, "id">) {
+  const { index: shown } = useStep()
+  const focus = useMessageFocus(scenario, shown)
+  const step = scenario.steps[shown]
+  const rows = rowsOf(step)
   return (
     <>
       <SceneLayout
@@ -121,20 +90,17 @@ function NetworkFrame({
               page={page}
               focus={focus}
             />
-            {question}
-            {!gated && (
-              <>
-                <ChangeLog rows={rows} />
-                <Explain text={step.explain} />
-              </>
-            )}
           </div>
+        }
+        aside={
+          <>
+            <StepLog rows={rows} entryAt={(i) => ({ rows: rowsOf(scenario.steps[i]) })} />
+            <Explain text={step.explain} />
+          </>
         }
       />
       <p className="sr-only" aria-live="polite">
-        {gated
-          ? "Najprv odpovedz na otázku."
-          : `Krok ${shown + 1}. ${rows.map(rowText).join(". ")}`}
+        {`Krok ${shown + 1}. ${rows.map(rowText).join(". ")}`}
       </p>
     </>
   )
@@ -199,6 +165,7 @@ export function NetworkScene({ id, ...props }: NetworkSceneProps) {
       <StepPlayer
         scene={id}
         steps={props.scenario.steps}
+        linesAt={(i) => linesInStep(props.scenario.code, i)}
         label={props.title}
         tools={<ShortcutsHelp codeToggle={false} />}
       >

@@ -44,4 +44,5 @@ Statický web (Next.js, shadcn/ui na UI SDK, MDX). Dokumentácia je po slovensky
 
 - Nespúšťaj `npm run format` na celý repozitár.
 - `components/ui/` generuje shadcn CLI, ručne sa neupravuje (výnimka: `aria-label` posuvníka v `slider.tsx`).
+- Automatické prehrávanie: jeden riadok kódu trvá jednu sekundu. Každá ukážka použije `stepMs` z `lib/step/line-time.ts`, nie vlastný čas.
 - Po zmene protokolu sandboxu alebo lekcií spusti `npm run docs`.

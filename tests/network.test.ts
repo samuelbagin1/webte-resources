@@ -144,19 +144,8 @@ describe("lekcia Ako funguje web", () => {
     )
   })
 
-  it("odmietne neplatný rozsah predpovede a správu z budúcnosti", () => {
+  it("odmietne správu z budúcnosti", () => {
     const first = cesta.steps[0]
-    expect(() =>
-      networkScenario({
-        ...cesta,
-        steps: [
-          {
-            ...first,
-            predict: { question: "Čo?", options: ["a", "b"], answer: 2 },
-          },
-        ],
-      })
-    ).toThrow(/mimo možností/)
     expect(() =>
       networkScenario({
         ...cesta,

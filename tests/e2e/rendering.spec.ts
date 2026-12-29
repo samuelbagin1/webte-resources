@@ -1,6 +1,6 @@
 import { expect, test, type Locator } from "./test"
 
-import { showResult } from "./helpers"
+import { alignScene, showResult } from "./helpers"
 
 const path = "/dom/od-html-k-pixelom/"
 const ready = (scene: Locator) => expect(scene.locator('[data-sandbox-ready="true"]')).toBeAttached()
@@ -160,13 +160,10 @@ test("hlavné výsledky sú pri 1280 × 800 dostupné bez posunu stĺpca", async
     const scene = page.locator(`[data-scene="${mode}"]`)
     await ready(scene)
     const panel = scene.getByRole("region", { name: "Výsledok", exact: true })
-    await panel.evaluate((node) => {
-      node.scrollTop = 0
-      node.scrollIntoView({ block: "center" })
-    })
+    await alignScene(panel)
     await expect(panel.locator("iframe")).toBeInViewport({ ratio: 0.99 })
     await expect(panel.getByRole("region", { name: visual, exact: true })).toBeInViewport({ ratio: 0.99 })
-    await expect(panel.getByRole("region", { name: "Čo sa zmenilo", exact: true })).toBeInViewport({ ratio: 0.99 })
-    await expect(panel.locator("[data-rendering-explain]")).toBeInViewport({ ratio: 0.99 })
+    await expect(scene.getByRole("region", { name: "Čo sa zmenilo", exact: true })).toBeInViewport({ ratio: 0.99 })
+    await expect(scene.getByRole("region", { name: "Zmeny a vysvetlenie", exact: true }).locator("> p").last()).toBeInViewport({ ratio: 0.99 })
   }
 })

@@ -28,7 +28,7 @@ export function WebMcpSections() {
         </List>
         <p>
           Agent nevie písať do polí, stláčať iné tlačidlá, spúšťať ukážky, zapisovať do úložísk ani odpovedať na
-          predpovede a kvízy. Kým krok čaká na tvoju predpoveď, nedostane jeho zmeny ani vysvetlenie.
+          kvízy.
         </p>
       </Section>
       <Section title="Súkromie">

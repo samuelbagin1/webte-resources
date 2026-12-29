@@ -8,27 +8,11 @@ exports[`DOM runtime > po kliknutí odošle mutáciu s živou HTMLCollection a s
 ]
 `;
 
-exports[`DOM runtime > poradie formulárov zmení indexovaný prístup a zachová pomenovaný prístup 1`] = `
-[
-  "Presunutý uzol <form> · <div#formularove-polia> [3] → <div#formularove-polia> [0]",
-  "document.forms[0].elements[0] Výsledok <input#email> → <input#hladanie>",
-]
-`;
-
 exports[`DOM runtime > prepnutie odsadenia vedie skutočným výsledkom a počtom bielych uzlov 1`] = `
 [
   "#text Biele znaky – počet uzlov 0 → 4",
   "firstChild Výsledok <p> → #text",
   "nodeType Výsledok 1 → 3",
-]
-`;
-
-exports[`DOM runtime > riadky panelu po krokoch · 3.2 História > 3.2 História 1`] = `
-[
-  "1. document.forms[0].elements[0] Výsledok — → <input#email>",
-  "2. podlaMena Výsledok — → <input#email>",
-  "3. podlaId Výsledok — → <input#email>",
-  "4. podlaSelektora Výsledok — → <input#email>",
 ]
 `;
 
@@ -71,13 +55,10 @@ exports[`DOM runtime > riadky panelu po krokoch · 3.3 Navigácia > 3.3 Navigác
 ]
 `;
 
-exports[`DOM runtime > riadky panelu po krokoch · 3.4 Hierarchia > 3.4 Hierarchia 1`] = `
+exports[`DOM runtime > riadky panelu po krokoch · 3.3 Rozhrania > 3.3 Rozhrania 1`] = `
 [
   "1. Reťaz · EventTarget → Node → Element → HTMLElement → HTMLButtonElement",
-  "2. click() · HTMLElement | disabled · HTMLButtonElement",
-  "3. instanceof · EventTarget: true · Node: true · Element: true · HTMLElement: true · HTMLButtonElement: true",
-  "4. Najkonkrétnejšie rozhranie  HTMLButtonElement → HTMLInputElement",
-  "5. Najkonkrétnejšie rozhranie  HTMLInputElement → Text | classList · false",
+  "2. Reťaz  EventTarget → Node → Element → HTMLElement → HTMLButtonElement → EventTarget → Node → CharacterData → Text | classList · false",
 ]
 `;
 
@@ -122,15 +103,6 @@ exports[`DOM runtime > riadky panelu po krokoch · 3.6 C Inertný vstup > 3.6 C 
 ]
 `;
 
-exports[`DOM runtime > riadky panelu po krokoch · 3.6 D Fragment > 3.6 D Fragment 1`] = `
-[
-  "1. Zápisy priamo · 0 | Zápisy cez fragment · 0",
-  "2. Zápisy priamo  0 → 100",
-  "3. Zápisy cez fragment  0 → 0 | Deti fragmentu · 100",
-  "4. Zápisy priamo · 100 | Zápisy cez fragment  0 → 1 | Deti fragmentu  100 → 0",
-]
-`;
-
 exports[`DOM runtime > riadky panelu po krokoch · 3.7 A Poslucháči > 3.7 A Poslucháči 1`] = `
 [
   "1. Poslucháči · 1",
@@ -154,36 +126,17 @@ exports[`DOM runtime > riadky panelu po krokoch · 3.7 B Cesta > 3.7 B Cesta 1`]
 ]
 `;
 
-exports[`Zobrazený JavaScript F4 > 3.4 A Hierarchia 1`] = `
-"1. Reťaz prototypov
-const tlacidlo =
-  document.querySelector("#tlacidlo");
-let uzol = tlacidlo;
-Object.getPrototypeOf(uzol);
+exports[`Zobrazený JavaScript F4 > 3.3 C Rozhrania 1`] = `
+"1. Vrstvy prvku
+const tlacidlo = document.querySelector("#tlacidlo");
+tlacidlo instanceof Node;
+tlacidlo instanceof Element;
 
-2. Vlastníci členov
-"click" in uzol;
-Object.hasOwn(HTMLElement.prototype, "click");
-Object.hasOwn(
-  HTMLButtonElement.prototype, "disabled",
-);
-
-3. Kontrola pomocou instanceof
-uzol instanceof EventTarget;
-uzol instanceof Node;
-uzol instanceof Element;
-uzol instanceof HTMLElement;
-uzol instanceof HTMLButtonElement;
-
-4. Iný HTML prvok
-uzol = document.querySelector("#prvky input");
-Object.getPrototypeOf(uzol);
-
-5. Textový uzol
-const blok = document.querySelector("#text");
-uzol = blok.firstChild;
-Object.getPrototypeOf(uzol);
-"classList" in uzol;"
+2. Vrstvy textového uzla
+const popis = tlacidlo.firstChild;
+popis instanceof Node;
+popis instanceof Element;
+"classList" in popis;"
 `;
 
 exports[`Zobrazený JavaScript F4 > 3.6 A Operácie 1`] = `
@@ -258,34 +211,6 @@ vysledok.innerHTML =
 
 4. Vlož iba text
 vysledok.textContent = vstup.value;"
-`;
-
-exports[`Zobrazený JavaScript F4 > 3.6 D Fragment 1`] = `
-"1. Priprav položky
-const priamo =
-  document.querySelector("#priamo");
-const poDavke =
-  document.querySelector("#po-davke");
-function polozka(i) {
-  const li = document.createElement("li");
-  li.textContent = "Položka " + i;
-  return li;
-}
-
-2. Sto priamych zápisov
-for (let i = 1; i <= 100; i++) {
-  priamo.appendChild(polozka(i));
-}
-
-3. Naplň odpojený fragment
-const fragment =
-  document.createDocumentFragment();
-for (let i = 1; i <= 100; i++) {
-  fragment.appendChild(polozka(i));
-}
-
-4. Vlož fragment naraz
-poDavke.appendChild(fragment);"
 `;
 
 exports[`Zobrazený JavaScript F4 > 3.7 A Poslucháči 1`] = `

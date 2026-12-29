@@ -1,107 +1,67 @@
 "use client"
 
-import { LoaderIcon, LockIcon } from "lucide-react"
+import { CheckIcon, ChevronRightIcon, PauseIcon, PlayIcon, RotateCcwIcon } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
-import { PROMISE_SOURCE } from "@/lib/async/promise-source"
-import { cn } from "@/lib/utils"
+import { PROMISE_SOURCE, type PromiseOutcome } from "@/lib/async/promise-source"
 
-import { ChangeLog } from "../change-log"
 import { CodeBlock } from "../code-panel/code-block"
 import { CopyButton } from "../code-panel/copy-button"
 import { Explain } from "../explain"
-import { summaryRow } from "../summary-row"
-import { usePromiseDemo, type Call, type PromiseState } from "./use-promise-demo"
+import { RunConsole } from "../run-console"
+import { PromiseFlow } from "./promise-flow"
+import { usePromiseSteps } from "./use-promise-steps"
 
-const STATES = ["pending", "fulfilled", "rejected"] as const
-const BRANCHES = [
-  { name: ".then", prefix: "then" },
-  { name: ".catch", prefix: "catch" },
-  { name: ".finally", prefix: "finally" },
+const OUTCOMES: { id: PromiseOutcome; label: string }[] = [
+  { id: "ok", label: "Úspech" },
+  { id: "fail", label: "Chyba" },
 ]
 
-function rows({ name, before }: Call, after: PromiseState) {
-  const same = before.status === after.status
-  const state = `stav: ${before.status} → ${after.status}${same ? " (nezmenené)" : ""}`
-  const added = after.log.slice(before.log.length)
-  return [
-    `volanie: ${name}`,
-    state,
-    ...(same ? [] : [`hodnota: ${after.value}`]),
-    ...(added.length ? added.map((line) => `konzola: + "${line}"`) : ["nové výpisy: žiadne"]),
-  ].map(summaryRow)
-}
-
-function Status({ state }: { state: PromiseState }) {
-  const settled = state.status !== "pending"
-  return (
-    <div className="flex min-w-0 flex-col gap-1.5 rounded-lg border bg-card p-2" data-status={state.status}>
-      <ul aria-label="Stavy Promise" className="flex flex-wrap items-center gap-1 text-sm">
-        {STATES.map((name) => {
-          const on = name === state.status
-          return (
-            <li key={name} aria-current={on || undefined} className={cn("flex items-center gap-1 rounded-full border px-2.5 py-0.5", on ? "border-2 border-foreground bg-diff-changed font-semibold" : "border-dashed text-muted-foreground")}>
-              {on && !settled && <LoaderIcon aria-hidden className="size-3.5 animate-spin motion-reduce:animate-none" />}
-              {on && settled && <LockIcon aria-hidden className="size-3.5" />}
-              {name}
-            </li>
-          )
-        })}
-      </ul>
-      <p className="font-mono text-sm wrap-anywhere">hodnota: {state.value}</p>
-    </div>
-  )
-}
-
-function Branches({ state }: { state: PromiseState }) {
-  const finished = state.log.includes("finally")
-  return (
-    <ul aria-label="Pripojené vetvy" className="grid grid-cols-3 gap-1.5 text-sm">
-      {BRANCHES.map(({ name, prefix }) => {
-        const ran = state.log.some((line) => line.startsWith(prefix))
-        const text = ran ? "✓ spustený" : finished ? "↷ preskočený" : "… čaká"
-        return (
-          <li key={name} data-branch={prefix} className={cn("min-w-0 rounded-lg border p-1.5 text-center", ran && "border-2 border-foreground bg-diff-added", !ran && finished && "border-dashed bg-muted", ran && prefix === "catch" && "bg-diff-removed")}>
-            <span className="block font-mono">{name}</span>
-            <span className="text-xs">{text}</span>
-          </li>
-        )
-      })}
-    </ul>
-  )
-}
-
-/**
- * Skutočný Promise, ktorý vyrovná študent. Po prvom `resolve` alebo `reject`
- * sa stav uzamkne; ďalšie volanie sa vykoná, ale nič nezmení.
- */
+/** Cesta Promise po krokoch: kód, konzola a diagram pre úspech aj chybu. */
 export function PromiseCard() {
-  const { state, call, ready, settle, restart } = usePromiseDemo()
-  const settled = state.status !== "pending"
+  const { outcome, count, steps, finished, running, choose, next, toggle, reset } = usePromiseSteps()
+  const step = steps[count - 1]
+  const lines = steps.slice(0, count).flatMap((s) => s.output ?? [])
+
   return (
     <section aria-label="Stav Promise" className="my-6 grid min-w-0 gap-3 md:grid-cols-2">
-      <div className="order-2 min-w-0 rounded-xl border bg-muted/40 p-2 md:order-1">
-        <div className="flex justify-end">
-          <CopyButton text={PROMISE_SOURCE} />
+      <div className="order-2 flex min-w-0 flex-col gap-3 md:order-1">
+        <div className="min-w-0 rounded-xl border bg-muted/40 p-2">
+          <div className="flex justify-end">
+            <CopyButton text={PROMISE_SOURCE[outcome]} />
+          </div>
+          <CodeBlock code={PROMISE_SOURCE[outcome]} lang="javascript" marked={step?.lines} />
         </div>
-        <CodeBlock code={PROMISE_SOURCE} lang="javascript" />
+        <RunConsole lines={lines} />
       </div>
-      <div className="order-1 flex min-w-0 flex-col gap-2 md:order-2">
-        <Status state={state} />
-        <div className="flex flex-wrap gap-2">
-          <Button size="sm" disabled={!ready} onClick={() => settle("resolve")}>
-            resolve(&quot;Anna&quot;)
-          </Button>
-          <Button size="sm" variant="outline" disabled={!ready} onClick={() => settle("reject")}>
-            reject(new Error(&quot;chyba&quot;))
-          </Button>
-          <Button size="sm" variant="ghost" onClick={restart}>
-            Nový Promise
-          </Button>
+      <div className="order-1 flex min-w-0 flex-col gap-3 md:order-2">
+        <div role="group" aria-label="Ako načítanie dopadne" className="flex flex-wrap gap-2">
+          {OUTCOMES.map(({ id, label }) => (
+            <Button key={id} size="sm" variant={id === outcome ? "secondary" : "outline"} aria-pressed={id === outcome} onClick={() => choose(id)}>
+              {id === outcome && <CheckIcon data-icon="inline-start" />}
+              {label}
+            </Button>
+          ))}
         </div>
-        <Branches state={state} />
-        {call ? <ChangeLog rows={rows(call, state)} /> : <p className="text-sm text-muted-foreground">Vyber volanie a sleduj stav.</p>}
-        <Explain text={settled ? "Stav je uzamknutý. Ďalšie `resolve` ani `reject` ho nezmení, môžeš to vyskúšať." : "Promise je `pending`, kým ho `resolve` alebo `reject` nevyrovná."} />
+        <div className="flex flex-wrap items-center gap-2">
+          <Button size="sm" onClick={toggle}>
+            {running ? <PauseIcon data-icon="inline-start" /> : <PlayIcon data-icon="inline-start" />}
+            {running ? "Pauza" : "Spusti"}
+          </Button>
+          <Button size="sm" variant="outline" disabled={finished} onClick={next}>
+            Ďalší krok
+            <ChevronRightIcon data-icon="inline-end" />
+          </Button>
+          <Button size="sm" variant="ghost" disabled={count === 0} onClick={reset}>
+            <RotateCcwIcon data-icon="inline-start" />
+            Od začiatku
+          </Button>
+          <p role="status" className="text-sm font-medium tabular-nums">
+            {step ? `krok ${count}/${steps.length} · ${step.title}` : "Ešte nespustené"}
+          </p>
+        </div>
+        <PromiseFlow outcome={outcome} count={count} />
+        <Explain text={step?.explain ?? "Vyber, ako načítanie dopadne, a spusti ho alebo krokuj. V kóde sa podľa výberu zmení iba riadok s `resolve` alebo `reject`."} />
       </div>
     </section>
   )

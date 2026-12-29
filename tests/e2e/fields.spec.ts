@@ -60,14 +60,19 @@ test("zbalený bočný panel neukazuje orezaný text loga", async ({
   test.skip(isMobile, "na mobile sa panel nezbaľuje na ikony")
   await page.goto("/css/selektory/")
   const logo = page.locator('[data-slot="sidebar-header"] a')
-  // V lekcii je panel predvolene zbalený: text ostane iba pre čítače.
+  await expect(logo.locator("span")).not.toHaveCSS("width", "1px")
+  // Po zbalení ostane text iba pre čítače.
+  await expect(async () => {
+    await page.keyboard.press("ControlOrMeta+b")
+    await expect(page.locator('[data-slot="sidebar"]')).toHaveAttribute("data-state", "collapsed", { timeout: 500 })
+  }).toPass()
   await expect(logo).toHaveAccessibleName("WEBTE")
   await expect(logo.locator("span")).toHaveCSS("width", "1px")
   await page.keyboard.press("ControlOrMeta+b")
   await expect(logo.locator("span")).not.toHaveCSS("width", "1px")
 })
 
-test("prázdny prepínač v predpovedi má okraj 3:1", async ({ page }) => {
+test("prázdny prepínač v kvíze má okraj 3:1", async ({ page }) => {
   await page.goto("/css/anatomia/")
   // Iné prvky s rolou `radio` (prepínače ovládačov) majú vlastný štýl.
   const radio = page.locator('[data-slot="radio"]').first()

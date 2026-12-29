@@ -36,12 +36,6 @@ export const floaty = cssScenario({
       css: `.panel { float: right; width: 30%; }`,
       tw: { ".panel": "float-right w-[30%]" },
       watch: { selector: ".obal", props: ["height"] },
-      predict: {
-        question:
-          "Obe deti `.obal` budú plávať. Aká bude výška rodiča `.obal`?",
-        options: ["76 px ako vyšší stĺpec", "112 px ako súčet oboch", "0 px"],
-        answer: 2,
-      },
       explain:
         "Plávajúce prvky sa do výšky rodiča nezapočítavajú. `.obal` nemá iný obsah, preto má výšku 0 a jeho pozadie zmizne. Päta sa posunie hore vedľa stĺpcov.",
     },
@@ -68,44 +62,20 @@ export const floaty = cssScenario({
 
 const positionBase = `@layer base {
   ${reset}
-  .menu { padding: 4px; background-color: #e5e7eb; }
-  .odkaz { background-color: #bfdbfe; }
-  .obal { margin-top: 8px; padding: 8px; background-color: #fef9c3; }
+  .obal { padding: 8px; background-color: #fef9c3; }
   .blok { padding: 4px 8px; background-color: #d1d5db; }
   .stitok { background-color: #fbcfe8; padding: 4px 8px; }
 }`
 
-/** Scéna B: inline-block a position. */
+/** Scéna B: position. */
 export const pozicie = cssScenario({
-  html: `<div class="menu">
-  <span class="odkaz">Domov</span>
-  <span class="odkaz">Kurzy</span>
-</div>
-<div class="obal">
+  html: `<div class="obal">
   <div class="blok">Prvý blok</div>
   <div class="stitok">Štítok</div>
   <div class="blok">Tretí blok</div>
 </div>`,
   base: positionBase,
   steps: [
-    {
-      id: "sirka-inline",
-      title: "width na inline",
-      css: `.odkaz { width: 120px; }`,
-      tw: { ".odkaz": "w-[120px]" },
-      watch: { selector: ".odkaz", props: ["width"] },
-      explain:
-        "`span` je inline prvok a `width` sa na neho neuplatní. Vypočítaná hodnota sa zapíše, ale box ostane široký podľa textu.",
-    },
-    {
-      id: "inline-block",
-      title: "inline-block",
-      css: `.odkaz { display: inline-block; }`,
-      tw: { ".odkaz": "inline-block" },
-      watch: { selector: ".odkaz", props: ["display", "width"] },
-      explain:
-        "`inline-block` ostáva v riadku, ale prijme `width`, `height` aj zvislé marginy. Medzera medzi značkami v HTML sa zobrazí ako medzera medzi boxami.",
-    },
     {
       id: "relative",
       title: "relative",
@@ -121,15 +91,6 @@ export const pozicie = cssScenario({
       css: `.stitok { position: absolute; left: auto; right: 0; top: 0; }`,
       tw: { ".stitok": "absolute left-auto right-0 top-0" },
       watch: { selector: ".stitok, .obal", props: ["position", "height"] },
-      predict: {
-        question: "Žiadny predok nemá `position`. Kde skončí štítok s `top: 0; right: 0`?",
-        options: [
-          "V pravom hornom rohu `.obal`",
-          "V pravom hornom rohu stránky (náhľadu)",
-          "Na pôvodnom mieste",
-        ],
-        answer: 1,
-      },
       explain:
         "`absolute` vyberie prvok z toku, takže rodič sa skráti. Bez pozicovaného predka sa `top` a `right` merajú od východiskového obsahového bloku stránky.",
     },
@@ -159,16 +120,6 @@ export const kviz = [
     explain: "Pôvodné miesto si necháva iba `position: relative` (a `sticky`).",
   },
   {
-    question: "Prečo má inline-block medzi susedmi medzeru?",
-    options: [
-      "Má predvolený margin",
-      "Biele znaky medzi značkami sa zobrazia ako medzera v riadku",
-      "Padding sa pripočíta zvonka",
-    ],
-    answer: 1,
-    explain: "Inline-block je súčasť riadka textu, preto sa medzera zo zdrojového HTML zobrazí.",
-  },
-  {
     question: "Ktorá technika rozmiestni hlavičku, bočný panel aj pätu v dvoch rozmeroch jedným pravidlom na rodičovi?",
     options: ["float", "flexbox", "grid"],
     answer: 2,
@@ -178,6 +129,5 @@ export const kviz = [
 
 export const tahak = `.obal { display: flow-root; }        /* obklopí floaty */
 .pata { clear: both; }               /* pod floaty */
-.odkaz { display: inline-block; }    /* v riadku, prijíma width */
 .obal { position: relative; }        /* predok pre absolute */
 .stitok { position: absolute; top: 0; right: 0; }`

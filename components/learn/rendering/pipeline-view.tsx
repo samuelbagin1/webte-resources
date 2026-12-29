@@ -13,12 +13,11 @@ const sources = { dom: "HTML", cssom: "CSS" }
 export type PipelineViewProps = {
   stage: PipelineStage
   snapshot: RenderingInspection
-  pending?: PipelineStage
 }
 
-function Station({ id, stage, pending, snapshot }: PipelineViewProps & { id: PipelineStage }) {
+function Station({ id, stage, snapshot }: PipelineViewProps & { id: PipelineStage }) {
   const reached = stages.indexOf(id) <= stages.indexOf(stage)
-  const current = id === (pending ?? stage)
+  const current = id === stage
   const source = id === "dom" || id === "cssom" ? sources[id] : undefined
   return (
     <div role="group" aria-label={titles[id]} aria-current={current ? "step" : undefined}
@@ -41,15 +40,15 @@ function Station({ id, stage, pending, snapshot }: PipelineViewProps & { id: Pip
 
 /** Spojí dva vstupy s troma nadväzujúcimi stanicami. */
 export function PipelineView(props: PipelineViewProps) {
-  const { stage, pending } = props
+  const { stage } = props
   return (
-    <section aria-label={titles[pending ?? stage]} className={styles.pipeline}>
+    <section aria-label={titles[stage]} className={styles.pipeline}>
       <p className="sr-only">HTML tvorí DOM a CSS tvorí CSSOM. Z oboch vychádza render tree. Layout určí veľkosť a paint znázorňuje vykreslenie.</p>
       <div className={styles.inputs}>
         <Station id="dom" {...props} />
         <Station id="cssom" {...props} />
       </div>
-      <div className={styles.merge} aria-hidden="true" data-flow={stage === "render" && !pending}>
+      <div className={styles.merge} aria-hidden="true" data-flow={stage === "render"}>
         <i /><i /><span /><b />
       </div>
       <div className={styles.outputs}>

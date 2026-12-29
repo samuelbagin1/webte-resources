@@ -17,20 +17,18 @@ import type { CssScenario } from "@/lib/scenario/types"
 
 /**
  * Úpravy používateľa nad stavom kroku. Platia pre jeden krok a jednu záložku:
- * po zmene kroku alebo záložky sa zahodia. Pri `gated` sa upravovať nedá,
- * lebo náhľad ukazuje predchádzajúci krok.
+ * po zmene kroku alebo záložky sa zahodia.
  */
 export function useEdits(
   scenario: CssScenario,
   step: number,
-  tailwind: boolean,
-  gated: boolean
+  tailwind: boolean
 ) {
   const scope = `${step}|${tailwind}`
   const [state, setState] = useState({ scope, edits: NO_EDITS })
   // Zahodenie počas renderu, aby staré úpravy neprebleskli v novom kroku.
   if (state.scope !== scope) setState({ scope, edits: NO_EDITS })
-  const edits = state.scope === scope && !gated ? state.edits : NO_EDITS
+  const edits = state.scope === scope ? state.edits : NO_EDITS
   const update = useCallback(
     (change: (edits: Edits) => Edits) =>
       setState((s) => ({ scope: s.scope, edits: change(s.edits) })),
@@ -50,10 +48,10 @@ export function useEdits(
   )
   const cssCode = useMemo(
     () =>
-      interactive && !gated
+      interactive
         ? editCode(scenario.code.css, css, step, tailwind ? NO_EDITS : edits)
         : null,
-    [interactive, gated, scenario, css, step, edits, tailwind]
+    [interactive, scenario, css, step, edits, tailwind]
   )
   const twCode = useMemo(
     () =>

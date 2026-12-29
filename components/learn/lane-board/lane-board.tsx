@@ -131,6 +131,12 @@ export function LaneBoard({ state, previous, log, added }: LaneBoardProps) {
           <Lane key={lane} lane={lane} state={state} previous={previous} />
         ))}
         <ConsoleLane log={log} added={added} />
+        {state.paused && (
+          <p data-lane="paused" className="col-span-2 rounded-lg border border-dashed bg-background p-1.5">
+            <span className="mr-1 font-semibold">Pozastavené</span>
+            <code>{state.paused}</code> čaká na Promise
+          </p>
+        )}
       </div>
       <p className="text-xs text-muted-foreground">Task Queue je zjednodušenie: prehliadač má viac front taskov.</p>
       <ul className="sr-only">

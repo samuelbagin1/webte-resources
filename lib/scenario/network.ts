@@ -9,7 +9,7 @@ import {
 
 import { ScenarioError } from "./errors"
 import type { StepMeta } from "./types"
-import { checkPredict, STEP_ID } from "./validate"
+import { STEP_ID } from "./validate"
 
 /** Krok sieťovej scény: čas, nové správy a poznámky pre panel zmien. */
 export type NetworkStep = Omit<StepMeta, "changes"> & {
@@ -48,7 +48,6 @@ function validateSteps({ exchanges, steps }: Options) {
     ) {
       throw new ScenarioError(`Krok „${s.id}“ potrebuje platný čas a zmeny.`)
     }
-    if (s.predict) checkPredict(s.predict, `krok „${s.id}“`)
     checkPackets(exchanges, s)
   })
 }

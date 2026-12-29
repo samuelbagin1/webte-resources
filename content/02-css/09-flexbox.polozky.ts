@@ -30,16 +30,6 @@ export const zalamovanie = cssScenario({
       tw: { ".polozka": "w-[120px]" },
       width: 400,
       watch: { selector: ".polozka", props: ["width"] },
-      predict: {
-        question:
-          "Kontajner má 384 px, štyri položky po 120 px a tri medzery po 8 px. Čo sa stane?",
-        options: [
-          "Pretečú von z kontajnera",
-          "Zmenšia sa, aby sa zmestili",
-          "Zalomia sa do druhého riadku",
-        ],
-        answer: 1,
-      },
       math: "(384 − 3 × 8) / 4 = 90 px",
       explain:
         "Predvolený `flex-shrink: 1` položky zmenší, keď sa nezmestia. Rovnaké položky sa podelia o miesto po 90 px.",
@@ -114,16 +104,6 @@ export const rast = cssScenario({
       css: `.polozka { flex-basis: 0; }`,
       tw: { ".polozka": "basis-0" },
       watch: { selector: ".polozka", props: ["width", "flex-basis"] },
-      predict: {
-        question:
-          "Všetky tri majú `flex-grow: 1`. Aké budú šírky pri `flex-basis: 0`?",
-        options: [
-          "Nezmenia sa",
-          "Všetky tri rovnaké",
-          "Všetky sa zmenšia na šírku textu",
-        ],
-        answer: 1,
-      },
       math: "(460 − 16) / 3 = 148 px",
       explain:
         "`flex-basis` nahradí `width` ako východiskovú veľkosť. Pri nule sa delí celé miesto, preto sú položky rovnaké; to isté zapíše skratka `flex: 1`.",

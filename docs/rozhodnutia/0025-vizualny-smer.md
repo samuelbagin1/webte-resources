@@ -1,6 +1,6 @@
 # 0025 · Vizuálny smer: pokojná plocha, spoločný rám scény a karty lekcií
 
-Dátum: 2026-12-22 · Stav: prijaté
+Dátum: 2026-12-22 · Stav: prijaté; šírku lekcie a rozloženie scény nahradil [ADR 0028](0028-rozlozenie-ukazky.md)
 
 ## Kontext
 

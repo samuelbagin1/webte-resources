@@ -15,11 +15,11 @@ JavaScript na stránke má jedno hlavné vlákno. Ako môže reagovať na kliknu
 
 <TraceSnippets id="a" title="Poradie vykonania" snippets={uryvky} />
 
-Event loop kód nevykonáva, iba plánuje, čo pôjde na Call Stack. Vykoná jeden task, potom vyprázdni celú Microtask Queue a až potom môže prehliadač vykresliť stránku. `setTimeout(fn, 0)` najprv odovzdá callback časovaču a do frontu taskov sa dostane až po uplynutí oneskorenia. Ako sa to prejaví v cykle, ukazuje [bonus v lekcii o scope a closures](/javascript/scope/).
+Event loop kód nevykonáva, iba plánuje, čo pôjde na Call Stack. Vykoná jeden task, potom vyprázdni celú Microtask Queue a až potom môže prehliadač vykresliť stránku. `setTimeout(fn, 0)` najprv odovzdá callback časovaču a do frontu taskov sa dostane až po uplynutí oneskorenia.
 
-## B · Zamrznuté vlákno
+## B · Prečo stránka zamrzne
 
-Ukážka beží naozaj na vlákne tejto stránky. Spusť výpočet a klikaj na počítadlo.
+Kliknutie aj vykreslenie čakajú, kým sa uvoľní Call Stack. Ten istý 2-sekundový výpočet spusti tromi spôsobmi a počas neho klikaj na „Klikni sem“. Sleduj, či sa krúžok točí, či počítadlo reaguje a v akom poradí sú výpisy v konzole. Výpočet beží naozaj na tejto stránke, preto pri spôsobe „Naraz“ na 2 sekundy zamrzne celá.
 
 <FreezeDemo />
 

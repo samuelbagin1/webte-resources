@@ -36,9 +36,11 @@ export function useDomLinking(preview: Preview, scenario: DomScenario, index: nu
   ), [scenario, index])
 
   const flashNode = useCallback((node?: DomNode) => {
-    const tab = root.current?.querySelector("[data-code-tab]")?.getAttribute("data-code-tab")
-    flash(tab === "html" && scenario.mode === "js" ? htmlLines(html, node) : lines)
-  }, [root, flash, scenario, html, lines])
+    if (scenario.mode === "parser") return flash(lines)
+    // Panel, ktorý práve nie je vykreslený (záložka na mobile), sa preskočí.
+    flash(htmlLines(html, node), "html")
+    flash(lines, "js")
+  }, [flash, scenario, html, lines])
 
   useEffect(() => {
     if (!shown) return

@@ -86,11 +86,6 @@ export const mriezka = cssScenario({
       css: `.hlavicka { grid-column: 1 / 3; }`,
       tw: { ".hlavicka": "[grid-column:1/3]" },
       watch: { selector: ".hlavicka", props: ["width"] },
-      predict: {
-        question: "Cez koľko stĺpcov bude hlavička po `grid-column: 1 / 3`?",
-        options: ["Cez jeden", "Cez dva", "Cez tri"],
-        answer: 1,
-      },
       math: "150 + 8 + 268 = 426 px",
       explain:
         "Čísla v `grid-column` sú čísla čiar, nie stĺpcov. Od čiary 1 po čiaru 3 ležia dva stĺpce a medzera medzi nimi.",
@@ -152,15 +147,6 @@ ${namedCss}`,
       },
       width: 400,
       watch: tracks,
-      predict: {
-        question: "Náhľad má 400 px. Čo spraví pravidlo v `@media (max-width: 599px)`?",
-        options: [
-          "Nič, platí iba pre tlač",
-          "Zoradí všetky oblasti pod seba",
-          "Zmenší písmo",
-        ],
-        answer: 1,
-      },
       explain:
         "Podmienka platí, lebo šírka je najviac 599 px. Mriežka má jeden stĺpec a oblasti idú pod seba; rozšír náhľad nad 599 px a vráti sa pôvodné rozloženie.",
     },

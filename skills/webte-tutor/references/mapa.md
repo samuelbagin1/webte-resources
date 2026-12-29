@@ -30,17 +30,15 @@ Kaskádové štýly: výber prvkov, box model, rozloženie a vzhľad stránky.
   Tagy: css, tailwind · prednáška 2, 11
 - **Selektory** `/css/selektory/`: Ktoré prvky stránky vyberie selektor, ukázané v náhľade aj v strome prvkov
   Tagy: css, selektory · prednáška 2, 3
-- **Dedičnosť, hromadná a kontextová deklarácia** `/css/dedicnost/`: Ktoré hodnoty sa šíria z rodiča na potomkov a ako čiarka a medzera v selektore menia výber prvkov
-  Tagy: css, selektory · prednáška 2
-- **Špecificita a kaskáda** `/css/specificita/`: Ktorá deklarácia vyhrá, keď viac pravidiel nastavuje tú istú vlastnosť toho istého prvku
-  Tagy: css, selektory, kaskada · prednáška 3
+- **Špecificita, kaskáda a dedičnosť** `/css/specificita/`: Ktorá deklarácia vyhrá, keď viac pravidiel nastavuje tú istú vlastnosť, a odkiaľ prvok berie hodnotu, keď ju nenastaví žiadne
+  Tagy: css, selektory, kaskada, dedicnost · prednáška 2, 3
 - **Box model** `/css/box-model/`: Ako width, padding, border, margin a box-sizing menia veľkosť prvku a priestor okolo neho
   Tagy: css, rozlozenie · prednáška 2
 - **Text pred CSS a po ňom** `/css/text/`: Ako textové vlastnosti postupne menia neštýlovaný HTML článok, odkazy a blok kódu
   Tagy: css, text · prednáška 1, 2
 - **Tabuľka krok po kroku** `/css/tabulka/`: Ako sa HTML tabuľka mení pridávaním CSS vlastností riadok po riadku
   Tagy: css · prednáška 2
-- **Layout kedysi a dnes** `/css/layout/`: Ako sa rozloženie stránky stavalo tabuľkami, pozíciovaním a floatmi a ako dnes flexboxom a gridom
+- **Layout kedysi a dnes** `/css/layout/`: Ako sa rozloženie stránky stavalo tabuľkami, pozicovaním a floatmi a ako dnes flexboxom a gridom
   Tagy: css · prednáška 3
 - **Flexbox** `/css/flexbox/`: Ako vlastnosti flex kontajnera a položiek rozmiestnia prvky v jednom smere
   Tagy: css · prednáška 3
@@ -53,16 +51,14 @@ Ako prehliadač vytvorí dokument a ako JavaScript číta a mení jeho uzly.
 
 - **Od HTML k pixelom** `/dom/od-html-k-pixelom/`: Ako prehliadač vykreslí HTML a CSS a ako skrývanie a ARIA ovplyvňujú prístupnosť
   Tagy: dom, cssom, layout, paint, aria, pristupnost · prednáška 3, 8
-- **Čo je DOM a jeho história** `/dom/co-je-dom/`: Ako HTML parser zostaví strom uzlov a ako sa vyvíjal prístup k prvkom dokumentu
-  Tagy: dom, html, parser, historia · prednáška 6, 4
+- **Čo je DOM** `/dom/co-je-dom/`: Ako HTML parser zostaví strom uzlov a ktoré prvky doplní sám
+  Tagy: dom, html, parser · prednáška 6, 4
 - **Navigácia v strome: Node vs Element** `/dom/navigacia/`: Ktoré navigačné vlastnosti vracajú všetky typy uzlov a ktoré vyberajú iba prvky
-  Tagy: dom, node, element, navigacia · prednáška 6
-- **Hierarchia rozhraní** `/dom/hierarchia/`: V ktorej vrstve prototypov vznikajú metódy a vlastnosti tlačidla, iných prvkov a textového uzla
-  Tagy: dom, prototyp, rozhrania · prednáška 6
+  Tagy: dom, node, element, navigacia, prototyp, rozhrania · prednáška 6
 - **Hľadanie prvkov** `/dom/hladanie/`: Ako vybrať prvok podľa identifikátora, triedy, značky alebo CSS selektora a čo vráti každá metóda
   Tagy: dom, selektory, kolekcie, nodelist · prednáška 6
 - **Tvorba, vkladanie, odstraňovanie** `/dom/tvorba/`: Ako DOM metódy vytvoria, pripoja, presunú alebo odpoja uzly a kedy sa vstup spracuje ako HTML
-  Tagy: dom, innerhtml, textcontent, documentfragment, xss · prednáška 6
+  Tagy: dom, innerhtml, textcontent, xss · prednáška 6
 - **Udalosti** `/dom/udalosti/`: Ktoré poslucháče sa spustia, v akom poradí a aké hodnoty nesie objekt udalosti
   Tagy: dom, event, capture, bubble, delegovanie · prednáška 6, 7, 4
 - **Memory leaks** `/dom/memory-leaks/`: Prečo objekt s cestou odkazov od koreňa ostáva v pamäti a ako takú cestu nechajú štyri časté chyby
@@ -70,12 +66,10 @@ Ako prehliadač vytvorí dokument a ako JavaScript číta a mení jeho uzly.
 
 ## 4. JavaScript ([javascript.md](javascript.md))
 
-Čo JavaScript kopíruje, kde hľadá premenné, v akom poradí vykonáva kód a ako načíta a uloží dáta.
+Čo JavaScript kopíruje, v akom poradí vykonáva kód a ako načíta a uloží dáta.
 
 - **Kópie a referencie** `/javascript/kopie/`: Čo sa pri priradení a kopírovaní skopíruje, hodnota alebo odkaz na ten istý objekt
   Tagy: javascript, referencie, kopia, const, structuredClone · prednáška 5
-- **Scope a closures** `/javascript/scope/`: Kde JavaScript hľadá premennú a prečo funkcia vidí premenné funkcie, v ktorej vznikla
-  Tagy: javascript, scope, closure, var, let, const, tdz · prednáška 5
 - **Event loop** `/javascript/event-loop/`: Kam putuje každý kus asynchrónneho kódu a prečo z toho vyjde dané poradie výpisov
   Tagy: javascript, event-loop, microtask, task, web-worker · prednáška 7, 4, 9
 - **Callback → Promise → async/await** `/javascript/promise-async/`: Ten istý asynchrónny postup zapísaný tromi spôsobmi a ako Promise mení stav a posiela hodnoty ďalej

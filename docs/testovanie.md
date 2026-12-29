@@ -40,9 +40,9 @@ Dva projekty: `desktop` (Desktop Chrome) a `mobile` (375 × 812, dotykové). Spu
 
 Sieťová scéna vykreslí iframe až v poslednom kroku. Jeho stav a samostatný náhľad s prepínačmi overuje špecifický test lekcie. Sieťový model sa overuje cez pevné časy a hranice stavov, lebo simulácia neposiela reálne požiadavky.
 
-### Predpovede
+### Oblasti scény
 
-Krok s predpoveďou skrýva výsledok, kým používateľ neodpovie. Test preto pred čítaním panelu zmien klikne na „Preskočiť“, ak je viditeľné.
+Na počítači má scéna oblasti „Kód“, „Výsledok“ a „Zmeny a vysvetlenie“. Panel „Čo sa zmenilo“ a vysvetlenie kroku hľadaj v poslednej z nich alebo v celej scéne, nie vo „Výsledku“. DOM scéna má navyše oblasť „Nástroje ukážky“ so stromom, navigátorom a konzolou.
 
 ### Mobil
 
@@ -54,9 +54,10 @@ Na mobile je scéna v záložkách „Kód“ a „Výsledok“. Pomocníci `sho
 
 - `tabulka.spec.ts`: odkaz `#krok-a-6` otvorí šiesty krok, šípka doprava posunie o krok a po prepnutí na záložku Tailwind majú bunky v poslednom kroku rovnaké vypočítané štýly ako v CSS. Ďalej: po skoku, návrate a odkaze na krok ukazuje panel zmien tie isté riadky ako pri prechode po poradí, počas zacielenia neukazuje riadky predchádzajúceho kroku a klávesy `T` a `?` fungujú (dialóg prejde axe).
 - `html.spec.ts`: stavebnica klávesnicou, ťahaním a cez ponuku, filter a detail atlasu a zhoda štítkov `display` s Chromiom. Scéna s `data-scene="html"` iframe nemá, preto ho `lessons.spec.ts` pri nej nečaká.
-- `uvod.spec.ts`: zvýraznenie HTTP kódu a výber paketu, predpoveď, časová os, statické pakety pri obmedzenom pohybe, prepínače vrstiev, reakcia DOM v izolovanom iframe a odolnosť statického servera pri `//`.
+- `uvod.spec.ts`: zvýraznenie HTTP kódu a výber paketu, časová os, statické pakety pri obmedzenom pohybe, prepínače vrstiev, reakcia DOM v izolovanom iframe a odolnosť statického servera pri `//`.
 - `dom.spec.ts`: po pripojení pripraveného iframe otvorí výsledok a overí doplnené prvky parsera, zmenu poradia formulárov, navigáciu bez doctype, počty bielych uzlov, živú kolekciu a úmyselnú výnimku. Jednotkové testy prehrávajú rovnaké lekcie v jsdom a overujú diff.
 - `dom-interactions.spec.ts` pokrýva prepnutie vrstiev, konzolu, inertný vstup, delegovanie udalostí, obmedzený pohyb a klávesnicové poradie. Vitest prehrá aj všetky nové kroky a uloží riadky panelu do snapshotov.
+- `testing.spec.ts` a `explanations.spec.ts`: prepínače v hornej lište (bez bliknutia a posunu, iná karta, axe pri 360 px); druhý overí aj to, že Atlas HTML tagov ostane viditeľný a lišta sa neprekrýva. `shell.spec.ts` overuje pamäť bočného panela.
 - `pages.spec.ts`: domov, stránka kapitoly a glosár sa načítajú bez chýb, prejdú axe v oboch režimoch a Ctrl+K otvorí vyhľadávanie.
 - `home.spec.ts`: postup, „Pokračuj“, vymazanie, stabilita rozloženia, zakázané úložisko, dokončené lekcie v paneli, filter a kotvy glosára, pojmy vo vyhľadávaní a `<Term>` klávesnicou aj dotykom.
 - `quality.spec.ts`: posun rozloženia pri načítaní a krokovaní troch vzorových stránok, žiadne vodorovné pretečenie na 360 px na všetkých stránkach, axe na stránkach kapitol a na 404, preskočenie na obsah a návrat fokusu z vyhľadávania. Šírkové a axe testy bežia iba v projekte `mobile`.
@@ -93,7 +94,7 @@ Pri `verifyMemory` musí krok končiť na hranici príkazu na najvyššej úrovn
 
 ## Asynchrónne ukážky
 
-`tests/async-lessons.test.ts` spustí zdroje z `lib/async/` a porovná predpovede poradia so skutočným behom. `tests/e2e/async.spec.ts` overuje pruhy, kartu Promise, kombinátory a zablokované vlákno v prehliadači; presné FPS ani časy netestuje.
+`tests/async-lessons.test.ts` spustí zdroje z `lib/async/` a porovná výpisy posledného kroku so skutočným behom. `tests/e2e/async.spec.ts` overuje pruhy, kartu Promise, kombinátory a zablokované vlákno v prehliadači; presné FPS ani časy netestuje.
 
 ## Úniky pamäte
 
@@ -107,7 +108,7 @@ Pri `verifyMemory` musí krok končiť na hranici príkazu na najvyššej úrovn
 
 `tests/data-lessons.test.ts` overuje úložisko ukážok, obmedzenia zápisu scén, zobrazený kód vetiev scény A (`fetchVerify`) a zhodu `data.json` s `data.xml`. `tests/components/requests.test.tsx` overuje, že kroky a čistenie nechajú cudzie kľúče bez zmeny a že zlyhanie zápisu ukáže upozornenie.
 
-`tests/e2e/data.spec.ts` v prehliadači overuje všetky kroky, skopírovaný kód, skutočný `fetch` a XHR (200, 404, vypnutá sieť), expiráciu cookie, cudzie kľúče a dva taby v jednom kontexte (udalosť `storage`, kópia `sessionStorage`, `noopener`, obnovenie). Server, ktorý dostáva cookies, sa netestuje: je to simulácia.
+`tests/e2e/data.spec.ts` v prehliadači overuje všetky kroky, skopírovaný kód, skutočný `fetch` a XHR (200, 404, vypnutá sieť), expiráciu cookie, cudzie kľúče a dva taby v jednom kontexte (udalosť `storage`, kópia `sessionStorage`, `noopener`, obnovenie).
 
 ## Rozpočet prvého načítania
 

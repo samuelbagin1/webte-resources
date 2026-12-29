@@ -2,26 +2,10 @@
 
 import { ScenarioError } from "./errors"
 import { OVERLAY_KINDS } from "./overlay"
-import type { CssScenarioOptions, CssStep, Predict } from "./types"
+import type { CssScenarioOptions, CssStep } from "./types"
 
 /** Povolené id kroku: ide do URL, preto iba malé písmená, číslice a pomlčky. */
 export const STEP_ID = /^[a-z0-9]+(?:-[a-z0-9]+)*$/
-
-/** Overí otázku predpovede, možnosti a index správnej odpovede. */
-export function checkPredict(predict: Predict, where: string): void {
-  const { options, answer } = predict
-  if (predict.question.trim() === "") {
-    throw new ScenarioError(`${where}: predict.question je prázdne.`)
-  }
-  if (options.length < 2) {
-    throw new ScenarioError(`${where}: predict potrebuje aspoň 2 možnosti.`)
-  }
-  if (!Number.isInteger(answer) || answer < 0 || answer >= options.length) {
-    throw new ScenarioError(
-      `${where}: predict.answer (${answer}) mimo možností 0–${options.length - 1}.`
-    )
-  }
-}
 
 const REQUIRED = [
   ["title", "chýba title."],
@@ -40,7 +24,6 @@ function checkStep(step: CssStep, index: number, seen: Set<string>): void {
   }
   seen.add(step.id)
   checkContentOf(step, where)
-  if (step.predict) checkPredict(step.predict, where)
 }
 
 /** Povinné texty a aspoň jedna zmena (CSS alebo atribúty). */

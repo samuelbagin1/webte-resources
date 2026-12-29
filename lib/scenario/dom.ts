@@ -3,10 +3,10 @@ import type { DomBlock, DomLab } from "../dom/types"
 
 import { ScenarioError } from "./errors"
 import type { StepMeta } from "./types"
-import { checkPredict, STEP_ID } from "./validate"
+import { STEP_ID } from "./validate"
 
 /** Krok JavaScriptu a pomenované čítania po jeho vykonaní. */
-export type DomStep = Pick<StepMeta, "id" | "title" | "explain" | "predict"> & {
+export type DomStep = Pick<StepMeta, "id" | "title" | "explain"> & {
   code: string
   /** Vykonateľná náhrada pre výslovne opísanú inertnú ukážku. */
   execution?: string
@@ -23,7 +23,7 @@ export type DomStep = Pick<StepMeta, "id" | "title" | "explain" | "predict"> & {
 }
 
 /** Jeden ďalší úsek vstupu HTML parsera. */
-export type DomParserStep = Pick<DomStep, "id" | "title" | "explain" | "predict"> & {
+export type DomParserStep = Pick<DomStep, "id" | "title" | "explain"> & {
   html: string
   /** Voliteľné hranice tokenov. Spojené časti tvoria presné html kroku. */
   tokens?: string[]
@@ -60,7 +60,6 @@ function check(steps: readonly StepMeta[]) {
   for (const step of steps) {
     if (!STEP_ID.test(step.id) || seen.has(step.id)) throw new ScenarioError(`Neplatné alebo duplicitné id „${step.id}“.`)
     if (!step.title.trim() || !step.explain.trim()) throw new ScenarioError(`Krok „${step.id}“ potrebuje title a explain.`)
-    if (step.predict) checkPredict(step.predict, step.id)
     seen.add(step.id)
   }
 }

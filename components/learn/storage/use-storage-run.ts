@@ -4,7 +4,8 @@ import { useEffect, useState } from "react"
 
 import { runSource } from "@/lib/async/run-source"
 import { replaySource, type StorageScenario } from "@/lib/scenario/storage"
-import { demoDiff, type DemoEntry, type DemoSnapshot } from "@/lib/storage/demo"
+import type { TraceOutput } from "@/lib/scenario/trace"
+import { AREA_NAMES, demoDiff, type DemoEntry, type DemoSnapshot } from "@/lib/storage/demo"
 
 import { cleanStorage, DEMO_CHANGED, readStorage } from "./demo-storage"
 
@@ -14,6 +15,10 @@ export type StorageRun = {
   before: DemoSnapshot
   /** Riadky panelu zmien: rozdiel úložísk a výpisy kroku. */
   rows: string[]
+  /** Výpisy od prvého kroku. */
+  log: TraceOutput[]
+  /** Koľko z nich pribudlo v tomto kroku. */
+  added: number
   /** Časy expirácie cookies podľa názvu (ms od 1970). */
   expiresAt: Record<string, number>
   /** Cookies s expiráciou, ktoré po kroku existovali. */
@@ -21,36 +26,38 @@ export type StorageRun = {
   error?: string
 }
 
-/** Vyčistí kľúče scény a vykoná zobrazený kód od začiatku po krok `index`. */
-function replay({ steps, own }: StorageScenario, index: number): StorageRun {
-  cleanStorage(own.paths, own)
+/** Vyčistí kľúče ukážok a vykoná zobrazený kód od začiatku po krok `index`. */
+function replay({ steps, paths, area }: StorageScenario, index: number): StorageRun {
+  cleanStorage(paths)
   let before = readStorage().snapshot
-  let output: string[] = []
+  let current = 0
+  const output: (TraceOutput & { step: number })[] = []
   let error: string | undefined
   try {
     runSource(replaySource(steps, index), {
-      console: { log: (...args: unknown[]) => output.push(args.map(String).join(" ")) },
-      __mark: () => {
+      console: { log: (...args: unknown[]) => output.push({ step: current, line: steps[current].logLine ?? 0, text: args.map(String).join(" ") }) },
+      __step: (n: number) => {
+        current = n
         before = readStorage().snapshot
-        output = []
       },
     })
   } catch (thrown) {
     error = String(thrown)
   }
   const after = readStorage()
-  const step = steps[index]
   const expiresAt = Object.fromEntries(
     steps.slice(0, index + 1).flatMap((s) => (s.expires ? [[s.expires.name, Date.now() + s.expires.seconds * 1000]] : []))
   )
+  const added = output.filter((o) => o.step === index)
+  const changes = demoDiff(before, after.snapshot)
   const rows = [
-    ...demoDiff(before, after.snapshot),
-    ...(step.note ? [step.note] : []),
-    ...output.map((text) => `konzola: ${text}`),
+    ...(changes.length || error ? changes : [`${AREA_NAMES[area]}: bez zmeny, kód iba čítal`]),
+    // Bez úvodzoviek, aby sa `null` nedalo zameniť s textom.
+    ...added.map(({ text, line }) => `konzola: ${text} [Riadok ${line}]`),
     ...(error ? [`chyba: ${error}`] : []),
   ]
   const expiring = after.snapshot.cookies.filter((entry) => entry.key in expiresAt)
-  return { index, before, rows, expiresAt, expiring, error: error ?? after.error }
+  return { index, before, rows, log: output, added: added.length, expiresAt, expiring, error: error ?? after.error }
 }
 
 /** Skutočný beh aktuálneho kroku; `null`, kým sa nevykoná. */

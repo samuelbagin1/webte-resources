@@ -21,12 +21,8 @@ function codeOf(panel: Element | null): string {
     .join("\n")
 }
 
-/** Zmeny a vysvetlenie; čakajúca predpoveď ich skrýva aj agentovi. */
+/** Zmeny a vysvetlenie zobrazeného kroku. */
 function resultOf(root: Element): Pick<AgentScene, "changes" | "explanation" | "note"> {
-  if (root.querySelector("[data-predict-open]")) {
-    const note = "Krok čaká na predpoveď študenta; zmeny a vysvetlenie sa zobrazia po odpovedi."
-    return { changes: null, explanation: null, note }
-  }
   const explanation = root.querySelector("[data-step-explain]")?.textContent ?? null
   // Do mini konzoly píše používateľ, jeho text sa agentovi neposiela.
   if (root.querySelector("[data-user-input]")) {
@@ -41,7 +37,8 @@ function resultOf(root: Element): Pick<AgentScene, "changes" | "explanation" | "
 }
 
 function sceneOf(root: Element): AgentScene {
-  const panel = root.querySelector("[data-code-tab]")
+  // Pri HTML a JavaScripte vedľa seba sa krokuje JavaScript.
+  const panel = root.querySelector('[data-code-tab="js"]') ?? root.querySelector("[data-code-tab]")
   return {
     scene: root.getAttribute("data-step-scene")!,
     title: root.getAttribute("aria-label") ?? "",

@@ -8,11 +8,9 @@ import {
   type RenderingScenario, type TreeFlags, type TreeSwitch,
 } from "@/lib/scenario/rendering"
 
-import { Predict } from "../predict"
 import { ShortcutsHelp } from "../shortcuts-help"
 import { StepPlayer } from "../step-player/step-player"
 import { useStep } from "../step-player/use-step"
-import { useReveal } from "../use-reveal"
 import { PipelineView } from "./pipeline-view"
 import { ReaderPreview } from "./reader-preview"
 import { SceneFrame } from "../scene-frame"
@@ -24,22 +22,17 @@ type Props = { id: string; title: string; scenario: RenderingScenario }
 function SceneBody({ scenario, title }: Omit<Props, "id">) {
   const { index } = useStep()
   const step = scenario.steps[index]
-  const reveal = useReveal(index, !!step.predict)
-  const shown = scenario.steps[reveal.gated ? index - 1 : index]
   const pipeline = scenario.mode === "pipeline"
-  const question = step.predict && (
-    <Predict key={step.id} predict={step.predict} resolved={reveal.resolved} onResolve={reveal.resolve} />
-  )
 
   return (
     <RenderingLayout
-      title={title} files={shown.files} focus={shown.focus} explain={shown.explain}
-      watchClick={!pipeline} question={question} gated={reveal.gated}
+      title={title} files={step.files} focus={step.focus} explain={step.explain}
+      watchClick={!pipeline}
       reserve={pipeline ? "min-h-64" : "min-h-52"}
-      rows={(snapshot) => pipeline ? pipelineRows(shown.id as PipelineStage, snapshot) : ariaRows(shown.id as AriaStage, snapshot)}
+      rows={(snapshot) => pipeline ? pipelineRows(step.id as PipelineStage, snapshot) : ariaRows(step.id as AriaStage, snapshot)}
       visual={(snapshot) => pipeline
-        ? <PipelineView stage={shown.id as PipelineStage} pending={reveal.gated ? step.id as PipelineStage : undefined} snapshot={snapshot} />
-        : <ReaderPreview key={shown.id} snapshot={snapshot} />}
+        ? <PipelineView stage={step.id as PipelineStage} snapshot={snapshot} />
+        : <ReaderPreview key={step.id} snapshot={snapshot} />}
     />
   )
 }
@@ -48,7 +41,7 @@ function SceneBody({ scenario, title }: Omit<Props, "id">) {
 export function RenderingScene({ id, scenario, title }: Props) {
   return (
     <div className="my-6" data-scene={scenario.mode}>
-      <StepPlayer scene={id} steps={scenario.steps} label={title} tools={<ShortcutsHelp codeToggle={false} />}>
+      <StepPlayer scene={id} steps={scenario.steps} linesAt={(i) => scenario.steps[i].focus.length} label={title} tools={<ShortcutsHelp codeToggle={false} />}>
         <SceneBody scenario={scenario} title={title} />
       </StepPlayer>
     </div>

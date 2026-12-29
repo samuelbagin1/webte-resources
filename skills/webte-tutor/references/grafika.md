@@ -56,16 +56,12 @@
 8. closePath `/grafika/kreslime-na-canvas/#krok-a-8`
 9. stroke výseku `/grafika/kreslime-na-canvas/#krok-a-9`
 
-#### Lineárny a radiálny prechod
+#### Lineárny prechod
 
 1. createLinearGradient `/grafika/kreslime-na-canvas/#krok-b-1`
-2. Prvá zarážka `/grafika/kreslime-na-canvas/#krok-b-2`
-3. Druhá zarážka `/grafika/kreslime-na-canvas/#krok-b-3`
-4. fillStyle `/grafika/kreslime-na-canvas/#krok-b-4`
-5. fillRect `/grafika/kreslime-na-canvas/#krok-b-5`
-6. createRadialGradient `/grafika/kreslime-na-canvas/#krok-b-6`
-7. Zarážky a fillStyle `/grafika/kreslime-na-canvas/#krok-b-7`
-8. fillRect `/grafika/kreslime-na-canvas/#krok-b-8`
+2. addColorStop `/grafika/kreslime-na-canvas/#krok-b-2`
+3. fillStyle `/grafika/kreslime-na-canvas/#krok-b-3`
+4. fillRect `/grafika/kreslime-na-canvas/#krok-b-4`
 
 #### Text a súradnicová sústava
 

@@ -1,6 +1,6 @@
 ---
 name: webte-author
-description: "Použi pri práci v repozitári WEBTE Interaktívne (webte-resources), keď treba pridať alebo upraviť obsah či časť webu: lekciu, kapitolu, novú tému alebo látku, krokovanú scénu, kvíz, predpoveď, pojem glosára alebo vizualizér. Príklady požiadaviek: „pridaj lekciu o ...“, „doplň na stránku tému ...“, „add a new topic or lesson“, „new visualizer“. Nie je na vysvetľovanie látky študentovi, na to je skill webte-tutor."
+description: "Použi pri práci v repozitári WEBTE Interaktívne (webte-resources), keď treba pridať alebo upraviť obsah či časť webu: lekciu, kapitolu, novú tému alebo látku, krokovanú scénu, kvíz, pojem glosára alebo vizualizér. Príklady požiadaviek: „pridaj lekciu o ...“, „doplň na stránku tému ...“, „add a new topic or lesson“, „new visualizer“. Nie je na vysvetľovanie látky študentovi, na to je skill webte-tutor."
 ---
 
 # WEBTE autor
@@ -38,7 +38,7 @@ Potrebuje naklonovaný repozitár. Príkazy sa spúšťajú v jeho koreni.
 | HTTP požiadavky a ich poradie | `<NetworkScene>` | `networkScenario` | [sieťová scéna](../../docs/obsah.md#sieťová-scéna-a-tri-vrstvy) |
 | beh JavaScriptu: scope, pamäť, event loop, Promise | `<TraceScene>`, `<TraceSnippets>` | `traceScenario` | [trace scény](../../docs/obsah.md#trace-scény) |
 | stav, ktorý sa nedá overiť spustením vo `vm` | `<ModelScene>`, `<ModelSnippets>` | `modelScenario` | [modelové scény](../../docs/obsah.md#modelové-scény-a-scény-úložiska) |
-| localStorage, sessionStorage, cookies | `<StorageScene>` | `storageScenario` | [scény úložiska](../../docs/obsah.md#modelové-scény-a-scény-úložiska) |
+| localStorage, sessionStorage, cookies | `<StorageScene>`, `<StorageSnippets>` | `storageScenario` | [scény úložiska](../../docs/obsah.md#modelové-scény-a-scény-úložiska) |
 | kreslenie na canvas | `<CanvasScene>`, `<CanvasPlayground>` | `canvasScenario` | [canvas scény](../../docs/obsah.md#canvas-scény) |
 | nič z uvedeného | najprv hľadaj vizualizér vo [vizualizery.md](../../docs/vizualizery.md), až potom píš [nový](#nový-vizualizér) | | |
 
@@ -48,7 +48,7 @@ Potrebuje naklonovaný repozitár. Príkazy sa spúšťajú v jeho koreni.
 2. Vyplň [frontmatter](../../docs/obsah.md#frontmatter): `description`, `tags` (šablóna ich nemá, používa ich vyhľadávanie a `llms-full.txt`), `lecture` a `slides` (šablóna ich nechá zakomentované). Zdroje a prácu so slajdmi urč podľa [zdrojov a autorských práv](../../docs/obsah.md#zdroje-a-autorské-práva).
 3. Napíš kroky: jedna zmena na krok, 4 až 9 krokov, `explain` 1 až 2 vety ([štýl](../../docs/obsah.md#ako-písať-explain)), každý krok s riadkom v paneli „Čo sa zmenilo“ ([watch](../../docs/obsah.md#watch-a-panel-zmien)). Keď krok nemení sledovanú vlastnosť (napríklad iba deklaruje premennú), zapíš mu ručné `changes` ([polia kroku](../../docs/obsah.md#polia-kroku)).
 4. V CSS scéne daj každému kroku `tw` a porovnaj záložky ([zhoda CSS a Tailwind](../../docs/obsah.md#zhoda-záložiek-css-a-tailwind)). Žiadny test zhodu vzhľadu nekontroluje, treba ju pozrieť v prehliadači.
-5. Pridaj aspoň jednu predpoveď, `## Zhrnutie` s 3 až 5 odrážkami (z nich vzniká `llms-full.txt` a referencie skillu), `<Quiz>` s 3 až 5 otázkami a `<Cheatsheet>`. Prepíš všetky `TODO` zo šablóny; `content:check` ich nehlási.
+5. Pridaj `## Zhrnutie` s 3 až 5 odrážkami (z nich vzniká `llms-full.txt` a referencie skillu), `<Quiz>` s 3 až 5 otázkami a `<Cheatsheet>`. Prepíš všetky `TODO` zo šablóny; `content:check` ich nehlási. Otázky do krokov scén nepatria ([ADR 0028](../../docs/rozhodnutia/0028-rozlozenie-ukazky.md)). Text si čitateľ môže vypnúť, preto nech je ukážka zrozumiteľná z [nadpisu](../../docs/obsah.md#čo-skryje-prepínač-vysvetlenie).
 6. Text píš po slovensky, vecne: príčina a efekt, bez príbehov, postáv a metafor. Technické názvy ako `kód`.
 7. Nové pojmy zapíš do `content/_glossary.json` ([tvar](../../docs/ai.md#glosár)). Pojem z inej kapitoly označ pri prvom použití `<Term>`.
 8. Kresba na karte lekcie je nepovinná, bez nej sa použije ikona kapitoly ([kresba](../../docs/obsah.md#kresba-na-karte-lekcie)).

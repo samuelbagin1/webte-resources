@@ -63,6 +63,8 @@ export const VISUALIZERS = [
   "MemoryDiagram",
   "ScopeDiagram",
   "LaneBoard",
+  "CallbackModel",
+  "CallbackFlow",
   "ChainPipeline",
   "PromiseCard",
   "PromiseCombinators",
@@ -81,6 +83,7 @@ export const VISUALIZERS = [
   "JsonParseDemo",
   "RealRequest",
   "StorageScene",
+  "StorageSnippets",
   "StorageInspector",
   "TabsDemo",
   "ReachDiagram",
@@ -95,7 +98,7 @@ export const VISUALIZERS = [
 ]
 
 /** Čo `<Scene>` skladá vnútri, takže ho lekcia používa sprostredkovane. */
-const SCENE_PARTS = ["StepPlayer", "CodePanel", "ChangeLog", "Explain", "Predict"]
+const SCENE_PARTS = ["StepPlayer", "CodePanel", "ChangeLog", "Explain"]
 
 /** Vizualizéry, ktoré značka používa sprostredkovane. */
 const PARTS = {
@@ -112,14 +115,15 @@ const PARTS = {
   RenderingScene: [...SCENE_PARTS, "PipelineView", "ReaderPreview"],
   ThreeTreesScene: ["CodePanel", "ChangeLog", "Explain", "ThreeTreesView"],
   TraceScene: SCENE_PARTS,
-  TraceSnippets: [...SCENE_PARTS, "OrderQuiz"],
-  FreezeDemo: ["FpsMeter", "ChangeLog", "Explain"],
-  PromiseCard: ["ChangeLog", "Explain"],
+  TraceSnippets: SCENE_PARTS,
+  FreezeDemo: ["Explain"],
+  PromiseCard: ["Explain"],
   PromiseCombinators: ["ChangeLog", "Explain"],
   LinkedCode: ["Explain"],
   ModelScene: SCENE_PARTS,
   ModelSnippets: SCENE_PARTS,
   StorageScene: [...SCENE_PARTS, "StorageInspector"],
+  StorageSnippets: [...SCENE_PARTS, "StorageInspector"],
   TabsDemo: ["ChangeLog"],
   JsonXml: ["JsonViewer"],
   LeakDemo: ["HolderPath", "RetainedMeter", "ChangeLog", "Explain"],
@@ -130,7 +134,7 @@ const PARTS = {
 
 /** Vizualizéry, ktoré zapína pohľad scény nad modelom. */
 const MODEL_VIEWS = {
-  fetch: ["FetchStage", "FetchTiming", "NetworkWire", "WaterfallView", "JsonViewer"],
+  fetch: ["FetchStage", "NetworkWire", "JsonViewer"],
   blocking: ["BlockingTimelines"],
   echo: ["ServerEcho", "NetworkWire"],
   chain: ["ChainPipeline"],
@@ -160,6 +164,8 @@ const BY_NAME = [
   ["memoryView", "MemoryDiagram"],
   ["scopeView", "ScopeDiagram"],
   ["lanesView", "LaneBoard"],
+  ["callbacksView", "CallbackModel"],
+  ["callbacksView", "CallbackFlow"],
   ["chainView", "ChainPipeline"],
   ["reachView", "ReachDiagram"],
   ["compareScenario", "SvgCanvasStage"],

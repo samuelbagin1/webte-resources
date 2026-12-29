@@ -8,8 +8,8 @@ import type { CodeVersions } from "@/lib/code/line-marks"
 import { consoleRows } from "@/lib/diff/trace-diff"
 
 import { ScenarioError } from "./errors"
-import type { Predict, StepMeta } from "./types"
-import { checkPredict, STEP_ID } from "./validate"
+import type { StepMeta } from "./types"
+import { STEP_ID } from "./validate"
 
 /** Výpis konzoly: číslo riadku kódu (od 1) a text. */
 export interface TraceOutput {
@@ -108,7 +108,6 @@ export interface TraceStepInput<S> {
   log?: TraceOutput[]
   /** Autorské riadky panelu zmien pred vypočítanými. */
   note?: string[]
-  predict?: Predict
 }
 
 /** Vstup buildera `traceScenario`. */
@@ -132,7 +131,6 @@ function checkStep<S>(step: TraceStepInput<S>, lineCount: number, seen: Set<stri
   if (!step.lines.length || outside) {
     throw new ScenarioError(`${where}: lines musia byť čísla riadkov 1–${lineCount}.`)
   }
-  if (step.predict) checkPredict(step.predict, where)
 }
 
 /** Riadok patrí kroku, ktorý ho prvý použije; nepoužité (zátvorky) predošlému riadku. */

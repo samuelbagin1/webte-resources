@@ -27,7 +27,7 @@ TODO: úvodná veta, ktorý kód a aký účinok lekcia ukazuje.
 `
 }
 
-/** Funkčný CSS scenár so štyrmi krokmi, predpoveďou a kvízom. */
+/** Funkčný CSS scenár so štyrmi krokmi a kvízom. */
 export const STEPS_TEMPLATE = `import { cssScenario } from "@/lib/scenario/css"
 
 export const scena = cssScenario({
@@ -60,11 +60,6 @@ export const scena = cssScenario({
       title: "Okraj",
       css: \`.karta { border: 4px solid #71717b; }\`,
       tw: { ".karta": "border-4 border-zinc-500" },
-      predict: {
-        question: "Aký široký bude box po pridaní okraja \`4px\`?",
-        options: ["240 px", "248 px"],
-        answer: 0,
-      },
       explain: "Pri \`border-box\` sa okraj počíta do \`width\`, box ostane 240 px.",
     },
     {
