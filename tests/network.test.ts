@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 
-import { cesta, stranka } from "@/content/00-uvod/01-ako-funguje-web.steps"
+import { stranka } from "@/content/00-uvod/01-ako-funguje-web.steps"
 import { getContentTree } from "@/lib/content"
 import { bodyBytes, httpLines } from "@/lib/network/http"
 import {
@@ -10,6 +10,7 @@ import {
 } from "@/lib/network/trace"
 import { networkScenario } from "@/lib/scenario/network"
 
+import { cesta } from "./fixtures/scenarios/cesta-stranky"
 import { exchangeFixture, networkFixture } from "./fixtures/visualizers/network"
 
 describe("pevný sieťový záznam", () => {
@@ -111,7 +112,9 @@ describe("lekcia Ako funguje web", () => {
       lecture: [1],
     })
   })
+})
 
+describe("scenár načítania stránky", () => {
   it("má šesť krokov a závislé požiadavky sa časovo prekrývajú", () => {
     expect(cesta.timings.map((rows) => rows.length)).toEqual([0, 1, 1, 3, 3, 3])
     const [html, css, js] = cesta.timings[4]

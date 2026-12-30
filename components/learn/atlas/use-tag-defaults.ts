@@ -4,6 +4,7 @@ import { toChangeRows, type ChangeRows } from "@/lib/diff/style-diff"
 import type { TagInfo } from "@/lib/scenario/tags"
 
 import { useSandbox } from "../sandbox/use-sandbox"
+import { markCss } from "./demo-doc"
 
 /** Vlastnosti, v ktorých sa predvolené štýly prvkov zvyčajne líšia. */
 export const DEFAULT_PROPS = [
@@ -40,6 +41,8 @@ export function useTagDefaults(tag: TagInfo) {
       await client.render(`${tag.demo}<div data-ref>text</div>`, "", false)
       const [own] = await client.measure(tag.name, DEFAULT_PROPS)
       const [ref] = await client.measure("[data-ref]", DEFAULT_PROPS)
+      // Zvýraznenie až po meraní, inak by sa rátalo k predvolenému štýlu.
+      if (tag.mark) await client.patchCss(markCss(tag.mark))
       if (!alive || !own?.styles || !ref?.styles) return
       const items = DEFAULT_PROPS.map((prop) => ({
         selector: tag.name,

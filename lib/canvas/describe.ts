@@ -9,7 +9,7 @@ import type { CanvasState } from "./types"
 export function describeCanvas(state: CanvasState): string {
   const { width, height } = state.size
   const unpainted = segmentsOf(state).filter((s) => !s.painted)
-  const painted = state.painted.map((p) => p.label).join("; ")
+  const painted = state.painted.map((p) => (p.kind === "clearRect" ? `zmazaný ${p.label}` : p.label)).join("; ")
   return [
     `Plátno ${width} × ${height}.`,
     painted ? `Nakreslené: ${painted}.` : "Nič nie je nakreslené.",

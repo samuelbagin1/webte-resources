@@ -13,7 +13,8 @@ test("HTTP správy, výber paketu, časová os a výsledok", async ({
 }) => {
   await page.emulateMedia({ reducedMotion: "reduce" })
   const errors = trackErrors(page)
-  await page.goto(`${path}#krok-a-2`)
+  // Lekcia ju už nemá (ADR 0044), komponent ostáva v katalógu.
+  await page.goto("/katalog/#krok-siet-2")
   const scene = page.locator('[data-scene="network"]')
   const code = scene.getByRole("region", { name: "Kód: Cesta stránky" })
   await expect(code.locator('[data-focus="true"]').first()).toContainText(

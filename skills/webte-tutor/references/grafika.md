@@ -11,21 +11,17 @@
 
 ### Zhrnutie
 
-- SVG drží tvary ako prvky, canvas iba pixely.
-- Posun v SVG je zmena atribútu, na canvase nové nakreslenie.
-- Klik na tvar v SVG rieši DOM, na canvase výpočet.
-- Zväčšené SVG ostáva ostré, bitmapa canvasu nie.
-- Výkon pri veľa objektoch si over meraním.
+- SVG zvoľ na ikony, diagramy a grafy: tvary sú prvky, dajú sa meniť, klikať na ne a pri zväčšení ostanú ostré.
+- Canvas zvoľ na hry, obrázky a tisíce bodov: kreslíš iba pixely a každú zmenu nakreslíš znova.
 
 ### Scény a kroky
 
 #### Kruh v SVG a na canvase
 
-1. Rovnaký kruh `/grafika/svg-vs-canvas/#krok-a-1`
+1. Nakreslenie `/grafika/svg-vs-canvas/#krok-a-1`
 2. Posun `/grafika/svg-vs-canvas/#krok-a-2`
-3. Klik `/grafika/svg-vs-canvas/#krok-a-3`
-4. Druhý kruh `/grafika/svg-vs-canvas/#krok-a-4`
-5. Zoom ×4 `/grafika/svg-vs-canvas/#krok-a-5`
+3. Druhý kruh `/grafika/svg-vs-canvas/#krok-a-3`
+4. Zoom ×4 `/grafika/svg-vs-canvas/#krok-a-4`
 
 ## Kreslíme na canvas
 

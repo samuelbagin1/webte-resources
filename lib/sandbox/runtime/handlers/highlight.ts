@@ -24,7 +24,7 @@ const timers = new Map<string, ReturnType<typeof setTimeout>>()
 
 const CSS = `
 [${ATTR}="target"] { outline: 2px solid #f59e0b; outline-offset: 2px; animation: sbx-pulse 0.9s ease-in-out infinite; }
-[${ATTR}="hover"] { outline: 2px dashed #3b82f6; outline-offset: 2px; }
+[${ATTR}="hover"] { outline: 2px dashed #3b82f6; outline-offset: 2px; background-image: linear-gradient(#3b82f638, #3b82f638); }
 @keyframes sbx-pulse { 50% { outline-offset: 5px; } }
 @media (prefers-reduced-motion: reduce) { [${ATTR}] { animation: none !important; } }`
 

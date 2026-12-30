@@ -4,7 +4,7 @@ import { expect, test } from "./test"
 const header = '[data-slot="app-header"]'
 
 test("horná lišta ostáva hore a odkaz na krok neskončí pod ňou", async ({ page }) => {
-  await page.goto("/html/kostra/#krok-b-2")
+  await page.goto("/css/box-model/#krok-b-2")
   await expect(page.getByText(/krok 2\//).first()).toBeVisible()
   const bar = page.locator(header)
   const scene = page.locator('[data-step-scene="b"]')

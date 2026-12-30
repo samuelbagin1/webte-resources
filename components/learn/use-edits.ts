@@ -55,10 +55,10 @@ export function useEdits(
   )
   const twCode = useMemo(
     () =>
-      tailwind && override
+      override
         ? editedTailwindCode(scenario, step, override.classes)
         : scenario.code.tailwind,
-    [tailwind, override, scenario, step]
+    [override, scenario, step]
   )
 
   return {

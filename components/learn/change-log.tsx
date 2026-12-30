@@ -78,7 +78,7 @@ function Rows({ rows, isEmpty, pending }: ChangeLogProps) {
   return (
     <ul className="flex flex-col gap-1.5">
       {rows.map((row) => (
-        <Row key={`${row.selector}|${row.prop}|${row.before}`} row={row} />
+        <Row key={`${row.selector}|${row.prop}|${row.before}|${row.after}`} row={row} />
       ))}
     </ul>
   )

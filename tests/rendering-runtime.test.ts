@@ -2,7 +2,8 @@
 import { afterEach, describe, expect, it, vi } from "vitest"
 
 import { rowText } from "@/components/learn/change-log"
-import { aria, vykreslovanie } from "@/content/03-dom/01-od-html-k-pixelom.steps"
+import { vykreslovanie } from "@/content/03-dom/01-od-html-k-pixelom.steps"
+import { aria } from "@/tests/fixtures/scenarios/aria-tlacidlo"
 import { ariaRows, pipelineRows, treeMembership, treeRows } from "@/lib/rendering/results"
 import { replySchema, type Reply } from "@/lib/sandbox/protocol"
 import { handleInspectRendering } from "@/lib/sandbox/runtime/handlers/inspect-rendering"

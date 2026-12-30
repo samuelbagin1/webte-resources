@@ -20,7 +20,7 @@ export const nadpis = cssScenario({
       title: "Selektor prvku",
       css: `h1 { color: black; }`,
       explain:
-        "`h1` je selektor prvku so špecificitou `(0,0,1)`. Je to jediná deklarácia farby, preto platí.",
+        "`h1` je selektor prvku so špecificitou `(0,0,1)`. Čísla sú počty ID, tried a prvkov v selektore. Je to jediná deklarácia farby, preto platí.",
     },
     {
       id: "trieda",
@@ -34,7 +34,7 @@ export const nadpis = cssScenario({
       title: "Remíza",
       css: `.nadpis { color: teal; }`,
       explain:
-        "Pri rovnakej špecificite vyhráva pravidlo, ktoré je v kóde neskôr. Poradie tried v atribúte `class` na tom nič nemení.",
+        "`.title` aj `.nadpis` majú `(0,1,0)`. Pri rovnakej špecificite vyhráva pravidlo, ktoré je v kóde neskôr, preto platí `teal`. Keby boli pravidlá v opačnom poradí, vyhralo by `crimson`. Poradie tried v atribúte `class` na tom nič nemení.",
     },
     {
       id: "id",
@@ -49,14 +49,14 @@ export const nadpis = cssScenario({
       attrs: { h1: { style: "color: green" } },
       watch: h1Color,
       explain:
-        "Deklarácia v atribúte `style` je silnejšia než každý selektor v štýlovom hárku.",
+        "Atribút `style` je v HTML priamo na prvku. Selektor nemá, preto nemá ani skóre, a prebije každý selektor v štýlovom hárku, aj ID.",
     },
     {
       id: "important",
       title: "!important",
       css: `body h1 { color: purple !important; }`,
       explain:
-        "`!important` prebije aj inline štýl, hoci `body h1` má iba `(0,0,2)`. Ďalšie prepisovanie potom vyžaduje ďalšie `!important`.",
+        "`!important` prebije aj inline štýl, hoci `body h1` má iba `(0,0,2)`. Prepísať ho potom vie iba ďalšie `!important`, preto sa mu vyhýbaj.",
     },
   ],
 })
@@ -79,60 +79,29 @@ export const nula = cssScenario({
     {
       id: "where",
       title: ":where má nulu",
-      css: `:where(#nadpis.title) { color: crimson; }`,
+      css: `h2 { color: teal; }
+:where(#nadpis.title) { color: crimson; }`,
       explain:
-        "`:where()` má vždy špecificitu `(0,0,0)`, aj keď je v zátvorke ID a trieda. Nadpis je karmínový, lebo iné pravidlo o farbu nesúťaží.",
-    },
-    {
-      id: "prvok",
-      title: "Prvok prebije :where",
-      css: `h2 { color: teal; }`,
-      explain: "`h2` má `(0,0,1)` a to je viac než `(0,0,0)` z `:where()`.",
-    },
-    {
-      id: "hviezdicka",
-      title: "Univerzálny selektor",
-      css: `* { color: dimgray; }`,
-      watch: { selector: "p", props: ["color"] },
-      explain:
-        "`*` má `(0,0,0)`. Odsek zosivel, lebo nemá iné pravidlo, nadpis drží farbu z `h2`.",
+        "`:where()` má vždy `(0,0,0)`, aj keď je v zátvorke ID a trieda. Prehrá preto s `h2`, ktoré má `(0,0,1)`, hoci je v kóde neskôr.",
     },
     {
       id: "is",
       title: ":is berie najsilnejší argument",
       css: `:is(h2, #nadpis) { color: blue; }`,
       explain:
-        "`:is()` preberá špecificitu najsilnejšieho argumentu, tu `#nadpis`, teda `(1,0,0)`. Platí to aj pre prvky, ktoré zhodu našli cez `h2`.",
+        "Samotné `:is()` nepridáva nič, preberá špecificitu najsilnejšieho argumentu. Tu je to `#nadpis`, teda `(1,0,0)`. Platí to aj pre prvky, ktoré vyberie cez `h2`.",
     },
     {
-      id: "kombinatory",
-      title: "Kombinátory nepridávajú nič",
-      css: `article > h2 + p { color: maroon; }`,
+      id: "hviezdicka",
+      title: "* a kombinátory majú nulu",
+      css: `article > h2 + p { color: maroon; }
+* { color: dimgray; }`,
       watch: { selector: "p", props: ["color"] },
       explain:
-        "`>` a `+` nepridávajú nič, počítajú sa iba tri prvky: `(0,0,3)`. To je viac než `(0,0,0)` z `*`.",
+        "Teraz sa porovnáva farba odseku. Znaky `>` a `+` nepridávajú nič, počítajú sa iba tri prvky: `(0,0,3)`. Univerzálny selektor `*` má `(0,0,0)`, preto prehrá, hoci je v kóde neskôr.",
     },
   ],
 })
-
-/** Dve pravidlá s rovnakou špecificitou na zmenu poradia. */
-export const poradie = [
-  { selector: ".title", value: "crimson" },
-  { selector: ".nadpis", value: "teal" },
-]
-
-/** Kolá hry „Ktoré vyhrá?“. */
-export const kola = [
-  { a: ".menu a", b: "nav ul li a" },
-  { a: "#menu a", b: ".menu .polozka a.aktivny" },
-  { a: "a:hover", b: "a.odkaz" },
-  { a: ":where(#menu) a", b: "a" },
-  { a: "ul li:first-child", b: "ul li" },
-]
-
-/** Dve utility rovnakej vlastnosti v opačnom poradí v `class`. */
-export const utility = `<p class="text-blue-700 text-red-700">Modrá, potom červená</p>
-<p class="text-red-700 text-blue-700">Červená, potom modrá</p>`
 
 export const kviz = [
   {

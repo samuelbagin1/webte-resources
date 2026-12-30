@@ -2,6 +2,7 @@
 
 import { Badge } from "@/components/ui/badge"
 import { mdnUrl, type TagInfo } from "@/lib/scenario/tags"
+import { cn } from "@/lib/utils"
 
 import { ChangeLog } from "../change-log"
 import { InlineText } from "../inline-text"
@@ -19,7 +20,7 @@ function Defaults({ tag }: { tag: TagInfo }) {
         iframeRef={sandbox.iframeRef}
         srcdoc={sandbox.srcdoc}
         title={`Náhľad prvku ${tag.name} a porovnávacieho div`}
-        className="h-32 w-full shrink-0 rounded-lg border bg-white"
+        className={cn("w-full shrink-0 rounded-lg border bg-white", tag.mark ? "h-40" : "h-32")}
       />
       <ChangeLog
         title="Predvolený štýl prehliadača oproti div"
@@ -51,6 +52,16 @@ function Attributes({ tag }: { tag: TagInfo }) {
   )
 }
 
+/** Kód príkladu; pri celej tabuľke zvýrazní značky opisovaného tagu. */
+function TagCode({ tag }: { tag: TagInfo }) {
+  const text = tag.demo?.replace(/data:[^"]*/g, "obrazok.svg") ?? tag.code ?? ""
+  if (!tag.mark) return text
+  // Zachytená skupina ostane vo výsledku na nepárnych miestach.
+  return text.split(new RegExp(`(</?${tag.name}\\b[^>]*>)`)).map((part, i) =>
+    i % 2 ? <mark key={i} className="bg-transparent font-bold text-primary">{part}</mark> : part
+  )
+}
+
 /** Obsah panela s podrobnosťami jedného tagu. */
 export function TagDetail({ tag }: { tag: TagInfo }) {
   return (
@@ -74,7 +85,7 @@ export function TagDetail({ tag }: { tag: TagInfo }) {
         className="shrink-0 overflow-x-auto rounded-lg border bg-muted/40 p-2 font-mono text-xs"
       >
         {/* `data:` obrázok by zahltil príklad, preto sa ukáže názov súboru. */}
-        {tag.demo?.replace(/data:[^"]*/g, "obrazok.svg") ?? tag.code}
+        <TagCode tag={tag} />
       </pre>
       {tag.demo && <Defaults tag={tag} />}
       <Attributes tag={tag} />

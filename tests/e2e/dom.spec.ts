@@ -12,22 +12,15 @@ async function go(scene: Locator, step: number) {
   await expect(scene.locator('[data-sandbox-ready="true"]')).toBeAttached()
 }
 
-test("parser doplní kostru a tbody do skutočného náhľadu", async ({ page }) => {
+test("parser doplní tbody do skutočného náhľadu", async ({ page }) => {
   await page.goto("/dom/co-je-dom/")
-  const examples = page.locator('[data-scene="dom"]')
-  const parser = examples.nth(0)
+  const parser = page.locator('[data-scene="dom"]')
   await openResult(parser)
   await go(parser, 5)
   await expect(parser.frameLocator("iframe").locator("body")).toHaveCSS("font-family", /system-ui/)
   await expect(parser.frameLocator("iframe").locator("body > p")).toHaveCount(2)
   await expect(parser.frameLocator("iframe").locator("table > tbody > tr")).toHaveCount(1)
   await expect(parser.getByRole("button", { name: /<tbody>.*pridal parser/ })).toBeVisible()
-
-  const implied = examples.nth(1)
-  await openResult(implied)
-  await go(implied, 3)
-  await expect(implied.getByRole("button", { name: /<!-- poznámka -->.*komentár/ })).toBeVisible()
-  await expect(implied.getByRole("button", { name: /<body>.*pridal parser/ })).toBeVisible()
 })
 
 test("navigátor nájde druhý odsek a zmeria skutočné odsadenie", async ({ page }) => {

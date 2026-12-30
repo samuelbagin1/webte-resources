@@ -1,7 +1,8 @@
 // @vitest-environment jsdom
 import { describe, expect, it, vi } from "vitest"
 
-import { bezZnaciek, parser } from "@/content/03-dom/02-co-je-dom.steps"
+import { parser } from "@/content/03-dom/02-co-je-dom.steps"
+import { bezZnaciek } from "@/tests/fixtures/scenarios/bez-znaciek"
 import { navigator, rozhrania, whitespace } from "@/content/03-dom/03-navigacia.steps"
 import { operacie, dvaZapisy } from "@/content/03-dom/06-tvorba.steps"
 import { xss } from "@/content/03-dom/06-tvorba.xss.steps"

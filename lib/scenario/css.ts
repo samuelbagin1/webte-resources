@@ -125,8 +125,8 @@ function stepTarget(step: CssStep, rules: ParsedRule[]): string {
 }
 
 function stepMeta(step: CssStep): StepMeta {
-  const { id, title, explain, math, changes, width } = step
-  return { id, title, explain, math, changes, width }
+  const { id, title, explain, math, changes, width, inherits } = step
+  return { id, title, explain, math, changes, width, inherits }
 }
 
 /** Ručné zvýraznenie z `focus` krokov premení na `focusAt[n]`. */

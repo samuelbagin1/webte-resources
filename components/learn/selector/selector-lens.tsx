@@ -11,6 +11,8 @@ export type SelectorLensProps = {
   matches: readonly { path: string; why: readonly MatchedPart[][] }[]
   selected: string | null
   onSelect: (path: string) => void
+  /** Vlastnosť a cesty prvkov, ktoré jej hodnotu prevzali od rodiča. */
+  inherited?: { prop: string; paths: readonly string[] }
 }
 
 /** „1 zhoda“, „3 zhody“, „0 zhôd“. */
@@ -79,7 +81,14 @@ export function SelectorLens(props: SelectorLensProps) {
         matched={matches.map((m) => m.path)}
         selected={selected}
         onSelect={props.onSelect}
+        inherited={props.inherited?.paths}
       />
+      {!!props.inherited?.paths.length && (
+        <p className="text-xs text-muted-foreground">
+          Šípka vedie od rodiča k prvku, ktorý od neho prevzal{" "}
+          <code className="font-mono text-foreground">{props.inherited.prop}</code>.
+        </p>
+      )}
       {why.length > 0 && (
         <div className="flex flex-col gap-2 border-t pt-2 text-xs">
           <p className="font-medium">Prečo je vybraný</p>

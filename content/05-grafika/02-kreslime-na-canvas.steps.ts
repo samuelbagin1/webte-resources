@@ -119,7 +119,7 @@ ctx.fillRect(0, 0, 60, 30);`,
     { id: "obdlznik", title: "fillRect", lines: [18],
       explain: "Rovnaké čísla dajú posunutý, otočený a zväčšený obdĺžnik, lebo platia v novej sústave." },
     { id: "restore", title: "restore", lines: [20, 21],
-      explain: "`restore` vráti transformáciu a štýly zo `save`. Aktuálnu cestu neukladá ani nevracia." },
+      explain: "`restore` vráti sústavu a štýly uložené v `save`. Rovnaké čísla preto teraz nakreslia rovný obdĺžnik vľavo hore." },
   ],
 })
 

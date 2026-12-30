@@ -7,7 +7,7 @@ import { segmentsOf } from "@/lib/canvas/path"
 import { runCanvas } from "@/lib/canvas/run"
 import { defaultsOf } from "@/lib/canvas/template"
 import { activeHandles, activeParams, canvasFrame, canvasScenario, type CanvasScenario } from "@/lib/scenario/canvas"
-import { summarize, pointAt, AREA } from "@/lib/perf/points"
+import { summarize, pointAt, verdict, AREA, RUNS } from "@/lib/perf/points"
 
 import { cesta, ihrisko, prechody, text } from "../content/05-grafika/02-kreslime-na-canvas.steps"
 
@@ -91,6 +91,17 @@ describe("scény lekcie 5.2", () => {
     expect(Math.max(...lines.map((l) => l.length))).toBeLessThanOrEqual(36)
   })
 
+  it("výpisy idú v poradí kódu: nastavenie pred kreslením", () => {
+    const rows = panel(text).at(-1)!.rows
+    expect(rows).toEqual([
+      "restore(): sústava späť, počiatok (0, 0), otočenie 0°, mierka 1",
+      "plátno: nakreslený obdĺžnik (0, 0) 60 × 30, čierna",
+    ])
+    for (const scenario of [cesta, prechody, text]) {
+      for (const step of panel(scenario)) expect(step.rows.filter((r) => r.startsWith("plátno: "))).toHaveLength(1)
+    }
+  })
+
   it("každá voľba ovládača dá spustiteľný kód", () => {
     for (const scenario of [cesta, text, ihrisko]) {
       for (const [name, param] of Object.entries(scenario.params)) {
@@ -147,5 +158,21 @@ describe("meranie bodov", () => {
     expect(x).toBeGreaterThan(0)
     expect(x).toBeLessThan(AREA.width)
     expect(y).toBeLessThan(AREA.height)
+  })
+
+  it("pri každom počte beží najprv SVG, potom canvas", () => {
+    expect(RUNS.map((r) => `${r.kind} ${r.count}`)).toEqual([
+      "svg 1000", "canvas 1000", "svg 5000", "canvas 5000", "svg 10000", "canvas 10000",
+    ])
+  })
+
+  it("veta s výsledkom berie najväčší počet s oboma stranami", () => {
+    const run = (kind: "svg" | "canvas", count: number, fps: number) => ({ kind, count, fps, longest: 0 })
+    const small = [run("svg", 1000, 60), run("canvas", 1000, 58)]
+    expect(verdict([])).toBeNull()
+    expect(verdict([small[0]])).toBeNull()
+    expect(verdict([...small, run("svg", 5000, 20)])).toMatch(/^Pri 1\s000 bodoch nie je .* rozdiel: SVG 60 FPS, canvas 58 FPS/)
+    expect(verdict([...small, run("svg", 10000, 24), run("canvas", 10000, 60)])).toMatch(/plynulejší canvas: 60 FPS oproti 24 FPS/)
+    expect(verdict([run("svg", 1000, 60), run("canvas", 1000, 30)])).toMatch(/plynulejšie SVG: 60 FPS oproti 30 FPS/)
   })
 })

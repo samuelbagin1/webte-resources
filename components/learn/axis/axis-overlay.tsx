@@ -143,11 +143,7 @@ function Flex({ container, items }: Omit<AxisOverlayProps, "mode">) {
           color="#21201c"
         />
       ))}
-      <Chip
-        {...labelAt(box, horizontal, reverse)}
-        text="hlavná"
-        color={MAIN}
-      />
+      <Chip {...labelAt(box, horizontal, reverse)} text="hlavná" color={MAIN} />
       <Chip
         {...labelAt(box, !horizontal, wrapReverse)}
         text="priečna"
@@ -157,7 +153,21 @@ function Flex({ container, items }: Omit<AxisOverlayProps, "mode">) {
   )
 }
 
-function Grid({ container }: Pick<AxisOverlayProps, "container">) {
+/** Rozmer položky v jej pravom dolnom rohu; do úzkej položky sa nezmestí. */
+function Size({ rect }: { rect: BoxRect }) {
+  if (rect.w < 64) return null
+  return (
+    <span
+      data-cell-size
+      style={{ left: rect.x + rect.w - 5, top: rect.y + rect.h - 3 }}
+      className="absolute -translate-x-full -translate-y-full font-mono text-[11px] leading-[13px] font-semibold whitespace-nowrap text-black tabular-nums"
+    >
+      {Math.round(rect.w)} × {Math.round(rect.h)}
+    </span>
+  )
+}
+
+function Grid({ container, items }: Omit<AxisOverlayProps, "mode">) {
   const box = contentRect(container)
   const { columnLines, rowLines, areas } = gridFacts(container)
   const line = (props: Record<string, number>, key: string) => (
@@ -205,13 +215,17 @@ function Grid({ container }: Pick<AxisOverlayProps, "container">) {
           color="#21201c"
         />
       ))}
+      {items.map((item, i) => (
+        <Size key={i} rect={item.rect} />
+      ))}
     </>
   )
 }
 
 /**
  * `AxisOverlay`: nad náhľadom ukáže hlavnú a priečnu os flexboxu s poradím
- * položiek, resp. čiary, čísla a oblasti gridu. Textová podoba je `AxisFacts`.
+ * položiek, resp. čiary, čísla a oblasti gridu a rozmer každej položky v px.
+ * Textová podoba je `AxisFacts`.
  */
 export function AxisOverlay({ mode, container, items }: AxisOverlayProps) {
   if (container.styles?.display?.replace("inline-", "") !== mode) return null
@@ -221,7 +235,7 @@ export function AxisOverlay({ mode, container, items }: AxisOverlayProps) {
         {mode === "flex" ? (
           <Flex container={container} items={items} />
         ) : (
-          <Grid container={container} />
+          <Grid container={container} items={items} />
         )}
       </div>
     </PreviewLayer>

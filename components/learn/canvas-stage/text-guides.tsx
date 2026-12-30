@@ -8,7 +8,7 @@ import { INK } from "./layout"
  */
 export function TextGuides({ anchor, size }: { anchor: Anchor; size: CanvasSize }) {
   const { x, y, align, baseline } = anchor
-  // Popisky sú mimo textu: ten je nad bodom, pri `top` pod ním.
+  // Popisky sú mimo textu (ten je nad bodom, pri `top` pod ním) a každý na inej strane bodu.
   const below = baseline === "top"
   const halo = { stroke: "#fff", strokeWidth: 3, paintOrder: "stroke" }
   return (
@@ -23,7 +23,7 @@ export function TextGuides({ anchor, size }: { anchor: Anchor; size: CanvasSize 
       <text x={x + 4} y={below ? y - 6 : y - 24} {...halo}>
         textAlign: {align}
       </text>
-      <text x={size.width - 2} y={below ? y - 3 : y + 11} textAnchor="end" {...halo}>
+      <text x={2} y={below ? y - 3 : y + 11} {...halo}>
         textBaseline: {baseline}
       </text>
     </g>

@@ -1,32 +1,27 @@
 import { cssScenario } from "@/lib/scenario/css"
-import { cssPlayground } from "@/lib/scenario/playground"
+
+const TAGS = ["header", "nav", "main", "h1", "section", "h2", "p", "span", "div", "footer"]
+const each = (suffix = "") => TAGS.map((tag) => `${tag}${suffix}`).join(", ")
 
 /** Obrysy so štítkami značiek. Štítky sú absolútne, takže rozmery nemenia. */
 const base = `@layer base {
   *, ::before, ::after { box-sizing: border-box; }
   body { margin: 0; padding: 12px 0 0; color: #111; font: 16px/24px system-ui, sans-serif; }
-  p { margin: 0; }
-  div, p, span, li { position: relative; outline: 1px dashed #1d4ed8; outline-offset: -1px; }
-  div::after, p::after, span::after, li::after {
+  h1, h2, p { margin: 0; }
+  h1 { font-size: 22px; line-height: 28px; }
+  h2 { font-size: 18px; line-height: 24px; }
+  main, section { padding: 14px 10px 6px; }
+  ${each()} { position: relative; outline: 1px dashed #1d4ed8; outline-offset: -1px; }
+  ${each("::after")} {
     position: absolute; top: 0; right: 0; padding: 0 3px; background: #1d4ed8;
     color: #fff; font: 10px/12px ui-monospace, monospace;
   }
-  div::after { content: "div"; }
-  p::after { content: "p"; }
-  li::after { content: "li"; }
-  span::after { content: "span"; top: -10px; }
+  ${TAGS.map((tag) => `${tag}::after { content: "${tag}"; }`).join("\n  ")}
+  span::after { top: -10px; }
 }`
 
-const hideOutlines = `div, p, span, li { outline: 0; }
-div::after, p::after, span::after, li::after { display: none; }`
-
-const outlineSwitch = {
-  label: "Skryť obrysy a štítky",
-  css: hideOutlines,
-}
-
 /** Kostra dokumentu ako text pre strom prvkov. */
-export const kostraStrom = `<html><head><meta charset="utf-8"><title></title></head><body></body></html>`
+export const kostraStrom = `<html><head><meta charset="utf-8"><title></title></head><body><header></header><nav></nav><main><section></section></main><footer></footer></body></html>`
 
 /** Scéna A: prvky postupne pribúdajú do `body`. */
 export const prvky = cssScenario({
@@ -42,10 +37,24 @@ export const prvky = cssScenario({
     after: `</body>
 </html>`,
   },
-  html: `  <div id="prvy">Prvý div</div>
-  <div id="druhy">Druhý div</div>
-  <p>Text pred <span>slovom v span</span> a za ním.</p>`,
-  switches: [outlineSwitch],
+  html: `  <header>Názov webu</header>
+  <nav>Odkazy</nav>
+  <main>
+    <h1>Nadpis stránky</h1>
+    <section>
+      <h2>Nadpis časti</h2>
+      <p>Text <span>v span</span> a za ním.</p>
+    </section>
+    <div>Blok bez významu</div>
+  </main>
+  <footer>Autor a kontakt</footer>`,
+  switches: [
+    {
+      label: "Skryť obrysy a štítky",
+      css: `${each()} { outline: 0; }
+${each("::after")} { display: none; }`,
+    },
+  ],
   steps: [
     {
       id: "kostra",
@@ -64,140 +73,87 @@ export const prvky = cssScenario({
         "`<!DOCTYPE html>` zapne štandardný režim prehliadača. `head` nesie údaje o dokumente, ktoré sa nezobrazujú, a `body` obsah stránky; ten je zatiaľ prázdny.",
     },
     {
-      id: "prvy-div",
-      title: "Prvý div",
-      add: "#prvy",
-      watch: { selector: "#prvy", props: ["display", "box-width"] },
+      id: "header",
+      title: "header",
+      add: "header",
+      watch: { selector: "header", props: ["display", "box-width"] },
       math: "šírka boxu = šírka rodiča body",
       explain:
-        "Predvolený štýl prehliadača dáva `div` hodnotu `display: block`. Blokový box zaberie celú šírku rodiča, aj keď je text krátky.",
+        "`header` je hlavička stránky, napríklad názov webu a logo. Je to blokový prvok: zaberie celú šírku rodiča, aj keď je text krátky.",
     },
     {
-      id: "druhy-div",
-      title: "Druhý div",
-      add: "#druhy",
+      id: "nav",
+      title: "nav",
+      add: "nav",
       changes: [
-        { selector: "#druhy", prop: "display", before: "—", after: "block" },
+        { selector: "nav", prop: "display", before: "—", after: "block" },
         {
-          selector: "#druhy",
+          selector: "nav",
           prop: "poloha od vrchu stránky",
           before: "—",
           after: "36px",
         },
       ],
       explain:
-        "Blokové boxy sa skladajú pod seba. Prvý začína 12 px od vrchu (`padding` tela) a je vysoký 24 px, preto druhý začína na 36 px.",
+        "`nav` obsahuje hlavné odkazy webu. Blokové prvky sa skladajú pod seba, preto `nav` začína až pod `header`.",
     },
     {
-      id: "span",
-      title: "Span v odseku",
+      id: "main",
+      title: "main",
+      add: "main",
+      changes: [
+        { selector: "body", prop: "hlavný obsah", before: "—", after: "main" },
+        { selector: "main", prop: "nadpis", before: "—", after: "h1" },
+      ],
+      explain:
+        "`main` obaľuje hlavný obsah stránky a viditeľný smie byť iba jeden. `h1` je nadpis celej stránky.",
+    },
+    {
+      id: "section",
+      title: "section",
+      add: "section",
+      changes: [
+        { selector: "main", prop: "časti", before: "—", after: "section" },
+        { selector: "section", prop: "nadpis", before: "—", after: "h2" },
+      ],
+      explain:
+        "`section` je tematická časť obsahu a má mať vlastný nadpis, tu `h2`. Je vnorená v `main`, preto je užšia o jeho vnútorné odsadenie.",
+    },
+    {
+      id: "odsek",
+      title: "p a span",
       add: "p",
       watch: { selector: "span", props: ["box-width"] },
       explain:
-        "`span` má predvolene `display: inline`, preto tečie v riadku textu. Jeho box je široký iba toľko, koľko zaberá text v ňom.",
+        "`p` je odsek a zaberie celý riadok. `span` je riadkový prvok: tečie v texte a je široký iba toľko, koľko jeho obsah.",
+    },
+    {
+      id: "div",
+      title: "div",
+      add: "div",
+      watch: { selector: "div", props: ["display", "box-width"] },
+      explain:
+        "`div` je blok bez významu. Použi ho, keď potrebuješ prvky iba zoskupiť a žiadny z významových prvkov sa nehodí.",
+    },
+    {
+      id: "footer",
+      title: "footer",
+      add: "footer",
+      watch: { selector: "footer", props: ["display", "box-width"] },
+      explain:
+        "`footer` je pätička, napríklad autor, kontakt a rok. Stojí za `main`, preto sa zobrazí pod celým hlavným obsahom.",
     },
   ],
 })
 
-const zakladB = `<p>Text pred <span class="slovo">dôležité slovo</span> a text za ním.</p>`
-
-/** Scéna B: ten istý `span` s rôznym `display`. */
-export const zobrazenie = cssScenario({
-  html: zakladB,
-  base,
-  switches: [
-    {
-      ...outlineSwitch,
-      tw: {
-        p: "outline-0 after:hidden",
-        span: "outline-0 after:hidden",
-      },
-    },
-  ],
-  steps: [
-    {
-      id: "sirka",
-      title: "Šírka na riadkovom prvku",
-      css: `.slovo { width: 200px; }`,
-      tw: { ".slovo": "w-[200px]" },
-      watch: { selector: ".slovo", props: ["box-width"] },
-      explain:
-        "Na riadkový (`inline`) prvok s textom sa `width` neuplatňuje. Šírku ďalej určuje text v ňom.",
-    },
-    {
-      id: "inline-block",
-      title: "inline-block",
-      css: `.slovo { display: inline-block; }`,
-      tw: { ".slovo": "inline-block" },
-      watch: { selector: ".slovo", props: ["display", "box-width"] },
-      explain:
-        "`inline-block` nechá box v riadku textu, ale správa sa vnútri ako blok. Preto už `width: 200px` platí.",
-    },
-    {
-      id: "block",
-      title: "block",
-      css: `.slovo { display: block; }`,
-      tw: { ".slovo": "block" },
-      watch: { selector: ".slovo", props: ["display", "box-width"] },
-      explain:
-        "`display: block` dá `span` vlastný riadok, takže text za ním sa posunie pod neho. Šírka ostáva 200 px, lebo je zadaná.",
-    },
-    {
-      id: "none",
-      title: "none",
-      css: `.slovo { display: none; }`,
-      tw: { ".slovo": "hidden" },
-      watch: { selector: ".slovo", props: ["display", "box-width"] },
-      explain:
-        "`display: none` nevytvorí žiadny box. Text pred a za sa spojí a čítačka obrazovky obsah neprečíta.",
-    },
-  ],
-})
-
-const volby = [
-  { value: "block", tw: "block" },
-  { value: "inline", tw: "inline" },
-  { value: "inline-block", tw: "inline-block" },
-  { value: "none", tw: "hidden" },
-]
-
-/** Ihrisko: `display` troch prvkov. */
-export const ihrisko = cssPlayground({
-  html: `<div class="blok">Obsah div</div>
-<p>Text <span class="riadok">obsah span</span> a ďalší text.</p>
-<ul>
-  <li class="polozka">Prvá položka</li>
-  <li class="polozka">Druhá položka</li>
-</ul>`,
-  base,
-  css: `.blok { width: 160px; }
-.riadok { width: 160px; }`,
-  tw: { ".blok": "w-[160px]", ".riadok": "w-[160px]" },
-  watch: { selector: ".riadok", props: ["display", "box-width"] },
-  controls: [
-    {
-      type: "select",
-      selector: ".blok",
-      prop: "display",
-      label: "div: display",
-      options: volby,
-    },
-    {
-      type: "select",
-      selector: ".riadok",
-      prop: "display",
-      label: "span: display",
-      options: volby,
-    },
-    {
-      type: "select",
-      selector: ".polozka",
-      prop: "display",
-      label: "li: display",
-      options: [{ value: "list-item", tw: "list-item" }, ...volby],
-    },
-  ],
-})
+/** Cieľové rozloženie výzvy. */
+export const ciel = `<header><h1></h1></header>
+<nav></nav>
+<main>
+  <article><h2></h2><p></p></article>
+  <aside></aside>
+</main>
+<footer></footer>`
 
 export const kviz = [
   {
@@ -214,20 +170,27 @@ export const kviz = [
       "`p` a `section` majú `display: block`, `li` má `list-item`. `a` a `strong` sú `inline`.",
   },
   {
-    question: "Čo urobí `span { width: 200px; }` bez ďalších pravidiel?",
-    options: [
-      "Rozšíri `span` na 200 px",
-      "Nezmení šírku, lebo `span` je riadkový prvok",
-      "Zalomí riadok",
-      "Skryje `span`",
-    ],
+    question: "Do ktorého prvku patrí hlavný obsah stránky?",
+    options: ["`header`", "`main`", "`nav`", "`footer`"],
     answer: 1,
-    explain: "`width` sa na riadkový prvok s textom neuplatňuje. Výnimkou sú prvky ako `img` alebo `video`.",
+    explain:
+      "`header` je hlavička, `nav` odkazy a `footer` pätička. Hlavný obsah patrí do `main`.",
   },
   {
-    question: "Ktorá hodnota dovolí nastaviť šírku a nechá prvok v riadku?",
-    options: ["`inline`", "`block`", "`inline-block`", "`none`"],
-    answer: 2,
+    question: "Kedy použiješ `div`?",
+    options: [
+      "Na každú časť stránky",
+      "Keď treba prvky iba zoskupiť a nehodí sa žiadny významový prvok",
+      "Iba vnútri odseku `p`",
+    ],
+    answer: 1,
+    explain: "`div` nehovorí, čo obsahuje. Na časti stránky sú `header`, `nav`, `main`, `section` a `footer`.",
+  },
+  {
+    question: "Kde nesmie byť `header`?",
+    options: ["V `article`", "Vo `footer`", "V `body`", "V `main`"],
+    answer: 1,
+    explain: "Obsah `footer` nesmie obsahovať `header` ani `footer`.",
   },
   {
     question: "Kam patrí `title` stránky?",
@@ -249,7 +212,16 @@ export const tahak = `<!DOCTYPE html>
   <title>Názov stránky</title>
 </head>
 <body>
-  <div>blok: vlastný riadok, celá šírka</div>
-  <p>text <span>riadkový prvok</span> text</p>
+  <header>hlavička, názov webu</header>
+  <nav>hlavné odkazy</nav>
+  <main>
+    <h1>Nadpis stránky</h1>
+    <section>
+      <h2>Nadpis časti</h2>
+      <p>text <span>v riadku</span></p>
+    </section>
+    <div>blok bez významu</div>
+  </main>
+  <footer>autor, kontakt</footer>
 </body>
 </html>`

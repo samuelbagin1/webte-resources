@@ -1,10 +1,3 @@
-export const tip = {
-  question:
-    "Text potrebuje vyjadriť, že je dôležitý. Ktorý zápis to povie aj čítačke obrazovky a vyhľadávaču?",
-  options: ["`<b>`", "`<strong>`", '`<span style="font-weight: bold">`'],
-  answer: 1,
-}
-
 export const kviz = [
   {
     question:

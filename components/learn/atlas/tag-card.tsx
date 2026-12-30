@@ -3,6 +3,7 @@
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { isVoid, type TagInfo } from "@/lib/scenario/tags"
+import { cn } from "@/lib/utils"
 
 import { InlineText } from "../inline-text"
 import { demoDoc } from "./demo-doc"
@@ -41,8 +42,8 @@ export function TagCard({ tag, onOpen }: { tag: TagInfo; onOpen: () => void }) {
           loading="lazy"
           sandbox=""
           title={`Ukážka prvku ${tag.name}`}
-          srcDoc={demoDoc(tag.demo)}
-          className="h-24 w-full rounded-lg border bg-white"
+          srcDoc={demoDoc(tag.demo, tag.mark)}
+          className={cn("w-full rounded-lg border bg-white", tag.mark ? "h-32" : "h-24")}
         />
       ) : (
         <pre className="rounded-lg border bg-muted/40 p-2 font-mono text-xs break-all whitespace-pre-wrap">

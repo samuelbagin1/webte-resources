@@ -12,8 +12,7 @@ const TREE = path(box(40, 6, 16, 10), "M48 16v8M24 34v-10h48v10", box(16, 34, 16
 
 export const DRAWINGS: Record<string, string> = {
   "uvod/ako-funguje-web": path(box(10, 14, 22, 28), box(64, 14, 22, 28), "M36 22h22l-5-4M60 34H38l5 4"),
-  "html/kostra": path(box(24, 6, 48, 44), box(30, 12, 36, 8), box(30, 24, 36, 20)),
-  "html/semantika": path(box(20, 6, 56, 9), box(20, 19, 14, 22), box(38, 19, 38, 22), box(20, 45, 56, 6)),
+  "html/kostra": path(box(20, 6, 56, 9), box(20, 19, 14, 22), box(38, 19, 38, 22), box(20, 45, 56, 6)),
   "html/atlas-tagov": "M36 16L22 28l14 12M60 16l14 12-14 12M54 12L42 44",
   "css/anatomia": path("M30 8c-6 0-6 4-6 8v4c0 4-2 8-6 8 4 0 6 4 6 8v4c0 4 0 8 6 8", "M66 8c6 0 6 4 6 8v4c0 4 2 8 6 8-4 0-6 4-6 8v4c0 4 0 8-6 8", row(36, 22, 24), row(36, 34, 18)),
   "css/selektory": path(box(14, 10, 26, 14), box(56, 10, 26, 14), box(14, 32, 26, 14), "M58 30l18 8-8 2-4 8z"),

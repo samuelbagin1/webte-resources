@@ -1,0 +1,14 @@
+/* Skutočné pravidlá, ktoré ukazuje stĺpec Kód. Farby majú kontrast aspoň 4,5 : 1 na bielej. */
+.link:link,
+.link:visited {
+  color: #d6006c;
+}
+.visited:visited {
+  color: #7a00ff;
+}
+.hover:hover {
+  color: #0055ff;
+}
+.active:active {
+  color: #008000;
+}

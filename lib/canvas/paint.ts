@@ -3,13 +3,12 @@
 import { formatNumber, formatPoint } from "./format"
 import { IDENTITY } from "./geometry"
 import { markPainted, segmentsOf } from "./path"
-import { segmentsText } from "./segments-text"
 import type { CanvasState } from "./types"
 
-/** Ako sa volá farba v texte: gradient podľa typu, inak zápis farby. */
+/** Ako sa volá farba v texte: gradient podľa typu, predvolená čierna slovom, inak zápis farby. */
 export function styleText(state: CanvasState, value: string): string {
   const match = /^gradient:(\d+)$/.exec(value)
-  if (!match) return value
+  if (!match) return value === "#000000" ? "čierna" : value
   return state.gradients[Number(match[1])].type === "linear" ? "lineárny prechod" : "radiálny prechod"
 }
 
@@ -18,13 +17,12 @@ const transformed = (state: CanvasState) =>
 
 /** `stroke()` a `fill()` nakreslia aktuálnu cestu a ponechajú ju. */
 export function paintPath(state: CanvasState, kind: "stroke" | "fill") {
-  const segments = segmentsOf(state)
-  if (!segments.length) return
+  if (!segmentsOf(state).length) return
   markPainted(state)
   const stroke = kind === "stroke"
   const color = styleText(state, stroke ? state.style.strokeStyle : state.style.fillStyle)
   const what = stroke ? "obrys cesty" : "výplň cesty"
-  state.painted.push({ kind, label: `${what} (${segmentsText(segments)}), ${color}` })
+  state.painted.push({ kind, label: `${what}, ${color}` })
 }
 
 /** `fillRect` a `clearRect` kreslia priamo a cestu nemenia. */
@@ -39,7 +37,7 @@ export function paintRect(
   const where = `${formatPoint([x, y])} ${formatNumber(width)} × ${formatNumber(height)}${transformed(state)}`
   const label =
     kind === "clearRect"
-      ? `zmazaný obdĺžnik ${where}`
+      ? `obdĺžnik ${where}`
       : `obdĺžnik ${where}, ${styleText(state, state.style.fillStyle)}`
   state.painted.push({ kind, label })
 }

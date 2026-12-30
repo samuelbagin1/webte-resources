@@ -35,6 +35,14 @@ export const VISUALIZERS = [
   "SpecificityCalculator",
   "WhichWins",
   "LinkStates",
+  "LinkStatesTable",
+  "FontUnits",
+  "PositionCards",
+  "FloatCard",
+  "FlexContainer",
+  "FlexItems",
+  "AutoFitCard",
+  "MediaCard",
   "HtmlScene",
   "HtmlBuilder",
   "TagAtlas",
@@ -112,7 +120,7 @@ const PARTS = {
   PredictCard: ["Predict"],
   NetworkScene: [...SCENE_PARTS, "NetworkWire", "WaterfallView"],
   WebLayers: ["CodePanel", "ChangeLog"],
-  RenderingScene: [...SCENE_PARTS, "PipelineView", "ReaderPreview"],
+  RenderingScene: [...SCENE_PARTS, "PipelineView"],
   ThreeTreesScene: ["CodePanel", "ChangeLog", "Explain", "ThreeTreesView"],
   TraceScene: SCENE_PARTS,
   TraceSnippets: SCENE_PARTS,
@@ -129,7 +137,6 @@ const PARTS = {
   LeakDemo: ["HolderPath", "RetainedMeter", "ChangeLog", "Explain"],
   CanvasScene: [...SCENE_PARTS, "CanvasStage"],
   CanvasPlayground: ["CanvasStage", "CodePanel"],
-  PointsBenchmark: ["FpsMeter"],
 }
 
 /** Vizualizéry, ktoré zapína pohľad scény nad modelom. */

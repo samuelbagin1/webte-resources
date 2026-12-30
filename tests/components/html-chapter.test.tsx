@@ -8,9 +8,11 @@ import {
 } from "@testing-library/react"
 import { afterEach, beforeAll, describe, expect, it } from "vitest"
 
+import { demoDoc } from "@/components/learn/atlas/demo-doc"
 import { TagAtlas } from "@/components/learn/atlas/tag-atlas"
 import { HtmlBuilder } from "@/components/learn/builder/builder"
 import { HtmlScene } from "@/components/learn/html-scene/html-scene"
+import { tagy } from "@/content/01-html/03-atlas-tagov.tags"
 import {
   atlasFixture,
   builderChallengeFixture,
@@ -93,5 +95,16 @@ describe("TagAtlas", () => {
       target: { value: "odsek" },
     })
     expect(screen.getByRole("status").textContent).toContain("1 z 2")
+  })
+
+  it("tabuľkové tagy majú v celej tabuľke zvýraznenú svoju časť", () => {
+    const marked = tagy.filter((t) => t.group === "Tabuľky")
+    expect(marked).toHaveLength(7)
+    for (const tag of marked) {
+      const doc = new DOMParser().parseFromString(tag.demo!, "text/html")
+      const found = [...doc.querySelectorAll(tag.mark!)]
+      expect(new Set(found.map((el) => el.localName)), tag.name).toEqual(new Set([tag.name]))
+      expect(demoDoc(tag.demo!, tag.mark)).toContain(`<style>${tag.mark} {`)
+    }
   })
 })

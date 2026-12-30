@@ -2,20 +2,18 @@ import { cssScenario } from "@/lib/scenario/css"
 
 /*
  * Base napodobňuje predvolené štýly prehliadača. `:root` pred selektorom
- * prebije preflight, takže záložky CSS a Tailwind začínajú rovnako.
+ * prebije preflight, takže náhľad začína tak, ako bez Tailwindu.
  */
 const base = `@layer base {
   :root *, :root *::before, :root *::after { box-sizing: border-box; }
   :root, :root body { font-family: "Times New Roman", serif; }
   :root body { margin: 0; padding: 12px; color: #000; background-color: #fff; font-size: 16px; line-height: normal; }
   :root h1 { margin: 0 0 16px; font-size: 24px; font-weight: 700; }
-  :root p, :root blockquote, :root pre, :root ul { margin: 0 0 16px; }
+  :root p, :root blockquote, :root ul { margin: 0 0 16px; }
   :root ul { padding: 0 0 0 40px; list-style: disc; }
   :root a { color: #0000ee; text-decoration: underline; }
   :root strong { font-weight: 700; }
   :root em { font-style: italic; }
-  :root pre, :root code { font-family: monospace; font-size: 13px; }
-  :root pre { max-width: 180px; }
 }`
 
 const article = `<article class="clanok">
@@ -28,11 +26,10 @@ const article = `<article class="clanok">
 </ul>
 </article>`
 
-/** Scéna A: písmo, farby a rozloženie odsekov. */
+/** Scéna: písmo, farby a rozloženie článku. */
 export const pismo = cssScenario({
   html: article,
   base,
-  toggles: true,
   steps: [
     {
       id: "font",
@@ -41,7 +38,7 @@ export const pismo = cssScenario({
       tw: { ".clanok": "font-[system-ui,sans-serif]" },
       watch: { selector: ".clanok", props: ["font-family"] },
       explain:
-        "`font-family` nahradí predvolené pätkové písmo systémovým. Potomkovia ho zdedia.",
+        "Prehliadač používa bez CSS pätkové písmo. `system-ui` ho nahradí písmom operačného systému, `sans-serif` je náhrada, keby chýbalo. Stačí to nastaviť článku, potomkovia písmo zdedia.\n\nTailwind: `font-[…]` zapíše vlastné písmo, hotová trieda je `font-sans`.",
     },
     {
       id: "farby",
@@ -51,7 +48,7 @@ export const pismo = cssScenario({
       watch: { selector: ".clanok", props: ["color", "background-color"] },
       math: "kontrast 21 : 1 → 14,3 : 1",
       explain:
-        "Tmavosivý text na takmer bielom pozadí má nižší kontrast než čierna na bielej, ale ďaleko nad minimom 4,5 : 1.",
+        "Tmavosivá na takmer bielej je miernejšia než čierna na bielej. Kontrast ostáva vysoko nad minimom 4,5 : 1 pre bežný text.\n\nTailwind: `text-` nastavuje farbu textu, `bg-` pozadie.",
     },
     {
       id: "nadpis",
@@ -60,25 +57,26 @@ export const pismo = cssScenario({
       tw: { h1: "text-[32px] font-extrabold" },
       watch: { selector: "h1", props: ["font-size", "font-weight"] },
       explain:
-        "Väčšie a hrubšie písmo odlíši nadpis od textu. Riadok nadpisu sa zvýši.",
+        "Nadpis je dvakrát väčší než text (16 px) a hrubší, preto ho čitateľ nájde ako prvý.\n\nTailwind: `text-` slúži aj na veľkosť písma, `font-extrabold` je hrúbka 800.",
     },
     {
       id: "riadkovanie",
       title: "Riadkovanie",
-      css: `p { line-height: 1.6; }`,
-      tw: { p: "leading-[1.6]" },
-      watch: { selector: "p", props: ["line-height", "height"] },
+      css: `.clanok { line-height: 1.6; }`,
+      tw: { ".clanok": "leading-[1.6]" },
+      watch: { selector: ".clanok", props: ["line-height"] },
+      math: "text 1,6 × 16 = 25,6 px, nadpis 1,6 × 32 = 51,2 px",
       explain:
-        "Hodnota bez jednotky je násobok veľkosti písma: 1,6 × 16 = 25,6 px na riadok.",
+        "Väčší odstup riadkov uľahčí čítanie dlhšieho textu. Hodnota bez jednotky je násobok: zdedí ju odsek, zoznam aj nadpis a každý ju vynásobí vlastnou veľkosťou písma.\n\nTailwind: `leading-` nastavuje výšku riadku.",
     },
     {
       id: "sirka",
       title: "Šírka riadku",
-      css: `p { max-width: 40ch; }`,
-      tw: { p: "max-w-[40ch]" },
+      css: `p { max-width: 28ch; }`,
+      tw: { p: "max-w-[28ch]" },
       watch: { selector: "p", props: ["width", "height"] },
       explain:
-        "`ch` je šírka znaku `0` v danom písme. Riadky sa skrátia a odsek sa predĺži.",
+        "`ch` je šírka znaku `0` v danom písme. Riadky sú kratšie a odsek je vyšší. Pri krátkom riadku oko ľahšie nájde začiatok ďalšieho.\n\nTailwind: `max-w-` je najväčšia šírka, hotová trieda `max-w-prose` má `65ch`.",
     },
     {
       id: "medzery",
@@ -87,16 +85,19 @@ export const pismo = cssScenario({
       tw: { p: "mx-0 mt-0 mb-6" },
       watch: { selector: "p", props: ["margin"] },
       explain:
-        "Väčší spodný `margin` oddelí odsek od nasledujúceho bloku.",
+        "Hodnoty sú hore, vodorovne a dole. Spodná medzera 24 px je takmer výška riadku, preto je zreteľné, kde odsek končí.\n\nTailwind: `mb-6` je spodný margin 6 × 4 px, teda 24 px.",
     },
     {
-      id: "odsadenie",
-      title: "Odsadenie prvého riadku",
-      css: `p { text-indent: 2em; }`,
-      tw: { p: "indent-[2em]" },
-      watch: { selector: "p", props: ["text-indent"] },
+      id: "odkaz",
+      title: "Odkaz",
+      css: `a { color: #0f766e; text-decoration-thickness: 2px; text-underline-offset: 4px; }`,
+      tw: { a: "text-[#0f766e] decoration-2 underline-offset-4" },
+      watch: {
+        selector: "a",
+        props: ["color", "text-decoration-thickness", "text-underline-offset"],
+      },
       explain:
-        "`text-indent` odsadí iba prvý riadok odseku. Ostatné riadky ostanú pri ľavom okraji.",
+        "Odkaz farbu článku nezdedí, lebo mu ju nastavuje prehliadač. Preto potrebuje vlastné pravidlo. Podčiarknutie ostáva, aby odkaz spoznal aj ten, kto farby nerozlíši.\n\nTailwind: `decoration-2` je hrúbka čiary, `underline-offset-4` jej odstup od textu.",
     },
     {
       id: "citat",
@@ -111,68 +112,7 @@ export const pismo = cssScenario({
         props: ["padding", "background-color", "border-left-width"],
       },
       explain:
-        "`padding`, pozadie a ľavý okraj oddelia citát od ostatného textu.",
+        "Čiara vľavo a pozadie odlíšia cudzí text od vlastného. `padding` drží text ďalej od čiary.\n\nTailwind: `border-l-4` je okraj iba vľavo, `py-2` a `px-4` sú 8 a 16 px.",
     },
   ],
 })
-
-const blocks = `<p>Lorem ipsum <a href="#a">dolor sit amet</a>, consectetuer <a href="#b">adipiscing elit</a>.</p>
-<pre tabindex="0"><code>h1 { color: teal; margin: 0; }</code></pre>`
-
-/** Scéna B: odkazy a blok kódu. */
-export const bloky = cssScenario({
-  html: blocks,
-  base,
-  toggles: true,
-  steps: [
-    {
-      id: "odkaz",
-      title: "Farba odkazu",
-      css: `a:link { color: #0f766e; }`,
-      tw: { a: "[&:link]:text-[#0f766e]" },
-      watch: { selector: "a", props: ["color"] },
-      explain:
-        "`a:link` vyberá nenavštívené odkazy a zmení ich farbu z modrej na tyrkysovú.",
-    },
-    {
-      id: "podciarknutie",
-      title: "Podčiarknutie",
-      css: `a { text-underline-offset: 4px; text-decoration-thickness: 2px; }`,
-      tw: { a: "underline-offset-4 decoration-2" },
-      watch: {
-        selector: "a",
-        props: ["text-underline-offset", "text-decoration-thickness"],
-      },
-      explain:
-        "Čiara sa posunie 4 px pod text a zhrubne na 2 px.",
-    },
-    {
-      id: "pismo-kodu",
-      title: "Písmo kódu",
-      css: `code { font-family: ui-monospace, monospace; font-size: 14px; }`,
-      tw: { code: "font-[ui-monospace,monospace] text-[14px]" },
-      watch: { selector: "code", props: ["font-family", "font-size"] },
-      explain:
-        "`code` má v prehliadači neproporcionálne písmo, tu sa nastaví jeho konkrétna rodina a veľkosť 14 px.",
-    },
-    {
-      id: "blok-kodu",
-      title: "Blok kódu",
-      css: `pre { padding: 12px; background-color: #e2e8f0; }`,
-      tw: { pre: "p-3 bg-[#e2e8f0]" },
-      watch: { selector: "pre", props: ["padding", "background-color"] },
-      explain:
-        "Pozadie a `padding` vyznačia blok. `pre` zachová medzery a nezalomí riadok, preto dlhý riadok vyčnieva z bloku.",
-    },
-    {
-      id: "posuv",
-      title: "Posuvník v bloku",
-      css: `pre { overflow-x: auto; }`,
-      tw: { pre: "overflow-x-auto" },
-      watch: { selector: "pre", props: ["overflow-x"] },
-      explain:
-        "`overflow-x: auto` ponechá presah vnútri bloku. Zvyšok riadku sa ukáže vodorovným posunom.",
-    },
-  ],
-})
-

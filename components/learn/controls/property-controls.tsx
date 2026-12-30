@@ -17,6 +17,7 @@ import {
   sliderValue,
 } from "@/lib/edit/controls"
 import type { Control } from "@/lib/scenario/types"
+import { cn } from "@/lib/utils"
 
 /** Props ovládačov vlastností (iba dáta a spätné volania). */
 export type PropertyControlsProps = {
@@ -153,7 +154,7 @@ export function PropertyControls(props: PropertyControlsProps) {
       aria-label="Ovládače vlastností"
       className="flex flex-col gap-2 py-1"
     >
-      <div className="grid gap-x-4 gap-y-2 @md:grid-cols-2">
+      <div className={cn("grid gap-x-4 gap-y-2 @md:grid-cols-2", controls.length > 6 && "@xl:grid-cols-3 @3xl:grid-cols-4")}>
         {controls.map((control, i) => (
           <Field
             key={`${control.selector} ${control.prop}`}

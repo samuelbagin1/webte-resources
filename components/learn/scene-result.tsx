@@ -5,6 +5,7 @@ import type { ReactNode } from "react"
 import { Button } from "@/components/ui/button"
 import type { ChangeRows } from "@/lib/diff/style-diff"
 import type { StepMeta } from "@/lib/scenario/types"
+import { cn } from "@/lib/utils"
 
 import { Explain } from "./explain"
 import { StepLog } from "./step-log"
@@ -105,20 +106,29 @@ export type SceneResultProps = {
   /** Vizualizér pod ovládačmi (box model, tabuľa špecificity, `NthRuler`, …). */
   details?: ReactNode
   error: string | null
+  /** Vizualizér je v širokom priestore vedľa náhľadu, nie pod ním. */
+  beside?: boolean
+  /** Ovládače nad náhľadom na celú šírku (ihrisko), aby pri nich bolo vidno výsledok. */
+  controlsFirst?: boolean
 }
 
 /** Výsledok scény: náhľad na voľnú výšku, ovládače a vizualizér prekrytia. */
-export function SceneResult({ preview, controls, details, error }: SceneResultProps) {
+export function SceneResult({ preview, controls, details, error, beside, controlsFirst }: SceneResultProps) {
   return (
     <div className="@container flex min-h-full flex-col gap-2">
-      {preview}
-      {controls}
-      {error && (
-        <p role="alert" className="text-sm text-destructive">
-          {error}
-        </p>
-      )}
-      {details}
+      {controlsFirst && controls}
+      <div className={cn("flex flex-1 flex-col gap-2", beside && "@xl:flex-row @xl:gap-4")}>
+        <div className={cn("flex min-w-0 flex-col gap-2", beside ? "flex-1" : "grow")}>
+          {preview}
+          {!controlsFirst && controls}
+          {error && (
+            <p role="alert" className="text-sm text-destructive">
+              {error}
+            </p>
+          )}
+        </div>
+        {details && <div className={cn("min-w-0", beside && "@xl:w-1/2")}>{details}</div>}
+      </div>
     </div>
   )
 }

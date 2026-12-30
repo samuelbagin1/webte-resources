@@ -7,7 +7,7 @@ level: zaklad
 tags: [dom, html, parser]
 ---
 
-import { prehlad, parser, bezZnaciek, kviz, tahak } from "./02-co-je-dom.steps"
+import { prehlad, parser, kviz, tahak } from "./02-co-je-dom.steps"
 
 DOM (Document Object Model) sprístupňuje dokument ako strom objektov. HTML parser spracuje zdrojový text a vytvorí prvky, textové uzly aj komentáre.
 
@@ -22,12 +22,6 @@ Graf vynecháva textové uzly z medzier a koncov riadkov. Ako s nimi pracuje Jav
 Zvýraznený úsek pribudne do vstupu parsera. Strom ukazuje skutočný výsledok po spracovaní vstupu až do tohto miesta. V kroku s viacerými tokenmi sa dá vrátiť po jednej značke alebo úseku textu. Zoznam otvorených prvkov je výkladový model stavu na konci kroku tesne pred koncom vstupu.
 
 <DomScene id="a" title="Parser krok po kroku" scenario={parser} />
-
-### Vyskúšaj: vynechané značky
-
-Prejdi zdroj obsahujúci len titul, odseky a komentár. Vyhľadaj tri prvky označené „pridal parser“ a pozri, pod ktorým uzlom skončil komentár.
-
-<DomScene id="b" title="Dokument bez značiek kostry" scenario={bezZnaciek} />
 
 ## Kto určuje pravidlá
 

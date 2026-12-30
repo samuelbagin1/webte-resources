@@ -36,6 +36,13 @@ export interface ModelStep<S> extends StepMeta {
   log: TraceOutput[]
 }
 
+/** Samostatný kód jednej strany porovnania. */
+export interface CodePane {
+  label: string
+  source: string
+  code: CodeVersions
+}
+
 /** Dáta scény bez funkcií: smú prejsť do klientskych komponentov. */
 export interface ModelData<S = unknown> {
   kind: "model"
@@ -45,6 +52,8 @@ export interface ModelData<S = unknown> {
   code: CodeVersions
   /** HTML, ktorý kód predpokladá; ukáže sa v druhej záložke. */
   html?: string
+  /** Kódy vedľa seba namiesto jedného panelu; `code` je potom ich spojenie. */
+  panes?: CodePane[]
   empty: S
   steps: ModelStep<S>[]
 }

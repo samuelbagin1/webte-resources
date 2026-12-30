@@ -2,20 +2,19 @@
   {
     "term": "HTTP požiadavka",
     "definition": "Správa od klienta serveru, ktorá obsahuje metódu, cestu, verziu protokolu a hlavičky.",
-    "lesson": "uvod/ako-funguje-web",
-    "step": "#krok-a-2"
+    "lesson": "javascript/fetch",
+    "step": "#krok-a-ok-1"
   },
   {
     "term": "HTTP odpoveď",
     "definition": "Správa servera so stavovým riadkom, hlavičkami a telom oddeleným prázdnym riadkom.",
-    "lesson": "uvod/ako-funguje-web",
-    "step": "#krok-a-3"
+    "lesson": "javascript/fetch",
+    "step": "#krok-a-ok-2"
   },
   {
     "term": "URL",
     "definition": "Adresa zdroja, ktorá určuje protokol, server a cestu.",
-    "lesson": "uvod/ako-funguje-web",
-    "step": "#krok-a-1"
+    "lesson": "uvod/ako-funguje-web"
   },
   {
     "term": "DOCTYPE",
@@ -32,20 +31,18 @@
   {
     "term": "riadkový prvok",
     "definition": "Prvok, ktorý tečie v texte a okrem prvkov ako `img` neuplatňuje `width` ani `height`, napríklad `span`.",
-    "lesson": "html/kostra",
-    "step": "#krok-b-1"
+    "lesson": "css/box-model"
   },
   {
     "term": "sémantický prvok",
     "definition": "Prvok, ktorého názov hovorí, čo jeho obsah znamená, napríklad `nav` alebo `article`.",
-    "lesson": "html/semantika",
-    "step": "#krok-a-2"
+    "lesson": "html/kostra",
+    "step": "#krok-a-3"
   },
   {
     "term": "orientačný bod",
     "definition": "Časť stránky, na ktorú vie čítačka obrazovky priamo preskočiť, napríklad `main` alebo `nav`.",
-    "lesson": "html/semantika",
-    "step": "#krok-a-7"
+    "lesson": "html/kostra"
   },
   {
     "term": "atribút",
@@ -73,7 +70,7 @@
     "term": "Tailwind trieda",
     "definition": "Trieda, ktorú Tailwind preloží na jednu alebo viac CSS deklarácií.",
     "lesson": "css/anatomia",
-    "step": "#krok-c-1"
+    "step": "#krok-a-1"
   },
   {
     "term": "selektor",
@@ -133,13 +130,13 @@
     "term": "box-sizing",
     "definition": "Vlastnosť, ktorá určuje, či `width` a `height` zahŕňajú `padding` a okraj.",
     "lesson": "css/box-model",
-    "step": "#krok-a-7"
+    "step": "#krok-a-6"
   },
   {
     "term": "zlučovanie marginov",
     "definition": "Spojenie zvislých marginov susedných blokov do väčšieho z nich.",
     "lesson": "css/box-model",
-    "step": "#krok-a-6"
+    "step": "#krok-a-5"
   },
   {
     "term": "rem",
@@ -155,26 +152,22 @@
   {
     "term": "float",
     "definition": "Vlastnosť, ktorá vyberie prvok z toku ku kraju a nechá text, aby ho obtekal.",
-    "lesson": "css/layout",
-    "step": "#krok-a-1"
+    "lesson": "css/layout"
   },
   {
     "term": "pozicovanie",
     "definition": "Umiestnenie prvku vlastnosťou `position` voči jeho pôvodnému miestu alebo pozicovanému predkovi.",
-    "lesson": "css/layout",
-    "step": "#krok-b-2"
+    "lesson": "css/layout"
   },
   {
     "term": "flexbox",
     "definition": "Rozloženie, ktoré rozmiestňuje položky po hlavnej a priečnej osi.",
-    "lesson": "css/flexbox",
-    "step": "#krok-a-1"
+    "lesson": "css/flexbox"
   },
   {
     "term": "hlavná os",
     "definition": "Smer určený vlastnosťou `flex-direction`, po ktorom sa radia flex položky.",
-    "lesson": "css/flexbox",
-    "step": "#krok-a-3"
+    "lesson": "css/flexbox"
   },
   {
     "term": "grid",
@@ -191,8 +184,7 @@
   {
     "term": "media query",
     "definition": "Podmienka `@media`, pri ktorej splnení sa uplatnia vnorené pravidlá.",
-    "lesson": "css/grid",
-    "step": "#krok-c-2"
+    "lesson": "css/grid"
   },
   {
     "term": "DOM",
@@ -233,8 +225,7 @@
   {
     "term": "ARIA",
     "definition": "Atribúty, ktoré dopĺňajú rolu, názov alebo stav prvku pre asistenčné technológie.",
-    "lesson": "dom/od-html-k-pixelom",
-    "step": "#krok-c-2"
+    "lesson": "dom/od-html-k-pixelom"
   },
   {
     "term": "uzol",

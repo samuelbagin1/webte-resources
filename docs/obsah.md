@@ -120,6 +120,8 @@ import { cssScenario } from "@/lib/scenario/css"
 export const mojaScena = cssScenario({ html, base, watch, steps })
 ```
 
+Novú CSS ukážku vlož s `columns`: `<Scene id="a" title="…" scenario={mojaScena} columns />`. Vľavo je HTML s CSS (prepínač interné a externé), vpravo HTML s Tailwindom. Podmienky sú v [engine.md](engine.md#dva-stĺpce-kódu).
+
 ### Polia scenára
 
 | Pole | Povinné | Význam |
@@ -151,6 +153,7 @@ Krok N zobrazí pravidlá a triedy krokov 1 až N.
 | `watch` | nie | `{ selector, props }`: ktorý selektor a ktoré vlastnosti ukáže panel „Čo sa zmenilo“ |
 | `target` | nie | selektor, ktorý sa pred zmenou zvýrazní; predvolene selektory z `css` |
 | `width` | nie | šírka náhľadu v px v tomto kroku (vyžaduje `viewport` scenára) |
+| `inherits` | nie | `{ selector, prop }`: prvky, ktoré v kroku prevzali hodnotu od rodiča; strom ukáže šípky (iba `overlay: "selector"`) |
 | `math` | nie | výpočet pod zoznamom zmien, napr. `200 + 20 + 20 = 240` |
 | `changes` | nie | ručný zoznam `{ selector, prop, before, after }`, ktorý nahradí zmeny vypočítané v náhľade |
 | `focus` | nie | `{ css: [od, do] }` (aj `tailwind`, `html`): riadky finálneho kódu so zvýraznením, číslované od 0 |
@@ -166,7 +169,7 @@ Krok N zobrazí pravidlá a triedy krokov 1 až N.
 | `height` | výška náhľadu, predvolene 240 px |
 | `presets` | tlačidlá `{ label, width, screen? }`; `screen` zmenší náhľad na danú šírku (simulácia telefónu bez `meta viewport`) |
 
-Krok má vlastnú `width`, aby bol výsledok rovnaký na každom displeji. Voľba používateľa platí pre jeden krok; panel zmien sa prepočíta pre zvolenú šírku a `math` sa skryje. V `css` smie byť jedna úroveň `@media (…) { … }`:
+Krok má vlastnú `width`, aby bol výsledok rovnaký na každom displeji. Voľba používateľa má prednosť a ostáva aj v ďalších krokoch, kým ju nezruší tlačidlom „Obnoviť šírku“; panel zmien sa prepočíta pre zvolenú šírku a `math` sa skryje. V `css` smie byť jedna úroveň `@media (…) { … }`:
 
 ```ts
 cssScenario({
@@ -194,7 +197,7 @@ Bez `watch` (v kroku ani v scenári) panel ukáže „Bez viditeľnej zmeny“. 
 | `selector` | zhody selektora, strom prvkov, ktorá časť vybrala čo | `target` kroku, inak selektory z `css` | `html` musí byť zapísané ako v prehliadači (s `<tbody>`, bez neuzavretých značiek) |
 | `specificity` | súboj deklarácií sledovaných vlastností | prvý prvok `watch.selector`, vlastnosti `watch.props` | každý krok potrebuje `watch` (kontroluje `content:check`); iba záložka CSS |
 | `flex` | hlavná a priečna os, poradie, voľné miesto, `flex-grow`, `flex-shrink`, `flex-basis`, `order` | `container`, inak `watch.selector` a jeho priame deti | kým prvok nie je flex, panel to napíše |
-| `grid` | čiary s číslami, stopy v px, pomenované oblasti | rovnako | pri `justify-content` typu `space-*` čiary nesedia presne |
+| `grid` | čiary s číslami, pomenované oblasti a rozmer každej položky v px | rovnako | pri `justify-content` typu `space-*` čiary nesedia presne |
 
 ```ts
 // box: dve karty pod sebou
@@ -292,6 +295,7 @@ counters: [{ label: "Položky", selector: ".polozka", initial: 4 }],
 
 - Pravidlá `selektor { vlastnosť: hodnota; }`, prípadne v jednej úrovni `@media (…) { … }`. Ostatné at-pravidlá (`@keyframes`) a vnorenie scenár odmietne. Komentáre sa zahodia.
 - Rovnaký selektor vo viacerých krokoch sa v kóde zlúči do jedného bloku. Rovnaká vlastnosť sa prepíše na pôvodnom riadku: do kroku prepisu panel ukazuje starú hodnotu, od neho novú a riadok je označený ako zmenený.
+- Hodnota CSS môže byť na viacerých riadkoch, napríklad `grid-template-areas` s jedným reťazcom na riadok. V ďalších krokoch sa už nesmie meniť, build by zlyhal.
 - V `base` at-pravidlá povolené sú, lebo sa neparsuje.
 
 ### Obmedzenia `tw`
@@ -300,6 +304,7 @@ counters: [{ label: "Položky", selector: ".polozka", initial: 4 }],
 - Selektor musí v `html` nájsť aspoň jeden prvok, inak build zlyhá.
 - `html` píš tak, ako ho vidí prehliadač: v tabuľke uveď `<tbody>` a neuzavreté značky nenechávaj. Triedy sa do náhľadu posielajú podľa polohy prvku v zdrojovom HTML.
 - Triedy krokov sa sčítavajú. **Konflikt:** novšia trieda nahradí staršiu, ak pri rovnakom variante nastavuje tú istú skupinu vlastností: `p-5` → `p-8`, `px-4` → `p-2`, `bg-sky-100` → `bg-black`, `text-[24px]` → `text-lg`.
+- `grid-area` nahradí na riadku skoršie `grid-column` alebo `grid-row`, v CSS aj v Tailwinde (`[grid-area:…]`).
 - Triedy rôznych skupín ostanú vedľa seba: `border-4` a `border-[#ccc]` (šírka a farba), `text-[24px]`, `text-black` a `text-right` (veľkosť, farba, zarovnanie), `flex` a `flex-1`, `even:…` a `odd:…`.
 - Skratka po jednotlivej strane ju nahradí (`px-4`, potom `p-2`); jednotlivá strana po skratke ostane spolu s ňou (`p-4 px-2`). Ak novšia trieda nahradí viac starších, zaberie riadok prvej a ostatné riadky ostanú prečiarknuté.
 - `border-none` nastaví štýl okraja, nie šírku. Po ňom pridaj k šírke aj štýl (`border-4 border-solid`).
@@ -389,7 +394,7 @@ V scéne s `lab: "prototype"` zavolaj `domLab.prototype(uzol, ["click", "disable
 
 ## Vykresľovanie a ARIA
 
-Lekcia [Od HTML k pixelom](../content/03-dom/01-od-html-k-pixelom.mdx) má dva krokované režimy `renderingScenario({ mode, steps })`. Každý krok má `id`, `title`, `explain`, `files: { html, css?, js? }` a `focus` (číslované riadky od nuly). Zdroj v kóde aj pri kopírovaní obsahuje HTML spolu so štýlom a skriptom. Validácia pri `content:check` overuje poradie, cieľ merania, rozsah riadkov, predpovede a syntax skriptu.
+Lekcia [Od HTML k pixelom](../content/03-dom/01-od-html-k-pixelom.mdx) používa `renderingScenario({ mode, steps })` v režime `pipeline`. Režim `aria` (odhad textu čítačky) už žiadna lekcia nemá, drží ho test s [vlastným tlačidlom](../tests/fixtures/scenarios/aria-tlacidlo.ts). Každý krok má `id`, `title`, `explain`, `files: { html, css?, js? }` a `focus` (číslované riadky od nuly). Zdroj v kóde aj pri kopírovaní obsahuje HTML spolu so štýlom a skriptom. Validácia pri `content:check` overuje poradie, cieľ merania, rozsah riadkov, predpovede a syntax skriptu.
 
 Režim `pipeline` ukazuje päť pohľadov na rovnaký dokument. Režim `aria` ukazuje kroky od klikateľného `div` po natívny `button`. `ThreeTreesScene` vytvorí HTML a CSS aktuálnej kombinácie prepínačov cez `treeFiles`.
 
@@ -398,7 +403,7 @@ Režim `pipeline` ukazuje päť pohľadov na rovnaký dokument. Režim `aria` uk
 `networkScenario({ url, exchanges, steps })` zostaví statickú simuláciu HTTP. Každá výmena má `id`, `request`, čas odoslania `start`, čakanie `wait` a odpoveď s dĺžkou sťahovania `download`. Chybu spojenia zapíš ako `failure` bez HTTP odpovede. Závislosť `{ from, at, reason }` uvádza id zdrojovej požiadavky, čas objavenia a jeho dôvod. Časy sú v ms od začiatku ukážky.
 
 ```ts
-// Krok z lekcie 0.1
+// Krok z tests/fixtures/scenarios/cesta-stranky.ts
 {
   id: "get", title: "Požiadavka GET", at: 10,
   packets: [{ exchange: "html", part: "request" }],
@@ -478,7 +483,7 @@ export const tagy = tagAtlas([
 ])
 ```
 
-`tagAtlas` zastaví build pri duplicitnej značke a pri ukážke, ktorá prvok neobsahuje. Prvok, ktorý sa nezobrazuje, má namiesto `demo` pole `code`. `display` je predvolená hodnota v prehliadači; E2E ju porovná s Chromiom pre karty s ukážkou. Prázdne prvky (nepárové) pozná `lib/scenario/tags.ts`.
+`tagAtlas` zastaví build pri duplicitnej značke a pri ukážke, ktorá prvok neobsahuje. Prvok, ktorý sa nezobrazuje, má namiesto `demo` pole `code`. Keď je v ukážke viac než samotný prvok, `mark` je selektor časti, ktorá sa zvýrazní. `display` je predvolená hodnota v prehliadači; E2E ju porovná s Chromiom pre karty s ukážkou. Prázdne prvky (nepárové) pozná `lib/scenario/tags.ts`.
 
 ## Modelové scény a scény úložiska
 
@@ -532,12 +537,12 @@ ctx.fillRect({{x}}, 20, 80, 40);`,
 - Podporované: `beginPath`, `moveTo`, `lineTo`, `arc`, `closePath`, `stroke`, `fill`, `fillRect`, `clearRect`, `fillText`, oba gradienty, `addColorStop`, `translate`, `rotate`, `scale`, `save`, `restore` a vlastnosti `fillStyle`, `strokeStyle`, `lineWidth`, `font`, `textAlign`, `textBaseline`.
 - V MDX: `<CanvasScene id="a" title="…" scenario={scena} />` alebo `<CanvasPlayground title="…" scenario={ihrisko} />`.
 
-`compareScenario({ html, code, steps })` z `@/lib/scenario/compare` porovnáva `<svg>` a `<canvas>`; krok má `lines`, `rows` a `state` (`x`, `circles`, `zoom`, `listeners`), ktorý `content:check` overí spustením kódu. Vkladá sa cez `<ModelScene>`.
+`compareScenario({ svg, canvas, steps })` z `@/lib/scenario/compare` porovnáva `<svg>` a `<canvas>` s kódmi vedľa seba. Strana je HTML: značka, prázdny riadok a `<script>`. Krok má `svg` a `canvas` (riadky v jednotlivých kódoch), `rows`, `explain` s časťami `svg`, `canvas`, `why`, `use` a `state` (`x`, `circles`, `zoom`), ktorý `content:check` overí spustením kódu. Vkladá sa cez `<ModelScene>`.
 
 ## Ako písať `explain`
 
 - Vecne: príčina → efekt. Ktorý zápis čo zmenil na stránke.
-- 1–2 vety, jedna zmena na krok.
+- 1–2 vety, jedna zmena na krok. Výnimkou je `compareScenario`, kde má 1–2 vety každá zo štyroch častí.
 - Bez príbehov, postáv, metafor a výziev typu „pozrime sa“.
 - Názvy vlastností a hodnôt ako `` `kód` ``.
 
@@ -570,7 +575,7 @@ Tieto komponenty sú v každej lekcii bez importu (zoznam je v `components/mdx/i
 | `<Quiz>` | `id` (povinné), `questions` (`{ question, options, answer, explain? }[]`), `title` (predvolene „Over sa“). Lekcia je dokončená po skontrolovaní všetkých otázok, preto ho má mať každá. Čitateľ si kvízy môže skryť prepínačom „Testovanie“ v hornej lište ([ADR 0026](rozhodnutia/0026-prepinac-testovania.md)), preto na kvíz v texte lekcie neodkazuj. |
 | `<Term>` | pojem z `content/_glossary.json` s definíciou po kliknutí: `<Term>prototyp</Term>` alebo `<Term term="kaskáda">kaskádou</Term>`. Používaj iba tam, kde lekcia prvýkrát použije pojem z inej kapitoly; nie v nadpisoch, odkazoch a v `## Zhrnutie`. Neznámy pojem zastaví build. |
 | `<Cheatsheet>` | `children` (text s kódom), `lang` (`css`, `html`, `javascript`, `json`, `http`; predvolene `css`), `title` (predvolene „Ťahák“) |
-| `<Playground>` | `title` (povinné), `scenario` (z `cssPlayground`), `tabs` |
+| `<Playground>` | `title` (povinné), `scenario` (z `cssPlayground`), `tabs`, `stacked` (CSS a pod ním HTML namiesto záložiek), `columns` (dva stĺpce ako v `Scene`; každá hodnota ovládača potrebuje `tw`) |
 | `<Timeline>` | `label`, `items` (`{ id, year, label, note, scenario }[]`): záložky s rokmi, každá s hodnotením a ihriskom |
 | `<HtmlScene>` | `id`, `title`, `scenario` z `htmlScenario` |
 | `<NetworkScene>`, `<WebLayers>` | pozri [Sieťová scéna a Tri vrstvy](#sieťová-scéna-a-tri-vrstvy) |
@@ -578,11 +583,19 @@ Tieto komponenty sú v každej lekcii bez importu (zoznam je v `components/mdx/i
 | `<NthPlayground />` | žiadne |
 | `<RuleAnatomy>` | `selector`, `declarations` (`{ prop, value }[]`) |
 | `<FileTabs>` | `label`, `tabs` (`{ id, label, note, files }[]`) |
-| `<GeneratedCss>` | `html` s Tailwind triedami |
+| `<GeneratedCss>` | `html` s Tailwind triedami, `notes` (`{ selector, text }[]`: zvýraznené pravidlá s komentárom) |
 | `<SelectorGolf>` | `html`, `challenges` (`{ task, solution }[]`) |
 | `<SpecificityCalculator />` | žiadne |
 | `<WhichWins>` | `rounds` (`{ a, b }[]`: selektory, A je v kóde pred B) |
 | `<LinkStates />` | žiadne |
+| `<LinkStatesTable />` | žiadne |
+| `<FontUnits />` | žiadne |
+| `<PositionCards />` | žiadne |
+| `<FloatCard />` | žiadne |
+| `<FlexContainer />` | žiadne |
+| `<FlexItems />` | žiadne |
+| `<AutoFitCard />` | žiadne |
+| `<MediaCard />` | žiadne |
 | `<SpecificityBoard>` | `property`, `rules` (`{ selector, value, inline? }[]` v poradí kódu, `value` smie končiť `!important`), `element`, `reorderable` (tlačidlá poradia) |
 
 V otázkach, možnostiach a vysvetleniach `Quiz` a `PredictCard` platí `**tučné**` a `` `kód` ``. `Cheatsheet` dostane text cez premennú (`<Cheatsheet>{tahak}</Cheatsheet>`). Výraz v `{}` sa v cieli Markdown odkazu nevyhodnotí, takže `[text]({premenna})` dá nefunkčný odkaz; adresu napíš priamo do zátvorky.

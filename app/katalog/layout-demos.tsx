@@ -21,7 +21,9 @@ const queries = ["@media (max-width: 599px)"]
 
 const scenario = cssPlayground({
   html: `<ul><li>Jedna</li><li>Dva</li><li>Tri</li></ul><p hidden>Text navyše</p>`,
+  base: "@layer base { body, ul { margin: 0; padding: 0; list-style: none; font: 14px/20px system-ui, sans-serif; } }",
   css: `ul { display: flex; gap: 8px; }`,
+  tw: { ul: "flex gap-2" },
   switches: [{ label: "Text navyše", attrs: { p: { hidden: null } } }],
   counters: [{ label: "Položky", selector: "li", initial: 2 }],
 })

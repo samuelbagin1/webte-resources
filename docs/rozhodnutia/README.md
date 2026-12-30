@@ -47,6 +47,12 @@ Tu nájdeš zoznam architektonických rozhodnutí projektu a šablónu na ich p�
 | [0039](0039-uloziska-bez-tabov.md) | Úložiská bez ukážky dvoch tabov | prijaté |
 | [0040](0040-uloziska-tri-zalozky.md) | Úložiská v troch krátkych záložkách | prijaté |
 | [0041](0041-uloziska-bez-servera.md) | Úložiská bez scény o serveri | prijaté |
+| [0042](0042-svg-a-canvas-vedla-seba.md) | SVG a canvas s kódmi vedľa seba | prijaté |
+| [0043](0043-meranie-bodov-jednym-tlacidlom.md) | Meranie bodov jedným tlačidlom | prijaté |
+| [0044](0044-uvod-bez-cesty-stranky.md) | Úvod bez scény Cesta stránky | prijaté |
+| [0045](0045-display-v-box-modeli.md) | `display` v lekcii Box model | prijaté |
+| [0046](0046-stavebnica-v-kostre.md) | Stavebnica v lekcii Kostra dokumentu | prijaté |
+| [0047](0047-css-ukazka-v-dvoch-stlpcoch.md) | CSS ukážka v dvoch stĺpcoch | prijaté |
 
 ## Kedy napísať ADR
 

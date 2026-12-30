@@ -102,29 +102,38 @@ test.describe("nástroje WebMCP", () => {
     expect(errors).toEqual([])
   })
 
-  test("otvoria lekciu, krokujú a prepnú jazyk", async ({ page }) => {
+  test("otvoria lekciu a krokujú", async ({ page }) => {
     const errors = trackErrors(page)
     await open(page, "/")
-    const opened = await tool(page, "open_lesson", { path: "css/box-model" })
-    expect(opened.path).toBe("css/box-model")
-    expect(opened.scenes.map((s) => s.scene)).toEqual(["a", "b"])
-    await expect(page).toHaveURL(/\/css\/box-model\/$/)
+    const opened = await tool(page, "open_lesson", { path: "css/grid" })
+    expect(opened.path).toBe("css/grid")
+    expect(opened.scenes.map((s) => s.scene)).toEqual(["a"])
+    await expect(page).toHaveURL(/\/css\/grid\/$/)
 
     const next = await tool<Scene>(page, "next_step")
-    expect(next).toMatchObject({ scene: "a", step: 2, stepTitle: "Padding", language: "css" })
-    expect(next.code).toContain("padding")
-    expect(next.code).not.toContain("border-box")
-    await expect(page.getByText(/krok 2\/7 ·/).first()).toBeVisible()
+    expect(next).toMatchObject({ scene: "a", step: 2, stepTitle: "Riadky" })
+    expect(next.code).toContain("grid-template-rows: 40px 100px")
+    expect(next.code).not.toContain("gap")
+    await expect(page.getByText(/krok 2\/6 ·/).first()).toBeVisible()
 
-    expect(await tool<Scene>(page, "go_to_step", { step: 7 })).toMatchObject({ step: 7 })
-    expect(await tool<Scene>(page, "previous_step")).toMatchObject({ step: 6, explanation: expect.any(String) })
-    expect(await tool<Scene>(page, "previous_step")).toMatchObject({ step: 5 })
-    await expect(page).toHaveURL(/#krok-a-5$/)
+    expect(await tool<Scene>(page, "go_to_step", { step: 4 })).toMatchObject({ step: 4 })
+    expect(await tool<Scene>(page, "previous_step")).toMatchObject({ step: 3, explanation: expect.any(String) })
+    expect(await tool<Scene>(page, "previous_step")).toMatchObject({ step: 2 })
+    await expect(page).toHaveURL(/#krok-a-2$/)
+    // Na mobile je náhľad skrytý a bez rozmerov, preto krok, ktorý mení priamo štýl.
     await expect.poll(async () => (await tool(page, "read_step")).scenes[0].changes?.length).toBeGreaterThan(0)
 
-    await tool(page, "set_code_language", { language: "tailwind" })
-    await expect.poll(async () => (await tool(page, "read_step")).scenes[0].language).toBe("tailwind")
+    // Kód je v stĺpcoch, niet čo prepínať.
+    const kept = await tool<{ error: string }>(page, "set_code_language", { language: "tailwind" })
+    expect(kept.error).toContain("nemá kód v Tailwind")
     expect(errors).toEqual([])
+  })
+
+  test("prepnú jazyk kódu v záložkách", async ({ page }) => {
+    await open(page, "/katalog/")
+    await expect.poll(() => tool(page, "set_code_language", { language: "tailwind" })).toMatchObject({ language: "tailwind" })
+    const lab = page.locator('[data-slot="playground"][aria-label="2015: flexbox"]')
+    await expect(lab.getByRole("tab", { name: "Tailwind" })).toHaveAttribute("aria-selected", "true")
   })
 
   test("krokujú scénu v záložke a ďalšiu scénu stránky", async ({ page }) => {

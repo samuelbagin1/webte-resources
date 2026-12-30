@@ -84,7 +84,7 @@ test("gradient: klávesnica a ťahanie menia kód aj pixely", async ({ page }, i
   await p0.press("ArrowRight")
   await expect(p0).toHaveAttribute("aria-valuetext", "x 25, y 55")
   await expect(page).toHaveURL(/#krok-b-4$/)
-  await expect(changes(root).getByText("nakreslené: obdĺžnik (20, 20) 260 × 70, lineárny prechod", { exact: true })).toBeVisible()
+  await expect(changes(root).getByText("plátno: nakreslený obdĺžnik (20, 20) 260 × 70, lineárny prechod", { exact: true })).toBeVisible()
   await root.getByRole("button", { name: "Obnoviť hodnoty" }).click()
   await expect(p0).toHaveAttribute("aria-valuetext", "x 20, y 55")
 
@@ -195,83 +195,94 @@ test("ihrisko mení čísla v kóde a hneď prekreslí", async ({ page }) => {
 const compare = (page: Page) => page.locator('[data-scene="model"]')
 const surface = (root: Locator) => root.locator('[data-slot="svg-canvas"]')
 
-test("SVG a canvas: posun, klik, DOM a zoom", async ({ page }) => {
+test("SVG a canvas: posun, DOM a zoom", async ({ page }) => {
   const errors = trackErrors(page)
   const root = await open(page, COMPARE, "#krok-a-1", compare(page))
   const canvas = surface(root).locator("canvas")
   const circles = surface(root).locator("svg circle")
-  await expect.poll(() => pixel(canvas, 60, 60, 200, 120)).toBe(BLACK)
+  const at = (x: number) => pixel(canvas, x, 120, 400, 240)
+  await expect.poll(() => at(100)).toBe(BLACK)
 
   await open(page, COMPARE, "#krok-a-2", root)
-  await expect(circles).toHaveAttribute("cx", "140")
-  await expect.poll(() => pixel(canvas, 140, 60, 200, 120)).toBe(BLACK)
-  expect(await pixel(canvas, 60, 60, 200, 120)).toBe("prázdny")
+  await expect(circles).toHaveAttribute("cx", "280")
+  await expect.poll(() => at(280)).toBe(BLACK)
+  expect(await at(100)).toBe("prázdny")
 
   await open(page, COMPARE, "#krok-a-3", root)
-  const log = surface(root).locator('[data-slot="click-log"]')
-  await circles.click()
-  await expect(log).toHaveText("SVG: circle")
-  await canvas.click({ position: { x: 141, y: 61 } })
-  await expect(log).toContainText("canvas: kruh")
-  await root.getByRole("button", { name: "Klikni na (140, 60)", exact: true }).click()
-  await expect(log).toHaveText("SVG: circle · canvas: kruh")
-  await root.getByRole("button", { name: "Klikni na (20, 20)", exact: true }).click()
-  await expect(log).toHaveText("(20, 20): bez výpisu")
+  await expect(circles).toHaveCount(2)
+  const width = (await canvas.boundingBox())!.width
+  await expect(surface(root).locator('[data-slot="dom-view"]')).toHaveText([
+    '<circle cx="280">, <circle cx="100">',
+    "<canvas>, tvary v ňom: 0",
+  ])
 
   await open(page, COMPARE, "#krok-a-4", root)
-  await expect(circles).toHaveCount(2)
-  await expect(surface(root).locator('[data-slot="dom-view"]')).toHaveText(
-    "DOM: svg → circle cx=140, circle cx=50 · canvas → 0 prvkov"
-  )
-
-  await open(page, COMPARE, "#krok-a-5", root)
   await expect(canvas).toHaveCSS("image-rendering", "pixelated")
-  await expect.poll(async () => Math.round((await canvas.boundingBox())!.width)).toBe(800)
-  await root.getByRole("button", { name: "Klikni na (140, 60)", exact: true }).click()
-  await expect(log).toHaveText("SVG: circle · canvas: kruh")
+  await expect.poll(async () => Math.round((await canvas.boundingBox())!.width / width)).toBe(4)
   expect(await overflow(page)).toBeLessThanOrEqual(0)
   expect(errors).toEqual([])
 })
 
+test("SVG a canvas: krok ukáže svoje riadky v oboch kódoch", async ({ page }) => {
+  const root = compare(page)
+  await page.goto(`${COMPARE}#krok-a-1`)
+  await expect(root.getByText(/^krok 1\//)).toBeVisible()
+  const code = (name: string) => root.getByRole("region", { name: new RegExp(`^Kód ${name}`) }).locator("[data-code-tab]")
+  /** Zvýraznené riadky, ktoré nie sú celé v posuvnej oblasti kódu. */
+  const hidden = (name: string) =>
+    code(name).evaluate((area) => {
+      const box = area.getBoundingClientRect()
+      return [...area.querySelectorAll("[data-focus]")].filter((line) => {
+        const { top, bottom } = line.getBoundingClientRect()
+        return top < box.top - 1 || bottom > box.bottom + 1
+      }).length
+    })
+  await root.getByRole("button", { name: "Ďalší krok" }).click()
+  await expect(root.getByText(/^krok 2\//)).toBeVisible()
+  await expect(code("SVG").locator("[data-focus]")).toHaveCount(3)
+  await expect(code("Canvas").locator("[data-focus]")).toHaveCount(2)
+  await expect.poll(() => hidden("SVG")).toBe(0)
+  await expect.poll(() => hidden("Canvas")).toBe(0)
+  const [left, right] = [(await code("SVG").boundingBox())!, (await code("Canvas").boundingBox())!]
+  // Na mobile sú kódy pod sebou.
+  if (page.viewportSize()!.width >= 768) expect(right.x).toBeGreaterThanOrEqual(left.x + left.width - 1)
+  else expect(right.y).toBeGreaterThanOrEqual(left.y + left.height)
+})
+
 test("meranie spustí používateľ, dá sa zastaviť a skončí pri odchode", async ({ page }) => {
+  test.setTimeout(120_000)
   const errors = trackErrors(page)
   await page.goto(COMPARE)
   const bench = page.locator('[data-slot="points-benchmark"]')
-  const results = bench.getByRole("list", { name: "Namerané hodnoty" }).getByRole("listitem")
+  const circles = bench.locator("svg circle")
+  const status = bench.getByRole("status")
+  const cells = bench.getByRole("table").getByRole("cell")
   await bench.scrollIntoViewIfNeeded()
-  await expect(bench.locator("circle, canvas")).toHaveCount(0)
-  const start = bench.getByRole("button", { name: "Spustiť meranie", exact: true })
-  await expect(async () => {
-    await bench.getByRole("button", { name: /^1\s000$/ }).click()
-    // Znak `✓` je skrytý pre čítače; výber nesie `aria-pressed`.
-    await expect(bench.getByRole("button", { name: /^1\s000$/, pressed: true })).toBeVisible({ timeout: 1000 })
-  }).toPass()
+  // Plochy vidno stále, v pokoji s nehybnými bodmi.
+  await expect(circles).toHaveCount(1000)
+  await expect(bench.locator("canvas")).toBeVisible()
+  const still = await circles.first().getAttribute("cx")
+  const height = (await bench.boundingBox())!.height
 
-  // Štart aj zastavenie v stránke: na pomalom stroji by klik zvonka prišiel až po konci behu SVG.
-  const circles = await bench.evaluate(async (root) => {
-    const press = (text: string) =>
-      [...root.querySelectorAll("button")].find((b) => b.textContent === text)!.click()
-    const frame = () => new Promise((resolve) => requestAnimationFrame(resolve))
-    press("Spustiť meranie")
-    while (!root.querySelector("svg circle")) await frame()
-    const count = root.querySelectorAll("svg circle").length
-    press("Zastaviť")
-    return count
-  })
-  expect(circles).toBe(1000)
-  await expect(bench.locator("circle, canvas")).toHaveCount(0)
-  await expect(results).toHaveCount(0)
+  const start = bench.getByRole("button", { name: "Spustiť animáciu", exact: true })
+  await start.click()
+  await expect(status).toHaveText(/^Meranie 1 zo 6: SVG, 1\s000 bodov$/)
+  await expect.poll(() => circles.first().getAttribute("cx")).not.toBe(still)
+  await bench.getByRole("button", { name: "Zastaviť", exact: true }).click()
+  await expect(status).toHaveText("Meranie nebeží.")
+  await expect(circles.first()).toHaveAttribute("cx", still!)
 
   await start.click()
-  await expect(results).toHaveCount(2, { timeout: 20_000 })
-  await expect(results.first()).toContainText(/SVG, 1\s000 bodov: \d+ FPS/)
-  await expect(results.last()).toContainText(/canvas, 1\s000 bodov: \d+ FPS/)
-  await expect(bench.locator("circle, canvas")).toHaveCount(0)
+  await expect(cells).toHaveText(Array(6).fill(/^\d+ FPS$/), { timeout: 60_000 })
+  await expect(status).toHaveText(/^Pri 10\s000 bodoch /)
+  await expect(circles).toHaveCount(1000)
+  if (page.viewportSize()!.width >= 768) expect((await bench.boundingBox())!.height).toBeCloseTo(height, 0)
+  expect(await overflow(page)).toBeLessThanOrEqual(0)
 
   await start.click()
   await page.locator('a[href$="/grafika/kreslime-na-canvas/"]').filter({ visible: true }).first().click()
   await expect(page).toHaveURL(/kreslime-na-canvas\/$/)
-  await expect(page.locator('[data-slot="points-benchmark"]')).toHaveCount(0)
+  await expect(bench).toHaveCount(0)
   expect(errors).toEqual([])
 })
 
@@ -290,7 +301,7 @@ test("každý krok sa zmestí do 1280 × 800 s rezervou", async ({ page }, info)
     { url: DRAW, id: "a", steps: 9, root: () => scenes(page).nth(0), visual: '[data-slot="canvas-stage"]' },
     { url: DRAW, id: "b", steps: 4, root: () => scenes(page).nth(1), visual: '[data-slot="canvas-stage"]' },
     { url: DRAW, id: "c", steps: 8, root: () => scenes(page).nth(2), visual: '[data-slot="canvas-stage"]' },
-    { url: COMPARE, id: "a", steps: 5, root: () => compare(page), visual: '[data-slot="svg-canvas"]' },
+    { url: COMPARE, id: "a", steps: 4, root: () => compare(page), visual: '[data-slot="svg-canvas"]' },
   ]
   const spare: string[] = []
   for (const item of cases) {

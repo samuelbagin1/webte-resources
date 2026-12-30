@@ -26,6 +26,7 @@ import { MemorySections } from "./memory-sections"
 import { RequestSections } from "./request-sections"
 import { CanvasSections } from "./canvas-sections"
 import { LayoutSections } from "./layout-demos"
+import { AutoFitCardSection, MediaCardSection } from "./grid-sections"
 import {
   FileTabsSection,
   GeneratedCssSection,
@@ -34,6 +35,12 @@ import {
   SpecificityCalculatorSection,
   WhichWinsSection,
   LinkStatesSection,
+  LinkStatesTableSection,
+  FontUnitsSection,
+  PositionCardsSection,
+  FloatCardSection,
+  FlexContainerSection,
+  FlexItemsSection,
 } from "./lesson-sections"
 
 export const metadata: Metadata = {
@@ -74,6 +81,14 @@ export default function KatalogPage() {
       <SpecificityCalculatorSection />
       <WhichWinsSection />
       <LinkStatesSection />
+      <LinkStatesTableSection />
+      <FontUnitsSection />
+      <PositionCardsSection />
+      <FloatCardSection />
+      <FlexContainerSection />
+      <FlexItemsSection />
+      <AutoFitCardSection />
+      <MediaCardSection />
       <HtmlSections />
       <NetworkSections />
       <DomSections />

@@ -2,40 +2,42 @@
 
 import { createRecorder } from "@/lib/canvas/context"
 
-/** Prvok s atribútmi, štýlom, poslucháčmi a susedmi. */
+/** Prvok s atribútmi, štýlom a susedmi. */
 export function fakeElement(attrs: Record<string, string>, siblings: unknown[]) {
-  const listeners: string[] = []
   const element = {
     attrs,
-    listeners,
     style: {} as Record<string, string>,
     parentNode: { style: {} as Record<string, string> },
     setAttribute: (name: string, value: unknown) => void (attrs[name] = String(value)),
     getAttribute: (name: string) => attrs[name] ?? null,
-    addEventListener: (type: string) => void listeners.push(type),
     cloneNode: () => fakeElement({ ...attrs }, siblings),
     after: (next: unknown) => void siblings.push(next),
   }
   return element
 }
 
-/** Vykoná kód nad novým náhradným dokumentom a vráti, čo zmenil. */
-export function runCompare(code: string, start: number) {
+const scaleOf = (style: Record<string, string>) => Number(/scale\((\d+)\)/.exec(style.transform ?? "")?.[1] ?? 1)
+
+/** Vykoná kód jednej strany; `querySelector` vždy vráti jej prvok. */
+function run(code: string, element: unknown) {
+  new Function("document", "console", code)({ querySelector: () => element }, { log: () => {} })
+}
+
+/** Vykoná oba kódy nad novými náhradnými prvkami a vráti, čo zmenili. */
+export function runCompare(svgCode: string, canvasCode: string, start: number) {
   const circles: unknown[] = []
   const circle = fakeElement({ cx: String(start) }, circles)
   circles.push(circle)
-  const { recording, canvas } = createRecorder({ width: 200, height: 120 })
+  run(svgCode, circle)
+  const { recording, canvas } = createRecorder({ width: 400, height: 240 })
   const surface = Object.assign(fakeElement({}, []), { getContext: canvas.getContext })
-  const document = {
-    querySelector: (selector: string) => (selector === "circle" ? circle : surface),
-  }
-  new Function("document", "console", code)(document, { log: () => {} })
-  const scale = /scale\((\d+)\)/.exec(surface.style.transform ?? "")
+  run(canvasCode, surface)
+  const zoom = scaleOf(circle.parentNode.style)
   return {
     x: Number(circle.attrs.cx),
     circles: circles.length,
-    listeners: circle.listeners.length > 0 && surface.listeners.length > 0,
-    zoom: scale ? Number(scale[1]) : 1,
+    // Obe strany musia mať rovnakú mierku, inak krok neporovnáva to isté.
+    zoom: zoom === scaleOf(surface.style) ? zoom : NaN,
     painted: recording.state.painted.length,
   }
 }

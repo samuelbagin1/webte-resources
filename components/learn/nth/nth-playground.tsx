@@ -4,160 +4,120 @@ import { useId, useState } from "react"
 
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
-import { formulaText, parseFormula, type NthFormula } from "@/lib/nth"
-import {
-  orderFor,
-  sampleRows,
-  SAMPLE_TAGS,
-  type PlaygroundKind,
-  type SampleRow,
-} from "@/lib/nth-sample"
-import { cn } from "@/lib/utils"
+import { formulaText, matchingIndices, parseFormula, type NthFormula } from "@/lib/nth"
+import { describeFormula, KIND_TEXT } from "@/lib/nth-explain"
+import { sampleRows, SAMPLE_TAGS, type PlaygroundKind } from "@/lib/nth-sample"
 
-import { NthRuler } from "./nth-ruler"
+import { Explain } from "../explain"
+import { NthCodeView } from "./nth-code-view"
+import { NthSampleView } from "./nth-sample-view"
 
-const KINDS: readonly PlaygroundKind[] = [
-  "nth-child",
-  "nth-of-type",
-  "nth-last-child",
-]
+const KINDS: readonly PlaygroundKind[] = ["nth-child", "nth-of-type", "nth-last-child"]
+const PRESETS = ["odd", "even", "3n", "n+3", "-n+3"] as const
+const PARAGRAPHS = SAMPLE_TAGS.filter((tag) => tag === "p").length
 
-function SampleTable({
-  rows,
-  kind,
-}: {
-  rows: readonly SampleRow[]
-  kind: PlaygroundKind
+/** Skupina tlačidiel s jednou zapnutou možnosťou. */
+function Choice<T extends string>({ label, options, value, onChange, prefix = "" }: {
+  label: string
+  options: readonly T[]
+  value: string
+  onChange: (option: T) => void
+  prefix?: string
 }) {
   return (
-    <table className="w-full max-w-md border-separate border-spacing-y-1 text-sm">
-      <caption className="sr-only">Súrodenci a výsledok selektora</caption>
-      <thead>
-        <tr className="text-xs text-muted-foreground">
-          <th scope="col" className="text-left font-normal">
-            Prvok
-          </th>
-          <th scope="col" className="text-right font-normal">
-            Poradie
-          </th>
-          <th scope="col" className="text-right font-normal">
-            Výsledok
-          </th>
-        </tr>
-      </thead>
-      <tbody>
-        {rows.map((row, i) => (
-          <tr
-            key={i}
-            aria-current={row.matched || undefined}
-            className={cn(
-              "transition-colors motion-reduce:transition-none",
-              row.matched
-                ? "bg-primary text-primary-foreground"
-                : "bg-muted text-muted-foreground"
-            )}
-          >
-            <td className="rounded-l-md px-2 py-1 font-mono">{row.tag}</td>
-            <td className="px-2 py-1 text-right font-mono tabular-nums">
-              {orderFor(row, kind)}
-            </td>
-            <td className="rounded-r-md px-2 py-1 text-right">
-              {row.matched ? "zhoda" : "—"}
-            </td>
-          </tr>
-        ))}
-      </tbody>
-    </table>
-  )
-}
-
-function KindButtons({
-  kind,
-  onChange,
-}: {
-  kind: PlaygroundKind
-  onChange: (k: PlaygroundKind) => void
-}) {
-  return (
-    <div
-      role="group"
-      aria-label="Pseudotrieda"
-      className="flex flex-wrap gap-1"
-    >
-      {KINDS.map((k) => (
+    <div role="group" aria-label={label} className="flex flex-wrap gap-1">
+      {options.map((option) => (
         <Button
-          key={k}
+          key={option}
           type="button"
           size="sm"
-          variant={k === kind ? "default" : "outline"}
-          aria-pressed={k === kind}
-          onClick={() => onChange(k)}
+          variant={option === value ? "default" : "outline"}
+          aria-pressed={option === value}
+          className="font-mono"
+          onClick={() => onChange(option)}
         >
-          :{k}
+          {prefix}
+          {option}
         </Button>
       ))}
     </div>
   )
 }
 
+/** Vzorec, poradia, ktoré z neho vyjdú, a čo to znamená. */
+function Result({ source, formula, kind }: { source: string; formula: NthFormula; kind: PlaygroundKind }) {
+  const count = kind === "nth-of-type" ? PARAGRAPHS : SAMPLE_TAGS.length
+  const orders = matchingIndices(count, formula).join(", ")
+  const plain = formulaText(formula)
+  return (
+    <div className="flex flex-col gap-3">
+      <p data-testid="nth-orders" className="font-mono text-sm">
+        {source === plain ? plain : `${source} = ${plain}`} → {orders || "žiadne"}
+      </p>
+      <Explain text={`${describeFormula(formula)}\n\n${KIND_TEXT[kind]}`} />
+    </div>
+  )
+}
+
+const compact = (text: string) => text.toLowerCase().replace(/\s+/g, "")
+
+/** Vzorec z políčka; pri neplatnom zápise ukážka ostane pri poslednom platnom. */
+function useFormula(initial: string) {
+  const [text, setText] = useState(initial)
+  const [source, setSource] = useState(initial)
+  const change = (next: string) => {
+    setText(next)
+    if (parseFormula(next)) setSource(compact(next))
+  }
+  return { text, source, formula: parseFormula(source)!, invalid: !parseFormula(text), change }
+}
+
 /**
- * „nth ihrisko“: vzorec `an+b` a voľba `nth-child | nth-of-type | nth-last-child`
- * rozsvieti zhodné prvky v ukážke 8 súrodencov (`p` a `h4`). Selektor je `p:…`,
- * takže `nth-child` a `nth-of-type` sa líšia. Beží v prehliadači bez iframe;
- * neplatný vzorec nič nezvýrazní a ukáže chybu.
+ * „Vyskúšaj nth-child“: vzorec `an+b` a voľba pseudotriedy vyfarbia skutočné
+ * odseky medzi nadpismi `h4`. Pri každom prvku je dôvod, prečo vybraný je alebo
+ * nie je, pod ukážkou celý HTML kód s CSS a s Tailwindom.
  */
 export function NthPlayground() {
   const inputId = useId()
-  const [text, setText] = useState("2n+1")
+  const { text, source, formula, invalid, change } = useFormula("2n")
   const [kind, setKind] = useState<PlaygroundKind>("nth-child")
-  const formula: NthFormula | null = parseFormula(text)
-  const rows = formula ? sampleRows(kind, formula) : null
+  const rows = sampleRows(kind, formula)
   return (
     <section
-      aria-label="nth ihrisko"
-      className="my-6 flex flex-col gap-3 rounded-xl border bg-card p-4"
+      aria-label="Vyskúšaj nth-child"
+      data-user-input
+      data-slot="nth-playground"
+      className="@container my-6 flex flex-col gap-4 rounded-xl border bg-card p-4"
     >
-      <h3 className="text-base font-semibold">nth ihrisko</h3>
       <div className="flex flex-wrap items-end gap-3">
         <div className="flex flex-col gap-1">
           <label htmlFor={inputId} className="text-xs text-muted-foreground">
-            Vzorec (<code className="font-mono">an+b</code>,{" "}
-            <code className="font-mono">odd</code>,{" "}
-            <code className="font-mono">even</code>)
+            Vzorec
           </label>
           <Input
             id={inputId}
             value={text}
-            onChange={(e) => setText(e.target.value)}
-            aria-invalid={!formula}
-            className="w-40 font-mono"
+            onChange={(e) => change(e.target.value)}
+            aria-invalid={invalid}
+            aria-describedby={`${inputId}-help`}
+            className="w-32 font-mono"
             spellCheck={false}
             autoComplete="off"
           />
         </div>
-        <KindButtons kind={kind} onChange={setKind} />
+        <Choice label="Hotové vzorce" options={PRESETS} value={source} onChange={change} />
+        <Choice label="Pseudotrieda" options={KINDS} value={kind} onChange={setKind} prefix=":" />
       </div>
-      <p className="font-mono text-sm">
-        p:{kind}({formula ? formulaText(formula) : text || "…"})
+      <p id={`${inputId}-help`} role="status" className={invalid ? "text-xs text-destructive" : "text-xs text-muted-foreground"}>
+        {invalid
+          ? "Neplatný vzorec, ukážka ostáva pri poslednom platnom. Skús napríklad 2n+1."
+          : "Za n sa dosadí 0, 1, 2 a ďalej. Výsledok je poradie prvku."}
       </p>
-      {rows && formula ? (
-        <>
-          <SampleTable rows={rows} kind={kind} />
-          <NthRuler
-            formula={formula}
-            count={SAMPLE_TAGS.length}
-            fromEnd={kind === "nth-last-child"}
-            source={`:${kind}(${formulaText(formula)})`}
-          />
-        </>
-      ) : (
-        <p role="alert" className="text-sm text-destructive">
-          Neplatný vzorec. Skús napríklad{" "}
-          <code className="font-mono">2n+1</code>,{" "}
-          <code className="font-mono">-n+3</code> alebo{" "}
-          <code className="font-mono">even</code>.
-        </p>
-      )}
+      <div className="grid grid-cols-1 gap-4 @2xl:grid-cols-2">
+        <NthSampleView rows={rows} kind={kind} selector={`p:${kind}(${source})`} />
+        <Result source={source} formula={formula} kind={kind} />
+      </div>
+      <NthCodeView kind={kind} source={source} matched={rows.map((row) => row.matched)} />
     </section>
   )
 }

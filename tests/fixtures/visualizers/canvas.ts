@@ -41,9 +41,11 @@ ctx.fillRect({{x}}, 60, 80, 80);`,
 
 /** HTML a kód pre dve plochy. */
 export const compareFixture = {
-  html: `<svg width="200" height="120"><circle cx="60" cy="60" r="30" /></svg>
-<canvas width="200" height="120"></canvas>`,
-  code: `const ctx = document.querySelector("canvas").getContext("2d");
-ctx.arc(60, 60, 30, 0, 2 * Math.PI);
+  svg: { html: `<svg width="400" height="240"><circle cx="100" cy="120" r="60" /></svg>`, code: "" },
+  canvas: {
+    html: `<canvas width="400" height="240"></canvas>`,
+    code: `const ctx = document.querySelector("canvas").getContext("2d");
+ctx.arc(100, 120, 60, 0, 2 * Math.PI);
 ctx.fill();`,
+  },
 }
