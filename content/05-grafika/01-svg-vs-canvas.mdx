@@ -13,15 +13,19 @@ SVG opisuje tvary značkami, ktoré prehliadač drží v pamäti (retained mode)
 
 ## Jeden kruh, dva spôsoby
 
+Vľavo je celý kód pre SVG, vpravo pre canvas. Každý krok zvýrazní v oboch riadky, ktoré robia to isté, a pod nimi ukáže výsledok.
+
 <ModelScene id="a" title="Kruh v SVG a na canvase" scenario={porovnanie} />
 
-## Veľa bodov
+## Kedy je lepší canvas
 
-Meranie posúva rovnaký počet bodov najprv v SVG a potom na canvase, každé kratšie ako tri sekundy. Výsledok platí iba pre toto zariadenie, prehliadač a zvolený počet bodov.
+Pri jednom kruhu sa SVG a canvas líšia iba zápisom. Pri tisíckach bodov už záleží na rýchlosti. V SVG je každý bod samostatný prvok a pri pohybe ich prehliadač musí všetky aktualizovať. Canvas je stále jeden prvok, ktorý sa zmaže a nakreslí znova.
+
+Tlačidlo spustí animáciu s 1 000, 5 000 a 10 000 bodmi. Pri každom počte sa 2,5 sekundy hýbe SVG a potom rovnako dlho canvas. Sleduj FPS, počet snímok za sekundu: okolo 60 je pohyb plynulý, pod 30 viditeľne seká. Výsledok platí iba pre tvoje zariadenie a prehliadač.
 
 <PointsBenchmark />
 
-## Retained vs immediate
+## SVG a canvas v skratke
 
 <div className="my-4 overflow-x-auto rounded-xl border" tabIndex={0} role="region" aria-label="Porovnanie SVG a canvasu">
   <table className="w-full border-collapse text-left text-sm">
@@ -44,17 +48,12 @@ Meranie posúva rovnaký počet bodov najprv v SVG a potom na canvase, každé k
   </table>
 </div>
 
-## Prístupnosť
-
-Obsah plátna sám nie je v strome prístupnosti: čítačka nevie, čo je na ňom nakreslené. Doplň text medzi značky `<canvas>`, alebo `role="img"` a `aria-label`, a ovládanie ponúkni aj ako tlačidlá. SVG môže mať `<title>`, `<desc>` a atribút `role` na celku aj na jednotlivých tvaroch.
+Poslucháča `click` pridáš v SVG priamo na `<circle>`. Na canvase ho pridáš na celé plátno a z polohy kliknutia vypočítaš, či bola v kruhu.
 
 ## Zhrnutie
 
-- SVG drží tvary ako prvky, canvas iba pixely.
-- Posun v SVG je zmena atribútu, na canvase nové nakreslenie.
-- Klik na tvar v SVG rieši DOM, na canvase výpočet.
-- Zväčšené SVG ostáva ostré, bitmapa canvasu nie.
-- Výkon pri veľa objektoch si over meraním.
+- SVG zvoľ na ikony, diagramy a grafy: tvary sú prvky, dajú sa meniť, klikať na ne a pri zväčšení ostanú ostré.
+- Canvas zvoľ na hry, obrázky a tisíce bodov: kreslíš iba pixely a každú zmenu nakreslíš znova.
 
 <Quiz id="svg-canvas" questions={kviz} />
 

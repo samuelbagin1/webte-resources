@@ -39,6 +39,7 @@ function resultOf(root: Element): Pick<AgentScene, "changes" | "explanation" | "
 function sceneOf(root: Element): AgentScene {
   // Pri HTML a JavaScripte vedľa seba sa krokuje JavaScript.
   const panel = root.querySelector('[data-code-tab="js"]') ?? root.querySelector("[data-code-tab]")
+  const pair = [...root.querySelectorAll("[data-code-pair] [data-code-tab]")]
   return {
     scene: root.getAttribute("data-step-scene")!,
     title: root.getAttribute("aria-label") ?? "",
@@ -46,7 +47,8 @@ function sceneOf(root: Element): AgentScene {
     steps: Number(root.getAttribute("data-step-count")),
     stepTitle: root.getAttribute("data-step-title") ?? "",
     language: panel?.getAttribute("data-code-tab") ?? null,
-    code: codeOf(panel),
+    // Dva kódy vedľa seba patria k jednému kroku.
+    code: pair.length ? pair.map(codeOf).join("\n\n") : codeOf(panel),
     ...resultOf(root),
   }
 }

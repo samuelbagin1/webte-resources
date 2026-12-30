@@ -84,44 +84,41 @@ function Title({ rule }: { rule: RankedRule }) {
           !important
         </Badge>
       )}
-      <span className="ml-auto">
-        <Score rule={rule} />
-      </span>
     </div>
   )
 }
 
-/** Karta: selektor, deklarácia (porazená prečiarknutá), skóre, poradie a dôvod. */
+/** Karta: selektor, deklarácia (porazená prečiarknutá), dôvod a skóre. Inline štýl nemá selektor, teda ani skóre a poradie. */
 export function SpecificityCard(props: SpecificityCardProps) {
   const { property, rule, onMove } = props
   return (
     <li
       data-winner={rule.winner || undefined}
       className={cn(
-        "flex flex-col gap-1 rounded-lg border p-2",
+        "flex items-center gap-3 rounded-lg border px-2 py-1.5",
         rule.winner ? "border-2 border-primary" : "border-border"
       )}
     >
-      <Title rule={rule} />
-      <code
-        className={cn(
-          "font-mono text-xs",
-          !rule.winner && "text-muted-foreground line-through"
-        )}
-      >
-        {property}: {rule.value}
-        {rule.important && " !important"};
-      </code>
-      {!rule.winner && <span className="sr-only">Prebitá deklarácia.</span>}
-      <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
-        <span>
-          <InlineText text={rule.reason} />
-        </span>
-        <span className="flex items-center gap-2">
-          {rule.order}. v kóde
-          {onMove && <Move rule={rule} count={props.count} onMove={onMove} />}
-        </span>
+      <div className="flex min-w-0 flex-1 flex-col gap-1">
+        <div className="flex items-center justify-between gap-2">
+          <Title rule={rule} />
+          <span className="flex shrink-0 items-center gap-2 text-xs text-muted-foreground">
+            {rule.inline ? "v HTML" : `${rule.order}. v kóde`}
+            {onMove && <Move rule={rule} count={props.count} onMove={onMove} />}
+          </span>
+        </div>
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
+          <code className={cn("font-mono", rule.winner ? "text-foreground" : "line-through")}>
+            {property}: {rule.value}
+            {rule.important && " !important"};
+          </code>
+          {!rule.winner && <span className="sr-only">Prebitá deklarácia.</span>}
+          <span>
+            <InlineText text={rule.reason} />
+          </span>
+        </div>
       </div>
+      {!rule.inline && <Score rule={rule} />}
     </li>
   )
 }

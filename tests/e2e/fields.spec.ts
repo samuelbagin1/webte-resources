@@ -43,8 +43,8 @@ for (const scheme of ["light", "dark"] as const) {
     page,
   }) => {
     await page.emulateMedia({ colorScheme: scheme })
-    await page.goto("/css/selektory/")
-    const field = page.locator('input[type="text"], input:not([type])').first()
+    await page.goto("/katalog/")
+    const field = page.locator("#selector-golf input").first()
     await field.scrollIntoViewIfNeeded()
     await field.blur()
     const { border, fill } = await contrasts(field)

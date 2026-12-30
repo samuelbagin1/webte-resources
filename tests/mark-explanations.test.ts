@@ -56,7 +56,7 @@ describe("označenie vysvetlení", () => {
       const { shown } = await blocks(readFileSync(`content/${file}`, "utf8").replace(/^---[\s\S]*?\n---/, ""))
       expect(shown.filter((n) => !["Quiz", "OrderQuiz", "PredictCard"].includes(n)), file).not.toEqual([])
       expect(shown, file).not.toContain("Zhrnutie")
-      if (file.includes("atlas")) expect(shown).toEqual(["PredictCard", "Tagy", expect.stringContaining("Ukážky na kartách"), "TagAtlas", "Quiz"])
+      if (file.includes("atlas")) expect(shown).toEqual(["Tagy", expect.stringContaining("Ukážky na kartách"), "TagAtlas", "Quiz"])
     }
   })
 })

@@ -188,6 +188,14 @@ export interface CssStep extends StepBase {
   target?: string
   /** Šírka náhľadu v tomto kroku (vyžaduje `viewport`). */
   width?: number
+  /** Prvky, ktoré v kroku prevzali hodnotu vlastnosti od rodiča; strom pri `overlay: "selector"` k nim nakreslí šípku. */
+  inherits?: Inherits
+}
+
+/** Dedenie v jednom kroku: ktoré prvky a ktorú vlastnosť. */
+export interface Inherits {
+  selector: string
+  prop: string
 }
 
 /** Vstup buildera `cssScenario`. */
@@ -221,6 +229,7 @@ export interface StepMeta {
   math?: string
   changes?: Change[]
   width?: number
+  inherits?: Inherits
 }
 
 /** Kód troch záložiek, ktoré CSS scenár vie ukázať. */

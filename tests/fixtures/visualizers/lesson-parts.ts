@@ -29,7 +29,13 @@ export const fileTabsFixture = {
 }
 
 export const generatedCssFixture = {
-  html: `<p class="text-2xl font-bold">Text</p>`,
+  html: `<p class="text-blue-700 text-red-700">1. odsek</p>
+<p class="text-red-700 text-blue-700">2. odsek</p>
+<p class="text-red-700 text-blue-700!">3. odsek</p>`,
+  notes: [
+    { selector: ".text-red-700", text: "vyhráva v odsekoch 1 a 2" },
+    { selector: ".text-blue-700\\!", text: "vyhráva v odseku 3" },
+  ],
 }
 
 export const golfFixture = {

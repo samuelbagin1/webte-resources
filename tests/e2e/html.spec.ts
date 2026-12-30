@@ -15,7 +15,7 @@ const list = (page: Page, name: string) =>
 
 test.describe("stavebnica", () => {
   test.beforeEach(async ({ page }) => {
-    await page.goto("/html/semantika/")
+    await page.goto("/html/kostra/")
     await add(page, "header")
     await add(page, "footer")
   })
@@ -91,6 +91,21 @@ test.describe("atlas tagov", () => {
     await expect(sheet).toBeHidden()
   })
 
+  test("bunka je zvýraznená v celej tabuľke, meranie ukáže predvolený štýl", async ({ page }) => {
+    await page.goto("/html/atlas-tagov/")
+    const atlas = page.locator('[data-slot="tag-atlas"]')
+    await atlas.getByRole("searchbox").fill("<td>")
+    await atlas.getByRole("button", { name: "Detail prvku td", exact: true }).click()
+    const sheet = page.getByRole("dialog")
+    const cell = sheet.frameLocator("iframe").locator("td").first()
+    await expect(cell).toHaveCSS("color", "rgb(29, 78, 216)")
+    await expect(cell).toHaveCSS("font-weight", "700")
+    await expect(sheet.locator("pre mark")).toHaveCount(8)
+    await expect(sheet).toContainText("table-cell")
+    await expect(sheet).not.toContainText("rgb(29, 78, 216)")
+    await expectNoAxeViolationsBothThemes(page)
+  })
+
   test("štítky display sa zhodujú s prehliadačom", async ({ page }) => {
     await page.goto("/html/atlas-tagov/")
     const cards = page.locator('[data-slot="tag-atlas"] li:has(iframe)')
@@ -116,4 +131,23 @@ test.describe("atlas tagov", () => {
     })
     expect(wrong).toEqual([])
   })
+})
+
+test("prechod myšou po riadku HTML zvýrazní prvok v náhľade", async ({ page, isMobile }) => {
+  test.skip(isMobile, "na dotykovej obrazovke nie je kurzor")
+  await page.goto("/html/kostra/#krok-a-8")
+  const scene = page.locator('[data-step-scene="a"]')
+  const lit = scene.frameLocator("iframe").locator('[data-sbx-hl="hover"]')
+  const line = (text: string) => scene.locator("[data-line]", { hasText: text })
+  for (const [text, tag] of [["<nav>", "nav"], ["<h2>", "h2"], ["</main>", "main"]]) {
+    // Prepojenie funguje až po pripravení náhľadu.
+    await expect(async () => {
+      await page.mouse.move(0, 0)
+      await line(text).hover()
+      await expect(lit).toHaveCount(1, { timeout: 500 })
+    }).toPass()
+    expect(await lit.evaluate((el) => el.localName)).toBe(tag)
+  }
+  await page.mouse.move(0, 0)
+  await expect(lit).toHaveCount(0)
 })

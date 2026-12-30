@@ -56,15 +56,15 @@ Kód s číslami, ktoré menia posuvníky, a plátno prekreslené hneď.
 
 ### SvgCanvasStage
 
-`<svg>` a `<canvas>` vytvorené z HTML, nad ktorými sa vykoná zobrazený kód; pod nimi stav DOM a výpisy po kliknutí.
+`<svg>` a `<canvas>` vedľa seba, 400 × 240, vytvorené z HTML; nad každým sa vykoná jeho zobrazený kód. Pod nimi je stav DOM.
 
-- Props: `html`, `code`, `clickable`. Rodič mení `key` spolu s kódom.
+- Props: `svg` a `canvas` (každý má `html` a `code`).
 - Kód: `components/learn/svg-canvas/`.
 - Katalóg: `/katalog#svg-canvas-stage`.
 
 ### PointsBenchmark
 
-Meranie FPS pri 1 000, 5 000 a 10 000 bodoch v SVG a na canvase; spúšťa ho používateľ.
+Dve stále viditeľné plochy, SVG a canvas. Tlačidlo spustí po sebe 1 000, 5 000 a 10 000 bodov; pod plochami je aktuálne FPS, tabuľka výsledkov a nad nimi veta s porovnaním.
 
 - Bez props.
 - Kód: `components/learn/points-benchmark/`; výpočty v `lib/perf/points.ts`.
@@ -110,8 +110,8 @@ Margin, border, padding a obsah nad prvkami v náhľade (farby ako v DevTools) s
 
 Selektor, počet zhôd, strom prvkov s očíslovanými zhodami a rozpis, ktorá časť selektora vybrala ktorý prvok. V náhľade majú zhody obrys a rovnaké čísla (`SelectorMarks`). Zhoda sa vyberá tlačidlom v strome.
 
-- Props: `selector`, `tree` (`domTree(html)`), `matches` (`{ path, why }[]`), `selected`, `onSelect`.
-- Scenár: `overlay: "selector"`.
+- Props: `selector`, `tree` (`domTree(html)`), `matches` (`{ path, why }[]`), `selected`, `onSelect`, `inherited` (`{ prop, paths }`: šípky od rodiča k prvkom, ktoré od neho zdedili hodnotu).
+- Scenár: `overlay: "selector"`, šípky z `inherits` kroku. Kreslia sa 300 ms od rodiča k prvku, ďalšia generácia o 200 ms neskôr; pri obmedzenom pohybe sa iba objavia.
 - Kód: `components/learn/selector/`; logika v `lib/css/selector.ts` a `lib/css/dom-tree.ts`.
 - Katalóg: `/katalog#selector-lens`.
 - Obmedzenie: `:hover` a pseudoprvky nemajú zhody, lebo ich `querySelectorAll` nevyberie.
@@ -140,7 +140,7 @@ export const remiza = [
 
 ### AxisOverlay
 
-Flexbox: hlavná a priečna os, čísla položiek v poradí HTML; pod vysvetlením smer osí, poradie na obrazovke, voľné miesto v riadku a tabuľka `grow`, `shrink`, `basis`, `order`, rozmer (`AxisFacts`). Grid: čiary s číslami, pomenované oblasti a stopy v px.
+Flexbox: hlavná a priečna os, čísla položiek v poradí HTML; pod vysvetlením smer osí, poradie na obrazovke, voľné miesto v riadku a tabuľka `grow`, `shrink`, `basis`, `order`, rozmer (`AxisFacts`). Grid: čiary s číslami, pomenované oblasti a šírka × výška každej položky priamo v náhľade; `AxisFacts` sa pri gride v scéne neukazuje.
 
 - Props `AxisOverlay`: `mode` (`flex` alebo `grid`), `container`, `items` (merané `measure` so štýlmi).
 - Props `AxisFacts`: navyše `selector` a `labels`.
@@ -162,7 +162,7 @@ Posuvník (`slider`), prepínač (`toggle`) a zoznam (`select`) pre vlastnosti C
 
 Ihrisko „Vyskúšaj“: kód, náhľad, ovládače, políčka, ťahateľné čísla a voliteľné prekrytie bez krokov.
 
-- Props: `title`, `scenario` (z `cssPlayground`), `tabs`.
+- Props: `title`, `scenario` (z `cssPlayground`), `tabs`, `stacked` (CSS a pod ním HTML v dvoch blokoch namiesto záložiek).
 - Kód: `components/learn/playground.tsx`.
 
 ### ViewportControls
@@ -193,10 +193,10 @@ Záložky s rokmi (ovládané šípkami), pod vybranou hodnotenie techniky a ihr
 
 ### NthPlayground
 
-Ihrisko: vzorec `an+b` a voľba `nth-child`, `nth-of-type` alebo `nth-last-child` rozsvieti zhodné prvky v ukážke osem súrodencov. Beží bez iframe.
+„Vyskúšaj nth-child“: vzorec `an+b` (vlastný alebo hotový) a voľba `nth-child`, `nth-of-type` alebo `nth-last-child` vyfarbí skutočné odseky medzi nadpismi `h4`. Pri každom prvku je poradie a dôvod, pod ukážkou celý HTML kód s CSS (interné alebo externé) a s Tailwindom so zvýraznenými riadkami vybraných prvkov. Farbu dáva pravidlo so zadaným selektorom, takže vyberá prehliadač; beží bez iframe.
 
 - Props: žiadne (je to MDX komponent `<NthPlayground />`).
-- Kód: `components/learn/nth/nth-playground.tsx`.
+- Kód: `components/learn/nth/nth-playground.tsx` a `nth-sample-view.tsx`; opis vzorca v `lib/nth-explain.ts`, kód v `lib/nth-code.ts`.
 
 ### Explain
 
@@ -236,12 +236,13 @@ Záložky kódu (HTML, CSS, Tailwind, JavaScript, HTTP). Riadky, ktoré ešte ne
 - Props: `tabs` (`{ id, code: CodeVersions }[]`), `step`, `label`, `onLineClick`, `onLineHover`.
 - Kód: `components/learn/code-panel/code-panel.tsx`; značky riadkov počíta `lib/code/line-marks.ts`.
 - Katalóg: `/katalog#code-panel`.
+- `CodePair` (`components/learn/code-panel/code-pair.tsx`) ukáže dva panely vedľa seba, v úzkom priestore pod sebou; používa ho `compareScenario`.
 
 ### Cheatsheet
 
 Karta s kódom na zapamätanie so zvýraznením a tlačidlom „Kopírovať“.
 
-- Props: `children` (kód), `lang`, `title`.
+- Props: `children` (kód), `lang`, `title`, `marked` (zvýraznené riadky, od 1).
 - Kód: `components/learn/cheatsheet.tsx`.
 
 ### StepPlayer
@@ -276,9 +277,9 @@ Záložky so súbormi (napríklad inline, interný a externý štýl), každá s
 
 ### GeneratedCss
 
-Tlačidlo „Ukáž vygenerované CSS“: v pomocnom iframe s `@tailwindcss/browser` vykreslí HTML a prečíta pravidlá vrstvy `utilities` správou `utilities`.
+HTML s Tailwind triedami, jeho výsledok a vedľa nich vygenerované CSS: v iframe s `@tailwindcss/browser` vykreslí HTML a prečíta pravidlá vrstvy `utilities` správou `utilities`.
 
-- Props: `html` (HTML s Tailwind triedami). MDX komponent.
+- Props: `html` (HTML s Tailwind triedami), `notes` (`{ selector, text }[]`: pravidlá, ktoré sa zvýraznia a dostanú komentár). MDX komponent.
 - Kód: `components/learn/generated-css.tsx`, hook `use-generated-css.ts`.
 - Katalóg: `/katalog#generated-css`.
 
@@ -315,6 +316,70 @@ Simulácia stavov odkazu (`:visited`, `:focus-visible`, `:hover`, `:active`) s m
 - Kód: `components/learn/link-states.tsx`; pravidlo víťaza v `lib/css/link-states.ts`.
 - Katalóg: `/katalog#link-states`.
 
+### LinkStatesTable
+
+Stavy odkazu v jednej tabuľke: kód (CSS a Tailwind), živý odkaz so skutočnými pseudotriedami a vysvetlenie. Posledný riadok vysvetlí, prečo musí byť `a:hover` až za `a:link`.
+
+- Props: žiadne (MDX komponent `<LinkStatesTable />`).
+- Kód: `components/learn/link-states-table.tsx`; pravidlá v `link-states-table.module.css` musia sedieť s kódom v tabuľke.
+- Katalóg: `/katalog#link-states-table`.
+
+### FontUnits
+
+Jeden posuvník a jeden text: tá istá veľkosť v `px`, `rem` (koreň 16 px), `em` (rodič 20 px) a najbližšia trieda Tailwindu.
+
+- Props: žiadne (MDX komponent `<FontUnits />`).
+- Kód: `components/learn/font-units.tsx`; prepočet v `lib/css/font-units.ts`.
+- Katalóg: `/katalog#font-units`.
+
+### PositionCards
+
+Hodnoty `relative`, `absolute`, `fixed` a `sticky`, každá v karte s výrazným nadpisom. Posuvníky x a y hýbu skutočným štítkom a prepisujú CSS aj triedy Tailwindu, pri `absolute` sa dá rodičovi zapnúť `position: relative`. Modrý čiarkovaný obrys ukazuje, od čoho sa poloha meria. Okno ukážky má `transform`, preto sa `fixed` a `absolute` bez predka merajú od neho.
+
+- Props: žiadne (MDX komponent `<PositionCards />`).
+- Kód: `components/learn/position-cards.tsx`, farebný kód v `cell-code.tsx`; hodnoty, texty a zobrazený kód v `lib/css/position.ts`.
+- Katalóg: `/katalog#position-cards`.
+
+### FloatCard
+
+Vlastnosť `float`: prepínač `none`, `left`, `right` posunie obrázok a text ho obteká, `clear: both` pošle druhý odsek pod obrázok. Vysvetlenie aj kód sa menia s voľbou.
+
+- Props: žiadne (MDX komponent `<FloatCard />`).
+- Kód: `components/learn/float-card.tsx`; texty a zobrazený kód v `lib/css/float.ts`. Kartu (nadpis, ukážka, vysvetlenie, kód) má spoločnú s `PositionCards` v `demo-card.tsx`.
+- Katalóg: `/katalog#float-card`.
+
+### FlexContainer
+
+Flex kontajner s `flex-direction`, `justify-content`, `align-items` a `gap`. Šípky vedľa ukážky sú hlavná a priečna os a otočia sa spolu so smerom. Vysvetlenie povie, čo práve robí každá os.
+
+- Props: žiadne (MDX komponent `<FlexContainer />`).
+- Kód: `components/learn/flex/container-card.tsx`; texty a zobrazený kód v `lib/css/flex-container.ts`.
+- Katalóg: `/katalog#flex-container`.
+
+### FlexItems
+
+Tri karty: `flex-wrap` (`nowrap` a `wrap` vedľa seba s jedným posuvníkom šírky, k tomu `flex-shrink: 0` a `flex-grow: 1`), `flex-grow` (posuvník pre každú položku a `flex-basis: 0`) a `margin-left: auto`. Šírky v položkách meria `use-flex-measure.ts` z vykreslených prvkov a vysvetlenie z nich vychádza.
+
+- Props: žiadne (MDX komponent `<FlexItems />`).
+- Kód: `components/learn/flex/`; texty a zobrazený kód v `lib/css/flex-items.ts`. Ovládače sú spoločné v `demo-controls.tsx`.
+- Katalóg: `/katalog#flex-items`.
+
+### AutoFitCard
+
+Dve mriežky vedľa seba s rovnako širokým kontajnerom: `repeat(3, 1fr)` má vždy tri stĺpce, `repeat(auto-fit, minmax(…, 1fr))` ich počet mení. Posuvníky menia šírku kontajnera a najmenšiu šírku karty. Vysvetlenie povie, koľko stĺpcov sa zmestí a koľko by potreboval ďalší.
+
+- Props: žiadne (MDX komponent `<AutoFitCard />`).
+- Kód: `components/learn/grid/auto-fit-card.tsx`; výpočet, texty a zobrazený kód v `lib/css/grid-cards.ts`.
+- Katalóg: `/katalog#auto-fit-card`.
+
+### MediaCard
+
+Šesť kariet v okne, ktorého šírku menia tlačidlá Mobil, Tablet, Desktop a posuvník. Okno je `iframe`, lebo `@media` sa pýta na šírku okna, nie prvku; beží v ňom presne zobrazené CSS. Bloky `@media`, ktoré práve platia, sú v kóde zvýraznené.
+
+- Props: žiadne (MDX komponent `<MediaCard />`).
+- Kód: `components/learn/grid/media-card.tsx`; texty a zobrazený kód v `lib/css/grid-cards.ts`, označenie blokov v `lib/code/marked-lines.ts`.
+- Katalóg: `/katalog#media-card`.
+
 ### HtmlScene
 
 Scéna, v ktorej kroky menia HTML: kód so zmenenými riadkami, nákres blokov, zoznam orientačných bodov a panel zmien.
@@ -335,7 +400,7 @@ Stavebnica stránky: paleta, plátno s vnorenými blokmi, živý kód, kontrola 
 
 ### TagAtlas
 
-Karty tagov s filtrom podľa textu a kategórie, ukážkou bez CSS a bočným panelom: predvolený štýl oproti `div` (meraný v iframe), atribúty, kategórie obsahu, odkaz na MDN a pri `a` diagram ciest.
+Karty tagov s filtrom podľa textu a kategórie, ukážkou bez CSS (pri `mark` so zvýraznenou časťou, napríklad `td` v celej tabuľke) a bočným panelom: predvolený štýl oproti `div` (meraný v iframe), atribúty, kategórie obsahu, odkaz na MDN a pri `a` diagram ciest.
 
 - Props: `tags`, `obsolete`.
 - Kód: `components/learn/atlas/`; dáta a typy v `lib/scenario/tags.ts`.
@@ -359,7 +424,7 @@ Strom prvkov z HTML textu ako vnorený zoznam.
 
 ### NetworkScene a WebLayers
 
-Lekcia 0.1 (`/uvod/ako-funguje-web/`) ukazuje obe scény. `NetworkScene` spája sieťové komponenty s HTTP kódom a krokovaním. `WebLayers` spája prepínače s kódom troch súborov a izolovaným náhľadom. Props a zápis krokov sú v [autorskej príručke](obsah.md#sieťová-scéna-a-tri-vrstvy).
+Lekcia 0.1 (`/uvod/ako-funguje-web/`) používa `WebLayers`; `NetworkScene` je iba v katalógu (`/katalog#network-scene`). `NetworkScene` spája sieťové komponenty s HTTP kódom a krokovaním. `WebLayers` spája prepínače s kódom troch súborov a izolovaným náhľadom. Props a zápis krokov sú v [autorskej príručke](obsah.md#sieťová-scéna-a-tri-vrstvy).
 
 ### DomOverview
 
@@ -396,7 +461,7 @@ HTML a JavaScript sú vedľa seba, pod nimi náhľad stránky. Vpravo je strom s
 
 `PipelineView` dostane `stage` a `snapshot`. Prepojí HTML → DOM a CSS → CSSOM s modelom render tree, odmeraným layoutom a modelom paint. Dosiahnuté stanice si ponechajú údaje, ostatné čakajú na svoj krok. Layout kreslí obsah a padding v pomere odčítaných rozmerov. Krátka animácia po spojnici sa vypne pri obmedzenom pohybe. `ThreeTreesView` dostane `snapshot` a porovná DOM, model podľa `display` a zjednodušený odhad stromu prístupnosti. V renderi odlíši neprítomný box od boxu bez viditeľnej kresby.
 
-`ReaderPreview` odvodí zo značky a atribútov v `snapshot` výkladový text. Používateľ môže text prehrať cez Web Speech API. Čítanie sa ruší pri odpojení kroku, pri odchode zo scény z viewportu alebo pri skrytí stránky.
+`ReaderPreview` je iba v katalógu, z lekcie 3.1 je vyradený. Odvodí zo značky a atribútov v `snapshot` výkladový text. Používateľ môže text prehrať cez Web Speech API. Čítanie sa ruší pri odpojení kroku, pri odchode zo scény z viewportu alebo pri skrytí stránky.
 
 Stavy sú v katalógu `/katalog#pipeline-view` a [fixtures](../tests/fixtures/visualizers/rendering.ts).
 
@@ -572,40 +637,48 @@ Skutočné `sessionStorage`, `localStorage` a udalosť `storage` medzi tabmi; tl
 
 Generované z `content/` príkazom `npm run docs`; neupravuj ručne.
 
-- **Scene**: [Kostra dokumentu a blokové prvky](/html/kostra/) (`content/01-html/01-kostra.mdx`), [Anatómia pravidla, pripojenie CSS a Tailwind](/css/anatomia/) (`content/02-css/01-anatomia.mdx`), [Selektory](/css/selektory/) (`content/02-css/02-selektory.mdx`), [Špecificita, kaskáda a dedičnosť](/css/specificita/) (`content/02-css/04-specificita.mdx`), [Box model](/css/box-model/) (`content/02-css/05-box-model.mdx`), [Text pred CSS a po ňom](/css/text/) (`content/02-css/06-text.mdx`), [Tabuľka krok po kroku](/css/tabulka/) (`content/02-css/07-tabulka.mdx`), [Layout kedysi a dnes](/css/layout/) (`content/02-css/08-layout.mdx`), [Flexbox](/css/flexbox/) (`content/02-css/09-flexbox.mdx`), [Grid a responzivita](/css/grid/) (`content/02-css/10-grid.mdx`)
-- **StepPlayer**: [Ako funguje web](/uvod/ako-funguje-web/) (`content/00-uvod/01-ako-funguje-web.mdx`), [Kostra dokumentu a blokové prvky](/html/kostra/) (`content/01-html/01-kostra.mdx`), [Sémantické tagy a stavebnica](/html/semantika/) (`content/01-html/02-semantika.mdx`), [Anatómia pravidla, pripojenie CSS a Tailwind](/css/anatomia/) (`content/02-css/01-anatomia.mdx`), [Selektory](/css/selektory/) (`content/02-css/02-selektory.mdx`), [Špecificita, kaskáda a dedičnosť](/css/specificita/) (`content/02-css/04-specificita.mdx`), [Box model](/css/box-model/) (`content/02-css/05-box-model.mdx`), [Text pred CSS a po ňom](/css/text/) (`content/02-css/06-text.mdx`), [Tabuľka krok po kroku](/css/tabulka/) (`content/02-css/07-tabulka.mdx`), [Layout kedysi a dnes](/css/layout/) (`content/02-css/08-layout.mdx`), [Flexbox](/css/flexbox/) (`content/02-css/09-flexbox.mdx`), [Grid a responzivita](/css/grid/) (`content/02-css/10-grid.mdx`), [Od HTML k pixelom](/dom/od-html-k-pixelom/) (`content/03-dom/01-od-html-k-pixelom.mdx`), [Čo je DOM](/dom/co-je-dom/) (`content/03-dom/02-co-je-dom.mdx`), [Navigácia v strome: Node vs Element](/dom/navigacia/) (`content/03-dom/03-navigacia.mdx`), [Hľadanie prvkov](/dom/hladanie/) (`content/03-dom/05-hladanie.mdx`), [Tvorba, vkladanie, odstraňovanie](/dom/tvorba/) (`content/03-dom/06-tvorba.mdx`), [Udalosti](/dom/udalosti/) (`content/03-dom/07-udalosti.mdx`), [Memory leaks](/dom/memory-leaks/) (`content/03-dom/08-memory-leaks.mdx`), [Kópie a referencie](/javascript/kopie/) (`content/04-javascript/01-kopie.mdx`), [Event loop](/javascript/event-loop/) (`content/04-javascript/03-event-loop.mdx`), [Callback → Promise → async/await](/javascript/promise-async/) (`content/04-javascript/04-promise-async.mdx`), [Fetch, AJAX a Axios](/javascript/fetch/) (`content/04-javascript/05-fetch.mdx`), [Cookies, localStorage, sessionStorage](/javascript/uloziska/) (`content/04-javascript/06-uloziska.mdx`), [SVG vs Canvas](/grafika/svg-vs-canvas/) (`content/05-grafika/01-svg-vs-canvas.mdx`), [Kreslíme na canvas](/grafika/kreslime-na-canvas/) (`content/05-grafika/02-kreslime-na-canvas.mdx`)
-- **CodePanel**: [Ako funguje web](/uvod/ako-funguje-web/) (`content/00-uvod/01-ako-funguje-web.mdx`), [Kostra dokumentu a blokové prvky](/html/kostra/) (`content/01-html/01-kostra.mdx`), [Sémantické tagy a stavebnica](/html/semantika/) (`content/01-html/02-semantika.mdx`), [Anatómia pravidla, pripojenie CSS a Tailwind](/css/anatomia/) (`content/02-css/01-anatomia.mdx`), [Selektory](/css/selektory/) (`content/02-css/02-selektory.mdx`), [Špecificita, kaskáda a dedičnosť](/css/specificita/) (`content/02-css/04-specificita.mdx`), [Box model](/css/box-model/) (`content/02-css/05-box-model.mdx`), [Text pred CSS a po ňom](/css/text/) (`content/02-css/06-text.mdx`), [Tabuľka krok po kroku](/css/tabulka/) (`content/02-css/07-tabulka.mdx`), [Layout kedysi a dnes](/css/layout/) (`content/02-css/08-layout.mdx`), [Flexbox](/css/flexbox/) (`content/02-css/09-flexbox.mdx`), [Grid a responzivita](/css/grid/) (`content/02-css/10-grid.mdx`), [Od HTML k pixelom](/dom/od-html-k-pixelom/) (`content/03-dom/01-od-html-k-pixelom.mdx`), [Čo je DOM](/dom/co-je-dom/) (`content/03-dom/02-co-je-dom.mdx`), [Navigácia v strome: Node vs Element](/dom/navigacia/) (`content/03-dom/03-navigacia.mdx`), [Hľadanie prvkov](/dom/hladanie/) (`content/03-dom/05-hladanie.mdx`), [Tvorba, vkladanie, odstraňovanie](/dom/tvorba/) (`content/03-dom/06-tvorba.mdx`), [Udalosti](/dom/udalosti/) (`content/03-dom/07-udalosti.mdx`), [Memory leaks](/dom/memory-leaks/) (`content/03-dom/08-memory-leaks.mdx`), [Kópie a referencie](/javascript/kopie/) (`content/04-javascript/01-kopie.mdx`), [Event loop](/javascript/event-loop/) (`content/04-javascript/03-event-loop.mdx`), [Callback → Promise → async/await](/javascript/promise-async/) (`content/04-javascript/04-promise-async.mdx`), [Fetch, AJAX a Axios](/javascript/fetch/) (`content/04-javascript/05-fetch.mdx`), [Cookies, localStorage, sessionStorage](/javascript/uloziska/) (`content/04-javascript/06-uloziska.mdx`), [SVG vs Canvas](/grafika/svg-vs-canvas/) (`content/05-grafika/01-svg-vs-canvas.mdx`), [Kreslíme na canvas](/grafika/kreslime-na-canvas/) (`content/05-grafika/02-kreslime-na-canvas.mdx`)
-- **ChangeLog**: [Ako funguje web](/uvod/ako-funguje-web/) (`content/00-uvod/01-ako-funguje-web.mdx`), [Kostra dokumentu a blokové prvky](/html/kostra/) (`content/01-html/01-kostra.mdx`), [Sémantické tagy a stavebnica](/html/semantika/) (`content/01-html/02-semantika.mdx`), [Atlas HTML tagov](/html/atlas-tagov/) (`content/01-html/03-atlas-tagov.mdx`), [Anatómia pravidla, pripojenie CSS a Tailwind](/css/anatomia/) (`content/02-css/01-anatomia.mdx`), [Selektory](/css/selektory/) (`content/02-css/02-selektory.mdx`), [Špecificita, kaskáda a dedičnosť](/css/specificita/) (`content/02-css/04-specificita.mdx`), [Box model](/css/box-model/) (`content/02-css/05-box-model.mdx`), [Text pred CSS a po ňom](/css/text/) (`content/02-css/06-text.mdx`), [Tabuľka krok po kroku](/css/tabulka/) (`content/02-css/07-tabulka.mdx`), [Layout kedysi a dnes](/css/layout/) (`content/02-css/08-layout.mdx`), [Flexbox](/css/flexbox/) (`content/02-css/09-flexbox.mdx`), [Grid a responzivita](/css/grid/) (`content/02-css/10-grid.mdx`), [Od HTML k pixelom](/dom/od-html-k-pixelom/) (`content/03-dom/01-od-html-k-pixelom.mdx`), [Čo je DOM](/dom/co-je-dom/) (`content/03-dom/02-co-je-dom.mdx`), [Navigácia v strome: Node vs Element](/dom/navigacia/) (`content/03-dom/03-navigacia.mdx`), [Hľadanie prvkov](/dom/hladanie/) (`content/03-dom/05-hladanie.mdx`), [Tvorba, vkladanie, odstraňovanie](/dom/tvorba/) (`content/03-dom/06-tvorba.mdx`), [Udalosti](/dom/udalosti/) (`content/03-dom/07-udalosti.mdx`), [Memory leaks](/dom/memory-leaks/) (`content/03-dom/08-memory-leaks.mdx`), [Kópie a referencie](/javascript/kopie/) (`content/04-javascript/01-kopie.mdx`), [Event loop](/javascript/event-loop/) (`content/04-javascript/03-event-loop.mdx`), [Callback → Promise → async/await](/javascript/promise-async/) (`content/04-javascript/04-promise-async.mdx`), [Fetch, AJAX a Axios](/javascript/fetch/) (`content/04-javascript/05-fetch.mdx`), [Cookies, localStorage, sessionStorage](/javascript/uloziska/) (`content/04-javascript/06-uloziska.mdx`), [SVG vs Canvas](/grafika/svg-vs-canvas/) (`content/05-grafika/01-svg-vs-canvas.mdx`), [Kreslíme na canvas](/grafika/kreslime-na-canvas/) (`content/05-grafika/02-kreslime-na-canvas.mdx`)
-- **Explain**: [Ako funguje web](/uvod/ako-funguje-web/) (`content/00-uvod/01-ako-funguje-web.mdx`), [Kostra dokumentu a blokové prvky](/html/kostra/) (`content/01-html/01-kostra.mdx`), [Sémantické tagy a stavebnica](/html/semantika/) (`content/01-html/02-semantika.mdx`), [Anatómia pravidla, pripojenie CSS a Tailwind](/css/anatomia/) (`content/02-css/01-anatomia.mdx`), [Selektory](/css/selektory/) (`content/02-css/02-selektory.mdx`), [Špecificita, kaskáda a dedičnosť](/css/specificita/) (`content/02-css/04-specificita.mdx`), [Box model](/css/box-model/) (`content/02-css/05-box-model.mdx`), [Text pred CSS a po ňom](/css/text/) (`content/02-css/06-text.mdx`), [Tabuľka krok po kroku](/css/tabulka/) (`content/02-css/07-tabulka.mdx`), [Layout kedysi a dnes](/css/layout/) (`content/02-css/08-layout.mdx`), [Flexbox](/css/flexbox/) (`content/02-css/09-flexbox.mdx`), [Grid a responzivita](/css/grid/) (`content/02-css/10-grid.mdx`), [Od HTML k pixelom](/dom/od-html-k-pixelom/) (`content/03-dom/01-od-html-k-pixelom.mdx`), [Čo je DOM](/dom/co-je-dom/) (`content/03-dom/02-co-je-dom.mdx`), [Navigácia v strome: Node vs Element](/dom/navigacia/) (`content/03-dom/03-navigacia.mdx`), [Hľadanie prvkov](/dom/hladanie/) (`content/03-dom/05-hladanie.mdx`), [Tvorba, vkladanie, odstraňovanie](/dom/tvorba/) (`content/03-dom/06-tvorba.mdx`), [Udalosti](/dom/udalosti/) (`content/03-dom/07-udalosti.mdx`), [Memory leaks](/dom/memory-leaks/) (`content/03-dom/08-memory-leaks.mdx`), [Kópie a referencie](/javascript/kopie/) (`content/04-javascript/01-kopie.mdx`), [Event loop](/javascript/event-loop/) (`content/04-javascript/03-event-loop.mdx`), [Callback → Promise → async/await](/javascript/promise-async/) (`content/04-javascript/04-promise-async.mdx`), [Fetch, AJAX a Axios](/javascript/fetch/) (`content/04-javascript/05-fetch.mdx`), [Cookies, localStorage, sessionStorage](/javascript/uloziska/) (`content/04-javascript/06-uloziska.mdx`), [SVG vs Canvas](/grafika/svg-vs-canvas/) (`content/05-grafika/01-svg-vs-canvas.mdx`), [Kreslíme na canvas](/grafika/kreslime-na-canvas/) (`content/05-grafika/02-kreslime-na-canvas.mdx`)
-- **Predict**: [Atlas HTML tagov](/html/atlas-tagov/) (`content/01-html/03-atlas-tagov.mdx`)
-- **NthRuler**: [Tabuľka krok po kroku](/css/tabulka/) (`content/02-css/07-tabulka.mdx`)
-- **NthBadges**: [Tabuľka krok po kroku](/css/tabulka/) (`content/02-css/07-tabulka.mdx`)
-- **NthPlayground**: [Tabuľka krok po kroku](/css/tabulka/) (`content/02-css/07-tabulka.mdx`)
+- **Scene**: [Kostra dokumentu](/html/kostra/) (`content/01-html/01-kostra.mdx`), [Anatómia pravidla a pripojenie CSS](/css/anatomia/) (`content/02-css/01-anatomia.mdx`), [Selektory](/css/selektory/) (`content/02-css/02-selektory.mdx`), [Špecificita, kaskáda a dedičnosť](/css/specificita/) (`content/02-css/04-specificita.mdx`), [Box model](/css/box-model/) (`content/02-css/05-box-model.mdx`), [Text pred CSS a po ňom](/css/text/) (`content/02-css/06-text.mdx`), [Tabuľka](/css/tabulka/) (`content/02-css/07-tabulka.mdx`), [Grid a responzivita](/css/grid/) (`content/02-css/10-grid.mdx`)
+- **StepPlayer**: [Kostra dokumentu](/html/kostra/) (`content/01-html/01-kostra.mdx`), [Anatómia pravidla a pripojenie CSS](/css/anatomia/) (`content/02-css/01-anatomia.mdx`), [Selektory](/css/selektory/) (`content/02-css/02-selektory.mdx`), [Špecificita, kaskáda a dedičnosť](/css/specificita/) (`content/02-css/04-specificita.mdx`), [Box model](/css/box-model/) (`content/02-css/05-box-model.mdx`), [Text pred CSS a po ňom](/css/text/) (`content/02-css/06-text.mdx`), [Tabuľka](/css/tabulka/) (`content/02-css/07-tabulka.mdx`), [Grid a responzivita](/css/grid/) (`content/02-css/10-grid.mdx`), [Od HTML k pixelom](/dom/od-html-k-pixelom/) (`content/03-dom/01-od-html-k-pixelom.mdx`), [Čo je DOM](/dom/co-je-dom/) (`content/03-dom/02-co-je-dom.mdx`), [Navigácia v strome: Node vs Element](/dom/navigacia/) (`content/03-dom/03-navigacia.mdx`), [Hľadanie prvkov](/dom/hladanie/) (`content/03-dom/05-hladanie.mdx`), [Tvorba, vkladanie, odstraňovanie](/dom/tvorba/) (`content/03-dom/06-tvorba.mdx`), [Udalosti](/dom/udalosti/) (`content/03-dom/07-udalosti.mdx`), [Memory leaks](/dom/memory-leaks/) (`content/03-dom/08-memory-leaks.mdx`), [Kópie a referencie](/javascript/kopie/) (`content/04-javascript/01-kopie.mdx`), [Event loop](/javascript/event-loop/) (`content/04-javascript/03-event-loop.mdx`), [Callback → Promise → async/await](/javascript/promise-async/) (`content/04-javascript/04-promise-async.mdx`), [Fetch, AJAX a Axios](/javascript/fetch/) (`content/04-javascript/05-fetch.mdx`), [Cookies, localStorage, sessionStorage](/javascript/uloziska/) (`content/04-javascript/06-uloziska.mdx`), [SVG vs Canvas](/grafika/svg-vs-canvas/) (`content/05-grafika/01-svg-vs-canvas.mdx`), [Kreslíme na canvas](/grafika/kreslime-na-canvas/) (`content/05-grafika/02-kreslime-na-canvas.mdx`)
+- **CodePanel**: [Ako funguje web](/uvod/ako-funguje-web/) (`content/00-uvod/01-ako-funguje-web.mdx`), [Kostra dokumentu](/html/kostra/) (`content/01-html/01-kostra.mdx`), [Anatómia pravidla a pripojenie CSS](/css/anatomia/) (`content/02-css/01-anatomia.mdx`), [Selektory](/css/selektory/) (`content/02-css/02-selektory.mdx`), [Špecificita, kaskáda a dedičnosť](/css/specificita/) (`content/02-css/04-specificita.mdx`), [Box model](/css/box-model/) (`content/02-css/05-box-model.mdx`), [Text pred CSS a po ňom](/css/text/) (`content/02-css/06-text.mdx`), [Tabuľka](/css/tabulka/) (`content/02-css/07-tabulka.mdx`), [Grid a responzivita](/css/grid/) (`content/02-css/10-grid.mdx`), [Od HTML k pixelom](/dom/od-html-k-pixelom/) (`content/03-dom/01-od-html-k-pixelom.mdx`), [Čo je DOM](/dom/co-je-dom/) (`content/03-dom/02-co-je-dom.mdx`), [Navigácia v strome: Node vs Element](/dom/navigacia/) (`content/03-dom/03-navigacia.mdx`), [Hľadanie prvkov](/dom/hladanie/) (`content/03-dom/05-hladanie.mdx`), [Tvorba, vkladanie, odstraňovanie](/dom/tvorba/) (`content/03-dom/06-tvorba.mdx`), [Udalosti](/dom/udalosti/) (`content/03-dom/07-udalosti.mdx`), [Memory leaks](/dom/memory-leaks/) (`content/03-dom/08-memory-leaks.mdx`), [Kópie a referencie](/javascript/kopie/) (`content/04-javascript/01-kopie.mdx`), [Event loop](/javascript/event-loop/) (`content/04-javascript/03-event-loop.mdx`), [Callback → Promise → async/await](/javascript/promise-async/) (`content/04-javascript/04-promise-async.mdx`), [Fetch, AJAX a Axios](/javascript/fetch/) (`content/04-javascript/05-fetch.mdx`), [Cookies, localStorage, sessionStorage](/javascript/uloziska/) (`content/04-javascript/06-uloziska.mdx`), [SVG vs Canvas](/grafika/svg-vs-canvas/) (`content/05-grafika/01-svg-vs-canvas.mdx`), [Kreslíme na canvas](/grafika/kreslime-na-canvas/) (`content/05-grafika/02-kreslime-na-canvas.mdx`)
+- **ChangeLog**: [Ako funguje web](/uvod/ako-funguje-web/) (`content/00-uvod/01-ako-funguje-web.mdx`), [Kostra dokumentu](/html/kostra/) (`content/01-html/01-kostra.mdx`), [Atlas HTML tagov](/html/atlas-tagov/) (`content/01-html/03-atlas-tagov.mdx`), [Anatómia pravidla a pripojenie CSS](/css/anatomia/) (`content/02-css/01-anatomia.mdx`), [Selektory](/css/selektory/) (`content/02-css/02-selektory.mdx`), [Špecificita, kaskáda a dedičnosť](/css/specificita/) (`content/02-css/04-specificita.mdx`), [Box model](/css/box-model/) (`content/02-css/05-box-model.mdx`), [Text pred CSS a po ňom](/css/text/) (`content/02-css/06-text.mdx`), [Tabuľka](/css/tabulka/) (`content/02-css/07-tabulka.mdx`), [Grid a responzivita](/css/grid/) (`content/02-css/10-grid.mdx`), [Od HTML k pixelom](/dom/od-html-k-pixelom/) (`content/03-dom/01-od-html-k-pixelom.mdx`), [Čo je DOM](/dom/co-je-dom/) (`content/03-dom/02-co-je-dom.mdx`), [Navigácia v strome: Node vs Element](/dom/navigacia/) (`content/03-dom/03-navigacia.mdx`), [Hľadanie prvkov](/dom/hladanie/) (`content/03-dom/05-hladanie.mdx`), [Tvorba, vkladanie, odstraňovanie](/dom/tvorba/) (`content/03-dom/06-tvorba.mdx`), [Udalosti](/dom/udalosti/) (`content/03-dom/07-udalosti.mdx`), [Memory leaks](/dom/memory-leaks/) (`content/03-dom/08-memory-leaks.mdx`), [Kópie a referencie](/javascript/kopie/) (`content/04-javascript/01-kopie.mdx`), [Event loop](/javascript/event-loop/) (`content/04-javascript/03-event-loop.mdx`), [Callback → Promise → async/await](/javascript/promise-async/) (`content/04-javascript/04-promise-async.mdx`), [Fetch, AJAX a Axios](/javascript/fetch/) (`content/04-javascript/05-fetch.mdx`), [Cookies, localStorage, sessionStorage](/javascript/uloziska/) (`content/04-javascript/06-uloziska.mdx`), [SVG vs Canvas](/grafika/svg-vs-canvas/) (`content/05-grafika/01-svg-vs-canvas.mdx`), [Kreslíme na canvas](/grafika/kreslime-na-canvas/) (`content/05-grafika/02-kreslime-na-canvas.mdx`)
+- **Explain**: [Kostra dokumentu](/html/kostra/) (`content/01-html/01-kostra.mdx`), [Anatómia pravidla a pripojenie CSS](/css/anatomia/) (`content/02-css/01-anatomia.mdx`), [Selektory](/css/selektory/) (`content/02-css/02-selektory.mdx`), [Špecificita, kaskáda a dedičnosť](/css/specificita/) (`content/02-css/04-specificita.mdx`), [Box model](/css/box-model/) (`content/02-css/05-box-model.mdx`), [Text pred CSS a po ňom](/css/text/) (`content/02-css/06-text.mdx`), [Tabuľka](/css/tabulka/) (`content/02-css/07-tabulka.mdx`), [Grid a responzivita](/css/grid/) (`content/02-css/10-grid.mdx`), [Od HTML k pixelom](/dom/od-html-k-pixelom/) (`content/03-dom/01-od-html-k-pixelom.mdx`), [Čo je DOM](/dom/co-je-dom/) (`content/03-dom/02-co-je-dom.mdx`), [Navigácia v strome: Node vs Element](/dom/navigacia/) (`content/03-dom/03-navigacia.mdx`), [Hľadanie prvkov](/dom/hladanie/) (`content/03-dom/05-hladanie.mdx`), [Tvorba, vkladanie, odstraňovanie](/dom/tvorba/) (`content/03-dom/06-tvorba.mdx`), [Udalosti](/dom/udalosti/) (`content/03-dom/07-udalosti.mdx`), [Memory leaks](/dom/memory-leaks/) (`content/03-dom/08-memory-leaks.mdx`), [Kópie a referencie](/javascript/kopie/) (`content/04-javascript/01-kopie.mdx`), [Event loop](/javascript/event-loop/) (`content/04-javascript/03-event-loop.mdx`), [Callback → Promise → async/await](/javascript/promise-async/) (`content/04-javascript/04-promise-async.mdx`), [Fetch, AJAX a Axios](/javascript/fetch/) (`content/04-javascript/05-fetch.mdx`), [Cookies, localStorage, sessionStorage](/javascript/uloziska/) (`content/04-javascript/06-uloziska.mdx`), [SVG vs Canvas](/grafika/svg-vs-canvas/) (`content/05-grafika/01-svg-vs-canvas.mdx`), [Kreslíme na canvas](/grafika/kreslime-na-canvas/) (`content/05-grafika/02-kreslime-na-canvas.mdx`)
+- **Predict**: zatiaľ žiadna lekcia
+- **NthRuler**: [Tabuľka](/css/tabulka/) (`content/02-css/07-tabulka.mdx`)
+- **NthBadges**: [Tabuľka](/css/tabulka/) (`content/02-css/07-tabulka.mdx`)
+- **NthPlayground**: [Tabuľka](/css/tabulka/) (`content/02-css/07-tabulka.mdx`)
 - **BoxOverlay**: [Box model](/css/box-model/) (`content/02-css/05-box-model.mdx`)
 - **SelectorLens**: [Selektory](/css/selektory/) (`content/02-css/02-selektory.mdx`), [Špecificita, kaskáda a dedičnosť](/css/specificita/) (`content/02-css/04-specificita.mdx`)
 - **SpecificityBoard**: [Špecificita, kaskáda a dedičnosť](/css/specificita/) (`content/02-css/04-specificita.mdx`)
-- **AxisOverlay**: [Flexbox](/css/flexbox/) (`content/02-css/09-flexbox.mdx`), [Grid a responzivita](/css/grid/) (`content/02-css/10-grid.mdx`)
-- **PropertyControls**: [Kostra dokumentu a blokové prvky](/html/kostra/) (`content/01-html/01-kostra.mdx`), [Anatómia pravidla, pripojenie CSS a Tailwind](/css/anatomia/) (`content/02-css/01-anatomia.mdx`), [Špecificita, kaskáda a dedičnosť](/css/specificita/) (`content/02-css/04-specificita.mdx`), [Box model](/css/box-model/) (`content/02-css/05-box-model.mdx`), [Text pred CSS a po ňom](/css/text/) (`content/02-css/06-text.mdx`), [Flexbox](/css/flexbox/) (`content/02-css/09-flexbox.mdx`)
-- **Playground**: [Kostra dokumentu a blokové prvky](/html/kostra/) (`content/01-html/01-kostra.mdx`), [Anatómia pravidla, pripojenie CSS a Tailwind](/css/anatomia/) (`content/02-css/01-anatomia.mdx`), [Špecificita, kaskáda a dedičnosť](/css/specificita/) (`content/02-css/04-specificita.mdx`), [Box model](/css/box-model/) (`content/02-css/05-box-model.mdx`), [Text pred CSS a po ňom](/css/text/) (`content/02-css/06-text.mdx`), [Layout kedysi a dnes](/css/layout/) (`content/02-css/08-layout.mdx`), [Flexbox](/css/flexbox/) (`content/02-css/09-flexbox.mdx`), [Grid a responzivita](/css/grid/) (`content/02-css/10-grid.mdx`)
-- **Timeline**: [Layout kedysi a dnes](/css/layout/) (`content/02-css/08-layout.mdx`)
-- **Quiz**: [Ako funguje web](/uvod/ako-funguje-web/) (`content/00-uvod/01-ako-funguje-web.mdx`), [Kostra dokumentu a blokové prvky](/html/kostra/) (`content/01-html/01-kostra.mdx`), [Sémantické tagy a stavebnica](/html/semantika/) (`content/01-html/02-semantika.mdx`), [Atlas HTML tagov](/html/atlas-tagov/) (`content/01-html/03-atlas-tagov.mdx`), [Anatómia pravidla, pripojenie CSS a Tailwind](/css/anatomia/) (`content/02-css/01-anatomia.mdx`), [Selektory](/css/selektory/) (`content/02-css/02-selektory.mdx`), [Špecificita, kaskáda a dedičnosť](/css/specificita/) (`content/02-css/04-specificita.mdx`), [Box model](/css/box-model/) (`content/02-css/05-box-model.mdx`), [Text pred CSS a po ňom](/css/text/) (`content/02-css/06-text.mdx`), [Tabuľka krok po kroku](/css/tabulka/) (`content/02-css/07-tabulka.mdx`), [Layout kedysi a dnes](/css/layout/) (`content/02-css/08-layout.mdx`), [Flexbox](/css/flexbox/) (`content/02-css/09-flexbox.mdx`), [Grid a responzivita](/css/grid/) (`content/02-css/10-grid.mdx`), [Od HTML k pixelom](/dom/od-html-k-pixelom/) (`content/03-dom/01-od-html-k-pixelom.mdx`), [Čo je DOM](/dom/co-je-dom/) (`content/03-dom/02-co-je-dom.mdx`), [Navigácia v strome: Node vs Element](/dom/navigacia/) (`content/03-dom/03-navigacia.mdx`), [Hľadanie prvkov](/dom/hladanie/) (`content/03-dom/05-hladanie.mdx`), [Tvorba, vkladanie, odstraňovanie](/dom/tvorba/) (`content/03-dom/06-tvorba.mdx`), [Udalosti](/dom/udalosti/) (`content/03-dom/07-udalosti.mdx`), [Memory leaks](/dom/memory-leaks/) (`content/03-dom/08-memory-leaks.mdx`), [Kópie a referencie](/javascript/kopie/) (`content/04-javascript/01-kopie.mdx`), [Event loop](/javascript/event-loop/) (`content/04-javascript/03-event-loop.mdx`), [Callback → Promise → async/await](/javascript/promise-async/) (`content/04-javascript/04-promise-async.mdx`), [Fetch, AJAX a Axios](/javascript/fetch/) (`content/04-javascript/05-fetch.mdx`), [Cookies, localStorage, sessionStorage](/javascript/uloziska/) (`content/04-javascript/06-uloziska.mdx`), [SVG vs Canvas](/grafika/svg-vs-canvas/) (`content/05-grafika/01-svg-vs-canvas.mdx`), [Kreslíme na canvas](/grafika/kreslime-na-canvas/) (`content/05-grafika/02-kreslime-na-canvas.mdx`)
-- **Cheatsheet**: [Ako funguje web](/uvod/ako-funguje-web/) (`content/00-uvod/01-ako-funguje-web.mdx`), [Kostra dokumentu a blokové prvky](/html/kostra/) (`content/01-html/01-kostra.mdx`), [Sémantické tagy a stavebnica](/html/semantika/) (`content/01-html/02-semantika.mdx`), [Atlas HTML tagov](/html/atlas-tagov/) (`content/01-html/03-atlas-tagov.mdx`), [Anatómia pravidla, pripojenie CSS a Tailwind](/css/anatomia/) (`content/02-css/01-anatomia.mdx`), [Selektory](/css/selektory/) (`content/02-css/02-selektory.mdx`), [Špecificita, kaskáda a dedičnosť](/css/specificita/) (`content/02-css/04-specificita.mdx`), [Box model](/css/box-model/) (`content/02-css/05-box-model.mdx`), [Text pred CSS a po ňom](/css/text/) (`content/02-css/06-text.mdx`), [Tabuľka krok po kroku](/css/tabulka/) (`content/02-css/07-tabulka.mdx`), [Layout kedysi a dnes](/css/layout/) (`content/02-css/08-layout.mdx`), [Flexbox](/css/flexbox/) (`content/02-css/09-flexbox.mdx`), [Grid a responzivita](/css/grid/) (`content/02-css/10-grid.mdx`), [Od HTML k pixelom](/dom/od-html-k-pixelom/) (`content/03-dom/01-od-html-k-pixelom.mdx`), [Čo je DOM](/dom/co-je-dom/) (`content/03-dom/02-co-je-dom.mdx`), [Navigácia v strome: Node vs Element](/dom/navigacia/) (`content/03-dom/03-navigacia.mdx`), [Hľadanie prvkov](/dom/hladanie/) (`content/03-dom/05-hladanie.mdx`), [Tvorba, vkladanie, odstraňovanie](/dom/tvorba/) (`content/03-dom/06-tvorba.mdx`), [Udalosti](/dom/udalosti/) (`content/03-dom/07-udalosti.mdx`), [Memory leaks](/dom/memory-leaks/) (`content/03-dom/08-memory-leaks.mdx`), [Kópie a referencie](/javascript/kopie/) (`content/04-javascript/01-kopie.mdx`), [Event loop](/javascript/event-loop/) (`content/04-javascript/03-event-loop.mdx`), [Callback → Promise → async/await](/javascript/promise-async/) (`content/04-javascript/04-promise-async.mdx`), [Fetch, AJAX a Axios](/javascript/fetch/) (`content/04-javascript/05-fetch.mdx`), [Cookies, localStorage, sessionStorage](/javascript/uloziska/) (`content/04-javascript/06-uloziska.mdx`), [SVG vs Canvas](/grafika/svg-vs-canvas/) (`content/05-grafika/01-svg-vs-canvas.mdx`), [Kreslíme na canvas](/grafika/kreslime-na-canvas/) (`content/05-grafika/02-kreslime-na-canvas.mdx`)
-- **RuleAnatomy**: [Anatómia pravidla, pripojenie CSS a Tailwind](/css/anatomia/) (`content/02-css/01-anatomia.mdx`)
-- **FileTabs**: [Anatómia pravidla, pripojenie CSS a Tailwind](/css/anatomia/) (`content/02-css/01-anatomia.mdx`)
-- **GeneratedCss**: [Anatómia pravidla, pripojenie CSS a Tailwind](/css/anatomia/) (`content/02-css/01-anatomia.mdx`), [Špecificita, kaskáda a dedičnosť](/css/specificita/) (`content/02-css/04-specificita.mdx`)
-- **SelectorGolf**: [Selektory](/css/selektory/) (`content/02-css/02-selektory.mdx`)
-- **SpecificityCalculator**: [Špecificita, kaskáda a dedičnosť](/css/specificita/) (`content/02-css/04-specificita.mdx`)
-- **WhichWins**: [Špecificita, kaskáda a dedičnosť](/css/specificita/) (`content/02-css/04-specificita.mdx`)
-- **LinkStates**: [Text pred CSS a po ňom](/css/text/) (`content/02-css/06-text.mdx`)
-- **HtmlScene**: [Sémantické tagy a stavebnica](/html/semantika/) (`content/01-html/02-semantika.mdx`)
-- **HtmlBuilder**: [Sémantické tagy a stavebnica](/html/semantika/) (`content/01-html/02-semantika.mdx`)
+- **AxisOverlay**: [Grid a responzivita](/css/grid/) (`content/02-css/10-grid.mdx`)
+- **PropertyControls**: [Anatómia pravidla a pripojenie CSS](/css/anatomia/) (`content/02-css/01-anatomia.mdx`), [Box model](/css/box-model/) (`content/02-css/05-box-model.mdx`)
+- **Playground**: [Anatómia pravidla a pripojenie CSS](/css/anatomia/) (`content/02-css/01-anatomia.mdx`), [Box model](/css/box-model/) (`content/02-css/05-box-model.mdx`)
+- **Timeline**: zatiaľ žiadna lekcia
+- **Quiz**: [Ako funguje web](/uvod/ako-funguje-web/) (`content/00-uvod/01-ako-funguje-web.mdx`), [Kostra dokumentu](/html/kostra/) (`content/01-html/01-kostra.mdx`), [Atlas HTML tagov](/html/atlas-tagov/) (`content/01-html/03-atlas-tagov.mdx`), [Anatómia pravidla a pripojenie CSS](/css/anatomia/) (`content/02-css/01-anatomia.mdx`), [Selektory](/css/selektory/) (`content/02-css/02-selektory.mdx`), [Špecificita, kaskáda a dedičnosť](/css/specificita/) (`content/02-css/04-specificita.mdx`), [Box model](/css/box-model/) (`content/02-css/05-box-model.mdx`), [Text pred CSS a po ňom](/css/text/) (`content/02-css/06-text.mdx`), [Tabuľka](/css/tabulka/) (`content/02-css/07-tabulka.mdx`), [Layout](/css/layout/) (`content/02-css/08-layout.mdx`), [Flexbox](/css/flexbox/) (`content/02-css/09-flexbox.mdx`), [Grid a responzivita](/css/grid/) (`content/02-css/10-grid.mdx`), [Od HTML k pixelom](/dom/od-html-k-pixelom/) (`content/03-dom/01-od-html-k-pixelom.mdx`), [Čo je DOM](/dom/co-je-dom/) (`content/03-dom/02-co-je-dom.mdx`), [Navigácia v strome: Node vs Element](/dom/navigacia/) (`content/03-dom/03-navigacia.mdx`), [Hľadanie prvkov](/dom/hladanie/) (`content/03-dom/05-hladanie.mdx`), [Tvorba, vkladanie, odstraňovanie](/dom/tvorba/) (`content/03-dom/06-tvorba.mdx`), [Udalosti](/dom/udalosti/) (`content/03-dom/07-udalosti.mdx`), [Memory leaks](/dom/memory-leaks/) (`content/03-dom/08-memory-leaks.mdx`), [Kópie a referencie](/javascript/kopie/) (`content/04-javascript/01-kopie.mdx`), [Event loop](/javascript/event-loop/) (`content/04-javascript/03-event-loop.mdx`), [Callback → Promise → async/await](/javascript/promise-async/) (`content/04-javascript/04-promise-async.mdx`), [Fetch, AJAX a Axios](/javascript/fetch/) (`content/04-javascript/05-fetch.mdx`), [Cookies, localStorage, sessionStorage](/javascript/uloziska/) (`content/04-javascript/06-uloziska.mdx`), [SVG vs Canvas](/grafika/svg-vs-canvas/) (`content/05-grafika/01-svg-vs-canvas.mdx`), [Kreslíme na canvas](/grafika/kreslime-na-canvas/) (`content/05-grafika/02-kreslime-na-canvas.mdx`)
+- **Cheatsheet**: [Ako funguje web](/uvod/ako-funguje-web/) (`content/00-uvod/01-ako-funguje-web.mdx`), [Kostra dokumentu](/html/kostra/) (`content/01-html/01-kostra.mdx`), [Atlas HTML tagov](/html/atlas-tagov/) (`content/01-html/03-atlas-tagov.mdx`), [Anatómia pravidla a pripojenie CSS](/css/anatomia/) (`content/02-css/01-anatomia.mdx`), [Selektory](/css/selektory/) (`content/02-css/02-selektory.mdx`), [Špecificita, kaskáda a dedičnosť](/css/specificita/) (`content/02-css/04-specificita.mdx`), [Box model](/css/box-model/) (`content/02-css/05-box-model.mdx`), [Text pred CSS a po ňom](/css/text/) (`content/02-css/06-text.mdx`), [Tabuľka](/css/tabulka/) (`content/02-css/07-tabulka.mdx`), [Layout](/css/layout/) (`content/02-css/08-layout.mdx`), [Flexbox](/css/flexbox/) (`content/02-css/09-flexbox.mdx`), [Grid a responzivita](/css/grid/) (`content/02-css/10-grid.mdx`), [Od HTML k pixelom](/dom/od-html-k-pixelom/) (`content/03-dom/01-od-html-k-pixelom.mdx`), [Čo je DOM](/dom/co-je-dom/) (`content/03-dom/02-co-je-dom.mdx`), [Navigácia v strome: Node vs Element](/dom/navigacia/) (`content/03-dom/03-navigacia.mdx`), [Hľadanie prvkov](/dom/hladanie/) (`content/03-dom/05-hladanie.mdx`), [Tvorba, vkladanie, odstraňovanie](/dom/tvorba/) (`content/03-dom/06-tvorba.mdx`), [Udalosti](/dom/udalosti/) (`content/03-dom/07-udalosti.mdx`), [Memory leaks](/dom/memory-leaks/) (`content/03-dom/08-memory-leaks.mdx`), [Kópie a referencie](/javascript/kopie/) (`content/04-javascript/01-kopie.mdx`), [Event loop](/javascript/event-loop/) (`content/04-javascript/03-event-loop.mdx`), [Callback → Promise → async/await](/javascript/promise-async/) (`content/04-javascript/04-promise-async.mdx`), [Fetch, AJAX a Axios](/javascript/fetch/) (`content/04-javascript/05-fetch.mdx`), [Cookies, localStorage, sessionStorage](/javascript/uloziska/) (`content/04-javascript/06-uloziska.mdx`), [SVG vs Canvas](/grafika/svg-vs-canvas/) (`content/05-grafika/01-svg-vs-canvas.mdx`), [Kreslíme na canvas](/grafika/kreslime-na-canvas/) (`content/05-grafika/02-kreslime-na-canvas.mdx`)
+- **RuleAnatomy**: [Anatómia pravidla a pripojenie CSS](/css/anatomia/) (`content/02-css/01-anatomia.mdx`)
+- **FileTabs**: [Anatómia pravidla a pripojenie CSS](/css/anatomia/) (`content/02-css/01-anatomia.mdx`)
+- **GeneratedCss**: zatiaľ žiadna lekcia
+- **SelectorGolf**: zatiaľ žiadna lekcia
+- **SpecificityCalculator**: zatiaľ žiadna lekcia
+- **WhichWins**: zatiaľ žiadna lekcia
+- **LinkStates**: zatiaľ žiadna lekcia
+- **LinkStatesTable**: [Text pred CSS a po ňom](/css/text/) (`content/02-css/06-text.mdx`)
+- **FontUnits**: [Text pred CSS a po ňom](/css/text/) (`content/02-css/06-text.mdx`)
+- **PositionCards**: [Layout](/css/layout/) (`content/02-css/08-layout.mdx`)
+- **FloatCard**: [Layout](/css/layout/) (`content/02-css/08-layout.mdx`)
+- **FlexContainer**: [Flexbox](/css/flexbox/) (`content/02-css/09-flexbox.mdx`)
+- **FlexItems**: [Flexbox](/css/flexbox/) (`content/02-css/09-flexbox.mdx`)
+- **AutoFitCard**: [Grid a responzivita](/css/grid/) (`content/02-css/10-grid.mdx`)
+- **MediaCard**: [Grid a responzivita](/css/grid/) (`content/02-css/10-grid.mdx`)
+- **HtmlScene**: zatiaľ žiadna lekcia
+- **HtmlBuilder**: [Kostra dokumentu](/html/kostra/) (`content/01-html/01-kostra.mdx`)
 - **TagAtlas**: [Atlas HTML tagov](/html/atlas-tagov/) (`content/01-html/03-atlas-tagov.mdx`)
-- **ElementTree**: [Kostra dokumentu a blokové prvky](/html/kostra/) (`content/01-html/01-kostra.mdx`)
-- **PredictCard**: [Atlas HTML tagov](/html/atlas-tagov/) (`content/01-html/03-atlas-tagov.mdx`)
-- **NetworkScene**: [Ako funguje web](/uvod/ako-funguje-web/) (`content/00-uvod/01-ako-funguje-web.mdx`)
+- **ElementTree**: [Kostra dokumentu](/html/kostra/) (`content/01-html/01-kostra.mdx`)
+- **PredictCard**: zatiaľ žiadna lekcia
+- **NetworkScene**: zatiaľ žiadna lekcia
 - **WebLayers**: [Ako funguje web](/uvod/ako-funguje-web/) (`content/00-uvod/01-ako-funguje-web.mdx`)
-- **NetworkWire**: [Ako funguje web](/uvod/ako-funguje-web/) (`content/00-uvod/01-ako-funguje-web.mdx`), [Fetch, AJAX a Axios](/javascript/fetch/) (`content/04-javascript/05-fetch.mdx`)
-- **WaterfallView**: [Ako funguje web](/uvod/ako-funguje-web/) (`content/00-uvod/01-ako-funguje-web.mdx`)
+- **NetworkWire**: [Fetch, AJAX a Axios](/javascript/fetch/) (`content/04-javascript/05-fetch.mdx`)
+- **WaterfallView**: zatiaľ žiadna lekcia
 - **DomScene**: [Čo je DOM](/dom/co-je-dom/) (`content/03-dom/02-co-je-dom.mdx`), [Navigácia v strome: Node vs Element](/dom/navigacia/) (`content/03-dom/03-navigacia.mdx`), [Hľadanie prvkov](/dom/hladanie/) (`content/03-dom/05-hladanie.mdx`), [Tvorba, vkladanie, odstraňovanie](/dom/tvorba/) (`content/03-dom/06-tvorba.mdx`), [Udalosti](/dom/udalosti/) (`content/03-dom/07-udalosti.mdx`)
 - **DomOverview**: [Čo je DOM](/dom/co-je-dom/) (`content/03-dom/02-co-je-dom.mdx`)
 - **DomTree**: [Čo je DOM](/dom/co-je-dom/) (`content/03-dom/02-co-je-dom.mdx`), [Navigácia v strome: Node vs Element](/dom/navigacia/) (`content/03-dom/03-navigacia.mdx`), [Hľadanie prvkov](/dom/hladanie/) (`content/03-dom/05-hladanie.mdx`), [Tvorba, vkladanie, odstraňovanie](/dom/tvorba/) (`content/03-dom/06-tvorba.mdx`), [Udalosti](/dom/udalosti/) (`content/03-dom/07-udalosti.mdx`)
@@ -619,7 +692,7 @@ Generované z `content/` príkazom `npm run docs`; neupravuj ručne.
 - **ThreeTreesScene**: [Od HTML k pixelom](/dom/od-html-k-pixelom/) (`content/03-dom/01-od-html-k-pixelom.mdx`)
 - **PipelineView**: [Od HTML k pixelom](/dom/od-html-k-pixelom/) (`content/03-dom/01-od-html-k-pixelom.mdx`)
 - **ThreeTreesView**: [Od HTML k pixelom](/dom/od-html-k-pixelom/) (`content/03-dom/01-od-html-k-pixelom.mdx`)
-- **ReaderPreview**: [Od HTML k pixelom](/dom/od-html-k-pixelom/) (`content/03-dom/01-od-html-k-pixelom.mdx`)
+- **ReaderPreview**: zatiaľ žiadna lekcia
 - **TraceScene**: [Memory leaks](/dom/memory-leaks/) (`content/03-dom/08-memory-leaks.mdx`), [Kópie a referencie](/javascript/kopie/) (`content/04-javascript/01-kopie.mdx`), [Callback → Promise → async/await](/javascript/promise-async/) (`content/04-javascript/04-promise-async.mdx`)
 - **TraceSnippets**: [Kópie a referencie](/javascript/kopie/) (`content/04-javascript/01-kopie.mdx`), [Event loop](/javascript/event-loop/) (`content/04-javascript/03-event-loop.mdx`)
 - **MemoryDiagram**: [Kópie a referencie](/javascript/kopie/) (`content/04-javascript/01-kopie.mdx`)
@@ -631,7 +704,7 @@ Generované z `content/` príkazom `npm run docs`; neupravuj ručne.
 - **PromiseCard**: [Callback → Promise → async/await](/javascript/promise-async/) (`content/04-javascript/04-promise-async.mdx`)
 - **PromiseCombinators**: zatiaľ žiadna lekcia
 - **LinkedCode**: [Callback → Promise → async/await](/javascript/promise-async/) (`content/04-javascript/04-promise-async.mdx`)
-- **FpsMeter**: [SVG vs Canvas](/grafika/svg-vs-canvas/) (`content/05-grafika/01-svg-vs-canvas.mdx`)
+- **FpsMeter**: zatiaľ žiadna lekcia
 - **FreezeDemo**: [Event loop](/javascript/event-loop/) (`content/04-javascript/03-event-loop.mdx`)
 - **RuntimeMap**: [Event loop](/javascript/event-loop/) (`content/04-javascript/03-event-loop.mdx`)
 - **ModelScene**: [SVG vs Canvas](/grafika/svg-vs-canvas/) (`content/05-grafika/01-svg-vs-canvas.mdx`)

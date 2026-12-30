@@ -5,6 +5,27 @@ import { tagAtlas, type ObsoleteTag, type TagInfo } from "@/lib/scenario/tags"
 const pic =
   "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='48'%3E%3Crect width='80' height='48' fill='%236b7980'/%3E%3Ccircle cx='40' cy='24' r='14' fill='%23f3f5f6'/%3E%3C/svg%3E"
 
+/** Celá tabuľka pre všetky tabuľkové tagy; každý v nej zvýrazní svoju časť cez `mark`. */
+const cennik = `<table>
+  <caption>Cenník</caption>
+  <thead>
+    <tr>
+      <th scope="col">Tovar</th>
+      <th scope="col">Cena</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Pero</td>
+      <td>1 €</td>
+    </tr>
+    <tr>
+      <td>Zošit</td>
+      <td>2 €</td>
+    </tr>
+  </tbody>
+</table>`
+
 const FLOW: TagInfo["categories"] = ["flow"]
 const PHRASING: TagInfo["categories"] = ["flow", "phrasing"]
 const CONTROL: TagInfo["categories"] = ["flow", "phrasing", "interactive"]
@@ -18,7 +39,7 @@ export const tagy = tagAtlas([
     group: "Štruktúra",
     display: "block",
     categories: [],
-    purpose: "Koreňový prvok dokumentu.",
+    purpose: "Koreňový prvok, obaľuje celý dokument.",
     code: `<html lang="sk">…</html>`,
     attributes: [
       { name: "lang", note: "jazyk obsahu; čítačka podľa neho vyberá hlas" },
@@ -45,7 +66,8 @@ export const tagy = tagAtlas([
     group: "Štruktúra",
     display: "none",
     categories: ["metadata"],
-    purpose: "Metadáta, napríklad kódovanie znakov a nastavenie viewportu.",
+    purpose:
+      "Údaje o stránke pre prehliadač a vyhľadávač: kódovanie znakov, opis, prispôsobenie mobilu.",
     code: `<meta charset="utf-8">`,
     attributes: [
       { name: "charset", note: "kódovanie znakov, používaj utf-8" },
@@ -122,7 +144,7 @@ export const tagy = tagAtlas([
     group: "Text",
     display: "inline",
     categories: PHRASING,
-    purpose: "Úsek textu bez významu na štýlovanie.",
+    purpose: "Úsek textu bez významu, na štýlovanie časti vety.",
     demo: `Text so <span>spanom</span>.`,
   },
   {
@@ -168,7 +190,7 @@ export const tagy = tagAtlas([
     display: "inline",
     categories: PHRASING,
     purpose:
-      "Text zvýraznený pre aktuálny kontext, napríklad zhoda vyhľadávania.",
+      "Text zvýraznený ako fixkou, napríklad nájdené slovo pri vyhľadávaní.",
     demo: `Výsledok pre <mark>grid</mark>.`,
   },
   {
@@ -176,7 +198,7 @@ export const tagy = tagAtlas([
     group: "Text",
     display: "inline",
     categories: PHRASING,
-    purpose: "Drobné poznámky, napríklad autorské práva.",
+    purpose: "Drobná poznámka pod čiarou: autorské práva, podmienky.",
     demo: `Text <small>© 2026</small>`,
   },
   {
@@ -184,7 +206,7 @@ export const tagy = tagAtlas([
     group: "Text",
     display: "inline",
     categories: PHRASING,
-    purpose: "Skratka, voliteľne s rozvinutím v `title`.",
+    purpose: "Skratka; plný význam v `title` sa ukáže po prejdení myšou.",
     demo: `<abbr title="HyperText Markup Language">HTML</abbr>`,
     attributes: [{ name: "title", note: "rozvinutý význam skratky" }],
   },
@@ -193,7 +215,7 @@ export const tagy = tagAtlas([
     group: "Text",
     display: "inline",
     categories: PHRASING,
-    purpose: "Úryvok počítačového kódu.",
+    purpose: "Úryvok kódu vo vete, neproporcionálnym písmom.",
     demo: `Vlastnosť <code>display</code>.`,
   },
   {
@@ -201,7 +223,7 @@ export const tagy = tagAtlas([
     group: "Text",
     display: "inline",
     categories: PHRASING,
-    purpose: "Vstup používateľa, napríklad kláves.",
+    purpose: "Vstup z klávesnice: kláves alebo klávesová skratka.",
     demo: `Stlač <kbd>Tab</kbd>.`,
   },
   {
@@ -209,7 +231,7 @@ export const tagy = tagAtlas([
     group: "Text",
     display: "inline",
     categories: PHRASING,
-    purpose: "Názov diela, na ktoré text odkazuje.",
+    purpose: "Názov diela, napríklad knihy, filmu alebo článku.",
     demo: `Kniha <cite>Čistý kód</cite>.`,
     use: "Patrí k názvu diela, nie k menu autora.",
   },
@@ -236,7 +258,8 @@ export const tagy = tagAtlas([
     group: "Text",
     display: "block",
     categories: FLOW,
-    purpose: "Text so zachovanými medzerami a zalomeniami.",
+    purpose:
+      "Text presne tak, ako je napísaný, aj s medzerami a novými riadkami.",
     demo: `<pre>riadok 1\n  riadok 2</pre>`,
   },
   {
@@ -244,7 +267,8 @@ export const tagy = tagAtlas([
     group: "Text",
     display: "inline",
     categories: PHRASING,
-    purpose: "Dolný index.",
+    purpose:
+      "Dolný index, znaky posunuté pod riadok, napríklad v chemickom vzorci.",
     demo: `H<sub>2</sub>O`,
   },
   {
@@ -252,7 +276,7 @@ export const tagy = tagAtlas([
     group: "Text",
     display: "inline",
     categories: PHRASING,
-    purpose: "Horný index.",
+    purpose: "Horný index, znaky posunuté nad riadok, napríklad mocnina.",
     demo: `10<sup>3</sup>`,
   },
   {
@@ -269,7 +293,8 @@ export const tagy = tagAtlas([
     group: "Text",
     display: "inline",
     categories: PHRASING,
-    purpose: "Miesto, kde sa dlhé slovo smie zalomiť.",
+    purpose:
+      "Miesto, kde sa dlhé slovo smie zalomiť, ak sa nezmestí do riadku.",
     demo: `veľmi<wbr>dlhé<wbr>slovo`,
   },
   {
@@ -277,7 +302,7 @@ export const tagy = tagAtlas([
     group: "Text",
     display: "block",
     categories: FLOW,
-    purpose: "Tematický predel medzi odsekmi.",
+    purpose: "Predel medzi témami, predvolene vodorovná čiara.",
     demo: `Časť A<hr>Časť B`,
   },
   {
@@ -285,7 +310,8 @@ export const tagy = tagAtlas([
     group: "Text",
     display: "inline",
     categories: PHRASING,
-    purpose: "Odstránený obsah pri úprave dokumentu.",
+    purpose:
+      "Text, ktorý bol z dokumentu odstránený, predvolene prečiarknutý.",
     demo: `Cena <del>10 €</del> 8 €`,
   },
   {
@@ -293,7 +319,7 @@ export const tagy = tagAtlas([
     group: "Text",
     display: "inline",
     categories: PHRASING,
-    purpose: "Vložený obsah pri úprave dokumentu.",
+    purpose: "Text, ktorý do dokumentu pribudol, predvolene podčiarknutý.",
     demo: `Termín <ins>v piatok</ins>`,
   },
   {
@@ -301,7 +327,7 @@ export const tagy = tagAtlas([
     group: "Text",
     display: "inline",
     categories: PHRASING,
-    purpose: "Dátum alebo čas v strojovo čitateľnom tvare.",
+    purpose: "Dátum alebo čas, ktorému vďaka `datetime` rozumie aj program.",
     demo: `<time datetime="2026-09-21">21. septembra</time>`,
     attributes: [{ name: "datetime", note: "strojový zápis hodnoty" }],
   },
@@ -312,7 +338,7 @@ export const tagy = tagAtlas([
     group: "Zoznamy",
     display: "block",
     categories: FLOW,
-    purpose: "Zoznam, v ktorom na poradí nezáleží.",
+    purpose: "Zoznam s odrážkami, na poradí položiek nezáleží.",
     demo: `<ul><li>Prvá</li><li>Druhá</li></ul>`,
   },
   {
@@ -320,7 +346,7 @@ export const tagy = tagAtlas([
     group: "Zoznamy",
     display: "block",
     categories: FLOW,
-    purpose: "Zoznam, v ktorom na poradí záleží.",
+    purpose: "Číslovaný zoznam, na poradí položiek záleží.",
     demo: `<ol><li>Prvý krok</li><li>Druhý krok</li></ol>`,
     attributes: [
       { name: "start", note: "prvé číslo" },
@@ -340,7 +366,7 @@ export const tagy = tagAtlas([
     group: "Zoznamy",
     display: "block",
     categories: FLOW,
-    purpose: "Zoznam dvojíc názov a popis.",
+    purpose: "Zoznam dvojíc pojem a popis, napríklad slovník.",
     demo: `<dl><dt>HTML</dt><dd>štruktúra</dd></dl>`,
   },
   {
@@ -348,7 +374,7 @@ export const tagy = tagAtlas([
     group: "Zoznamy",
     display: "block",
     categories: [],
-    purpose: "Názov v `dl`.",
+    purpose: "Pojem, ktorý sa v zozname `dl` vysvetľuje.",
     demo: `<dl><dt>CSS</dt><dd>vzhľad</dd></dl>`,
   },
   {
@@ -356,7 +382,7 @@ export const tagy = tagAtlas([
     group: "Zoznamy",
     display: "block",
     categories: [],
-    purpose: "Popis k názvu v `dl`.",
+    purpose: "Popis pojmu v zozname `dl`, predvolene odsadený.",
     demo: `<dl><dt>JS</dt><dd>správanie</dd></dl>`,
   },
 
@@ -370,7 +396,7 @@ export const tagy = tagAtlas([
     demo: `<a href="#ukazka">Odkaz</a>`,
     attributes: [
       { name: "href", note: "cieľ odkazu: absolútna alebo relatívna adresa" },
-      { name: "target", note: "`_blank` otvorí nové okno" },
+      { name: "target", note: "`_blank` otvorí novú kartu" },
       { name: "rel", note: "vzťah k cieľu, napr. `noopener`" },
     ],
     use: "Odkaz naviguje. Na akciu (odoslať, otvoriť dialóg) použi `button`.",
@@ -380,7 +406,7 @@ export const tagy = tagAtlas([
     group: "Odkazy a médiá",
     display: "inline",
     categories: MEDIA,
-    purpose: "Obrázok.",
+    purpose: "Obrázok zo súboru, s textovou náhradou v `alt`.",
     demo: `<img src="${pic}" width="80" height="48" alt="Sivý obdĺžnik s kruhom">`,
     attributes: [
       { name: "src", note: "adresa obrázka" },
@@ -397,7 +423,8 @@ export const tagy = tagAtlas([
     group: "Odkazy a médiá",
     display: "inline",
     categories: MEDIA,
-    purpose: "Vyberie jeden z viacerých zdrojov obrázka podľa podmienok.",
+    purpose:
+      "Obal obrázka s viacerými verziami; prehliadač vyberie jednu podľa šírky okna alebo formátu.",
     demo: `<picture><source srcset="${pic.replaceAll(" ", "%20")}" media="(min-width: 800px)"><img src="${pic}" width="80" height="48" alt="Sivý obdĺžnik s kruhom"></picture>`,
   },
   {
@@ -426,7 +453,7 @@ export const tagy = tagAtlas([
     group: "Odkazy a médiá",
     display: "inline",
     categories: [...MEDIA, "interactive"],
-    purpose: "Zvuková nahrávka.",
+    purpose: "Prehrávač zvuku, napríklad hudby alebo podcastu.",
     demo: `<audio controls aria-label="Ukážka prehrávača zvuku"></audio>`,
   },
   {
@@ -434,7 +461,8 @@ export const tagy = tagAtlas([
     group: "Odkazy a médiá",
     display: "inline",
     categories: [...CONTROL, "embedded"],
-    purpose: "Vloží do stránky iný dokument.",
+    purpose:
+      "Okno s inou stránkou vnútri tejto, napríklad mapa alebo video.",
     demo: `<iframe srcdoc="Vložený dokument" title="Vložený dokument" width="160" height="60"></iframe>`,
     attributes: [
       { name: "title", note: "názov pre čítačku" },
@@ -448,8 +476,9 @@ export const tagy = tagAtlas([
     group: "Tabuľky",
     display: "table",
     categories: FLOW,
-    purpose: "Údaje v riadkoch a stĺpcoch.",
-    demo: `<table><tr><td>A</td><td>B</td></tr></table>`,
+    purpose: "Celá tabuľka: údaje v riadkoch a stĺpcoch.",
+    demo: cennik,
+    mark: "table",
     use: "Na údaje, nie na rozloženie stránky; to rieši flexbox a grid.",
   },
   {
@@ -457,40 +486,47 @@ export const tagy = tagAtlas([
     group: "Tabuľky",
     display: "table-caption",
     categories: [],
-    purpose: "Názov tabuľky.",
-    demo: `<table><caption>Ceny</caption><tbody><tr><td>10 €</td></tr></tbody></table>`,
+    purpose: "Názov tabuľky, predvolene na stred nad ňou.",
+    demo: cennik,
+    mark: "caption",
   },
   {
     name: "thead",
     group: "Tabuľky",
     display: "table-header-group",
     categories: [],
-    purpose: "Riadky hlavičky tabuľky.",
-    demo: `<table><thead><tr><th>Tovar</th></tr></thead></table>`,
+    purpose: "Hlavička tabuľky: riadky s názvami stĺpcov.",
+    demo: cennik,
+    mark: "thead",
   },
   {
     name: "tbody",
     group: "Tabuľky",
     display: "table-row-group",
     categories: [],
-    purpose: "Riadky tela tabuľky; prehliadač ho doplní aj sám.",
-    demo: `<table><tbody><tr><td>Údaj</td></tr></tbody></table>`,
+    purpose:
+      "Telo tabuľky: riadky so samotnými údajmi. Ak chýba, prehliadač ho doplní.",
+    demo: cennik,
+    mark: "tbody",
   },
   {
     name: "tr",
     group: "Tabuľky",
     display: "table-row",
     categories: [],
-    purpose: "Riadok tabuľky.",
-    demo: `<table><tbody><tr><td>A</td><td>B</td></tr></tbody></table>`,
+    purpose: "Jeden riadok tabuľky, obsahuje bunky `th` a `td`.",
+    demo: cennik,
+    mark: "tbody tr:first-child",
   },
   {
     name: "th",
     group: "Tabuľky",
     display: "table-cell",
     categories: [],
-    purpose: "Hlavičková bunka.",
-    demo: `<table><tbody><tr><th scope="col">Cena</th></tr></tbody></table>`,
+    purpose:
+      "Hlavičková bunka: názov stĺpca alebo riadku, predvolene tučná.",
+    demo: cennik,
+    mark: "th",
     attributes: [
       { name: "scope", note: "či hlavička patrí stĺpcu alebo riadku" },
     ],
@@ -500,8 +536,9 @@ export const tagy = tagAtlas([
     group: "Tabuľky",
     display: "table-cell",
     categories: [],
-    purpose: "Dátová bunka.",
-    demo: `<table><tbody><tr><td>10 €</td></tr></tbody></table>`,
+    purpose: "Bežná bunka tabuľky s jedným údajom.",
+    demo: cennik,
+    mark: "td",
     attributes: [{ name: "colspan, rowspan", note: "zlúčenie buniek" }],
   },
 
@@ -511,7 +548,7 @@ export const tagy = tagAtlas([
     group: "Formuláre",
     display: "block",
     categories: FLOW,
-    purpose: "Skupina polí, ktoré sa odosielajú spolu.",
+    purpose: "Formulár: skupina polí, ktoré sa odosielajú spolu.",
     demo: `<form><label>Meno <input></label></form>`,
     attributes: [
       { name: "action", note: "kam sa údaje pošlú" },
@@ -545,7 +582,7 @@ export const tagy = tagAtlas([
     group: "Formuláre",
     display: "inline-block",
     categories: CONTROL,
-    purpose: "Viacriadkový text.",
+    purpose: "Pole na dlhší text s viacerými riadkami.",
     demo: `<textarea rows="2" aria-label="Správa">Správa</textarea>`,
   },
   {
@@ -553,7 +590,7 @@ export const tagy = tagAtlas([
     group: "Formuláre",
     display: "inline-block",
     categories: CONTROL,
-    purpose: "Výber z možností.",
+    purpose: "Rozbaľovací zoznam na výber z možností.",
     demo: `<select aria-label="Jazyk"><option>HTML</option><option>CSS</option></select>`,
   },
   {
@@ -561,7 +598,7 @@ export const tagy = tagAtlas([
     group: "Formuláre",
     display: "block",
     categories: [],
-    purpose: "Jedna možnosť v `select`.",
+    purpose: "Jedna možnosť v rozbaľovacom zozname `select`.",
     demo: `<select aria-label="Farba"><option>modrá</option></select>`,
   },
   {
@@ -569,7 +606,8 @@ export const tagy = tagAtlas([
     group: "Formuláre",
     display: "inline-block",
     categories: CONTROL,
-    purpose: "Tlačidlo na akciu.",
+    purpose:
+      "Tlačidlo, ktoré spustí akciu na stránke alebo odošle formulár.",
     demo: `<button type="button">Uložiť</button>`,
     attributes: [
       {
@@ -583,7 +621,7 @@ export const tagy = tagAtlas([
     group: "Formuláre",
     display: "block",
     categories: FLOW,
-    purpose: "Skupina súvisiacich polí.",
+    purpose: "Orámovaná skupina polí, ktoré patria k sebe.",
     demo: `<fieldset><legend>Doprava</legend><label><input type="radio"> Pošta</label></fieldset>`,
   },
   {
@@ -591,7 +629,7 @@ export const tagy = tagAtlas([
     group: "Formuláre",
     display: "block",
     categories: [],
-    purpose: "Názov skupiny polí.",
+    purpose: "Názov skupiny polí, zobrazí sa v ráme `fieldset`.",
     demo: `<fieldset><legend>Platba</legend><label><input type="radio"> Kartou</label></fieldset>`,
   },
 
@@ -645,7 +683,8 @@ export const tagy = tagAtlas([
     group: "Sémantika",
     display: "block",
     categories: ["flow", "sectioning"],
-    purpose: "Obsah, ktorý s hlavným súvisí iba voľne.",
+    purpose:
+      "Vedľajší obsah, ktorý s hlavným súvisí iba voľne, napríklad bočný panel.",
     demo: `<aside>Súvisiace odkazy</aside>`,
   },
   {
@@ -653,7 +692,7 @@ export const tagy = tagAtlas([
     group: "Sémantika",
     display: "block",
     categories: FLOW,
-    purpose: "Päta stránky alebo časti.",
+    purpose: "Päta stránky alebo časti: autor, kontakt, autorské práva.",
     demo: `<footer>© 2026</footer>`,
   },
   {
@@ -670,7 +709,7 @@ export const tagy = tagAtlas([
     group: "Sémantika",
     display: "block",
     categories: FLOW,
-    purpose: "Obsah s popisom, na ktorý text odkazuje.",
+    purpose: "Obrázok, graf alebo kód s popisom, na ktorý text odkazuje.",
     demo: `<figure><img src="${pic}" width="80" height="48" alt="Sivý obdĺžnik s kruhom"><figcaption>Obr. 1</figcaption></figure>`,
   },
   {
@@ -678,7 +717,7 @@ export const tagy = tagAtlas([
     group: "Sémantika",
     display: "block",
     categories: [],
-    purpose: "Popis prvku `figure`.",
+    purpose: "Popis obrázka, grafu alebo kódu v prvku `figure`.",
     demo: `<figure><figcaption>Výpis 1</figcaption><pre>a = 1</pre></figure>`,
   },
   {
@@ -686,7 +725,7 @@ export const tagy = tagAtlas([
     group: "Sémantika",
     display: "block",
     categories: ["flow", "interactive"],
-    purpose: "Rozbaľovací obsah bez JavaScriptu.",
+    purpose: "Obsah, ktorý sa kliknutím rozbalí a zbalí, bez JavaScriptu.",
     demo: `<details><summary>Viac</summary>Skrytý text.</details>`,
     attributes: [{ name: "open", note: "obsah je rozbalený" }],
   },
@@ -695,7 +734,7 @@ export const tagy = tagAtlas([
     group: "Sémantika",
     display: "list-item",
     categories: [],
-    purpose: "Viditeľný popis prvku `details`.",
+    purpose: "Viditeľný nadpis prvku `details`, na ktorý sa kliká.",
     demo: `<details><summary>Nápoveda</summary>Text.</details>`,
   },
 ])

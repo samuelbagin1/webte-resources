@@ -24,13 +24,14 @@ export function defaultTabs(scenario: CssScenario): SceneTabId[] {
 /**
  * Stav jednej CSS scény v kroku `index`: sandbox, aplikovanie kroku a úprav
  * a prepojenie kódu s náhľadom. `quiet` vypne
- * zacielenie (ihrisko). `SceneBody` iba rozloží to, čo tu vyjde.
+ * zacielenie (ihrisko), `rulesAt` povie, kde sú riadky CSS v kóde s dvoma stĺpcami. `SceneBody` iba rozloží to, čo tu vyjde.
  */
 export function useScene(
   scenario: CssScenario,
   tabIds: readonly SceneTabId[],
   index: number,
-  quiet = false
+  quiet = false,
+  rulesAt?: { tab: CodeTabId; offset: number }
 ) {
   const meta = scenario.steps[index]
   const css = scenario.css[index]
@@ -39,7 +40,7 @@ export function useScene(
   const sandbox = useSandbox({ tailwind })
   const edit = useEdits(scenario, index, tailwind)
   const reducedMotion = useReducedMotion()
-  const viewport = useViewport(scenario, meta, index)
+  const viewport = useViewport(scenario, meta)
   const { changes, edited, error, drawn } = useCssScene({
     scenario,
     client: sandbox.client,
@@ -60,10 +61,11 @@ export function useScene(
     tailwind,
     refresh: drawn,
   }
-  const { root, flash } = useLineFlash()
+  const { root, flash } = useLineFlash(rulesAt)
   const cssLines = (edit.cssCode?.code ?? scenario.code.css).lines
-  const linking = { client, ready, active, cssLines, flash }
-  const { onLineHover } = useSceneLinking(linking)
+  const htmlLines = (tailwind ? edit.twCode : scenario.code.html).lines
+  const linking = { client, ready, active, cssLines, htmlLines, flash }
+  const { onLineHover, highlight, htmlPaths } = useSceneLinking(linking)
   const tabs = tabIds.map((id) => ({ id, code: scenario.code[id] }))
   return {
     index,
@@ -72,6 +74,8 @@ export function useScene(
     tabs,
     root,
     onLineHover,
+    highlight,
+    htmlPaths,
     changes,
     edited: edited ?? null,
     edit,

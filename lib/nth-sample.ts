@@ -1,5 +1,5 @@
 /**
- * Ukážkové súrodenecké prvky pre „nth ihrisko“: ktoré z nich vyberie
+ * Ukážkové súrodenecké prvky pre „Vyskúšaj nth-child“: ktoré z nich vyberie
  * `p:nth-child(…)`, `p:nth-of-type(…)` alebo `p:nth-last-child(…)` so zadaným vzorcom.
  * Značky sú zmiešané (`p` a `h4`), aby sa `nth-child` a `nth-of-type` videli rozdielne.
  */
@@ -22,10 +22,15 @@ export interface SampleRow {
   /** Poradie od konca (`nth-last-child`). */
   fromEnd: number
   matched: boolean
+  /** Poradie vzorcu vyhovuje, ale prvok nie je `p`. */
+  wrongTag: boolean
 }
 
 /** Číslo použité pre daný druh pseudotriedy. */
-export function orderFor(row: SampleRow, kind: PlaygroundKind): number {
+export function orderFor(
+  row: Pick<SampleRow, "child" | "ofType" | "fromEnd">,
+  kind: PlaygroundKind
+): number {
   if (kind === "nth-of-type") return row.ofType
   return kind === "nth-last-child" ? row.fromEnd : row.child
 }
@@ -48,7 +53,9 @@ export function sampleRows(
       ofType,
       fromEnd: orderOf(i + 1, tags.length, true),
     }
-    const order = orderFor({ ...row, matched: false }, kind)
-    return { ...row, matched: tag === "p" && matchesIndex(order, formula) }
+    const hit = matchesIndex(orderFor(row, kind), formula)
+    // Pri `nth-of-type` má `h4` vlastné číslovanie, zhoda poradia by nič neznamenala.
+    const wrongTag = hit && tag !== "p" && kind !== "nth-of-type"
+    return { ...row, matched: hit && tag === "p", wrongTag }
   })
 }

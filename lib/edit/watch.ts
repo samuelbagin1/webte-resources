@@ -1,5 +1,6 @@
 /** Čo sledovať pri úpravách: sledovanie kroku a upravené vlastnosti. */
 
+import { splitSelectorList } from "@/lib/css/selector"
 import { parseCss, plainSelector, ruleKey } from "@/lib/scenario/css-parse"
 import type { Watch } from "@/lib/scenario/types"
 
@@ -29,6 +30,8 @@ export function editWatches(css: string, edits: Edits, step?: Watch): Watch[] {
   }
   for (const { selector, prop } of touched(css, edits))
     add(plainSelector(selector), prop)
-  if (step) for (const prop of step.props) add(step.selector, prop)
+  // Zoznam selektorov sa sleduje po položkách, aby upravený prvok nemal dva riadky.
+  for (const selector of step ? splitSelectorList(step.selector) : [])
+    for (const prop of step!.props) add(selector, prop)
   return watches
 }

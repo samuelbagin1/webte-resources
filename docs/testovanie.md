@@ -52,7 +52,7 @@ Na mobile je scéna v záložkách „Kód“ a „Výsledok“. Pomocníci `sho
 
 ### Špecifické testy
 
-- `tabulka.spec.ts`: odkaz `#krok-a-6` otvorí šiesty krok, šípka doprava posunie o krok a po prepnutí na záložku Tailwind majú bunky v poslednom kroku rovnaké vypočítané štýly ako v CSS. Ďalej: po skoku, návrate a odkaze na krok ukazuje panel zmien tie isté riadky ako pri prechode po poradí, počas zacielenia neukazuje riadky predchádzajúceho kroku a klávesy `T` a `?` fungujú (dialóg prejde axe).
+- `tabulka.spec.ts`: odkaz `#krok-a-6` otvorí šiesty krok, šípka doprava posunie o krok a vzorec v ihrisku `nth-child` vyfarbí správne odseky. V katalógu, kde má ukážka kód v záložkách, majú po prepnutí na Tailwind položky rovnakú polohu ako v CSS. Ďalej: po skoku, návrate a odkaze na krok ukazuje panel zmien tie isté riadky ako pri prechode po poradí, počas zacielenia neukazuje riadky predchádzajúceho kroku a kláves `?` otvorí skratky (dialóg prejde axe). Kláves `T` stráži `tests/components/scene-shortcuts.test.tsx`.
 - `html.spec.ts`: stavebnica klávesnicou, ťahaním a cez ponuku, filter a detail atlasu a zhoda štítkov `display` s Chromiom. Scéna s `data-scene="html"` iframe nemá, preto ho `lessons.spec.ts` pri nej nečaká.
 - `uvod.spec.ts`: zvýraznenie HTTP kódu a výber paketu, časová os, statické pakety pri obmedzenom pohybe, prepínače vrstiev, reakcia DOM v izolovanom iframe a odolnosť statického servera pri `//`.
 - `dom.spec.ts`: po pripojení pripraveného iframe otvorí výsledok a overí doplnené prvky parsera, zmenu poradia formulárov, navigáciu bez doctype, počty bielych uzlov, živú kolekciu a úmyselnú výnimku. Jednotkové testy prehrávajú rovnaké lekcie v jsdom a overujú diff.
@@ -67,7 +67,7 @@ Na mobile je scéna v záložkách „Kód“ a „Výsledok“. Pomocníci `sho
 
 Postup sa ukladá do `localStorage`; každý test má vlastný kontext, takže začína bez neho.
 
-Lekcia 3.1 má snímky zdroja a riadkov zmien v `tests/rendering-runtime.test.ts`. JSDOM číta DOM a CSSOM, rozmery pre tento test dodáva fixture. Playwright overuje skutočný layout, kombinácie skrývania, klávesovú aktiváciu a hlasový výstup so simulovaným slovenským hlasom.
+Lekcia 3.1 má snímky zdroja a riadkov zmien v `tests/rendering-runtime.test.ts`. JSDOM číta DOM a CSSOM, rozmery pre tento test dodáva fixture. Playwright overuje skutočný layout, a kombinácie skrývania. Hlasový výstup `ReaderPreview` so simulovaným slovenským hlasom overuje `tests/components/rendering.test.tsx`.
 
 ## Testy s pevným počtom
 

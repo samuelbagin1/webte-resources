@@ -61,7 +61,7 @@ Rozhodnutie: [ADR 0025](rozhodnutia/0025-vizualny-smer.md).
 | Záložky | nevybraná má plnú farbu `--muted-foreground` (60 % textu malo 4,2 : 1); vybraná v tmavom režime `--border` |
 | Prepínače lekcie | `components/shell/switches/` („Vysvetlenie“, „Testovanie“), iba na lekciách: popis a dráha od 1280 px, pod tým ikona. Stav vzhľadu riadia varianty `explanations-off:` a `testing-off:` z atribútov na `<html>`. Vyhľadávanie je pod 1024 px iba ikona. |
 | Kód v odkaze | bez sivej plochy, s vlasovým obrysom; modrý text na `--muted` mal 4,19 : 1 |
-| Pohyb | pribudol iba posun gombíka prepínača (vypnutý pri obmedzenom pohybe); ostatné sú krátke farebné prechody komponentov |
+| Pohyb | pribudol posun gombíka prepínača (vypnutý pri obmedzenom pohybe) a kreslenie šípok dedenia v strome prvkov (vysvetľuje smer dedenia, pri obmedzenom pohybe iba prelínanie); ostatné sú krátke farebné prechody komponentov |
 
 ## Tokeny kódu (CodePanel)
 

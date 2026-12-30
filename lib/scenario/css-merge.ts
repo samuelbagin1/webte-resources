@@ -8,15 +8,19 @@
  * (`changedAt`). Ak neskorší krok zapíše tú istú vlastnosť, prepíše hodnotu na
  * pôvodnom mieste. Skratky (`padding`) a podvlastnosti (`padding-left`) sa
  * nezlučujú: ide o rôzne riadky, v poradí zápisu platí kaskáda ako v CSS.
+ * Výnimka je `grid-area`: prvok má jedno miesto v mriežke, preto na riadku
+ * nahradí skoršie `grid-column` alebo `grid-row`.
  */
 
 import type { CodeVersions, LineVersion } from "@/lib/code/line-marks"
 
 import { ruleKey, type ParsedRule } from "./css-parse"
+import { ScenarioError } from "./errors"
 
-/** Hodnota vlastnosti od daného kroku. */
+/** Deklarácia od daného kroku. */
 interface ValueAt {
   step: number
+  prop: string
   value: string
 }
 
@@ -34,10 +38,17 @@ export interface MergedRule {
   decls: MergedDecl[]
 }
 
-function setValue(decl: MergedDecl, step: number, value: string): void {
+/** Vlastnosti, ktoré nová vlastnosť nahradí na ich riadku. */
+const REPLACES: Record<string, string[]> = { "grid-area": ["grid-column", "grid-row"] }
+
+function setValue(decl: MergedDecl, next: ValueAt): void {
   const last = decl.history[decl.history.length - 1]
-  if (last.step === step) last.value = value
-  else if (last.value !== value) decl.history.push({ step, value })
+  if (last.step !== next.step && `${last.value}${next.value}`.includes("\n")) {
+    throw new ScenarioError(`css: „${next.prop}“ na viacerých riadkoch sa v ďalšom kroku nedá zmeniť.`)
+  }
+  decl.prop = next.prop
+  if (last.step === next.step) Object.assign(last, next)
+  else if (last.value !== next.value || last.prop !== next.prop) decl.history.push(next)
 }
 
 /** Nové pravidlo at-pravidla ide k ostatným s rovnakou podmienkou, iné na koniec. */
@@ -71,25 +82,32 @@ export function mergeRules(stepRules: ParsedRule[][]): MergedRule[] {
         insert(merged, block)
       }
       for (const { prop, value } of rule.declarations) {
-        const decl = block.decls.find((d) => d.prop === prop)
-        if (decl) setValue(decl, step, value)
-        else block.decls.push({ prop, history: [{ step, value }] })
+        const decl =
+          block.decls.find((d) => d.prop === prop) ??
+          block.decls.find((d) => REPLACES[prop]?.includes(d.prop))
+        const next = { step, prop, value }
+        if (decl) setValue(decl, next)
+        else block.decls.push({ prop, history: [next] })
       }
     }
   })
   return merged
 }
 
-function valueAt(decl: MergedDecl, step: number): string | undefined {
+function valueAt(decl: MergedDecl, step: number): ValueAt | undefined {
   const known = decl.history.filter((h) => h.step <= step)
-  return known.length > 0 ? known[known.length - 1].value : undefined
+  return known.at(-1)
 }
+
+/** Zápis deklarácie; hodnota na vlastných riadkoch začína hneď za dvojbodkou. */
+const declText = ({ prop, value }: ValueAt) =>
+  `${prop}:${value.startsWith("\n") ? "" : " "}${value};`
 
 /** Blok jedného pravidla v kroku, alebo `null`, ak ešte nemá deklaráciu. */
 function blockAt(rule: MergedRule, step: number): string | null {
   const lines = rule.decls.flatMap((d) => {
-    const value = valueAt(d, step)
-    return value === undefined ? [] : [`  ${d.prop}: ${value};`]
+    const now = valueAt(d, step)
+    return now ? [`  ${declText(now)}`] : []
   })
   return lines.length ? `${rule.selector} {\n${lines.join("\n")}\n}` : null
 }
@@ -129,13 +147,21 @@ export function cssCodeVersions(rules: MergedRule[]): CodeVersions {
   const pushRule = (rule: MergedRule, pad: string) => {
     push(`${pad}${rule.selector} {`, rule.firstStep)
     for (const d of rule.decls) {
-      const text = (value: string) => `${pad}  ${d.prop}: ${value};`
+      const text = (at: ValueAt) => `${pad}  ${declText(at)}`
+      const last = text(d.history[d.history.length - 1])
       const changes = d.history.slice(1).map((h) => h.step)
+      if (changes.length === 0) {
+        // Hodnota zapísaná na viac riadkov (`grid-template-areas`).
+        last
+          .split("\n")
+          .forEach((line, i) => push(i ? pad + line : line, d.history[0].step))
+        continue
+      }
       push(
-        text(d.history[d.history.length - 1].value),
+        last,
         d.history[0].step,
         changes,
-        changes.map((until, n) => ({ until, text: text(d.history[n].value) }))
+        changes.map((until, n) => ({ until, text: text(d.history[n]) }))
       )
     }
     push(`${pad}}`, rule.firstStep)

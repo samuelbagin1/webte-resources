@@ -25,6 +25,7 @@ Všetky scény zdieľajú rám `SceneFrame` (`components/learn/scene-frame.tsx`)
 | `title` | `string` | prístupný názov scény a náhľadu |
 | `scenario` | `CssScenario` | výsledok `cssScenario` ([obsah.md](obsah.md#css-scéna-v-stepsts)) |
 | `tabs` | `("css" \| "tailwind" \| "html")[]` | záložky; predvolene `css`, `tailwind` (ak má scenár `tw`), `html` |
+| `columns` | `boolean` | namiesto záložiek dva stĺpce kódu, pozri [Dva stĺpce kódu](#dva-stĺpce-kódu) |
 
 Výsledok obsahuje náhľad, ovládače a vizualizér prekrytia. Panel zmien a vysvetlenie majú vlastný panel, takže ich vysoký diagram neodsunie mimo obraz.
 
@@ -49,7 +50,18 @@ Priebeh kroku (`use-css-scene.ts`):
 
 Kým sa zmena aplikuje, panel má `aria-busy="true"` a text „Aplikuje sa zmena…“. Riadky predchádzajúceho kroku sa tak neukážu vedľa nového vysvetlenia.
 
-Prepnutie medzi CSS a Tailwind načíta iframe znova a vykreslí rovnaký krok. Prechod myšou alebo fokus na riadku v záložke CSS zvýrazní v náhľade prvky jeho selektora. Klik na prvok v náhľade zablikne a posunie do výhľadu pravidlo, ktoré prvok vyberá. Prekrytie podľa `scenario.overlay` pridá vizualizér nad náhľad a pod neho ([Prekrytia](#prekrytia)). Krok a zmeny sa oznámia čítačom obrazovky cez `aria-live`.
+Prepnutie medzi CSS a Tailwind načíta iframe znova a vykreslí rovnaký krok. Prechod myšou alebo fokus na riadku v záložke CSS zvýrazní v náhľade prvky jeho selektora, v záložkách HTML a Tailwind prvok, v ktorom sa riadok začína (`lib/scenario/html-lines.ts`). Klik na prvok v náhľade zablikne a posunie do výhľadu pravidlo, ktoré prvok vyberá. Prekrytie podľa `scenario.overlay` pridá vizualizér nad náhľad a pod neho ([Prekrytia](#prekrytia)). Krok a zmeny sa oznámia čítačom obrazovky cez `aria-live`.
+
+### Dva stĺpce kódu
+
+S `columns` je vľavo HTML s CSS a vpravo HTML s Tailwindom ([ADR 0047](rozhodnutia/0047-css-ukazka-v-dvoch-stlpcoch.md)). Prepínač „Pripojenie CSS“ v ľavom stĺpci má dve voľby:
+
+- **Interný:** jeden blok, CSS je v značke `<style>`.
+- **Externý:** dva bloky pod sebou, hore `styly.css`, pod ním `index.html` s `<link>`.
+
+Bloky zloží `cssColumns` (`lib/scenario/css-columns.ts`), kreslí ich `CssColumnsView` (`components/learn/css-columns.tsx`). Krok zvýrazní riadky vo všetkých blokoch; riadky kostry dokumentu nikdy nie sú nové. Scéna je vyššia (najmenej 50 rem) a kód má 62 % výšky (`codeLayout` v `SceneLayout`); vizualizér prekrytia je vedľa náhľadu; v úzkom priestore sú bloky pod sebou a posúva sa celá časť s kódom. Náhľad beží s CSS, skratka `T` tu nie je. Bez tried `tw` je iba ľavý stĺpec. Scenár nesmie mať `frame` ani úpravy používateľa, inak build zastaví chyba.
+
+`Playground` s `columns` má rovnaké stĺpce a ovládače (`controls`) v nich menia hodnotu aj triedu. Každá hodnota ovládača preto potrebuje `tw`; políčka, ťahateľné čísla, prepínače a počítadlá obsahu stĺpce nepodporujú. Ovládače sú nad náhľadom, vizualizér vedľa neho a kód má 48 % výšky. Pri `overlay: "nth"` je pravítko pod náhľadom a kód má tiež 48 % výšky, lebo tabuľka potrebuje celú šírku.
 
 ## Prekrytia
 
@@ -81,7 +93,7 @@ Jeden model pre políčka, ťahateľné čísla a ovládače (`lib/edit/`, čist
 
 `components/learn/use-edits.ts` drží stav pre dvojicu krok a záložka. Pri zmene ktorejkoľvek sa úpravy zahodia. `use-override.ts` ich aplikuje nad hotovým krokom bez zacielenia; zmeny ráta iframe voči stavu kroku (`from` v `patch-css` a `set-classes`) v jednej úlohe, takže sa medzistav nevykreslí. Po zrušení úprav sa náhľad vráti do stavu kroku a pri prechode na iný krok sa najprv obnoví stav N−1.
 
-`Playground` je tá istá scéna bez `StepPlayer`: jeden krok, bez zacielenia a bez `math`.
+`Playground` je tá istá scéna bez `StepPlayer`: jeden krok, bez zacielenia a bez `math`. So `stacked` ukáže namiesto záložiek CSS a pod ním HTML; kód má vtedy 48 % výšky.
 
 ## StepPlayer
 
@@ -150,7 +162,7 @@ Panel má v každom kroku rovnaké riadky na rovnakých miestach. Text riadku je
 | `plain` | platí a nemení sa | bez značky |
 | `focus` | je vo `focusAt` | ľavý okraj vo farbe jazyka, bez inej značky aj `▶` |
 
-Stav opisuje aj skrytý text pre čítače, nie iba farba. Klik na riadok vo vnútri `StepPlayer` skočí na krok, v ktorom riadok pribudol. Záložka môže mať `edit` (políčka a ťahateľné čísla). Riadok s číslom nie je tlačidlo (tlačidlo v tlačidle nie je platné), na krok skáče číslo riadku alebo klik myšou. Číslo je `spinbutton`: šípky nemenia krok scény. Ťahá sa vodorovne (`touch-action: pan-y`), zvislý ťah posúva stránku. V kóde je jedna zastávka `Tab`, medzi riadkami sa chodí `↑`, `↓`, `Home` a `End`.
+Stav opisuje aj skrytý text pre čítače, nie iba farba. Kód sa posunie tak, aby bol vidieť celý zvýraznený úsek kroku; ak je vyšší než panel, začne jeho prvým riadkom. Klik na riadok vo vnútri `StepPlayer` skočí na krok, v ktorom riadok pribudol. Záložka môže mať `edit` (políčka a ťahateľné čísla). Riadok s číslom nie je tlačidlo (tlačidlo v tlačidle nie je platné), na krok skáče číslo riadku alebo klik myšou. Číslo je `spinbutton`: šípky nemenia krok scény. Ťahá sa vodorovne (`touch-action: pan-y`), zvislý ťah posúva stránku. V kóde je jedna zastávka `Tab`, medzi riadkami sa chodí `↑`, `↓`, `Home` a `End`.
 
 Zvolená záložka sa pamätá v `localStorage` pod kľúčom `webte:code-tab` a platí pre všetky panely na stránke. Ak ju panel nemá, ukáže prvú svoju. Tlačidlo „Kopírovať“ skopíruje iba riadky platné v aktuálnom kroku (`copyTextAt`): bez budúcich, odstránených a vypnutých riadkov.
 
@@ -268,16 +280,16 @@ Nový pohľad: súbor s pohľadom v `lib/scenario/`, porovnanie v `lib/diff/`, k
 
 ## Canvas scéna
 
-`canvasScenario` (`lib/scenario/canvas.ts`) dostane jeden program a kroky so zoznamom riadkov. `canvasFrame(scenario, krok, hodnoty)` vykoná kód po posledný riadok kroku na prázdnom záznamovom plátne (`lib/canvas/`) a porovná ho s predošlým krokom. Výsledkom sú riadky panelu v poradí: nakreslené, pero, cesta, prechod, štýly, sústava a „pixely: bez zmeny“.
+`canvasScenario` (`lib/scenario/canvas.ts`) dostane jeden program a kroky so zoznamom riadkov. `canvasFrame(scenario, krok, hodnoty)` vykoná kód po posledný riadok kroku na prázdnom záznamovom plátne (`lib/canvas/`) a porovná ho s predošlým krokom. Výsledkom sú riadky panelu v poradí: sústava, cesta, pero, prechod, štýly a nakoniec „plátno: …“, teda v poradí, v akom ich píše kód.
 
 - `CanvasScene` (`components/learn/canvas-scene/`): `StepPlayer`, `CodePanel`, `CanvasStage`, prepínače, `ChangeLog`, vysvetlenie a posuvníky.
 - `CanvasStage` (`components/learn/canvas-stage/`): skutočné pixely (ostré podľa `devicePixelRatio`, prekreslené po zmene veľkosti) a SVG prekrytie s mriežkou, perom, nenakreslenou cestou, uhlomerom, vodiacimi čiarami textu a osou gradientu. Plátno má `role="img"` s popisom stavu.
 - Úchyty sú posuvníky: šípky menia polohu po 5, so `Shift` po 1; neprepínajú krok.
 - `CanvasPlayground`: scenár s jedným krokom bez prehrávača; kód sa mení spolu s posuvníkmi.
 
-`compareScenario` (`lib/scenario/compare.ts`) je [modelová scéna](#modelová-scéna) s pohľadom `svg-canvas`: `SvgCanvasStage` z HTML vytvorí `<svg>` a `<canvas>` a zobrazený kód nad nimi naozaj vykoná.
+`compareScenario` (`lib/scenario/compare.ts`) je [modelová scéna](#modelová-scéna) s pohľadom `svg-canvas` a dvoma kódmi v `panes`. `CodePair` ich ukáže vedľa seba a krok zvýrazní riadky v oboch; trvanie kroku určuje dlhší z nich. `SvgCanvasStage` z každej strany vytvorí plochu a jej `<script>` nad ňou naozaj vykoná.
 
-`PointsBenchmark` meria SVG a canvas po 2,5 s. Zastaví sa tlačidlom, po skrytí karty, po odchode plochy z obrazovky, po odchode zo stránky a pri snímke dlhšej než 1,5 s.
+`PointsBenchmark` meria postupne 1 000, 5 000 a 10 000 bodov, pri každom počte 2,5 s SVG a potom 2,5 s canvas. Naraz merať nemôže, lebo obe strany kreslia v jednom vlákne. V pokoji sú v oboch plochách nehybné body. Zastaví sa tlačidlom, po skrytí karty, po odchode celej časti z obrazovky, po odchode zo stránky a pri snímke dlhšej než 1,5 s.
 
 ## Súvisiace
 

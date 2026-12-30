@@ -8,24 +8,17 @@ import type { WidthChoice } from "./viewport-controls"
 
 /**
  * Šírka náhľadu: voľba používateľa, inak šírka kroku, inak predvolená šírka
- * scenára; `width` bez hodnoty znamená šírku panela. Voľba platí pre jeden krok.
+ * scenára; `width` bez hodnoty znamená šírku panela. Voľba ostáva aj v ďalších
+ * krokoch, kým ju používateľ neobnoví.
  */
-export function useViewport(
-  scenario: CssScenario,
-  step: StepMeta,
-  index: number
-) {
-  const [state, setState] = useState<{ index: number; choice: WidthChoice | null }>(
-    { index, choice: null }
-  )
-  if (state.index !== index) setState({ index, choice: null })
-  const choice = state.index === index ? state.choice : null
+export function useViewport(scenario: CssScenario, step: StepMeta) {
+  const [choice, choose] = useState<WidthChoice | null>(null)
   return {
     options: scenario.viewport,
     width: choice?.width ?? step.width ?? scenario.viewport?.width,
     screen: choice?.screen,
     userWidth: choice?.width,
-    choose: (next: WidthChoice | null) => setState({ index, choice: next }),
+    choose,
   }
 }
 

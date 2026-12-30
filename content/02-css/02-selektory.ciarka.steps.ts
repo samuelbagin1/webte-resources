@@ -40,7 +40,7 @@ export const ciarka = cssScenario({
       },
       watch: { selector: "h1, h2, h3, .cervena", props: ["color"] },
       explain:
-        "Čiarka spája selektory: pravidlo platí pre `h1`, pre `h2`, pre `h3` a pre `.cervena`. Zhody sú 4.",
+        "Čiarka spája selektory: pravidlo platí pre `h1`, pre `h2`, pre `h3` a pre `.cervena`. Zhody sú 4. Tailwind taký spoločný zápis nemá, triedu má každý z týchto prvkov zvlášť.",
     },
     {
       id: "bez-ciarky",
@@ -49,7 +49,7 @@ export const ciarka = cssScenario({
       tw: { h1: "[&_h2]:bg-[#fde68a]" },
       watch: { selector: "h1 h2", props: ["background-color"] },
       explain:
-        "Bez čiarky je `h1 h2` kontextový selektor: `h2` vnútri `h1`. Taký prvok v stránke nie je, preto sa nič nezmení.",
+        "Bez čiarky je `h1 h2` kontextový selektor: `h2` vnútri `h1`. Nadpisy sú tu vedľa seba, nie v sebe, preto je zhôd 0 a nič sa nezmení. V Tailwinde je to variant `[&_h2]:` na `h1`.",
     },
     {
       id: "ciarka-a-medzera",
@@ -58,7 +58,7 @@ export const ciarka = cssScenario({
       tw: { li: "tracking-[1px]", a: "tracking-[1px]" },
       watch: { selector: "li, a", props: ["letter-spacing"] },
       explain:
-        "`li, a` vyberie všetky položky aj všetky odkazy, spolu 4 prvky. Selektor `li a` by vybral iba odkaz v položke.",
+        "`li, a` vyberie všetky položky aj všetky odkazy, spolu 4 prvky. Väčšie medzery medzi písmenami má aj odkaz mimo zoznamu. Selektor `li a` by vybral iba odkaz v položke. V Tailwinde má triedu každý prvok zvlášť.",
     },
     {
       id: "poradie",
@@ -67,7 +67,7 @@ export const ciarka = cssScenario({
       tw: { a: "[&_li]:italic" },
       watch: { selector: "a li", props: ["font-style"] },
       explain:
-        "Pri medzere záleží na poradí. `a li` hľadá `li` vnútri odkazu a taký prvok v stránke nie je, kým `li a` by vybralo jeden odkaz.",
+        "Pri medzere záleží na poradí. `a li` hľadá `li` vnútri odkazu a taký prvok v stránke nie je, zhôd je 0. Selektor `li a` by vybral jeden odkaz. V Tailwinde je to variant `[&_li]:` na odkaze.",
     },
   ],
 })

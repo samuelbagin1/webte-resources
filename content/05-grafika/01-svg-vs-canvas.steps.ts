@@ -1,80 +1,95 @@
 import { compareScenario } from "@/lib/scenario/compare"
 
-const CODE = `const circle =
+const SVG = `<svg width="400" height="240">
+  <title>Kruh v SVG</title>
+  <circle cx="100" cy="120" r="60" />
+</svg>
+
+<script>
+const circle =
   document.querySelector("circle");
+
+circle.setAttribute("cx", 280);
+
+const second = circle.cloneNode();
+second.setAttribute("cx", 100);
+circle.after(second);
+
+const svg = circle.parentNode;
+svg.style.transform = "scale(4)";
+</script>`
+
+const CANVAS = `<canvas width="400" height="240">
+  Kruh na canvase
+</canvas>
+
+<script>
 const canvas =
   document.querySelector("canvas");
 const ctx = canvas.getContext("2d");
 
 function draw(x) {
   ctx.beginPath();
-  ctx.arc(x, 60, 30,
+  ctx.arc(x, 120, 60,
     0, 2 * Math.PI);
   ctx.fill();
 }
-draw(60);
+draw(100);
 
-circle.setAttribute("cx", 140);
-ctx.clearRect(0, 0, 200, 120);
-draw(140);
+ctx.clearRect(0, 0, 400, 240);
+draw(280);
 
-circle.addEventListener("click",
-  () => console.log("SVG: circle"));
-canvas.addEventListener(
-  "click", (e) => {
-  const d = Math.hypot(
-    e.offsetX - 140, e.offsetY - 60);
-  if (d <= 30) {
-    console.log("canvas: kruh");
-  }
-});
+draw(100);
 
-const second = circle.cloneNode();
-second.setAttribute("cx", 50);
-circle.after(second);
-draw(50);
-
-for (const el of [
-  circle.parentNode, canvas]) {
-  el.style.transformOrigin =
-    "170px 60px";
-  el.style.transform = "scale(4)";
-}
+canvas.style.transform = "scale(4)";
 canvas.style.imageRendering =
-  "pixelated";`
-
-const HTML = `<svg width="200" height="120">
-  <title>Kruh v SVG</title>
-  <circle cx="60" cy="60" r="30" />
-</svg>
-<canvas width="200" height="120">
-  Kruh na canvase
-</canvas>`
+  "pixelated";
+</script>`
 
 export const porovnanie = compareScenario({
-  html: HTML,
-  code: CODE,
+  svg: SVG,
+  canvas: CANVAS,
   steps: [
-    { id: "kruh", title: "Rovnaký kruh", lines: [1, 2, 3, 4, 5, 7, 8, 9, 10, 11, 12, 13],
-      state: { x: 60, circles: 1, zoom: 1, listeners: false },
-      rows: ["SVG: kruh je uzol <circle> v HTML", "canvas: draw(60) nakreslil pixely kruhu"],
-      explain: "Obe plochy vyzerajú rovnako. SVG si kruh pamätá ako prvok, canvas iba ako zafarbené pixely." },
-    { id: "posun", title: "Posun", lines: [15, 16, 17],
-      state: { x: 140, circles: 1, zoom: 1, listeners: false },
-      rows: ["<circle> cx: 60 → 140", "canvas: celé plátno zmazané a kruh nakreslený znova"],
-      explain: "V SVG stačí zmeniť atribút a prehliadač prekreslí sám. Na canvase sa nakreslený tvar nedá posunúť, iba zmazať a nakresliť znova." },
-    { id: "klik", title: "Klik", lines: [19, 20, 21, 22, 23, 24, 25, 26, 27, 28],
-      state: { x: 140, circles: 1, zoom: 1, listeners: true },
-      rows: ["SVG: poslucháč na <circle>", "canvas: poslucháč na <canvas> a výpočet vzdialenosti od stredu"],
-      explain: "Udalosť v SVG zasiahne priamo kruh. Canvas pozná iba polohu kliknutia, o zásahu rozhoduje tvoj výpočet." },
-    { id: "dom", title: "Druhý kruh", lines: [30, 31, 32, 33],
-      state: { x: 140, circles: 2, zoom: 1, listeners: true },
-      rows: ["uzly <circle> v SVG: 1 → 2", "prvky <canvas>: 1 → 1, pribudli iba pixely"],
-      explain: "V SVG má každý tvar vlastný uzol DOM. Canvas je stále jeden prvok bez potomkov, ktoré by tvary opisovali." },
-    { id: "zoom", title: "Zoom ×4", lines: [35, 36, 37, 38, 39, 40, 41, 42],
-      state: { x: 140, circles: 2, zoom: 4, listeners: true },
-      rows: ["mierka oboch plôch: 1 → 4", "SVG: hrana prepočítaná z vektora", "canvas: 1 pixel bitmapy → blok 4 × 4"],
-      explain: "SVG sa pri zväčšení vykreslí z geometrie znova. Canvas zväčšuje hotovú bitmapu 200 × 120; `pixelated` ukáže jej pixely bez vyhladenia." },
+    { id: "kruh", title: "Nakreslenie",
+      svg: [1, 2, 3, 4], canvas: [1, 2, 3, 6, 7, 8, 10, 11, 12, 13, 14, 15, 16],
+      state: { x: 100, circles: 1, zoom: 1 },
+      rows: ["SVG: pribudol prvok <circle>", "canvas: zafarbili sa pixely kruhu"],
+      explain: {
+        svg: "kruh opíšeš značkou `<circle>`: stred `cx`, `cy` a polomer `r`. Nakreslí ho prehliadač, JavaScript netreba.",
+        canvas: "`<canvas>` je prázdna plocha. Kruh nakreslí až JavaScript: `arc` pripraví tvar, `fill` zafarbí pixely.",
+        why: "SVG je zoznam tvarov, ktorý prehliadač drží v pamäti. Canvas je obrázok, po nakreslení v ňom kruh ako objekt nie je.",
+        use: "SVG na ikony a diagramy, canvas na hry a úpravu obrázkov.",
+      } },
+    { id: "posun", title: "Posun",
+      svg: [7, 8, 10], canvas: [18, 19],
+      state: { x: 280, circles: 1, zoom: 1 },
+      rows: ["SVG: <circle> cx 100 → 280", "canvas: plocha zmazaná, kruh nakreslený na x = 280"],
+      explain: {
+        svg: "zmeníš atribút `cx` a prehliadač kruh prekreslí sám.",
+        canvas: "`clearRect` zmaže celú plochu a `draw(280)` nakreslí kruh na novom mieste.",
+        why: "SVG vie, ktorý prvok je kruh. Canvas má iba pixely, preto nemá čo posunúť. Bez `clearRect` by ostali viditeľné oba kruhy.",
+        use: "pár pohyblivých tvarov zvládne SVG ľahšie. Ak sa v každej snímke mení celá scéna, hodí sa canvas.",
+      } },
+    { id: "dom", title: "Druhý kruh",
+      svg: [12, 13, 14], canvas: [21],
+      state: { x: 280, circles: 2, zoom: 1 },
+      rows: ["SVG: počet prvkov <circle> 1 → 2", "canvas: pribudli iba pixely, prvky žiadne"],
+      explain: {
+        svg: "`cloneNode` skopíruje prvok, `after` ho vloží do stránky. Oba kruhy môžeš ďalej meniť každý zvlášť.",
+        canvas: "stačí znova zavolať `draw(100)`. Bez `clearRect` ostane na ploche aj prvý kruh.",
+        why: "každý tvar v SVG je ďalší prvok v pamäti. Canvas má stále rovnaký počet pixelov.",
+        use: "pri tisícoch tvarov býva canvas rýchlejší, over si to meraním nižšie.",
+      } },
+    { id: "zoom", title: "Zoom ×4",
+      svg: [16, 17], canvas: [23, 24, 25],
+      state: { x: 280, circles: 2, zoom: 4 },
+      rows: ["SVG: mierka 1 → 4, okraj ostal hladký", "canvas: mierka 1 → 4, z pixela je štvorec 4 × 4"],
+      explain: {
+        svg: "vidíš stred plochy zväčšený štyrikrát. Prehliadač okraje kruhov vypočítal znova, preto sú hladké.",
+        canvas: "zväčšil sa hotový obrázok 400 × 240. `pixelated` vypne vyhladenie, aby bolo vidno jednotlivé pixely.",
+        why: "SVG pozná stred a polomer, canvas iba farby pixelov. Ostrý bude, až keď ho nakreslíš vo väčšom rozlíšení.",
+        use: "logá a ikony, ktoré menia veľkosť, rob v SVG.",
+      } },
   ],
 })
 
@@ -85,9 +100,6 @@ export const kviz = [
   { question: "Kde sa dá pridať poslucháč priamo na jeden tvar?",
     options: ["V SVG", "Na canvase", "V oboch"], answer: 0,
     explain: "Tvar v SVG je prvok DOM. Na canvase treba zásah vypočítať." },
-  { question: "Čo nájde čítačka obrazovky v `<canvas>` bez ďalšej práce?",
-    options: ["Všetky nakreslené tvary", "Nič o nakreslených tvaroch", "Iba nakreslený text"], answer: 1,
-    explain: "Obsah plátna nie je v strome prístupnosti. Treba text medzi značkami alebo `role` a `aria-label`." },
   { question: "Prečo je zväčšený canvas rozmazaný alebo kockatý?",
     options: ["Je to bitmapa s pevným počtom pixelov", "Canvas nepodporuje farby", "Chýba mu `viewBox`"], answer: 0,
     explain: "Väčšiu ostrosť dá väčšie `width` a `height` a nové nakreslenie." },
@@ -98,8 +110,7 @@ export const tahak = `<svg width="200" height="120">
   <circle cx="60" cy="60" r="30" />
 </svg>
 
-<canvas width="200" height="120"
-  role="img" aria-label="Kruh"></canvas>
+<canvas width="200" height="120"></canvas>
 <script>
 const canvas = document.querySelector("canvas");
 const ctx = canvas.getContext("2d");

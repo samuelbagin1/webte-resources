@@ -91,62 +91,6 @@ test("kombinácie skrývania, reálny fokus a kliknutie pri opacity: 0", async (
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(page.viewportSize()!.width)
 })
 
-test("klávesová aktivácia a hlasové prehrávanie nezávislé od systému", async ({ page }) => {
-  await page.addInitScript(() => {
-    class Utterance {
-      constructor(readonly text: string) {}
-    }
-    const record = (key: string, value: string) => document.documentElement.setAttribute(key, value)
-    Object.defineProperties(window, {
-      SpeechSynthesisUtterance: { value: Utterance },
-      speechSynthesis: { value: {
-        getVoices: () => [{ lang: "sk-SK" }],
-        speak: (utterance: Utterance) => record("data-spoken", utterance.text),
-        cancel: () => record("data-speech-cancelled", "true"),
-      } },
-    })
-  })
-  await page.goto(`${path}#krok-c-3`)
-  const scene = page.locator('[data-scene="aria"]')
-  await ready(scene)
-  await showResult(scene)
-  const html = page.locator("html")
-  const frame = scene.frameLocator("iframe")
-  const target = frame.locator("#ukazka")
-  const menu = frame.locator("#menu")
-  await expect(target).toHaveAttribute("tabindex", "0")
-  await target.focus()
-  await expect(target).toBeFocused()
-  await target.press("Enter")
-  await target.press("Space")
-  await expect(menu).toBeHidden()
-  await target.click()
-  await expect(menu).toBeVisible()
-
-  await scene.getByRole("button", { name: /^Krok 6:/ }).click()
-  await ready(scene)
-  await expect(target).toHaveAttribute("aria-expanded", "false")
-  const iframe = scene.locator("iframe")
-  const height = () => iframe.evaluate((node) => node.getBoundingClientRect().height)
-  const closedHeight = await height()
-  expect(closedHeight).toBeLessThan(88)
-  await target.press("Enter")
-  await expect(menu).toBeVisible()
-  await expect.poll(height).toBeGreaterThan(closedHeight)
-  const reader = scene.getByRole("region", { name: "Čo prečíta čítačka", exact: true })
-  await expect(reader.getByText("Menu, tlačidlo, rozbalené", { exact: true })).toBeVisible()
-  await target.press("Space")
-  await expect(menu).toBeHidden()
-  await expect.poll(height).toBe(closedHeight)
-  await expect(reader.getByText("Menu, tlačidlo, zbalené", { exact: true })).toBeVisible()
-
-  await expect(html).not.toHaveAttribute("data-spoken", /.+/)
-  await reader.getByRole("button", { name: "Prečítaj nahlas", exact: true }).click()
-  await expect(html).toHaveAttribute("data-spoken", "Menu, tlačidlo, zbalené")
-  await scene.getByRole("button", { name: /^Krok 5:/ }).click()
-  await expect(html).toHaveAttribute("data-speech-cancelled", "true")
-})
-
 test("hlavné výsledky sú pri 1280 × 800 dostupné bez posunu stĺpca", async ({ page }, info) => {
   test.skip(info.project.name !== "desktop")
   await page.setViewportSize({ width: 1280, height: 800 })
@@ -154,7 +98,6 @@ test("hlavné výsledky sú pri 1280 × 800 dostupné bez posunu stĺpca", async
   const cases = [
     ["pipeline", "Paint"],
     ["three-trees", "Tri stromy"],
-    ["aria", "Čo prečíta čítačka"],
   ]
   for (const [mode, visual] of cases) {
     const scene = page.locator(`[data-scene="${mode}"]`)

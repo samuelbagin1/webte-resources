@@ -80,7 +80,7 @@ Ručný návrat cez `sha` platí iba do ďalšieho zlúčenia do `main`. Preto p
 
 1. Beh `Deploy` je zelený a job `deploy` ukazuje adresu.
 2. Domovská stránka sa načíta s písmom a štýlmi.
-3. Lekcia `css/tabulka/`: náhľad sa vykreslí, kroky menia tabuľku a záložka Tailwind funguje.
+3. Lekcia `css/tabulka/`: náhľad sa vykreslí, kroky menia tabuľku. V lekcii `css/grid/` menia tlačidlá Mobil, Tablet a Desktop počet stĺpcov.
 4. Lekcia `javascript/fetch/`: skutočná požiadavka vráti dáta zo súboru `api/data.json`.
 5. `Ctrl K` (`⌘ K`) otvorí vyhľadávanie a výsledok vedie na lekciu.
 6. Neexistujúca adresa ukáže stránku 404 webu.

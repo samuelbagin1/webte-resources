@@ -10,35 +10,9 @@ import {
 } from "./helpers"
 
 const URL = "/css/tabulka/"
-const PROPS = ["backgroundColor", "color", "textAlign", "fontWeight", "borderTopWidth", "paddingTop"]
-
-/** Vypočítané štýly zopár buniek v iframe náhľadu. */
-async function cellStyles(page: Page) {
-  const frame = page.frameLocator("iframe").first()
-  await expect(frame.locator("td").first()).toBeVisible()
-  return frame.locator("table").evaluate((table, props) => {
-    const pick = (el: Element) => {
-      const cs = getComputedStyle(el)
-      return props.map((p) => cs[p as keyof CSSStyleDeclaration] as string)
-    }
-    const cells = [
-      table.querySelector("tr:nth-child(1) th"),
-      table.querySelector("tr:nth-child(2) td:nth-child(1)"),
-      table.querySelector("tr:nth-child(3) td:nth-child(4)"),
-      table.querySelector("tr:nth-child(4) td:nth-child(2)"),
-      table.querySelector("tr:last-child td:last-child"),
-    ]
-    return cells.map((c) => (c ? pick(c) : null))
-  }, PROPS)
-}
-
-async function goToLastStep(page: Page) {
-  const dots = page.getByRole("button", { name: /^Krok \d+:/ })
-  const count = await dots.count()
-  for (let i = 0; i < count; i++) {
-    if (i < count - 1) await page.getByRole("button", { name: "Ďalší krok" }).click()
-  }
-}
+/** Lekcie majú kód v stĺpcoch, záložky CSS a Tailwind má ukážka v katalógu. */
+const TABS_URL = "/katalog/#timeline"
+const tabbed = (page: Page) => page.locator('[data-slot="playground"][aria-label="2015: flexbox"]')
 
 test("hash #krok-a-6 otvorí šiesty krok", async ({ page }) => {
   await page.goto(`${URL}#krok-a-6`)
@@ -58,26 +32,33 @@ test("šípka doprava posunie o krok", async ({ page, isMobile }) => {
   await expect(page.getByText(/krok 2\/\d+/).first()).toBeVisible()
 })
 
-test("Tailwind záložka dá v poslednom kroku rovnaký vzhľad ako CSS", async ({ page }) => {
-  trackErrors(page)
-  await page.goto(URL)
-  await waitSandboxReady(page)
-  await showResult(page)
-  await goToLastStep(page)
-  // Zmena sa aplikuje po „zacielení“; počkáme, kým je vidieť hlavičku z posledného kroku.
-  await expect
-    .poll(async () => (await cellStyles(page))[0]?.[0], { timeout: 15_000 })
-    .toBe("rgb(0, 0, 0)")
-  const css = await cellStyles(page)
+/** Rozloženie a poloha položiek v náhľade ukážky so záložkami. */
+async function layout(page: Page) {
+  const list = tabbed(page).frameLocator("iframe").locator("ul")
+  await expect(list).toBeVisible()
+  return list.evaluate((el) => {
+    const { display, columnGap } = getComputedStyle(el)
+    const boxes = [...el.children].map((item) => {
+      const box = item.getBoundingClientRect()
+      return [box.x, box.y, box.width, box.height].map(Math.round)
+    })
+    return JSON.stringify([display, columnGap, boxes])
+  })
+}
 
-  await showCode(page)
-  await page.getByRole("tab", { name: "Tailwind" }).click()
-  await waitSandboxReady(page)
-  await showResult(page)
-  // Nový iframe sa vykreslí od začiatku; scéna ho dorovná na aktuálny krok.
-  await expect
-    .poll(async () => JSON.stringify(await cellStyles(page)), { timeout: 15_000 })
-    .toBe(JSON.stringify(css))
+test("Tailwind záložka dá rovnaký vzhľad ako CSS", async ({ page }) => {
+  trackErrors(page)
+  await page.goto(TABS_URL)
+  const lab = tabbed(page)
+  await lab.scrollIntoViewIfNeeded()
+  await showResult(lab)
+  await expect.poll(() => layout(page), { timeout: 15_000 }).toContain('"flex","8px"')
+  const css = await layout(page)
+
+  await showCode(lab)
+  await lab.getByRole("tab", { name: "Tailwind" }).click()
+  await showResult(lab)
+  await expect.poll(() => layout(page), { timeout: 15_000 }).toBe(css)
 })
 
 /** Krok vpred a riadky panelu po dobehnutí. */
@@ -137,14 +118,10 @@ test("počas zacielenia panel neukazuje riadky predchádzajúceho kroku", async 
   expect(now.filter((row) => first.includes(row))).toEqual([])
 })
 
-test("T prepne CSS a Tailwind, ? otvorí zoznam skratiek", async ({ page, isMobile }) => {
+test("? otvorí zoznam skratiek", async ({ page, isMobile }) => {
   test.skip(!!isMobile, "klávesnica je desktopová funkcia")
   await page.goto(URL)
   await waitSandboxReady(page)
-  await page.keyboard.press("t")
-  await expect(page.getByRole("tab", { name: "Tailwind" })).toHaveAttribute("aria-selected", "true")
-  await page.keyboard.press("t")
-  await expect(page.getByRole("tab", { name: "CSS" })).toHaveAttribute("aria-selected", "true")
   await page.keyboard.press("?")
   const dialog = page.getByRole("dialog", { name: "Klávesové skratky" })
   await expect(dialog).toBeVisible()
@@ -155,4 +132,41 @@ test("T prepne CSS a Tailwind, ? otvorí zoznam skratiek", async ({ page, isMobi
   }
   await page.keyboard.press("Escape")
   await expect(dialog).toBeHidden()
+})
+
+test("nth-child: vzorec a pseudotrieda vyfarbia skutočné odseky", async ({ page }) => {
+  await page.goto(URL)
+  const lab = page.locator('[data-slot="nth-playground"]')
+  await lab.scrollIntoViewIfNeeded()
+  const yellow = () =>
+    lab.locator("[data-nth-sample]").evaluate((box) =>
+      [...box.children].flatMap((el, i) => (getComputedStyle(el).backgroundColor === "rgb(255, 225, 0)" ? [i + 1] : []))
+    )
+  const marked = () =>
+    lab.locator("[data-nth-sample]").evaluate((box) =>
+      [...box.children].flatMap((el, i) => (el.hasAttribute("data-matched") ? [i + 1] : []))
+    )
+  const press = (name: string) => lab.getByRole("button", { name, exact: true }).click()
+  await expect.poll(yellow).toEqual([4, 6, 8])
+  // Klik spred hydratácie nič neurobí, preto sa opakuje.
+  await expect(async () => {
+    await press(":nth-of-type")
+    expect(await yellow()).toEqual([3, 6])
+  }).toPass()
+  await expect(lab.getByTestId("nth-orders")).toHaveText("2n → 2, 4")
+  await expect(lab.getByRole("region", { name: "HTML s CSS" })).toContainText("<h4>Nadpis</h4>")
+  await press("Externý")
+  await expect(lab.getByRole("region", { name: "styly.css" })).toContainText("p:nth-of-type(2n)")
+  await expect(lab.getByRole("region", { name: "index.html" }).locator("[data-marked]")).toHaveCount(2)
+  for (const kind of [":nth-child", ":nth-of-type", ":nth-last-child"]) {
+    await press(kind)
+    for (const formula of ["odd", "even", "3n", "n+3", "-n+3"]) {
+      await press(formula)
+      // Výber prehliadača a popis pri prvku musia sedieť.
+      expect(await marked(), `${kind}(${formula})`).toEqual(await yellow())
+    }
+  }
+  await lab.getByRole("textbox").fill("2x")
+  await expect(lab.getByRole("status")).toContainText("Neplatný vzorec")
+  await expect(lab.getByTestId("nth-orders")).toContainText("-n+3")
 })

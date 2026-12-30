@@ -40,8 +40,8 @@ function Chain({ state, previous }: ModelViewProps) {
 
 /** Kruh v SVG a na canvase. */
 function Compare({ state }: ModelViewProps) {
-  const { html, code, listeners } = state as CompareState
-  return <SvgCanvasStage key={code} html={html} code={code} clickable={listeners} />
+  const { svg, canvas } = state as CompareState
+  return <SvgCanvasStage svg={svg} canvas={canvas} />
 }
 
 /** Register vizualizérov scény nad modelom; nový pohľad pridá jednu položku. */

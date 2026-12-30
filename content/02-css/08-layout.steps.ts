@@ -1,117 +1,15 @@
-import { cssScenario } from "@/lib/scenario/css"
-
-const reset = `*, ::before, ::after { box-sizing: border-box; }
-  body { margin: 0; padding: 8px; color: #111827; font: 14px/20px system-ui, sans-serif; }
-  p { margin: 0; }`
-
-const floatBase = `@layer base {
-  ${reset}
-  .obal { background-color: #fef9c3; }
-  .obsah { padding: 8px; background-color: #bfdbfe; }
-  .panel { padding: 8px; background-color: #fbcfe8; }
-  .pata { padding: 8px; background-color: #d1d5db; }
-}`
-
-/** Scéna A: float, clear a výška rodiča. */
-export const floaty = cssScenario({
-  html: `<div class="obal">
-  <div class="obsah">Obsah<br>druhý riadok<br>tretí riadok</div>
-  <div class="panel">Panel</div>
-</div>
-<div class="pata">Päta</div>`,
-  base: floatBase,
-  steps: [
-    {
-      id: "float",
-      title: "float: left",
-      css: `.obsah { float: left; width: 60%; }`,
-      tw: { ".obsah": "float-left w-[60%]" },
-      watch: { selector: ".obsah, .panel, .obal", props: ["float", "height"] },
-      explain:
-        "`float: left` vyberie obsah z bežného toku a posunie ho doľava. Box panela sa posunie hore pod neho, jeho text ho obteká a `.obal` má už iba výšku panela.",
-    },
-    {
-      id: "druhy-float",
-      title: "float: right",
-      css: `.panel { float: right; width: 30%; }`,
-      tw: { ".panel": "float-right w-[30%]" },
-      watch: { selector: ".obal", props: ["height"] },
-      explain:
-        "Plávajúce prvky sa do výšky rodiča nezapočítavajú. `.obal` nemá iný obsah, preto má výšku 0 a jeho pozadie zmizne. Päta sa posunie hore vedľa stĺpcov.",
-    },
-    {
-      id: "clear",
-      title: "clear: both",
-      css: `.pata { clear: both; }`,
-      tw: { ".pata": "clear-both" },
-      watch: { selector: ".pata, .obal", props: ["height", "clear"] },
-      explain:
-        "`clear: both` posunie pätu pod oba plávajúce stĺpce. Výška `.obal` ostáva 0.",
-    },
-    {
-      id: "flow-root",
-      title: "flow-root",
-      css: `.obal { display: flow-root; }`,
-      tw: { ".obal": "flow-root" },
-      watch: { selector: ".obal", props: ["display", "height"] },
-      explain:
-        "`display: flow-root` vytvorí z rodiča samostatný blok formátovania, ktorý obklopí aj plávajúce deti. Výška `.obal` je výška vyššieho stĺpca.",
-    },
-  ],
-})
-
-const positionBase = `@layer base {
-  ${reset}
-  .obal { padding: 8px; background-color: #fef9c3; }
-  .blok { padding: 4px 8px; background-color: #d1d5db; }
-  .stitok { background-color: #fbcfe8; padding: 4px 8px; }
-}`
-
-/** Scéna B: position. */
-export const pozicie = cssScenario({
-  html: `<div class="obal">
-  <div class="blok">Prvý blok</div>
-  <div class="stitok">Štítok</div>
-  <div class="blok">Tretí blok</div>
-</div>`,
-  base: positionBase,
-  steps: [
-    {
-      id: "relative",
-      title: "relative",
-      css: `.stitok { position: relative; left: 40px; top: 8px; }`,
-      tw: { ".stitok": "relative left-[40px] top-[8px]" },
-      watch: { selector: ".stitok", props: ["position", "left", "top"] },
-      explain:
-        "`position: relative` posunie iba vykreslenie prvku. Jeho pôvodné miesto v toku ostáva obsadené, preto sa tretí blok nepohne.",
-    },
-    {
-      id: "absolute",
-      title: "absolute",
-      css: `.stitok { position: absolute; left: auto; right: 0; top: 0; }`,
-      tw: { ".stitok": "absolute left-auto right-0 top-0" },
-      watch: { selector: ".stitok, .obal", props: ["position", "height"] },
-      explain:
-        "`absolute` vyberie prvok z toku, takže rodič sa skráti. Bez pozicovaného predka sa `top` a `right` merajú od východiskového obsahového bloku stránky.",
-    },
-    {
-      id: "predok",
-      title: "Pozicovaný predok",
-      css: `.obal { position: relative; }`,
-      tw: { ".obal": "relative" },
-      watch: { selector: ".obal", props: ["position"] },
-      explain:
-        "Predok s `position: relative` sa stane obsahovým blokom pre absolútne potomky. Štítok sa preto presunie do rohu `.obal`.",
-    },
-  ],
-})
-
 export const kviz = [
   {
-    question: "Rodič obsahuje iba plávajúce prvky. Aká je jeho výška bez ďalších úprav?",
-    options: ["Výška najvyššieho dieťaťa", "0 (iba padding a okraj)", "Súčet výšok detí"],
+    question: "Obrázok má `float: left`. Čo urobí text za ním?",
+    options: ["Začne až pod obrázkom", "Obteká obrázok sprava", "Prekryje obrázok"],
     answer: 1,
-    explain: "Plávajúce prvky sú mimo bežného toku. Pomôže `display: flow-root` alebo clearfix.",
+    explain: "Obrázok ide k ľavému okraju, text vyplní miesto vedľa neho a pod ním.",
+  },
+  {
+    question: "Odsek má začať až pod plávajúcim obrázkom. Čo mu nastavíš?",
+    options: ["`float: none`", "`clear: both`", "`position: relative`"],
+    answer: 1,
+    explain: "`clear` patrí odseku, nie obrázku. `float: none` na odseku nič nezmení, lebo pláva obrázok.",
   },
   {
     question: "Čo ostane v toku po `position: absolute`?",
@@ -120,14 +18,20 @@ export const kviz = [
     explain: "Pôvodné miesto si necháva iba `position: relative` (a `sticky`).",
   },
   {
-    question: "Ktorá technika rozmiestni hlavičku, bočný panel aj pätu v dvoch rozmeroch jedným pravidlom na rodičovi?",
-    options: ["float", "flexbox", "grid"],
-    answer: 2,
-    explain: "Grid definuje riadky aj stĺpce naraz, flexbox rozmiestňuje v jednom smere.",
+    question: "Čo urobí `position: sticky` s `top: 0` pri posúvaní stránky?",
+    options: [
+      "Drží prvok v rohu okna od začiatku",
+      "Prvok ide s textom, kým nepríde k hornému okraju, potom sa prilepí",
+      "Prvok sa meria od najbližšieho pozicovaného predka",
+    ],
+    answer: 1,
+    explain: "Od začiatku sa okna drží `fixed`. Od predka sa meria `absolute`.",
   },
 ]
 
-export const tahak = `.obal { display: flow-root; }        /* obklopí floaty */
-.pata { clear: both; }               /* pod floaty */
-.obal { position: relative; }        /* predok pre absolute */
-.stitok { position: absolute; top: 0; right: 0; }`
+export const tahak = `.obrazok { float: left; }          /* text ho obteká sprava */
+.odsek { clear: both; }           /* začne až pod obrázkom */
+.obal { position: relative; }     /* od tohto rodiča sa meria absolute */
+.stitok { position: absolute; top: 0; right: 0; }
+.tlacidlo { position: fixed; bottom: 0; } /* drží sa okna */
+.menu { position: sticky; top: 0; }       /* prilepí sa hore */`

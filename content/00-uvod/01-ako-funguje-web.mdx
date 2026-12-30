@@ -1,25 +1,15 @@
 ---
 title: Ako funguje web
-description: Od zadania URL po vykreslenie stránky a reakciu na kliknutie
+description: Čo v stránke robí HTML, CSS a JavaScript a čo sa stane, keď jednu vrstvu vypneš
 lecture: [1]
 slides: "P01 s. 4–6"
 level: zaklad
-tags: [web, http, html, css, javascript]
+tags: [web, html, css, javascript]
 ---
 
-import { cesta, kviz, stranka, tahak } from "./01-ako-funguje-web.steps"
+import { kviz, stranka, tahak } from "./01-ako-funguje-web.steps"
 
-Prehliadač po zadaní adresy požiada server o dokument. Z HTML zistí, ktoré ďalšie súbory má načítať, aby stránka dostala vzhľad a správanie.
-
-## Cesta stránky
-
-Klikni na riadok v kóde a prejdi na krok, v ktorom sa daná správa objavila. Výber paketu alebo požiadavky v časovej osi zvýrazní správu v záložke „Kód“.
-
-<NetworkScene id="a" title="Cesta stránky" scenario={cesta} page={stranka} />
-
-HTTP/1.1 ukončuje riadky znakom CRLF. Pred prvou požiadavkou cez HTTPS môže prehliadač potrebovať preklad názvu cez DNS a nadviazanie zabezpečeného spojenia. Časová os meria čas od zadania adresy.
-
-Klasický externý skript bez `async` a `defer` zastaví spracovanie HTML, kým sa nenačíta a nevykoná. V ukážke prehliadač vďaka `defer` môže spracúvať HTML počas sťahovania skriptu.
+Prehliadač po zadaní adresy URL požiada server o dokument. Z HTML zistí, ktoré ďalšie súbory má načítať, aby stránka dostala vzhľad a správanie.
 
 ## Tri vrstvy
 
@@ -33,13 +23,12 @@ Vypni CSS a skús „Pridať“. Potom vypni JavaScript a klikni znova. Nakoniec
 
 ## Zhrnutie
 
-- Požiadavka HTTP/1.1 začína metódou, cestou a verziou protokolu. Hlavička `Host` uvádza požadovaný server.
-- Odpoveď začína stavovým riadkom. Prázdny riadok oddeľuje hlavičky od tela.
-- Odkazy v HTML môžu vyvolať ďalšie požiadavky, ktoré sa časovo prekrývajú.
-- HTML dodá štruktúru, CSS vzhľad a JavaScript môže meniť dokument v reakcii na udalosti.
+- Prehliadač najprv načíta HTML a z neho zistí, ktoré CSS a JavaScript má načítať.
+- HTML dodá štruktúru, CSS vzhľad a JavaScript mení stránku po kliknutí.
+- Bez CSS alebo JavaScriptu stránka ostane, bez HTML nie je čo zobraziť.
 
 <Quiz id="ako-funguje-web" questions={kviz} />
 
-<Cheatsheet lang="http" title="Ťahák · Požiadavka a odpoveď HTTP/1.1">{tahak}</Cheatsheet>
+<Cheatsheet lang="html" title="Ťahák · HTML, CSS a JavaScript v jednej stránke">{tahak}</Cheatsheet>
 
-Podrobnosti o formáte správ a načítaní zdrojov opisujú [RFC 9112](https://www.rfc-editor.org/rfc/rfc9112.html), [MDN o skriptoch](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/script) a [MDN o štýloch](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/link).
+Podrobnosti o pripojení súborov opisuje [MDN o skriptoch](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/script) a [MDN o štýloch](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/link).

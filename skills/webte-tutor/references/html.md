@@ -2,61 +2,33 @@
 
 # HTML
 
-## Kostra dokumentu a blokové prvky
+## Kostra dokumentu
 
 - Cesta: `/html/kostra/`
-- Popis: Ako vzniká HTML dokument a ako display určuje, či prvok zaberie celý riadok, alebo tečie v texte
-- Tagy: html, display, kostra
-- Pojmy (glosar.md): blokový prvok, DOCTYPE, riadkový prvok
+- Popis: Z čoho sa skladá HTML dokument a na čo sú header, nav, main, section, footer, div a span
+- Tagy: html, kostra, semantika, pristupnost
+- Pojmy (glosar.md): blokový prvok, DOCTYPE, orientačný bod, sémantický prvok
 
 ### Zhrnutie
 
 - Dokument má `<!DOCTYPE html>` a prvok `html` s vetvami `head` a `body`.
+- `header` je hlavička, `nav` hlavné odkazy, `main` hlavný obsah a `footer` pätička stránky.
+- `section` a `article` majú mať vlastný nadpis a úrovne nadpisov sa nepreskakujú.
+- `main` je na stránke iba jeden, `header` a `footer` sa do seba nevnárajú.
 - `div` je predvolene blokový a `span` riadkový; oba nenesú význam.
-- `width` a `height` sa na riadkové prvky s textom (napríklad `span`) neuplatňujú, na `inline-block` a `block` áno. Výnimkou sú prvky s vlastným obsahom, napríklad `img` a `video`: tie rozmery prijmú aj ako `inline`.
-- `display` je CSS, kategórie obsahu sú pravidlá HTML.
 
 ### Scény a kroky
 
 #### Prvky v dokumente
 
 1. Kostra dokumentu `/html/kostra/#krok-a-1`
-2. Prvý div `/html/kostra/#krok-a-2`
-3. Druhý div `/html/kostra/#krok-a-3`
-4. Span v odseku `/html/kostra/#krok-a-4`
-
-#### Riadkový prvok a display
-
-1. Šírka na riadkovom prvku `/html/kostra/#krok-b-1`
-2. inline-block `/html/kostra/#krok-b-2`
-3. block `/html/kostra/#krok-b-3`
-4. none `/html/kostra/#krok-b-4`
-
-## Sémantické tagy a stavebnica
-
-- Cesta: `/html/semantika/`
-- Popis: Výmena div za významové prvky nezmení vzhľad, ale zmení, čo o stránke vie prehliadač a čítačka
-- Tagy: html, semantika, pristupnost
-- Pojmy (glosar.md): orientačný bod, sémantický prvok
-
-### Zhrnutie
-
-- Významové prvky vyzerajú predvolene ako `div`, líšia sa významom.
-- `header`, `nav`, `main`, `aside` a `footer` tvoria orientačné body; `header` a `footer` iba mimo sekcií.
-- `header` a `footer` sa do seba nevnárajú a `main` je na stránke iba jeden.
-- `article` a `section` majú mať nadpis a úrovne nadpisov sa nepreskakujú.
-
-### Scény a kroky
-
-#### Z div na sémantiku
-
-1. Iba div `/html/semantika/#krok-a-1`
-2. header `/html/semantika/#krok-a-2`
-3. nav `/html/semantika/#krok-a-3`
-4. article a section `/html/semantika/#krok-a-4`
-5. aside `/html/semantika/#krok-a-5`
-6. footer `/html/semantika/#krok-a-6`
-7. Súhrn `/html/semantika/#krok-a-7`
+2. header `/html/kostra/#krok-a-2`
+3. nav `/html/kostra/#krok-a-3`
+4. main `/html/kostra/#krok-a-4`
+5. section `/html/kostra/#krok-a-5`
+6. p a span `/html/kostra/#krok-a-6`
+7. div `/html/kostra/#krok-a-7`
+8. footer `/html/kostra/#krok-a-8`
 
 ## Atlas HTML tagov
 

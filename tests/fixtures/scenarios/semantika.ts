@@ -1,3 +1,5 @@
+/** Výmena `div` za významové prvky, vyradená z kapitoly HTML (ADR 0046). Drží `htmlScenario` otestovaný. */
+
 import { htmlScenario } from "@/lib/scenario/html"
 
 /** Stránka v štýle HTML4: všetko sú `div`y. */
@@ -90,68 +92,3 @@ export const semantika = htmlScenario({
     },
   ],
 })
-
-/** Cieľové rozloženie výzvy. */
-export const ciel = `<header><h1></h1></header>
-<nav></nav>
-<main>
-  <article><h2></h2><p></p></article>
-  <aside></aside>
-</main>
-<footer></footer>`
-
-export const kviz = [
-  {
-    question: 'Čo sa zmení po prepísaní `div id="nav"` na `nav` bez CSS?',
-    options: [
-      "Vzhľad odkazov",
-      "Poradie prvkov na stránke",
-      "Význam: pribudne orientačný bod `navigation`",
-      "Nič",
-    ],
-    answer: 2,
-  },
-  {
-    question: "Kde nesmie byť `header`?",
-    options: ["V `article`", "Vo `footer`", "V `body`", "V `main`"],
-    answer: 1,
-    explain: "Obsah `footer` nesmie obsahovať `header` ani `footer`.",
-  },
-  {
-    question: "Koľko zobrazených prvkov `main` smie byť na stránke?",
-    options: ["Jeden", "Dva", "Jeden v každom `article`", "Ľubovoľne"],
-    answer: 0,
-  },
-  {
-    question: "Po `h2` nasleduje ďalší nadpis. Ktorý porušuje poradie?",
-    options: ["`h2`", "`h3`", "`h1`", "`h4`"],
-    answer: 3,
-    explain: "Úroveň smie oproti predošlému nadpisu stúpnuť najviac o 1.",
-  },
-  {
-    question: "Na čo nie je `section` určená?",
-    options: [
-      "Na kapitolu s nadpisom",
-      "Na tematickú časť článku",
-      "Na zoskupenie iba kvôli štýlu",
-      "Na časť stránky s vlastnou témou",
-    ],
-    answer: 2,
-    explain: "Na štýlovanie bez významu slúži `div`.",
-  },
-]
-
-export const tahak = `<body>
-  <header><h1>Názov</h1></header>
-  <nav><a href="/">Domov</a></nav>
-  <main>
-    <article>
-      <h2>Nadpis článku</h2>
-      <section>
-        <h3>Kapitola</h3>
-      </section>
-    </article>
-    <aside>Súvisiace</aside>
-  </main>
-  <footer><address>autor@example.com</address></footer>
-</body>`

@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest"
 
-import { semantika } from "@/content/01-html/02-semantika.steps"
 import { prvky } from "@/content/01-html/01-kostra.steps"
 import { tagy } from "@/content/01-html/03-atlas-tagov.tags"
 import { computeLineMarks } from "@/lib/code/line-marks"
@@ -8,7 +7,9 @@ import { cssScenario } from "@/lib/scenario/css"
 import { htmlScenario } from "@/lib/scenario/html"
 import { isVoid, tagAtlas } from "@/lib/scenario/tags"
 
-describe("htmlScenario (lekcia 1.2)", () => {
+import { semantika } from "./fixtures/scenarios/semantika"
+
+describe("htmlScenario", () => {
   it("z rozdielu stavov vyráta riadky panelu a orientačné body", () => {
     expect(semantika.states.map((s) => s.landmarks.map((l) => l.role))).toEqual(
       [
@@ -52,7 +53,7 @@ describe("htmlScenario (lekcia 1.2)", () => {
 describe("add a frame v cssScenario (lekcia 1.1)", () => {
   it("prvok je pred svojím krokom skrytý a jeho riadok stlmený", () => {
     const line = prvky.code.html.lines.findIndex((l) =>
-      l.includes('id="druhy"')
+      l.includes("<nav>")
     )
     expect(computeLineMarks(prvky.code.html, 1)[line].mark).toBe("dim")
     expect(computeLineMarks(prvky.code.html, 2)[line].mark).toBe("new")

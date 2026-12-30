@@ -5,7 +5,7 @@
 ## Od HTML k pixelom
 
 - Cesta: `/dom/od-html-k-pixelom/`
-- Popis: Ako prehliadač vykreslí HTML a CSS a ako skrývanie a ARIA ovplyvňujú prístupnosť
+- Popis: Ako prehliadač vykreslí HTML a CSS a čo sa stane, keď prvok skryješ
 - Tagy: dom, cssom, layout, paint, aria, pristupnost
 - Pojmy (glosar.md): ARIA, CSSOM, layout, paint, render tree
 
@@ -14,7 +14,7 @@
 - DOM obsahuje uzly dokumentu. CSSOM sprístupňuje spracované CSS pravidlá.
 - Layout určuje polohu a rozmery boxov. Paint pripraví ich vizuálny obsah.
 - `display: none` a bežný atribút `hidden` v tejto ukážke vyradia prvok z layoutu. `visibility: hidden` mu miesto ponechá.
-- Natívny `button` má rolu, fokus aj klávesovú aktiváciu. Atribúty ARIA opisujú sémantiku alebo stav.
+- `opacity: 0` prvok iba spriehľadní, klikať naň sa dá ďalej. `aria-hidden="true"` ho skryje iba pred čítačkou.
 
 ### Scény a kroky
 
@@ -25,15 +25,6 @@
 3. Render tree `/dom/od-html-k-pixelom/#krok-a-3`
 4. Layout `/dom/od-html-k-pixelom/#krok-a-4`
 5. Paint `/dom/od-html-k-pixelom/#krok-a-5`
-
-#### ARIA a klávesnica
-
-1. Klikateľný div `/dom/od-html-k-pixelom/#krok-c-1`
-2. Pridaj rolu `/dom/od-html-k-pixelom/#krok-c-2`
-3. Pridaj fokus `/dom/od-html-k-pixelom/#krok-c-3`
-4. Pomenuj tlačidlo `/dom/od-html-k-pixelom/#krok-c-4`
-5. Oznám stav `/dom/od-html-k-pixelom/#krok-c-5`
-6. Použi button `/dom/od-html-k-pixelom/#krok-c-6`
 
 ## Čo je DOM
 
@@ -58,13 +49,6 @@
 4. Implicitné ukončenie odseku `/dom/co-je-dom/#krok-a-4`
 5. Doplnené tbody `/dom/co-je-dom/#krok-a-5`
 6. Výsledný dokument `/dom/co-je-dom/#krok-a-6`
-
-#### Dokument bez značiek kostry
-
-1. Hlavička z kontextu `/dom/co-je-dom/#krok-b-1`
-2. Telo z kontextu `/dom/co-je-dom/#krok-b-2`
-3. Uzol komentára `/dom/co-je-dom/#krok-b-3`
-4. Druhý prvok v tele `/dom/co-je-dom/#krok-b-4`
 
 ## Navigácia v strome: Node vs Element
 

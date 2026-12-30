@@ -2,20 +2,20 @@
 
 # CSS
 
-## Anatómia pravidla, pripojenie CSS a Tailwind
+## Anatómia pravidla a pripojenie CSS
 
 - Cesta: `/css/anatomia/`
-- Popis: Z čoho sa skladá CSS pravidlo, kam ho zapísať a čo vytvorí trieda v Tailwinde
+- Popis: Z čoho sa skladá CSS pravidlo a kam ho zapísať
 - Tagy: css, tailwind
 - Pojmy (glosar.md): CSS pravidlo, deklarácia, Tailwind trieda
 
 ### Zhrnutie
 
 - Pravidlo má selektor a v `{ }` deklarácie `vlastnosť: hodnota;`.
-- Deklarácie oddeľuje `;`. Neplatnú deklaráciu prehliadač zahodí.
+- Deklarácie oddeľuje `;`.
 - CSS sa pripája atribútom `style`, značkou `<style>` alebo externým súborom cez `<link>` či `@import`.
 - Externý súbor je jeden pre viac stránok, ale je to ďalšia požiadavka.
-- Tailwind trieda sa prekladá na CSS deklarácie; jedna trieda ich môže nastaviť viac.
+- Tailwind trieda je skratka pre CSS deklarácie.
 
 ### Scény a kroky
 
@@ -25,20 +25,9 @@
 2. Druhá deklarácia `/css/anatomia/#krok-a-2`
 3. Pravidlo pre nadpis `/css/anatomia/#krok-a-3`
 4. Zarovnanie nadpisu `/css/anatomia/#krok-a-4`
-
-#### Chybné deklarácie
-
-1. Chýba bodkočiarka `/css/anatomia/#krok-b-1`
-2. Správny zápis `/css/anatomia/#krok-b-2`
-3. Neplatná hodnota `/css/anatomia/#krok-b-3`
-4. Platná hodnota `/css/anatomia/#krok-b-4`
-
-#### Triedy a vlastnosti
-
-1. Farba textu `/css/anatomia/#krok-c-1`
-2. Veľkosť textu `/css/anatomia/#krok-c-2`
-3. Hrúbka písma `/css/anatomia/#krok-c-3`
-4. Zarovnanie na stred `/css/anatomia/#krok-c-4`
+5. Selektor triedy `/css/anatomia/#krok-a-5`
+6. Pozadie a vnútorný okraj `/css/anatomia/#krok-a-6`
+7. Viac selektorov naraz `/css/anatomia/#krok-a-7`
 
 ## Selektory
 
@@ -109,32 +98,31 @@
 #### :where, :is, * a kombinátory
 
 1. :where má nulu `/css/specificita/#krok-b-1`
-2. Prvok prebije :where `/css/specificita/#krok-b-2`
-3. Univerzálny selektor `/css/specificita/#krok-b-3`
-4. :is berie najsilnejší argument `/css/specificita/#krok-b-4`
-5. Kombinátory nepridávajú nič `/css/specificita/#krok-b-5`
+2. :is berie najsilnejší argument `/css/specificita/#krok-b-2`
+3. * a kombinátory majú nulu `/css/specificita/#krok-b-3`
 
 #### Čo sa dedí
 
 1. Farba sa dedí `/css/specificita/#krok-c-1`
-2. Okraj sa nededí `/css/specificita/#krok-c-2`
-3. Padding sa nededí `/css/specificita/#krok-c-3`
+2. Odkaz prevezme farbu `/css/specificita/#krok-c-2`
+3. Okraj a padding sa nededia `/css/specificita/#krok-c-3`
 4. Vlastná hodnota v podstrome `/css/specificita/#krok-c-4`
 5. Vynútené dedenie `/css/specificita/#krok-c-5`
 
 ## Box model
 
 - Cesta: `/css/box-model/`
-- Popis: Ako width, padding, border, margin a box-sizing menia veľkosť prvku a priestor okolo neho
-- Tagy: css, rozlozenie
-- Pojmy (glosar.md): box model, box-sizing, margin, padding, zlučovanie marginov
+- Popis: Ako width, padding, border, margin a box-sizing menia veľkosť prvku a ako display určuje, či zaberie celý riadok
+- Tagy: css, rozlozenie, display
+- Pojmy (glosar.md): box model, box-sizing, margin, padding, riadkový prvok, zlučovanie marginov
 
 ### Zhrnutie
 
 - Pri `content-box` sa padding a okraj pripočítajú k `width`.
 - Pri `border-box` sú súčasťou `width` a obsah sa zúži.
 - `margin` je mimo prvku a nemá pozadie.
-- Zvislé marginy susedných blokov sa zlúčia na väčší z nich.
+- Zvislé marginy susedných blokov sa zlúčia na väčší z nich, rovnako aj margin rodiča a jeho prvého alebo posledného dieťaťa.
+- `width` a `height` sa na riadkové prvky s textom (napríklad `span`) neuplatňujú, na `inline-block` a `block` áno. Výnimkou sú prvky s vlastným obsahom, napríklad `img` a `video`.
 
 ### Scény a kroky
 
@@ -144,19 +132,20 @@
 2. Padding `/css/box-model/#krok-a-2`
 3. Okraj `/css/box-model/#krok-a-3`
 4. Margin `/css/box-model/#krok-a-4`
-5. Pozadie `/css/box-model/#krok-a-5`
-6. Kolaps marginov `/css/box-model/#krok-a-6`
-7. border-box `/css/box-model/#krok-a-7`
+5. Kolaps marginov `/css/box-model/#krok-a-5`
+6. border-box `/css/box-model/#krok-a-6`
 
 #### ul a li
 
 1. Padding zoznamu `/css/box-model/#krok-b-1`
 2. Margin položiek `/css/box-model/#krok-b-2`
+3. Padding položiek `/css/box-model/#krok-b-3`
+4. Margin unikne z rodiča `/css/box-model/#krok-b-4`
 
 ## Text pred CSS a po ňom
 
 - Cesta: `/css/text/`
-- Popis: Ako textové vlastnosti postupne menia neštýlovaný HTML článok, odkazy a blok kódu
+- Popis: Ako textové vlastnosti postupne menia neštýlovaný HTML článok, ako fungujú stavy odkazu a čím sa líšia jednotky px, rem a em
 - Tagy: css, text
 - Pojmy (glosar.md): rem
 
@@ -165,8 +154,7 @@
 - `font-family`, `color` a `line-height` nastavené na obale článku zdedia potomkovia.
 - Hodnota `line-height` bez jednotky je násobok veľkosti písma.
 - Stavy odkazu sa zapisujú v poradí L-V-F-H-A.
-- `rem` sa riadi veľkosťou písma koreňa, `px` nie.
-- `overflow-x: auto` drží dlhý riadok vnútri bloku.
+- `px` je pevné, `rem` sa riadi písmom koreňa a `em` písmom rodiča.
 
 ### Scény a kroky
 
@@ -178,18 +166,10 @@
 4. Riadkovanie `/css/text/#krok-a-4`
 5. Šírka riadku `/css/text/#krok-a-5`
 6. Medzery medzi odsekmi `/css/text/#krok-a-6`
-7. Odsadenie prvého riadku `/css/text/#krok-a-7`
+7. Odkaz `/css/text/#krok-a-7`
 8. Citát `/css/text/#krok-a-8`
 
-#### Odkazy a kód
-
-1. Farba odkazu `/css/text/#krok-b-1`
-2. Podčiarknutie `/css/text/#krok-b-2`
-3. Písmo kódu `/css/text/#krok-b-3`
-4. Blok kódu `/css/text/#krok-b-4`
-5. Posuvník v bloku `/css/text/#krok-b-5`
-
-## Tabuľka krok po kroku
+## Tabuľka
 
 - Cesta: `/css/tabulka/`
 - Popis: Ako sa HTML tabuľka mení pridávaním CSS vlastností riadok po riadku
@@ -206,7 +186,7 @@
 
 ### Scény a kroky
 
-#### Tabuľka krok po kroku
+#### Tabuľka
 
 1. Šírka a zlúčené okraje `/css/tabulka/#krok-a-1`
 2. Bez okrajov buniek `/css/tabulka/#krok-a-2`
@@ -220,34 +200,19 @@
 10. Druhý riadok od konca `/css/tabulka/#krok-a-10`
 11. Posledné tri riadky `/css/tabulka/#krok-a-11`
 
-## Layout kedysi a dnes
+## Layout
 
 - Cesta: `/css/layout/`
-- Popis: Ako sa rozloženie stránky stavalo tabuľkami, pozicovaním a floatmi a ako dnes flexboxom a gridom
+- Popis: Ako float a position posúvajú prvky mimo bežného toku stránky
 - Tagy: css
 - Pojmy (glosar.md): float, pozicovanie
 
 ### Zhrnutie
 
-- `float` vyberie prvok z toku, text ho obteká a rodič sa o jeho výšku nezväčší.
-- `clear` posunie prvok pod floaty, `display: flow-root` ich obklopí rodičom.
+- `float` posunie obrázok na kraj a text ho obteká, `clear` obtekanie ukončí.
 - `position: relative` si miesto v toku necháva, `absolute` nie a meria sa od najbližšieho pozicovaného predka.
-- Flexbox rozmiestňuje v jednom smere, grid v riadkoch aj stĺpcoch.
-
-### Scény a kroky
-
-#### Float, clear a výška rodiča
-
-1. float: left `/css/layout/#krok-a-1`
-2. float: right `/css/layout/#krok-a-2`
-3. clear: both `/css/layout/#krok-a-3`
-4. flow-root `/css/layout/#krok-a-4`
-
-#### position
-
-1. relative `/css/layout/#krok-b-1`
-2. absolute `/css/layout/#krok-b-2`
-3. Pozicovaný predok `/css/layout/#krok-b-3`
+- `fixed` sa drží okna, `sticky` sa prilepí, až keď k nemu doposúvaš.
+- Na stĺpce použi flexbox alebo grid, nie `float`.
 
 ## Flexbox
 
@@ -263,31 +228,6 @@
 - `flex-wrap: wrap` dovolí ďalšie riadky.
 - `flex-grow` delí voľné miesto, `flex: 1` delí celé miesto rovnako.
 - `margin: auto` na položke pohltí voľné miesto.
-
-### Scény a kroky
-
-#### Osi a zarovnanie
-
-1. display: flex `/css/flexbox/#krok-a-1`
-2. column `/css/flexbox/#krok-a-2`
-3. justify-content `/css/flexbox/#krok-a-3`
-4. späť row `/css/flexbox/#krok-a-4`
-5. align-items `/css/flexbox/#krok-a-5`
-6. gap `/css/flexbox/#krok-a-6`
-7. space-between `/css/flexbox/#krok-a-7`
-
-#### Keď položkám nestačí miesto
-
-1. width a shrink `/css/flexbox/#krok-b-1`
-2. flex-shrink: 0 `/css/flexbox/#krok-b-2`
-3. flex-wrap `/css/flexbox/#krok-b-3`
-4. margin-left: auto `/css/flexbox/#krok-b-4`
-
-#### flex-grow a flex-basis
-
-1. flex-grow `/css/flexbox/#krok-c-1`
-2. flex-basis: 0 `/css/flexbox/#krok-c-2`
-3. Pomer 1 : 1 : 2 `/css/flexbox/#krok-c-3`
 
 ## Grid a responzivita
 
@@ -314,17 +254,3 @@
 4. Čísla čiar `/css/grid/#krok-a-4`
 5. Oblasti `/css/grid/#krok-a-5`
 6. fr `/css/grid/#krok-a-6`
-
-#### repeat, auto-fit a minmax
-
-1. Tri stĺpce `/css/grid/#krok-b-1`
-2. auto-fit `/css/grid/#krok-b-2`
-3. Celý riadok `/css/grid/#krok-b-3`
-4. Väčšie minimum `/css/grid/#krok-b-4`
-
-#### Rozloženie podľa šírky
-
-1. Desktop `/css/grid/#krok-c-1`
-2. max-width `/css/grid/#krok-c-2`
-3. min-width `/css/grid/#krok-c-3`
-4. Skrytie na mobile `/css/grid/#krok-c-4`

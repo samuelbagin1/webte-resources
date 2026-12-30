@@ -20,10 +20,16 @@ test("vypnutie nechá popis, nadpisy ukážok, ukážky a zmeny", async ({ page 
   await toggle(page).click()
   await expect(toggle(page)).not.toBeChecked()
   await expect(explain).toBeHidden()
-  // Ostane iba popis sekcie pred ukážkou.
-  await expect(page.locator("article > p:visible")).toHaveText(["Čísla v kóde sa dajú ťahať vodorovne."])
+  // Ostanú iba popisy pred ukážkami.
+  await expect(page.locator("article > p:visible")).toHaveText([
+    /^Karta dostáva postupne šírku/,
+    /^padding zoznamu odsunie položky/,
+    /^Prepni box-sizing a sleduj/,
+    /^Či prvok zaberie celý riadok/,
+    /^Skús zmeniť šírku span/,
+  ])
   for (const name of ["Zhrnutie", "Tailwind"]) await expect(section(name)).toHaveCount(0)
-  for (const name of ["Vrstvy boxu", "Zoznam a položky", "Vyskúšaj"]) await expect(section(name)).toBeVisible()
+  for (const name of ["Vrstvy boxu", "Zoznam a položky", "Vyskúšaj", "display"]) await expect(section(name)).toBeVisible()
   await expect(page.getByText(/^Ako width, padding, border/)).toBeVisible()
   await expect(scene.getByRole("region", { name: "Čo sa zmenilo" })).toBeVisible()
   // Kvíz riadi iba prepínač Testovanie.
@@ -31,7 +37,7 @@ test("vypnutie nechá popis, nadpisy ukážok, ukážky a zmeny", async ({ page 
 
   await toggle(page).click()
   await expect(explain).toBeVisible()
-  await expect(page.getByText(/^krok 2\/7/).first()).toBeVisible()
+  await expect(page.getByText(/^krok 2\/6/).first()).toBeVisible()
   expect(errors).toEqual([])
 })
 
@@ -78,7 +84,7 @@ test("zmena v inej karte sa prejaví hneď", async ({ page, context }) => {
   await other.goto("/css/anatomia/")
   await toggle(other).click()
   await expect(toggle(page)).not.toBeChecked()
-  await expect(page.locator("article > p:visible")).toHaveCount(1)
+  await expect(page.locator("article > p:visible")).toHaveCount(5)
 })
 
 test("stránka bez vysvetlení je bez porušení axe a nepretečie pri 360 px", async ({ page }) => {
@@ -111,13 +117,13 @@ test("zmeny krokov sa vrstvia pod seba a aktuálny krok je stále vidieť", asyn
   const now = scene.getByRole("region", { name: "Čo sa zmenilo" })
   const past = scene.getByRole("region", { name: "Predchádzajúce zmeny" })
   const rows: string[] = []
-  for (let step = 1; step <= 7; step++) {
+  for (let step = 1; step <= 6; step++) {
     await expect(scene.getByText(new RegExp(`^krok ${step}/`)).first()).toBeVisible()
     await expect(now).toHaveAttribute("aria-busy", "false")
     await expect(past.locator("ol > li")).toHaveCount(step - 1)
     for (const row of rows) await expect(past.locator(`[data-change="${row}"]`).first()).toBeAttached()
     rows.push(...(await now.locator("[data-change]").evaluateAll((all) => all.map((li) => li.getAttribute("data-change")!))))
-    if (step < 7) await scene.getByRole("button", { name: "Ďalší krok" }).click()
+    if (step < 6) await scene.getByRole("button", { name: "Ďalší krok" }).click()
   }
   expect(rows.length).toBeGreaterThan(5)
   // Os je posunutá na najnovší záznam a vysvetlenie ostáva v paneli celé.

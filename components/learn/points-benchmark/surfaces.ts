@@ -1,9 +1,6 @@
 /** Kreslenie bodov dvoma spôsobmi; obe funkcie vrátia prekreslenie jednej snímky. */
 
-import { AREA, pointAt } from "@/lib/perf/points"
-
-/** Technológia merania. */
-export type Technology = "svg" | "canvas"
+import { AREA, pointAt, type Technology } from "@/lib/perf/points"
 
 /** Jeden `<circle>` na bod; snímka mení atribúty. */
 function svgSurface(host: HTMLElement, count: number, amplitude: number) {

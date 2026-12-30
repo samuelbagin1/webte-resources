@@ -1,40 +1,66 @@
 ---
 title: Text pred CSS a po ňom
-description: Ako textové vlastnosti postupne menia neštýlovaný HTML článok, odkazy a blok kódu
+description: Ako textové vlastnosti postupne menia neštýlovaný HTML článok, ako fungujú stavy odkazu a čím sa líšia jednotky px, rem a em
 lecture: [1, 2]
 slides: "P02 s. 11, 18–19, 23"
 level: zaklad
 tags: [css, text]
 ---
 
-import { pismo, bloky } from "./06-text.steps"
-import { jednotky, fontFace, kviz, tahak } from "./06-text.doplnky"
+import { pismo } from "./06-text.steps"
+import { fontFace, kviz, tahak } from "./06-text.doplnky"
 
-Náhľad začína so štýlmi, aké používa prehliadač sám. Každý krok pridá jednu vlastnosť a políčkami pri pravidlách ju môžeš kedykoľvek vypnúť.
+Bez CSS má text iba štýly, ktoré mu dá prehliadač. Pár vlastností z neho urobí článok, ktorý sa dobre číta.
 
 ## Písmo a odseky
 
-<Scene id="a" title="Písmo a odseky" scenario={pismo} />
+Článok začína bez štýlov a každý krok zmení jednu vec: písmo, farby, riadkovanie, šírku, medzery. Sleduj, čo sa zmení v celom článku a čo iba v jednom prvku.
 
-Pre súvislý text sa bežne odporúča riadok s 45 až 75 znakmi, napríklad `max-width: 65ch`. V ukážke je `40ch`, aby bol rozdiel viditeľný aj v úzkom náhľade.
+<Scene id="a" title="Písmo a odseky" scenario={pismo} columns />
 
-## Odkazy a kód
-
-<Scene id="b" title="Odkazy a kód" scenario={bloky} />
+Pre súvislý text sa bežne odporúča riadok s 45 až 75 znakmi, napríklad `max-width: 65ch`. V ukážke je `28ch`, aby bol rozdiel viditeľný aj v úzkom náhľade.
 
 ## Stavy odkazu
 
-Pravidlá `a:link`, `a:visited`, `a:focus-visible`, `a:hover` a `a:active` majú rovnakú špecificitu `(0,1,1)`, preto rozhoduje ich poradie v kóde. Zapni `:hover` a posuň `a:link` pod `a:hover`: farba pod myšou prestane fungovať.
+Odkaz môže byť naraz vo viacerých stavoch a každý môže mať vlastný vzhľad. Vyskúšaj odkazy v strednom stĺpci.
 
-<LinkStates />
+<LinkStatesTable />
 
-Štýly navštíveného odkazu prehliadač z dôvodu súkromia neprezradí skriptom a `a:visited` smie meniť iba farby. Preto ich táto lekcia simuluje.
+Odporúčané poradie pravidiel je L-V-F-H-A: `:link`, `:visited`, `:focus-visible`, `:hover`, `:active`. Stav `:link` je odkaz, na ktorom čitateľ ešte nebol. Stav `:focus-visible` je odkaz vybraný klávesnicou, jeho obrys nevypínaj.
 
-## Jednotky px a rem
+## Jednotky px, rem a em
 
-Posuvník mení veľkosť písma koreňa `html`. Text v `rem` sa zmení, text v `px` nie. Veľkosti v `rem` preto rešpektujú väčšie písmo nastavené v prehliadači.
+Posúvaj posuvník a sleduj, ako sa tá istá veľkosť zapíše v každej jednotke. `px` je pevná veľkosť, `rem` je násobok písma koreňa `html` (bežne 16 px) a `em` násobok písma rodiča (v ukážke 20 px).
 
-<Playground title="px a rem" scenario={jednotky} />
+<FontUnits />
+
+Tailwind má veľkosti písma pripravené ako triedy. Hodnoty v px platia pri predvolenom koreni 16 px:
+
+<div className="my-4 overflow-x-auto rounded-xl border" tabIndex={0} role="region" aria-label="Veľkosti písma v Tailwinde">
+  <table className="w-full border-collapse text-left text-sm">
+    <caption className="sr-only">Veľkosti písma v Tailwinde v rem a px</caption>
+    <thead className="bg-muted">
+      <tr>
+        <th scope="col" className="px-3 py-2">Tailwind</th>
+        <th scope="col" className="px-3 py-2">rem</th>
+        <th scope="col" className="px-3 py-2">px</th>
+      </tr>
+    </thead>
+    <tbody className="[&_td]:px-3 [&_td]:py-2 [&_th]:px-3 [&_th]:py-2 [&_tr]:border-t">
+      <tr><th scope="row"><code>text-xs</code></th><td>0.75rem</td><td>12 px</td></tr>
+      <tr><th scope="row"><code>text-sm</code></th><td>0.875rem</td><td>14 px</td></tr>
+      <tr><th scope="row"><code>text-base</code></th><td>1rem</td><td>16 px</td></tr>
+      <tr><th scope="row"><code>text-lg</code></th><td>1.125rem</td><td>18 px</td></tr>
+      <tr><th scope="row"><code>text-xl</code></th><td>1.25rem</td><td>20 px</td></tr>
+      <tr><th scope="row"><code>text-2xl</code></th><td>1.5rem</td><td>24 px</td></tr>
+      <tr><th scope="row"><code>text-3xl</code></th><td>1.875rem</td><td>30 px</td></tr>
+      <tr><th scope="row"><code>text-4xl</code></th><td>2.25rem</td><td>36 px</td></tr>
+      <tr><th scope="row"><code>text-5xl</code></th><td>3rem</td><td>48 px</td></tr>
+    </tbody>
+  </table>
+</div>
+
+Každá z týchto tried nastaví aj výšku riadku. Inú veľkosť zapíšeš v zátvorkách, napríklad `text-[1.5em]`. Pre text používaj `rem`: zväčší sa, keď si čitateľ v prehliadači nastaví väčšie písmo.
 
 ## Vlastné písmo
 
@@ -44,15 +70,14 @@ Vlastný font sa pripojí pravidlom `@font-face`:
 
 ## Tailwind
 
-Triedy pribúdajú na prvkoch: `text-[#27272a]`, `leading-[1.6]`, `max-w-[40ch]`, stavy majú predponu `hover:`. Tailwind načíta preflight, ktorý ruší predvolené štýly prehliadača: `h1` má bez tried rovnakú veľkosť ako `p` a zoznam nemá odrážky. Ukážky v tejto lekcii predvolené štýly obnovujú, aby obe záložky začínali rovnako.
+Triedy pribúdajú na prvkoch: `text-[#27272a]`, `leading-[1.6]`, `max-w-[28ch]`, stavy majú predponu `hover:`. Tailwind načíta preflight, ktorý ruší predvolené štýly prehliadača: `h1` má bez tried rovnakú veľkosť ako `p` a zoznam nemá odrážky. Ukážky v tejto lekcii predvolené štýly obnovujú, aby bolo vidno zmenu od začiatku.
 
 ## Zhrnutie
 
 - `font-family`, `color` a `line-height` nastavené na obale článku zdedia potomkovia.
 - Hodnota `line-height` bez jednotky je násobok veľkosti písma.
 - Stavy odkazu sa zapisujú v poradí L-V-F-H-A.
-- `rem` sa riadi veľkosťou písma koreňa, `px` nie.
-- `overflow-x: auto` drží dlhý riadok vnútri bloku.
+- `px` je pevné, `rem` sa riadi písmom koreňa a `em` písmom rodiča.
 
 <Quiz id="text" questions={kviz} />
 
