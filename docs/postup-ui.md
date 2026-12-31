@@ -26,7 +26,7 @@ npx skills@latest add emilkowalski/skills
 1. Prompt *Make it verifiable*: dohodnúť, ako sa overí, že prvok funguje (test, snímka, agent test).
 2. `/ui-research`: jedno odporúčanie s presnými hodnotami.
 3. `/pick-ui-library`, iba ak shadcn a UI SDK nestačia.
-4. Implementácia podľa zásad Single Responsibility Principle z [PLAN.md, §6.14](../PLAN.md).
+4. Implementácia podľa [zásad písania kódu](architektura.md#zásady).
 5. `/animation-vocabulary` pomenuje efekt, `/animate` ho postaví, pri gestách a pružinách s `/apple-design`.
 6. `/emil-design-eng` doladí detaily.
 7. Prompt *Could this be simpler?*
@@ -49,7 +49,7 @@ Zoznam je na [aiforui.dev/prompts](https://aiforui.dev/prompts). Text promptu si
 | Výkon | The missing 10x | sandbox: „krok N = znova od nuly“ pri DOM a canvas scenároch, `patch-css` vs `render` |
 | | A smaller first load | záverečné ladenie výkonu (cieľ Lighthouse ≥ 95): veľkosť JS a LCP pred a po |
 | | Faster web fonts | Inter a Fira Code: podmnožina znakov musí obsahovať **slovenskú diakritiku** (latin-ext: ľ, š, č, ť, ž, ô, ä, ĺ, ŕ) |
-| Kontrola práce | Make it verifiable | pred každou úlohou z implementačného plánu |
+| Kontrola práce | Make it verifiable | pred každou úlohou na UI |
 | | Hand off the plan | keď sa úloha odovzdá inému agentovi, napr. písanie lekcií podľa `docs/obsah.md` |
 | | Everything that's broken | koniec fázy, pred jej commitom |
 | | Could this be simpler? | po každej väčšej zmene, spolu so zásadami SRP |
@@ -59,7 +59,6 @@ Voliteľne je k dispozícii aj reťaz z [aiforui.dev/polish](https://aiforui.dev
 
 ## Súvisiace
 
-- [PLAN.md, §6.16 Postup pri tvorbe UI](../PLAN.md)
 - [Dizajn systém](dizajn.md)
 - [ADR 0006: knižnice nad rámec shadcn a UI SDK](rozhodnutia/0006-kniznice-ui.md)
 - [Rozhodnutia (ADR)](rozhodnutia/README.md)

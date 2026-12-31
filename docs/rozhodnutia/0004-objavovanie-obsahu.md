@@ -29,9 +29,8 @@ Variant A. `lib/content` je rozdelený podľa jednej zodpovednosti:
 
 - V produkcii sa strom číta raz pri builde. Koncepty (`draft`) sa v produkcii vynechávajú.
 - Každá časť (`scan`, `load`, `schema`, `tree`) sa testuje samostatne (`tests/`).
-- Ak sa v budúcnosti zmení správanie Turbopacku, záloha B je popísaná v [PLAN.md, §3.2](../../PLAN.md).
+- Ak sa v budúcnosti zmení správanie Turbopacku, záloha B je popísaná v PLAN.md, §3.2.
 
 ## Súvisiace
 
 - [0001 · MDX a steps](0001-mdx-a-steps.md)
-- [PLAN.md, §3.2 a §6.3](../../PLAN.md)

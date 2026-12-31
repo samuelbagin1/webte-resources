@@ -15,7 +15,7 @@ import {
   type CssScenario,
 } from "@/lib/scenario/css"
 
-/** Dĺžka „zacielenia“ pred zmenou (PLAN §4, princíp 3). */
+/** Dĺžka „zacielenia“ pred zmenou. */
 export const AIM_MS = 600
 
 /** Voľby `useCssScene`. */

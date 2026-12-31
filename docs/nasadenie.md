@@ -177,4 +177,3 @@ Web je na `http://localhost:4310/webte-resources/`. Pred `npm run e2e` zostav we
 - [Testovanie a CI](testovanie.md)
 - [ADR 0023: nasadenie po CI](rozhodnutia/0023-nasadenie-po-ci.md)
 - [AI asistenti](ai.md)
-- [PLAN.md, §10 Nasadenie](../PLAN.md)

@@ -1,5 +1,5 @@
 /**
- * Canvas scenár (PLAN §6.9, ADR 0018): krok N je kód od začiatku po posledný
+ * Canvas scenár (ADR 0018): krok N je kód od začiatku po posledný
  * riadok kroku N, vykonaný na prázdnom plátne. Riadky panelu sa odvodia zo
  * zaznamenaných volaní.
  */

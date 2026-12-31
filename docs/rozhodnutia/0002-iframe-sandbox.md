@@ -32,5 +32,4 @@ Prečo takto:
 
 ## Súvisiace
 
-- [PLAN.md, §3.3 a §6.8](../../PLAN.md)
 - [0003 · Trace s overením](0003-trace-s-overenim.md)

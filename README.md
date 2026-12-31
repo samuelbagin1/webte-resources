@@ -90,7 +90,6 @@ Pridávanie obsahu s asistentom vedie skill [webte-author](skills/webte-author/S
 
 ## Dokumentácia
 
-- [PLAN.md](PLAN.md): plán projektu
 - [docs/architektura.md](docs/architektura.md): vrstvy, tok dát, rozširovanie
 - [docs/obsah.md](docs/obsah.md): ako napísať lekciu
 - [docs/engine.md](docs/engine.md): API a správanie scény

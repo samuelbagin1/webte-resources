@@ -26,7 +26,7 @@ Statický web (Next.js, shadcn/ui na UI SDK, MDX). Dokumentácia je po slovensky
 
 ### Vrstvy (SRP)
 
-`app/` → `components/` → `lib/`. `lib/` je čistá logika bez Reactu. Vizualizéry v `components/learn/` dostávajú stav v props a nepoznajú sandbox. `content/` importuje iba `@/lib/scenario/*` a `@/components/mdx/*`. Hranice stráži ESLint (`eslint.config.mjs`), popis je v [docs/architektura.md](docs/architektura.md), zásady v [PLAN.md, §6.14](PLAN.md).
+`app/` → `components/` → `lib/`. `lib/` je čistá logika bez Reactu. Vizualizéry v `components/learn/` dostávajú stav v props a nepoznajú sandbox. `content/` importuje iba `@/lib/scenario/*` a `@/components/mdx/*`. Hranice stráži ESLint (`eslint.config.mjs`), popis a zásady sú v [docs/architektura.md](docs/architektura.md).
 
 ### Kde čo je
 
@@ -39,7 +39,7 @@ Statický web (Next.js, shadcn/ui na UI SDK, MDX). Dokumentácia je po slovensky
 - [docs/nasadenie.md](docs/nasadenie.md): GitHub Pages a školský server.
 - [docs/ai.md](docs/ai.md): skill `webte-tutor`, `llms.txt`, glosár a nástroje WebMCP. Súbory v `skills/webte-tutor/references/` sú generované (`npm run docs`).
 - [docs/postup-ui.md](docs/postup-ui.md): skilly a prompty pri práci na UI. Paleta a tokeny: [docs/dizajn.md](docs/dizajn.md).
-- [docs/rozhodnutia/](docs/rozhodnutia/README.md): ADR. Odchýlku od plánu zapíš ako nové ADR.
+- [docs/rozhodnutia/](docs/rozhodnutia/README.md): ADR. Väčšie rozhodnutie zapíš ako nové ADR.
 
 ### Pravidlá
 

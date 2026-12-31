@@ -1,6 +1,6 @@
 # Prehľad lekcií
 
-Čo sa v lekciách zmenilo od commitu `dd76650`. Číslo je kapitola a číslo súboru v `content/`. Pomlčka znamená, že obsah lekcie sa nemenil.
+Čo sa v lekciách zmenilo od commitu `8fd97ea`. Číslo je kapitola a číslo súboru v `content/`. Pomlčka znamená, že obsah lekcie sa nemenil.
 
 | Číslo | Lekcia | Stav | Čo sa zmenilo |
 |---|---|---|---|

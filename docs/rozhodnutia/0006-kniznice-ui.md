@@ -32,4 +32,3 @@ Ponechávame všetkých päť volieb. Nová knižnica sa pridáva len po otestov
 ## Súvisiace
 
 - [Postup pri tvorbe UI](../postup-ui.md)
-- [PLAN.md, §2 Obmedzenia a §6.1 Stack](../../PLAN.md)

@@ -20,4 +20,3 @@ Po [ADR 0045](0045-display-v-box-modeli.md) ukazuje lekcia 1.1 tie isté prvky a
 ## Súvisiace
 
 - [Vizualizéry](../vizualizery.md)
-- [PLAN.md, 1.2](../../PLAN.md)

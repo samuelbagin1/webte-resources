@@ -4,22 +4,22 @@ import nextTs from "eslint-config-next/typescript";
 import jsdoc from "eslint-plugin-jsdoc";
 
 /**
- * Hranice vrstiev z PLAN.md §6.14. Pravidlo `no-restricted-imports` sa medzi
+ * Hranice vrstiev z docs/architektura.md. Pravidlo `no-restricted-imports` sa medzi
  * blokmi neskladá (vyhráva posledný zhodný blok), preto každý prísnejší blok
  * opakuje zákazy zo širších blokov.
  */
 const REACT_AND_NEXT = {
   group: ["react", "react-dom", "next", "next/*"],
-  message: "Vrstva lib/ je čistá logika: žiadny React ani Next (PLAN §6.14).",
+  message: "Vrstva lib/ je čistá logika: žiadny React ani Next (docs/architektura.md).",
 };
 const APP_LAYERS = {
   group: ["@/components", "@/components/**", "@/app", "@/app/**"],
-  message: "lib/ nesmie závisieť od components/ ani app/ (PLAN §6.14).",
+  message: "lib/ nesmie závisieť od components/ ani app/ (docs/architektura.md).",
 };
 const LIB_PATTERNS = [REACT_AND_NEXT, APP_LAYERS];
 
 const runtimeMsg =
-  "lib/sandbox/runtime/ smie importovať iba lib/sandbox/protocol (PLAN §6.14).";
+  "lib/sandbox/runtime/ smie importovať iba lib/sandbox/protocol (docs/architektura.md).";
 /** Alias importy z aplikácie okrem protokolu. */
 const RUNTIME_ALIAS = {
   regex: "^@/(?!lib/sandbox/protocol$)",
@@ -80,7 +80,7 @@ const eslintConfig = defineConfig([
       {
         group: ["@/lib/sandbox", "@/lib/sandbox/**"],
         message:
-          "Vizualizéry nesmú importovať lib/sandbox; stav dostanú v props (PLAN §6.14).",
+          "Vizualizéry nesmú importovať lib/sandbox; stav dostanú v props (docs/architektura.md).",
       },
     ]),
   },
@@ -92,7 +92,7 @@ const eslintConfig = defineConfig([
       {
         regex: "^(?!@/lib/scenario(/|$)|@/components/mdx(/|$)).*",
         message:
-          "content/ smie importovať iba @/lib/scenario/* a @/components/mdx/* (PLAN §6.14).",
+          "content/ smie importovať iba @/lib/scenario/* a @/components/mdx/* (docs/architektura.md).",
       },
     ]),
   },

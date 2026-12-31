@@ -60,7 +60,9 @@ Tu nájdeš zoznam architektonických rozhodnutí projektu a šablónu na ich p�
 
 ## Kedy napísať ADR
 
-Pri každom väčšom rozhodnutí (voľba knižnice, zmena architektúry, odchýlka od [PLAN.md](../../PLAN.md)). Súbor sa volá `NNNN-nazov.md`, číslo je o jedno vyššie ako posledné.
+Pri každom väčšom rozhodnutí (voľba knižnice, zmena architektúry, zmena osnovy). Súbor sa volá `NNNN-nazov.md`, číslo je o jedno vyššie ako posledné.
+
+Staršie ADR sa odvolávajú na `PLAN.md`, pôvodný plán projektu. Súbor je od 2026-12-31 zmazaný, jeho históriu ukáže `git log -- PLAN.md`.
 
 ## Šablóna
 
@@ -89,5 +91,4 @@ Aký problém riešime a aké obmedzenia platia.
 
 ## Súvisiace
 
-- [PLAN.md, §3 Zvážené prístupy](../../PLAN.md)
 - [Dizajn systém](../dizajn.md)

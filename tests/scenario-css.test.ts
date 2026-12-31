@@ -236,7 +236,7 @@ describe("cssScenario: validácia", () => {
   })
 })
 
-describe("fixture box-model (PLAN §14.1)", () => {
+describe("fixture box-model", () => {
   it("zostaví sa a má očakávaný tvar", () => {
     expect(boxModel.steps.map((s) => s.id)).toEqual([
       "obsah",

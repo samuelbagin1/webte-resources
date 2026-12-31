@@ -4,7 +4,7 @@ Dátum: 2026-12-28 · Stav: prijaté
 
 ## Kontext
 
-[PLAN.md, §7.0](../../PLAN.md) počíta s 30 lekciami. Pri prechode obsahu sa ukázalo, že dve z nich nestoja samostatne:
+PLAN.md, §7.0 počíta s 30 lekciami. Pri prechode obsahu sa ukázalo, že dve z nich nestoja samostatne:
 
 - **3.4 Hierarchia rozhraní** ukazovala reťaz prototypov, ale žiadnu zmenu stránky. Prakticky dôležitý je z nej rozdiel medzi prvkom a textovým uzlom, ktorý vysvetľuje lekcia 3.3.
 - **2.3 Dedičnosť, hromadná a kontextová deklarácia** spájala dve nesúvisiace témy a medzeru v selektore už učí lekcia 2.2.

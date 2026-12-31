@@ -1,5 +1,5 @@
 /**
- * Spoločné typy scenárov (PLAN §6.9). Čisté dáta, žiadne funkcie: hotový
+ * Spoločné typy scenárov. Čisté dáta, žiadne funkcie: hotový
  * scenár sa preto dá bez problémov odovzdať z servera do klientskych komponentov.
  */
 

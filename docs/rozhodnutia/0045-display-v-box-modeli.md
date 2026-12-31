@@ -19,5 +19,4 @@ Lekcia 1.1 o kostre HTML mala polovicu obsahu o CSS vlastnosti `display`, hoci C
 
 ## Súvisiace
 
-- [PLAN.md, 1.1](../../PLAN.md)
 - [Ako písať lekcie](../obsah.md)

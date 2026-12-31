@@ -1,5 +1,5 @@
 /**
- * Trace scenár (PLAN §6.9, ADR 0003): vopred napísané stavy po krokoch. Engine
+ * Trace scenár (ADR 0003): vopred napísané stavy po krokoch. Engine
  * stav nečíta; jeho porovnanie dodáva pohľad (`TraceView`) daného vizualizéra
  * a zhodu so skutočným behom kontroluje funkcia `verify`.
  */

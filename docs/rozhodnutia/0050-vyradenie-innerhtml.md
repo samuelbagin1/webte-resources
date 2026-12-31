@@ -4,7 +4,7 @@ Dátum: 2026-12-31 · Stav: prijaté
 
 ## Kontext
 
-[PLAN.md, §7](../../PLAN.md) počíta v lekcii 3.6 s porovnaním `innerHTML` a DOM API, s ukážkou XSS a s mini konzolou (P06 s. 13 a 24–27). Mini konzola poznala iba niekoľko príkazov a porovnanie zápisov dokazovalo iba rovnaký výsledok. Autor webu rozhodol, že lekcia má mať jednu krokovanú ukážku tvorby, vkladania a odstránenia prvku.
+PLAN.md, §7 počíta v lekcii 3.6 s porovnaním `innerHTML` a DOM API, s ukážkou XSS a s mini konzolou (P06 s. 13 a 24–27). Mini konzola poznala iba niekoľko príkazov a porovnanie zápisov dokazovalo iba rovnaký výsledok. Autor webu rozhodol, že lekcia má mať jednu krokovanú ukážku tvorby, vkladania a odstránenia prvku.
 
 ## Rozhodnutie
 
@@ -18,4 +18,3 @@ Mini konzola, porovnanie dvoch zápisov aj časť o `innerHTML` a XSS sú odstr�
 ## Súvisiace
 
 - [0012 · Obmedzená DOM konzola a inertný vstup](0012-obmedzena-dom-konzola.md)
-- [PLAN.md, §7 Obsah](../../PLAN.md)

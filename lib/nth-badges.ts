@@ -1,5 +1,5 @@
 /**
- * Čísla nad prvkami pre `NthRuler` (PLAN §6.10): z ciest a obdĺžnikov, ktoré
+ * Čísla nad prvkami pre `NthRuler`: z ciest a obdĺžnikov, ktoré
  * vrátil iframe, vyrobí odznaky s poradím. Poradie sa počíta medzi
  * kandidátmi toho istého rodiča (predpoklad: súrodenci rovnakej značky,
  * ako riadky `tr` alebo bunky `td`), takže `nth-child` a `nth-of-type`

@@ -4,7 +4,7 @@ Dátum: 2026-12-29 · Stav: prijaté
 
 ## Kontext
 
-[PLAN.md, §7.0](../../PLAN.md) počíta s lekciou 4.2 Scope a closures (P05 s. 7, 12–14). Autor webu rozhodol, že na webe nemá byť.
+PLAN.md, §7.0 počíta s lekciou 4.2 Scope a closures (P05 s. 7, 12–14). Autor webu rozhodol, že na webe nemá byť.
 
 ## Rozhodnutie
 

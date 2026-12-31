@@ -139,5 +139,4 @@ Workflow `.github/workflows/ci.yml` beží pri každom pushi a pull requeste s o
 - [Protokol sandboxu](sandbox-protokol.md)
 - [Nasadenie](nasadenie.md)
 - [README](../README.md)
-- [PLAN.md](../PLAN.md), kapitola 9 (Testovanie a kvalita)
 - [docs/dizajn.md](dizajn.md)

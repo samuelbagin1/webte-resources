@@ -28,7 +28,7 @@ export function pathAncestry(path: string): string[] {
 }
 
 /**
- * Obojsmerné prepojenie kódu a náhľadu (PLAN §4, princíp 2):
+ * Obojsmerné prepojenie kódu a náhľadu:
  * - `onLineHover(i)` zvýrazní v iframe prvky selektora riadku (záložka CSS),
  *   alebo prvok, v ktorom sa riadok začína (záložky HTML a Tailwind),
  * - `highlight(selektor)` urobí to isté pre kód v dvoch stĺpcoch,

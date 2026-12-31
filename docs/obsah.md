@@ -737,4 +737,3 @@ import { karta, kviz, tahak } from "./99-priklad.steps"
 - [Architektúra](architektura.md)
 - [Vizualizéry](vizualizery.md)
 - [Testovanie](testovanie.md)
-- [PLAN.md, §7](../PLAN.md)

@@ -28,4 +28,3 @@ Variant A. Paleta je v `app/globals.css` ako `--color-loblolly-50` až `-950` (h
 ## Súvisiace
 
 - [Dizajn systém](../dizajn.md)
-- [PLAN.md, §6.12](../../PLAN.md)

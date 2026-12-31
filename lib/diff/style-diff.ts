@@ -1,7 +1,7 @@
 /**
  * Prezentácia zmien pre panel „Čo sa zmenilo“. Surový rozdiel (vypočítaných
  * štýlov a rozmerov) vzniká v iframe; tu sa iba vyberie, pospája a pomenuje.
- * Pravidlá proti šumu (PLAN §12): len sledované vlastnosti, najviac `max`
+ * Pravidlá proti šumu: len sledované vlastnosti, najviac `max`
  * riadkov, zvyšok sa iba spočíta.
  */
 

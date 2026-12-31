@@ -6,6 +6,7 @@ Tu nájdeš vrstvy projektu, smer importov a pravidlá ESLint, ktoré ich strá�
 
 - [Vrstvy a smer importov](#vrstvy-a-smer-importov)
 - [Pravidlá ESLint](#pravidlá-eslint)
+- [Zásady](#zásady) písania kódu
 - [Tok dát CSS lekcie](#tok-dát-css-lekcie)
 - [StepPlayer a CodePanel v toku](#stepplayer-a-codepanel-v-toku)
 - [Moduly: čo robia a čo nie](#moduly-čo-robia-a-čo-nie)
@@ -70,6 +71,16 @@ Súbory `.mdx` ESLint nelintuje. Pravidlo pre `content/` preto platí iba pre `*
 | TSDoc na exportovanej funkcii, triede a šípkovej funkcii (`jsdoc/require-jsdoc`) | chyba | `lib/**`, `components/learn/**` |
 
 Cieľ je 0 chýb a 0 varovaní (`npm run lint`). Súbor, ktorý prerastie limit, rozdeľ podľa zodpovednosti (príklad: `step-player/` má `api`, `cursor`, `playback`, `keyboard`, `parts`).
+
+## Zásady
+
+Každý súbor, funkcia a komponent má jednu zodpovednosť, teda jeden dôvod na zmenu (Single Responsibility Principle). Otázka pri písaní aj kontrole: dá sa opísať jednou vetou bez „a“?
+
+- **Jeden exportovaný komponent alebo jedna hlavná funkcia na súbor.** Názov súboru zodpovedá exportu (`change-log.tsx` → `ChangeLog`).
+- **Logika mimo komponentov.** Čo sa dá otestovať bez Reactu, patrí do `lib/` a má unit test.
+- **Vizualizér iba kreslí.** Dostane stav v props a vráti obraz, preto sa dá ukázať v `/katalog` a testovať bez iframe.
+- **Rozširuje sa pridaním súboru**, nie zmenou existujúcich ([ako rozšíriť](#ako-rozšíriť)).
+- **Jednoduchosť.** Delí sa podľa dôvodu zmeny, nie podľa počtu riadkov. Abstrakcia „pre istotu“ nevzniká.
 
 ## Tok dát CSS lekcie
 
@@ -258,4 +269,3 @@ Písma sú lokálne podmnožiny v `app/fonts/` (postup regenerovania je v `app/f
 - [Testovanie](testovanie.md)
 - [Nasadenie](nasadenie.md)
 - [ADR 0002: iframe sandbox](rozhodnutia/0002-iframe-sandbox.md)
-- [PLAN.md, §6.14](../PLAN.md)

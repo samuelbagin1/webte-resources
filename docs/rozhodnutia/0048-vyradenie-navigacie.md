@@ -4,7 +4,7 @@ Dátum: 2026-12-31 · Stav: prijaté
 
 ## Kontext
 
-[PLAN.md, §7.0](../../PLAN.md) počíta s lekciou 3.3 Navigácia v strome (P06 s. 13–17). Autor webu rozhodol, že na webe nemá byť.
+PLAN.md, §7.0 počíta s lekciou 3.3 Navigácia v strome (P06 s. 13–17). Autor webu rozhodol, že na webe nemá byť.
 
 ## Rozhodnutie
 
@@ -19,5 +19,4 @@ Lekcia je odstránená. Do lekcie [Čo je DOM](../../content/03-dom/02-co-je-dom
 
 ## Súvisiace
 
-- [PLAN.md, §7 Obsah](../../PLAN.md)
 - [ADR 0030](0030-zlucenie-lekcii.md)

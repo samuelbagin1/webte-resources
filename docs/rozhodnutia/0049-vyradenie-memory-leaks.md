@@ -4,7 +4,7 @@ Dátum: 2026-12-31 · Stav: prijaté
 
 ## Kontext
 
-[PLAN.md, §7.0](../../PLAN.md) počíta s lekciou 3.8 Memory leaks (P04 s. 10–15). Autor webu rozhodol, že na webe nemá byť.
+PLAN.md, §7.0 počíta s lekciou 3.8 Memory leaks (P04 s. 10–15). Autor webu rozhodol, že na webe nemá byť.
 
 ## Rozhodnutie
 
@@ -19,5 +19,4 @@ Lekcia je odstránená celá a jej obsah sa nepresúva do iných lekcií.
 
 ## Súvisiace
 
-- [PLAN.md, §7 Obsah](../../PLAN.md)
 - [ADR 0031](0031-vyradenie-scope.md)

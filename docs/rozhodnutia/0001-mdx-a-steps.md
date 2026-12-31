@@ -24,5 +24,4 @@ Variant A. Jednoduché lekcie majú všetko v jednom `.mdx` (krátke scenáre in
 
 ## Súvisiace
 
-- [PLAN.md, §3.1 Formát lekcie](../../PLAN.md)
 - [0004 · Objavovanie obsahu](0004-objavovanie-obsahu.md)

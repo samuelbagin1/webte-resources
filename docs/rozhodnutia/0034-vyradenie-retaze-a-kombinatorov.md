@@ -4,7 +4,7 @@ Dátum: 2026-12-29 · Stav: prijaté
 
 ## Kontext
 
-Lekcia 4.4 mala podľa [PLAN.md](../../PLAN.md) päť scén. Autor webu rozhodol, že reťaz `then`, `catch`, `finally` (C) a `Promise.all` s `Promise.race` (E) v nej nemajú byť.
+Lekcia 4.4 mala podľa PLAN.md päť scén. Autor webu rozhodol, že reťaz `then`, `catch`, `finally` (C) a `Promise.all` s `Promise.race` (E) v nej nemajú byť.
 
 ## Rozhodnutie
 

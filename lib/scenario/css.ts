@@ -1,5 +1,5 @@
 /**
- * Builder CSS kumulatívneho scenára (PLAN §6.9): `cssScenario({ html, steps })`.
+ * Builder CSS kumulatívneho scenára: `cssScenario({ html, steps })`.
  *
  * Krok N znamená „pravidlá a triedy krokov 0..N, znova od nuly“. Výsledok je
  * zmrazený objekt čistých dát (bez funkcií), takže ho možno odovzdať z

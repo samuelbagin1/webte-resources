@@ -101,5 +101,4 @@ Príkazy `shadcn apply` a `shadcn init --force` prepíšu hodnoty tokenov v `app
 
 ## Súvisiace
 
-- [PLAN.md, §6.12 Dizajn systém](../PLAN.md)
 - [app/globals.css](../app/globals.css)

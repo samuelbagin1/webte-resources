@@ -24,5 +24,4 @@ Variant A. Scenár je dátový opis krokov. Ku každému trace patrí funkcia `v
 
 ## Súvisiace
 
-- [PLAN.md, §3.4](../../PLAN.md)
 - [0001 · MDX a steps](0001-mdx-a-steps.md)

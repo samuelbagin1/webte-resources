@@ -1,5 +1,5 @@
 /**
- * Čistá logika pseudotried `:nth-*` (PLAN §6.10, `NthRuler`): rozbor vzorca
+ * Čistá logika pseudotried `:nth-*` (`NthRuler`): rozbor vzorca
  * `an+b`, výber zhodných poradí medzi súrodencami a tabuľka `n → an+b`.
  * Žiadny DOM; poradia sú 1-based a pri `:nth-last-*` sa počítajú od konca.
  */

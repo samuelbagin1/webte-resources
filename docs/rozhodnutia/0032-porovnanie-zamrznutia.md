@@ -4,7 +4,7 @@ Dátum: 2026-12-29 · Stav: prijaté
 
 ## Kontext
 
-Scéna B lekcie 4.3 mala podľa [PLAN.md](../../PLAN.md) tri tlačidlá a `FpsMeter`. Nebolo z nej jasné, čo má čitateľ sledovať: tlačidlá vyzerali ako tri nesúvisiace akcie, graf FPS sa po zamrznutí rýchlo vrátil na bežnú hodnotu a ďalší beh prepísal predošlý výsledok.
+Scéna B lekcie 4.3 mala podľa PLAN.md tri tlačidlá a `FpsMeter`. Nebolo z nej jasné, čo má čitateľ sledovať: tlačidlá vyzerali ako tri nesúvisiace akcie, graf FPS sa po zamrznutí rýchlo vrátil na bežnú hodnotu a ďalší beh prepísal predošlý výsledok.
 
 ## Zvážené možnosti
 

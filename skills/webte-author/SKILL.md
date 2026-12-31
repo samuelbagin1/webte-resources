@@ -77,7 +77,7 @@ Dobrá ukážka:
 6. Text píš po slovensky, vecne: príčina a efekt, bez príbehov, postáv a metafor. Technické názvy ako `kód`.
 7. Nové pojmy zapíš do `content/_glossary.json` ([tvar](../../docs/ai.md#glosár)). Pojem z inej kapitoly označ pri prvom použití `<Term>`.
 8. Kresba na karte lekcie je nepovinná, bez nej sa použije ikona kapitoly ([kresba](../../docs/obsah.md#kresba-na-karte-lekcie)).
-9. Lekciu doplň do tabuľky v [TODO.md](../../TODO.md). Odchýlku od osnovy zapíš do [PLAN.md](../../PLAN.md) k lekcii ako „**Zmena:**“, väčšie rozhodnutie ako [ADR](../../docs/rozhodnutia/README.md).
+9. Lekciu doplň do tabuľky v [TODO.md](../../TODO.md). Zmenu osnovy (pridaná, zlúčená alebo vyradená lekcia) a väčšie rozhodnutie zapíš ako [ADR](../../docs/rozhodnutia/README.md).
 
 Prístupnosť: tabuľka má `th` a `caption`, oblasť s vodorovným posunom má `tabIndex={0}` a prístupný názov, farba nikdy nie je jediná informácia, pohyb rešpektuje `prefers-reduced-motion`. Stránka sa musí zmestiť do šírky 360 px.
 
