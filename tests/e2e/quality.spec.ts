@@ -43,6 +43,33 @@ test.describe("posun rozloženia", () => {
   }
 })
 
+/** HTML odseknuté tesne pred bočným panelom prvej scény. */
+function beforeAside(html: string) {
+  const inner = html.search(/data-slot="scene-(tools|aside)"/)
+  return html.slice(0, html.lastIndexOf("<div", html.lastIndexOf("<div", inner) - 1))
+}
+
+// Bočný panel je v HTML až za kódom, preto ho prvé vykreslenie na pomalej sieti ešte nemá.
+for (const path of ["/css/tabulka/", "/dom/hladanie/"]) {
+  test(`kód neuskočí, keď príde bočný panel ${path}`, async ({ browser, baseURL }, info) => {
+    test.skip(info.project.name !== "desktop", "na mobile je panel pod kódom")
+    const context = await browser.newContext({ baseURL, javaScriptEnabled: false, viewport: { width: 1280, height: 720 } })
+    const page = await context.newPage()
+    const code = page.locator('[data-slot="scene-code"]').first()
+    await page.goto(path)
+    const whole = await code.boundingBox()
+    await page.route(`**${path}`, async (route) => {
+      const response = await route.fetch()
+      await route.fulfill({ response, body: beforeAside(await response.text()) })
+    })
+    await page.goto(path)
+    await expect(page.locator('[data-slot="scene-aside"]')).toHaveCount(0)
+    const partial = await code.boundingBox()
+    expect([partial?.x, partial?.width]).toEqual([whole?.x, whole?.width])
+    await context.close()
+  })
+}
+
 test.describe("celý web", () => {
   test.beforeEach(({}, info) => {
     test.skip(info.project.name !== "mobile", "šírku si test nastavuje sám, stačí jeden beh")

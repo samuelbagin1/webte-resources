@@ -38,7 +38,7 @@ Výsledok obsahuje náhľad, ovládače a vizualizér prekrytia. Panel zmien a v
 **Rozloženie** (`scene-layout.tsx`, [ADR 0028](rozhodnutia/0028-rozlozenie-ukazky.md)) používajú všetky scény. Dostane tri časti: `code`, `result` a `aside` (zmeny a vysvetlenie).
 
 - Od 768 px je kód hore, výsledok dole (42 : 58, ťahateľný delič, pomer sa pamätá v `localStorage`) a `aside` je panel široký 18 rem vpravo na celú výšku. Výška je `clamp(40rem, 100svh - 11rem, 60rem)`; každá časť sa posúva samostatne.
-- Ak je samotná scéna užšia než 48 rem (tablet s otvoreným bočným panelom), `aside` je pod výsledkom. Prepína to container query, iframe sa znova nepripája.
+- Ak je samotná scéna užšia než 48 rem (tablet s otvoreným bočným panelom), `aside` je pod výsledkom. Prepína to container query, iframe sa znova nepripája. Šírku panela drží mriežka scény, nie panel: v HTML je až za kódom a prehliadač kreslí skôr, než ho načíta, takže bez rezervovaného stĺpca by kód uskočil.
 - Do 767 px sú záložky „Kód“ a „Výsledok“; `aside` je vo „Výsledku“ pod náhľadom.
 - Voliteľné `tools` (DOM scéna) pridá do panela vpravo oblasť „Nástroje ukážky“ nad zmeny. Panel je potom široký 22 až 26 rem a zmeny majú najviac 45 % jeho výšky; obe časti sa posúvajú samostatne.
 
