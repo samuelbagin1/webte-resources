@@ -49,12 +49,26 @@ const ROWS = {
   stacked: { autoSaveId: "scene-rows-stacked", code: 48, height: TALL },
 }
 
+/**
+ * Šírka panela je v mriežke, nie na paneli: prehliadač kreslí kód skôr, než
+ * príde zvyšok HTML, a bez rezervovaného stĺpca by kód po príchode panela uskočil.
+ */
+const COLUMNS = {
+  notes: "@3xl:grid-cols-[minmax(0,1fr)_18rem]",
+  tools: "@3xl:grid-cols-[minmax(0,1fr)_22rem] @5xl:grid-cols-[minmax(0,1fr)_26rem]",
+}
+
 function Desktop({ code, result, aside, tools, codeLayout = "tabs" }: SceneLayoutProps) {
   const rows = ROWS[codeLayout]
   return (
     <div className={cn("@container", rows.height)}>
-      <div className="flex flex-col @3xl:h-(--scene-height) @3xl:flex-row">
-        <div className="h-(--scene-height) min-w-0 shrink-0 @3xl:h-full @3xl:flex-1 @3xl:shrink">
+      <div
+        className={cn(
+          "flex flex-col @3xl:grid @3xl:h-(--scene-height) @3xl:grid-rows-[minmax(0,1fr)]",
+          tools ? COLUMNS.tools : COLUMNS.notes
+        )}
+      >
+        <div className="h-(--scene-height) min-w-0 shrink-0 @3xl:h-full">
           <ResizablePanelGroup orientation="vertical" autoSaveId={rows.autoSaveId}>
             <ResizablePanel id="kod" defaultSize={rows.code} minSize={20}>
               <div
@@ -79,12 +93,7 @@ function Desktop({ code, result, aside, tools, codeLayout = "tabs" }: SceneLayou
             </ResizablePanel>
           </ResizablePanelGroup>
         </div>
-        <div
-          className={cn(
-            "flex min-w-0 flex-col border-t @3xl:shrink-0 @3xl:border-t-0 @3xl:border-l",
-            tools ? "@3xl:w-88 @5xl:w-104" : "@3xl:w-72"
-          )}
-        >
+        <div className="flex min-w-0 flex-col border-t @3xl:border-t-0 @3xl:border-l">
           {tools && <Tools className="border-b p-3 @3xl:min-h-0 @3xl:flex-1 @3xl:overflow-auto">{tools}</Tools>}
           <div
             tabIndex={0}

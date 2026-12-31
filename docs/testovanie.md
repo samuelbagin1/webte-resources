@@ -60,7 +60,7 @@ Na mobile je scéna v záložkách „Kód“ a „Výsledok“. Pomocníci `sho
 - `explanations.spec.ts`: prepínač Vysvetlenie v hornej lište (bez bliknutia a posunu, iná karta, axe pri 360 px) a to, že Atlas HTML tagov ostane viditeľný a lišta sa neprekrýva. `shell.spec.ts` overuje pamäť bočného panela.
 - `pages.spec.ts`: domov, stránka kapitoly a glosár sa načítajú bez chýb, prejdú axe v oboch režimoch a Ctrl+K otvorí vyhľadávanie.
 - `home.spec.ts`: postup, „Pokračuj“, vymazanie, stabilita rozloženia, zakázané úložisko, skôr dokončené lekcie v paneli, filter a kotvy glosára, pojmy vo vyhľadávaní a `<Term>` klávesnicou aj dotykom.
-- `quality.spec.ts`: posun rozloženia pri načítaní a krokovaní troch vzorových stránok, žiadne vodorovné pretečenie na 360 px na všetkých stránkach, axe na stránkach kapitol a na 404, preskočenie na obsah a návrat fokusu z vyhľadávania. Šírkové a axe testy bežia iba v projekte `mobile`.
+- `quality.spec.ts`: posun rozloženia pri načítaní a krokovaní troch vzorových stránok, poloha kódu v HTML bez bočného panela (stav počas načítania), žiadne vodorovné pretečenie na 360 px na všetkých stránkach, axe na stránkach kapitol a na 404, preskočenie na obsah a návrat fokusu z vyhľadávania. Šírkové a axe testy bežia iba v projekte `mobile`.
 - `step-link.spec.ts`: odkaz a `hashchange` posunú na scénu s fokusom, zmena kroku neposúva.
 - `javascript.spec.ts`, `katalog.spec.ts`, `fields.spec.ts`, `ai.spec.ts` a `rendering.spec.ts`: trace scény, katalóg vizualizérov (každý má sekciu v zozname `SECTIONS`), kontrast polí formulárov, stránka a nástroje pre AI, lekcia 3.1.
 - `defects.spec.ts`: poloha ovládania krokov na mobile, riadok cookie v lekcii o úložiskách, šírka `/katalog` a omrvinky.
