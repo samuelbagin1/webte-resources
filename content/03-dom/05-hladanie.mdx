@@ -9,24 +9,43 @@ tags: [dom, selektory, kolekcie, nodelist]
 
 import { hladanie, kviz, tahak } from "./05-hladanie.steps"
 
-Výber podľa identifikátora alebo prvej zhody vráti jeden prvok alebo `null`. Metódy pre viac zhôd vracajú kolekcie, ktorých obsah môže byť živý alebo statický.
+JavaScript musí prvok najprv nájsť, až potom mu môže zmeniť text, pridať triedu alebo reagovať na kliknutie. Najčastejšie stačí `querySelector` pre jeden prvok a `querySelectorAll` pre viac prvkov.
 
-## Návratové hodnoty a zhody
+<div className="my-4 overflow-x-auto rounded-xl border" tabIndex={0} role="region" aria-label="Metódy hľadania">
+  <table className="w-full border-collapse text-left text-sm">
+    <caption className="sr-only">Metódy hľadania</caption>
+    <thead className="bg-muted">
+      <tr>
+        <th scope="col" className="px-3 py-2">Metóda</th>
+        <th scope="col" className="px-3 py-2">Čo do nej napíšeš</th>
+        <th scope="col" className="px-3 py-2">Čo vráti</th>
+        <th scope="col" className="px-3 py-2">Keď nič nenájde</th>
+      </tr>
+    </thead>
+    <tbody className="[&_td]:px-3 [&_td]:py-2 [&_th]:px-3 [&_tr]:border-t">
+      <tr><th scope="row"><code>querySelector</code></th><td>CSS selektor</td><td>prvú zhodu</td><td><code>null</code></td></tr>
+      <tr><th scope="row"><code>querySelectorAll</code></th><td>CSS selektor</td><td>všetky zhody, statické</td><td>dĺžku 0</td></tr>
+      <tr><th scope="row"><code>getElementById</code></th><td><code>id</code> bez <code>#</code></td><td>jeden prvok</td><td><code>null</code></td></tr>
+      <tr><th scope="row"><code>getElementsByClassName</code></th><td>triedu bez bodky</td><td>všetky zhody, živé</td><td>dĺžku 0</td></tr>
+      <tr><th scope="row"><code>getElementsByTagName</code></th><td>názov značky</td><td>všetky zhody, živé</td><td>dĺžku 0</td></tr>
+    </tbody>
+  </table>
+</div>
 
-Pri každom kroku panel vypíše návratovú hodnotu a strom očísluje zhody. Posledný krok zaznamená výnimku v konzole ukážky.
+Živý výsledok sa po zmene stránky sám aktualizuje. Statický ostane taký, aký bol pri volaní metódy.
+
+## Čo vráti každá metóda
+
+Tri položky zoznamu majú triedu `polozka`, jedna je bez nej. V každom kroku sleduj, ktoré prvky sa v náhľade orámujú a koľko ich je. V poslednom kroku klikni v náhľade na „Pridaj položku“ a porovnaj, ktorá kolekcia narástla. Pridané položky ostanú aj po návrate na skorší krok, odstráni ich tlačidlo „Obnoviť krok“.
 
 <DomScene id="a" title="Metódy hľadania prvkov" scenario={hladanie} />
 
-## Vyskúšaj: zmena dĺžky kolekcií
-
-V šiestom kroku klikni v náhľade na „Pridaj položku“ a porovnaj počítadlá. Pridaj ešte jednu položku a potom obnov krok. Pred ďalším čítaním z chýbajúceho prvku ošetri `null`, napríklad pomocou `?.`.
-
 ## Zhrnutie
 
-- `getElementById` hľadá podľa identifikátora a `querySelector` vráti prvú zhodu CSS selektora.
-- `getElementsByClassName` a `getElementsByTagName` vracajú živú `HTMLCollection`.
-- `querySelectorAll` vráti statický `NodeList`. `childNodes` je živý `NodeList`.
-- Výber jedného chýbajúceho prvku dá `null`; viacprvkový výber bez zhody dá kolekciu s dĺžkou 0.
+- `querySelector` a `querySelectorAll` berú CSS selektor, `getElementById` a `getElementsBy…` iba holý názov bez bodky a `#`.
+- `getElementsByClassName` a `getElementsByTagName` vracajú živú `HTMLCollection`, `querySelectorAll` statický `NodeList`.
+- Keď sa nič nenájde, jeden prvok je `null` a kolekcia má dĺžku 0.
+- Čítanie vlastnosti z `null` skončí chybou `TypeError`, zápis `?.` jej predíde.
 
 <Quiz id="hladanie" questions={kviz} />
 

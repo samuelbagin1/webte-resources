@@ -52,6 +52,14 @@ describe("bridge", () => {
     await assertion
   })
 
+  it("požiadavka môže mať vlastný, dlhší limit", async () => {
+    const { bridge, sent, emit } = setup(50)
+    const pending = bridge.request({ type: "query", selector: "a" }, 200)
+    vi.advanceTimersByTime(150)
+    emit({ type: "result", id: sent[0].id, count: 1 })
+    await expect(pending).resolves.toMatchObject({ count: 1 })
+  })
+
   it("error s id odmietne požiadavku", async () => {
     const { bridge, sent, emit } = setup()
     const p = bridge.request({ type: "patch-css", css: "" })

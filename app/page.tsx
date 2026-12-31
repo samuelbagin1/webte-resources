@@ -71,8 +71,7 @@ export default function Page() {
         </PageHeader>
         <ChapterMap chapters={toMap(chapters)} />
         <p className="mb-3 max-w-2xl border-t pt-8 text-sm text-muted-foreground">
-          Lekcia je navštívená po otvorení a dokončená po skontrolovaní všetkých otázok kvízu. Pri vypnutom testovaní
-          sa kvíz neukazuje, takže lekcia ostane navštívená. Postup sa ukladá iba v tomto prehliadači.
+          Lekcia je navštívená po otvorení. Postup sa ukladá iba v tomto prehliadači.
         </p>
         <ClearProgress />
       </PageBody>

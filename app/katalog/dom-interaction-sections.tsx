@@ -1,7 +1,9 @@
+import { DomScene } from "@/components/learn/dom-scene/dom-scene"
 import { EventObject } from "@/components/learn/event-path/event-object"
 import { EventPath } from "@/components/learn/event-path/event-path"
 import { LayerStack } from "@/components/learn/layer-stack/layer-stack"
 import { OrderQuiz } from "@/components/learn/order-quiz/order-quiz"
+import { rozhrania } from "@/tests/fixtures/scenarios/navigacia"
 import { eventPathFixture, layerStackFixture, orderQuizFixture } from "@/tests/fixtures/visualizers/dom-interactions"
 
 import { CatalogSection, CatalogState } from "./catalog-section"
@@ -14,6 +16,9 @@ export function DomInteractionSections() {
       <CatalogState title="Prototypy tlačidla" props={layerStackFixture}>
         <LayerStack {...layerStackFixture} />
       </CatalogState>
+      <CatalogState title="V scéne" props={{ scenario: "rozhrania" }}>
+        <DomScene id="katalog-rozhrania" title="Rozhrania prvku a textu" scenario={rozhrania} />
+      </CatalogState>
     </CatalogSection>
     <CatalogSection id="event-path" name="EventPath" purpose="Poradie volaní poslucháčov a počty registrácií."
       source="components/learn/event-path/event-path.tsx">
@@ -21,7 +26,7 @@ export function DomInteractionSections() {
         <EventPath {...eventPathFixture} />
       </CatalogState>
     </CatalogSection>
-    <CatalogSection id="event-object" name="EventObject" purpose="Hodnoty objektu udalosti a úplná cesta."
+    <CatalogSection id="event-object" name="EventObject" purpose="Údaje poslednej udalosti: názov, cieľ, klávesa a poloha."
       source="components/learn/event-path/event-object.tsx">
       <CatalogState title="Objekt udalosti click" props={eventPathFixture.event}>
         {eventPathFixture.event && <EventObject event={eventPathFixture.event} />}

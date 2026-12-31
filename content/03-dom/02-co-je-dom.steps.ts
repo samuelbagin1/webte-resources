@@ -1,4 +1,3 @@
-import { domParserScenario } from "@/lib/scenario/dom"
 import { domOverview } from "@/lib/scenario/dom-overview"
 
 export const prehlad = domOverview(`<html lang="sk">
@@ -22,38 +21,13 @@ export const prehlad = domOverview(`<html lang="sk">
   </body>
 </html>`)
 
-export const parser = domParserScenario({
-  prefix: "<!doctype html>\n",
-  steps: [
-    { id: "html", title: "Koreň dokumentu", html: '<html lang="sk">', target: "html",
-      implied: ["head", "body"], stack: ["html"],
-      explain: "Otvorením `<html>` vznikne koreňový prvok dokumentu. Pri skončení vstupu parser doplní chýbajúce `head` a `body`." },
-    { id: "head", title: "Hlavička a titul", html: "<head><title>DOM</title></head>", tokens: ["<head>", "<title>", "DOM", "</title>", "</head>"], target: "title",
-      implied: ["body"], stack: ["html"],
-      explain: "Text sa uloží ako dieťa prvku `title`. Koncová značka `</title>` tento prvok uzavrie." },
-    { id: "body", title: "Telo a odsek", html: "<body><p>Prvý odsek", tokens: ["<body>", "<p>", "Prvý odsek"], target: "p",
-      stack: ["html", "body", "p"],
-      explain: "Parser vloží text pod otvorený `p`. Cesta cez `childNodes` preto pokračuje z odseku do textového uzla." },
-    { id: "odsek", title: "Implicitné ukončenie odseku", html: "<p>Druhý odsek", tokens: ["<p>", "Druhý odsek"], target: "body > p:last-of-type",
-      stack: ["html", "body", "p"],
-      explain: "Nové `<p>` implicitne uzavrie otvorený odsek. Oba prvky `p` preto majú spoločného rodiča `body`." },
-    { id: "tabulka", title: "Doplnené tbody", html: "<table><tr><td>Bunka</td></tr></table>",
-      tokens: ["<table>", "<tr>", "<td>", "Bunka", "</td>", "</tr>", "</table>"], target: "tbody",
-      implied: ["tbody"], stack: ["html", "body"],
-      explain: "Značka `<tr>` priamo v tabuľke vyvolá vloženie `tbody`. Riadok je preto dieťaťom `tbody`." },
-    { id: "hotovo", title: "Výsledný dokument", html: "</body></html>", tokens: ["</body>", "</html>"], target: "body",
-      implied: ["tbody"], stack: ["html", "body"],
-      explain: "Koncové značky ukončia obsah dokumentu. DOM obsahuje objekty, ktoré vznikli spracovaním celého HTML zdroja." },
-  ],
-})
-
 export const kviz = [
-  { question: "Čo vloží parser medzi `table` a `tr`, ak zdroj vrstvu vynechá?", options: ["`tbody`", "`thead`", "`td`"], answer: 0, explain: "Značka `tr` priamo v `table` vyvolá vloženie `tbody`." },
-  { question: "Kam parser vloží druhé `p` po otvorenom odseku?", options: ["Vedľa prvého odseku", "Ako dieťa prvého odseku", "Do `head`"], answer: 0, explain: "Nové `<p>` implicitne ukončí otvorený odsek." },
-  { question: "Zdroj obsahuje iba `<title>` a `<p>`. Ktoré prvky doplní parser?", options: ["`html`, `head` a `body`", "Iba `body`", "Žiadne"], answer: 0, explain: "Parser doplní celú kostru: `title` patrí do `head`, odsek do `body`." },
+  { question: "Ktorý prvok je v grafe rodičom riadkov `tr`?", options: ["`tbody`", "`table`", "`body`"], answer: 0, explain: "Riadky sú v zdroji vnorené v `tbody`, preto sú v strome jeho deťmi." },
+  { question: "Je komentár `<!-- dni -->` uzlom stromu?", options: ["Áno, má vlastný uzol", "Nie, prehliadač ho zahodí"], answer: 0, explain: "Uzlom je prvok, text aj komentár. Komentár sa iba nevykreslí na stránke." },
+  { question: "Čo z toho nie je uzol dokumentu?", options: ["`window.location`", "Text `Po`", "Prvok `title`"], answer: 0, explain: "`location` je vlastnosť objektu `window`. Text aj prvok `title` sú uzly dokumentu." },
 ]
 
 export const tahak = `document.documentElement // <html>
 document.head, document.body
-// strom po spracovaní parserom, aj s doplnenými prvkami
+// strom späť ako text HTML
 document.documentElement.outerHTML`

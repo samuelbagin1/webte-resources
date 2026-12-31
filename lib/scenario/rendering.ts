@@ -40,38 +40,3 @@ export function renderingScenario(scenario: Omit<RenderingScenario, "kind">): Re
   })
   return { ...scenario, kind: "rendering" }
 }
-
-/** Prepínače skrytia v scéne troch stromov: kľúč a popis. */
-export const TREE_SWITCHES = [
-  ["display", "display: none"],
-  ["visibility", "visibility: hidden"],
-  ["opacity", "opacity: 0"],
-  ["hidden", "hidden"],
-  ["aria", 'aria-hidden="true"'],
-] as const
-
-/** Kľúč prepínača skrytia. */
-export type TreeSwitch = (typeof TREE_SWITCHES)[number][0]
-/** Zapnuté prepínače skrytia. */
-export type TreeFlags = Partial<Record<TreeSwitch, boolean>>
-
-/** Z jednej kombinácie vyrobí zdroj aj dokument náhľadu. */
-export function treeFiles(flags: TreeFlags): RenderingFiles {
-  const properties = TREE_SWITCHES.slice(0, 3)
-    .filter(([id]) => flags[id])
-    .map(([, declaration]) => `  ${declaration};`)
-  return {
-    html: [
-      '<button id="ukazka" type="button"',
-      flags.hidden && "  hidden",
-      flags.aria && '  aria-hidden="true" disabled',
-      '  onclick="',
-      '    this.nextElementSibling.value++">',
-      "  Oznam",
-      "</button>",
-      "<output",
-      '  aria-label="Kliknutia">0</output>',
-    ].filter(Boolean).join("\n"),
-    css: properties.length ? ["#ukazka {", ...properties, "}"].join("\n") : undefined,
-  }
-}

@@ -189,14 +189,12 @@
   {
     "term": "DOM",
     "definition": "Strom objektov, ktorý prehliadač vytvorí z HTML a ktorý JavaScript číta a mení.",
-    "lesson": "dom/co-je-dom",
-    "step": "#krok-a-6"
+    "lesson": "dom/co-je-dom"
   },
   {
     "term": "parser",
     "definition": "Časť prehliadača, ktorá zo zdrojového textu HTML vytvára strom dokumentu.",
-    "lesson": "dom/co-je-dom",
-    "step": "#krok-a-4"
+    "lesson": "dom/co-je-dom"
   },
   {
     "term": "CSSOM",
@@ -230,20 +228,17 @@
   {
     "term": "uzol",
     "definition": "Základná položka stromu dokumentu, napríklad prvok, text alebo komentár.",
-    "lesson": "dom/navigacia",
-    "step": "#krok-a-4"
+    "lesson": "dom/co-je-dom"
   },
   {
     "term": "textový uzol",
     "definition": "Uzol, ktorý obsahuje text vrátane medzier a zalomení z odsadenia.",
-    "lesson": "dom/navigacia",
-    "step": "#krok-b-2"
+    "lesson": "dom/co-je-dom"
   },
   {
     "term": "prototyp",
     "definition": "Objekt, v ktorom JavaScript hľadá vlastnosť, keď ju objekt sám nemá.",
-    "lesson": "dom/navigacia",
-    "step": "#krok-c-1"
+    "lesson": "javascript/kopie"
   },
   {
     "term": "živá kolekcia",
@@ -252,22 +247,10 @@
     "step": "#krok-a-6"
   },
   {
-    "term": "innerHTML",
-    "definition": "Vlastnosť, ktorá pri zápise spracuje reťazec ako HTML značky.",
-    "lesson": "dom/tvorba",
-    "step": "#krok-c-2"
-  },
-  {
     "term": "textContent",
     "definition": "Vlastnosť, ktorá pri zápise vloží reťazec ako obyčajný text.",
     "lesson": "dom/tvorba",
-    "step": "#krok-c-4"
-  },
-  {
-    "term": "XSS",
-    "definition": "Útok, pri ktorom sa do stránky dostane a vykoná cudzí skript cez neošetrený vstup.",
-    "lesson": "dom/tvorba",
-    "step": "#krok-c-3"
+    "step": "#krok-a-2"
   },
   {
     "term": "poslucháč udalosti",
@@ -279,24 +262,13 @@
     "term": "bublanie",
     "definition": "Fáza, v ktorej udalosť postupuje od cieľa k jeho predkom.",
     "lesson": "dom/udalosti",
-    "step": "#krok-b-3"
+    "step": "#krok-b-2"
   },
   {
     "term": "delegovanie udalostí",
     "definition": "Obsluha udalostí potomkov jedným poslucháčom na spoločnom predkovi.",
     "lesson": "dom/udalosti",
-    "step": "#krok-b-5"
-  },
-  {
-    "term": "garbage collection",
-    "definition": "Automatické uvoľňovanie objektov, ktoré už nie sú dosiahnuteľné od koreňov.",
-    "lesson": "dom/memory-leaks",
-    "step": "#krok-a-7"
-  },
-  {
-    "term": "memory leak",
-    "definition": "Pamäť, ktorú program už nepotrebuje, ale ostáva dosiahnuteľná a neuvoľní sa.",
-    "lesson": "dom/memory-leaks"
+    "step": "#krok-c-3"
   },
   {
     "term": "referencia",
@@ -315,11 +287,6 @@
     "definition": "Kópia, v ktorej sa skopírujú aj vnorené objekty, napríklad cez `structuredClone`.",
     "lesson": "javascript/kopie",
     "step": "#krok-a-hlboka-4"
-  },
-  {
-    "term": "closure",
-    "definition": "Funkcia spolu s väzbou na premenné miesta, v ktorom vznikla.",
-    "lesson": "dom/memory-leaks"
   },
   {
     "term": "event loop",

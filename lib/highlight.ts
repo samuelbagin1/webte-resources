@@ -1,4 +1,4 @@
-import type { HighlighterCore } from "shiki/core"
+import type { HighlighterCore, ThemeRegistration } from "shiki/core"
 
 /** Podporované jazyky; ostatné Shiki nenačíta (menší balík). */
 export type HighlightLang = "html" | "css" | "javascript" | "json" | "http"
@@ -23,6 +23,14 @@ export type HighlightLine = HighlightToken[]
  */
 const THEMES = { light: "github-light-high-contrast", dark: "github-dark-high-contrast" } as const
 
+/** Vlastnosti (`uzol.parentNode`) majú v témach farbu bežného textu; dostanú modrú, ktorú témy dávajú konštantám. */
+const PROPERTY_COLORS = { light: "#023b95", dark: "#91cbff" } as const
+
+function withProperties(theme: ThemeRegistration, foreground: string): ThemeRegistration {
+  const property = { scope: ["variable.other.property", "variable.other.object.property"], settings: { foreground } }
+  return { ...theme, tokenColors: [...(theme.tokenColors ?? []), property] }
+}
+
 let highlighterPromise: Promise<HighlighterCore> | null = null
 
 /**
@@ -40,8 +48,8 @@ function getHighlighter(): Promise<HighlighterCore> {
     return createHighlighterCore({
       engine: createJavaScriptRegexEngine(),
       themes: [
-        import("@shikijs/themes/github-light-high-contrast"),
-        import("@shikijs/themes/github-dark-high-contrast"),
+        import("@shikijs/themes/github-light-high-contrast").then((m) => withProperties(m.default, PROPERTY_COLORS.light)),
+        import("@shikijs/themes/github-dark-high-contrast").then((m) => withProperties(m.default, PROPERTY_COLORS.dark)),
       ],
       langs: [
         import("@shikijs/langs/html"),

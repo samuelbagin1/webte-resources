@@ -25,7 +25,8 @@ export type ChangeLogProps = {
 /** Text riadku pre čítače obrazovky a aria-live (`.karta šírka 200px → 240px`). */
 export function rowText(row: ChangeRow): string {
   const [before, after] = displayChangeValues(row.before, row.after)
-  return row.summary ?? `${selectorText(row)} ${row.label} ${before} → ${after}`
+  const change = row.failure ? after : `${before} → ${after}`
+  return row.summary ?? `${selectorText(row)} ${row.label} ${change}`
 }
 
 /**
@@ -57,11 +58,15 @@ function Row({ row }: { row: ChangeRow }) {
         </span>
       )}
       <span className="min-w-0 max-w-full font-medium wrap-anywhere">{row.label}</span>
-      <Badge variant="outline" className={`bg-diff-removed ${value}`}>
-        {before}
-      </Badge>
-      <ArrowRightIcon aria-label="zmenilo sa na" className="size-3.5" />
-      <Badge variant="outline" className={`bg-diff-added ${value}`}>
+      {!row.failure && (
+        <>
+          <Badge variant="outline" className={`bg-diff-removed ${value}`}>
+            {before}
+          </Badge>
+          <ArrowRightIcon aria-label="zmenilo sa na" className="size-3.5" />
+        </>
+      )}
+      <Badge variant="outline" className={`${row.failure ? "bg-diff-removed" : "bg-diff-added"} ${value}`}>
         {after}
       </Badge>
     </li>

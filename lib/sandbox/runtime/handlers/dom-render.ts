@@ -1,5 +1,6 @@
 import type { DomSnapshot, Reply, Request } from "../../protocol"
 import { observeDomSize } from "./dom-size"
+import { createKeeper, withRestored } from "./dom-keep"
 import { createDomLab } from "./dom-lab"
 import { loadDom } from "./dom-document"
 import { createDomNavigator } from "./dom-navigate"
@@ -9,7 +10,7 @@ import { createDomRecorder } from "./dom-snapshot"
 type Send = (r: Reply) => void
 let session: { id: string; cursor: ReturnType<typeof createDomNavigator>; refresh: () => void; stop: () => void; command?: (source: string) => void } | undefined
 
-function observe(renderId: string, snapshot: () => DomSnapshot, current: DomSnapshot, detached: ReadonlySet<Node>, send: Send) {
+function observe(snapshot: () => DomSnapshot, current: DomSnapshot, detached: ReadonlySet<Node>, send: (tree: DomSnapshot) => void) {
   let last = JSON.stringify(current)
   let timer: ReturnType<typeof setTimeout>
   const observer = new MutationObserver(refresh)
@@ -20,7 +21,7 @@ function observe(renderId: string, snapshot: () => DomSnapshot, current: DomSnap
       const key = JSON.stringify(tree)
       if (key !== last) {
         last = key
-        send({ type: "mutation", renderId, tree })
+        send(tree)
       }
       watch()
     }, 50)
@@ -53,9 +54,14 @@ export function handleDomRender(msg: Extract<Request, { type: "dom-render" }>, s
     return target ? { ...tree, focus: Array.from(document.querySelectorAll(target), (node) => identify(node)) } : tree
   }, lab.api)
   const cursor = createDomNavigator(identify, msg.goal)
-  const observer = observe(msg.id, snapshot, current, detached, send)
+  const keep = createKeeper(msg.keep)
+  if (msg.restore) keep.restore(msg.restore)
+  const shown = msg.restore ? snapshot() : current
+  const start = msg.restore ? withRestored(before, current, shown) : before
+  const observer = observe(snapshot, shown, detached, (tree) =>
+    send({ type: "mutation", renderId: msg.id, tree, added: keep.added() }))
   refresh = observer.refresh
-  send({ type: "result", id: msg.id, before: previous ?? before, snapshot: current, cursor: cursor.state() })
+  send({ type: "result", id: msg.id, before: previous ?? start, snapshot: shown, cursor: cursor.state() })
   const stopSize = observeDomSize(send)
   session = {
     id: msg.id, cursor, refresh,

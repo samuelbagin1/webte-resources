@@ -7,8 +7,8 @@ import { ModelScene } from "@/components/learn/model/model-scene"
 import { ModelSnippets } from "@/components/learn/model/model-snippets"
 import {
   RenderingScene,
-  ThreeTreesScene,
-  OrderQuiz,
+  HideCard,
+  DomWalk,
   DomOverview,
   DomScene,
   PromiseCombinators,
@@ -19,7 +19,6 @@ import {
   TagAtlas,
   HtmlBuilder,
   HtmlScene,
-  PredictCard,
   FileTabs,
   GeneratedCss,
   LinkStates,
@@ -33,7 +32,6 @@ import {
   FontUnits,
   SelectorGolf,
   Playground,
-  Quiz,
   RuleAnatomy,
   NthPlayground,
   Scene,
@@ -54,21 +52,22 @@ import {
   PointsBenchmark,
 } from "@/components/learn/lazy"
 
+import { exercises } from "./exercises"
 import { prose } from "./prose"
 import { Term } from "./term"
 
 /** Komponenty dostupné v každej MDX lekcii bez importu a štýl prózy. Popis props je v docs/obsah.md. */
 export const mdxComponents = {
   ...prose,
+  ...exercises,
   Term,
   Scene,
   NetworkScene,
   RenderingScene,
-  ThreeTreesScene,
+  HideCard,
+  DomWalk,
   WebLayers,
   Playground,
-  Quiz,
-  OrderQuiz,
   Cheatsheet,
   NthPlayground,
   SpecificityBoard,
@@ -94,7 +93,6 @@ export const mdxComponents = {
   HtmlBuilder,
   TagAtlas,
   ElementTree,
-  PredictCard,
   TraceScene,
   TraceSnippets,
   FreezeDemo,

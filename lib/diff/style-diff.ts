@@ -38,6 +38,8 @@ export interface ChangeRow {
   summary?: string
   before: string
   after: string
+  /** Výnimka: `after` je jej správa a `before` sa nezobrazí. */
+  failure?: boolean
   /** Na koľkých prvkoch zhodných so selektorom sa zmena stala (rovnaká zmena = jeden riadok). */
   count: number
   /** Z koľkých prvkov sledovania. */

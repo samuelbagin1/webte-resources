@@ -366,7 +366,7 @@ draft: false
 - **Navigačný sidebar** (shadcn `Sidebar`, `collapsible="icon"`) je v lekcii predvolene zbalený, aby bol priestor pre kód. Rozbalí sa na ⌘B.
 - **Pracovná plocha** je `ResizablePanelGroup`: vľavo `CodePanel` (sticky), vpravo náhľad alebo vizualizácia a pod ňou panel **Čo sa zmenilo** s vysvetlením. Pomer 40 : 60 si web pamätá v `localStorage`.
 - **Mobil (< 768 px):** `Tabs` [Kód | Výsledok], panel zmien pod výsledkom a ovládanie krokov ako fixný panel dole.
-- **Sekcie pod scénou:** *Vyskúšaj* (voľný režim), *Zhrnutie* (3–5 bodov), *Kvíz*, *Ťahák* (karta s kódom na skopírovanie) a odkazy na predchádzajúcu a ďalšiu lekciu.
+- **Sekcie pod scénou:** *Vyskúšaj* (voľný režim), *Zhrnutie* (3–5 bodov), *Kvíz* (iba v súbore, ADR 0051), *Ťahák* (karta s kódom na skopírovanie) a odkazy na predchádzajúcu a ďalšiu lekciu.
 
 ### 6.6 Engine: `StepPlayer`
 
@@ -689,7 +689,7 @@ Voliteľne v F8 je k dispozícii aj reťaz z [aiforui.dev/polish](https://aiforu
 
 ### 7.0 Prehľad (rozsah B, 30 lekcií)
 
-Lekcie 2.3 a 3.4 sú zlúčené do susedných, z ďalších sa vyradil opakovaný materiál ([ADR 0030](docs/rozhodnutia/0030-zlucenie-lekcii.md)). Lekcia 4.2 je vyradená ([ADR 0031](docs/rozhodnutia/0031-vyradenie-scope.md)). Web má 27 lekcií.
+Lekcie 2.3 a 3.4 sú zlúčené do susedných, z ďalších sa vyradil opakovaný materiál ([ADR 0030](docs/rozhodnutia/0030-zlucenie-lekcii.md)). Lekcia 4.2 je vyradená ([ADR 0031](docs/rozhodnutia/0031-vyradenie-scope.md)). Lekcia 3.3 je vyradená ([ADR 0048](docs/rozhodnutia/0048-vyradenie-navigacie.md)). Lekcia 3.8 je vyradená ([ADR 0049](docs/rozhodnutia/0049-vyradenie-memory-leaks.md)). Web má 24 lekcií.
 
 | # | Lekcia | Prednáška | Scenár | Hlavný vizualizér |
 |---|---|---|---|---|
@@ -1014,6 +1014,7 @@ Pri každom kroku platí formát z [§5](#5-formát-vysvetlenia-kód--efekt): zm
   3. Rovnaké s natívnym `<button>`: **prvé pravidlo ARIA** („ak existuje natívny prvok, použi ho“).
   Panel „Čo prečíta čítačka“ a tlačidlo **„Prečítaj nahlas“** (Web Speech API, P08 s. 19).
 - **Kvíz:** „Ktorá vlastnosť skryje prvok aj pred čítačkou?“
+- **Zmena:** scénu B nahradila karta `HideCard`: jeden zvolený spôsob skrytia namiesto kombinácií, skutočné tlačidlá, tabuľka a kód v CSS aj v Tailwinde.
 - **Zmena:** scéna C je vyradená aj s odhadom textu čítačky a hlasom. `ReaderPreview` ostáva v katalógu.
 
 #### 3.2 Čo je DOM a jeho história
@@ -1033,9 +1034,11 @@ Pri každom kroku platí formát z [§5](#5-formát-vysvetlenia-kód--efekt): zm
   - DOM Level 1 (1998): `getElementById`. Level 2: udalosti a CSS. Level 3: načítanie a validácia.
   - Selectors API: `querySelector`.
   - WHATWG Living Standard: jedna priebežne aktualizovaná špecifikácia, W3C DOM4 ukončené v roku 2020.
-- **Zmena:** cvičenie s dokumentom bez značiek kostry je vyradené.
+- **Zmena:** scéna A (parser) aj cvičenie s dokumentom bez značiek kostry sú vyradené, ostáva graf stromu. Parser je v katalógu.
 
 #### 3.3 Navigácia v strome: Node vs Element
+
+> Vyradené ([ADR 0048](docs/rozhodnutia/0048-vyradenie-navigacie.md)).
 
 - **Zdroj:** P06 s. 13–17 (vlastnosti Node, `nodeType`, Node vs Element, príklad z quirksmode, adresovanie prvkov).
 - **Čo ukazuje:** kam ukáže každá navigačná vlastnosť a prečo `firstChild` niekedy vráti text namiesto prvku.
@@ -1044,7 +1047,7 @@ Pri každom kroku platí formát z [§5](#5-formát-vysvetlenia-kód--efekt): zm
 - **Scéna B · Biele znaky:** `Switch` „HTML naformátované s odsadením“. Objavia sa textové uzly `#text "\n  "` (`+ 6 textových uzlov`) a `firstChild` zrazu vráti text, nie `p`. **Element režim** (`children`, `firstElementChild`, `nextElementSibling`) ich preskočí. Porovnanie vedľa seba ako na slajde Node vs Element.
 - **Legenda `nodeType`:** 1, 3, 8, 9, 11 (tabuľka P06 s. 14).
 - **Vyskúšaj:** výzva „Dostaň sa k ‚Druhý odsek‘ na čo najmenej krokov“ s počítadlom krokov.
-- **Zmena:** text výzvy je vyradený, cieľ ukazuje priamo navigátor.
+- **Zmena:** scény A a B nahradila jedna ukážka `DomWalk` bez krokov (graf, zápis HTML a vlastnosti sa prepínajú), časť o rozhraniach je vyradená. Pôvodné krokované scény sú v katalógu.
 
 #### 3.4 Hierarchia rozhraní
 
@@ -1073,6 +1076,7 @@ Pri každom kroku platí formát z [§5](#5-formát-vysvetlenia-kód--efekt): zm
   6. **Živá vs statická kolekcia:** tlačidlo „Pridaj položku“. *Zmenilo sa:* `HTMLCollection.length 4 → 5`, `NodeList.length 4 → 4` (dve počítadlá vedľa seba).
   7. `getElementById('neexistuje')` vráti `null` a ďalší riadok spadne s chybou „Cannot read properties of null“. Najčastejšia chyba v zadaniach.
 - **Kvíz:** „Ktorá metóda vráti živú kolekciu?“
+- **Zmena:** jedna zo štyroch položiek nemá triedu, aby sa výsledky metód líšili (trieda 3, značka 4). Krok 7 s chýbajúcim prvkom je vyradený, `null` a `?.` ostali v tabuľke, zhrnutí a ťaháku. Pridané položky ostávajú aj po prechode na iný krok. Pred ukážkou je tabuľka metód.
 
 #### 3.6 Tvorba, vkladanie, odstraňovanie
 
@@ -1089,6 +1093,7 @@ Pri každom kroku platí formát z [§5](#5-formát-vysvetlenia-kód--efekt): zm
 - **Scéna C · XSS:** `Input` „meno používateľa“ s hodnotou `<img src=x onerror=…>`. Pri `innerHTML` sa ukáže červený panel „Skript by sa spustil!“ (v sandboxe zachytené, nič sa nevykoná) a panel zmien ukáže `+ <img onerror>`. Pri `textContent` sa zobrazí iba text (`+ text`). Pravidlo: na text používať `textContent` (P06 s. 13: „bezpečný pred XSS“).
 - **Scéna D · DocumentFragment:** pridanie 100 položiek. Počítadlo zápisov do živého DOM: 100 vs 1 (P06 s. 20).
 - **Vyskúšaj:** mini konzola (`Input` a tlačidlo „Spusti“) nad sandboxom. Strom a panel zmien sa aktualizujú cez `MutationObserver`.
+- **Zmena:** ostala iba scéna A. V deviatich krokoch z nej vznikne zoznam úloh (`createElement`, `append`, `prepend`, `before`, `cloneNode`, `classList.toggle`, `remove`), ktorý si čitateľ v krokoch 8 a 9 ovláda sám. Starší zápis z P06 je v tabuľke pred ňou. Scény B, C, D a mini konzola sú vyradené ([ADR 0050](docs/rozhodnutia/0050-vyradenie-innerhtml.md)).
 
 #### 3.7 Udalosti
 
@@ -1103,8 +1108,11 @@ Pri každom kroku platí formát z [§5](#5-formát-vysvetlenia-kód--efekt): zm
   6. `dispatchEvent(new CustomEvent('hotovo'))`: vlastná udalosť.
 - **Scéna B · Cesta udalosti** (vnorené boxy `div` › `li` › `button`): bodka ide **nadol** (capture, modrá) a potom **nahor** (bubbling, oranžová). Poslucháči na úrovniach blikajú a konzola ukazuje poradie. Prepínač `stopPropagation()`. **Delegovanie:** jeden poslucháč na `ul` obslúži aj novo pridané `li`.
 - **Kvíz:** poradie výpisov pri capture a bubble (preusporiadanie čipov cez `createReorder`).
+- **Zmena:** scéna A ukazuje `click`, objekt udalosti, `input`, `keydown`, `preventDefault` a `removeEventListener` na jednej stránke. `AbortController` a `CustomEvent` sú iba v ťaháku, `handleEvent` je vyradený. `submit` náhľad nevyvolá, lebo iframe nemá `allow-forms`, preto `preventDefault` blokuje číslice v políčku. Cesta udalosti je scéna B bez prepínača, delegovanie je samostatná scéna C.
 
 #### 3.8 Memory leaks
+
+> Vyradené ([ADR 0049](docs/rozhodnutia/0049-vyradenie-memory-leaks.md)).
 
 - **Zdroj:** P04 s. 10–15 (živá ukážka hlavného vlákna, Memory tool, pravidlo GC, štyri spôsoby prevencie).
 - **Čo ukazuje:** prečo objekt, na ktorý ešte vedie referencia od `window`, nezmizne z pamäte, a ako štyri typické chyby takú referenciu nechajú.
@@ -1275,10 +1283,10 @@ Pri každom kroku platí formát z [§5](#5-formát-vysvetlenia-kód--efekt): zm
 
 - [ ] Frontmatter prejde schémou, má `lecture` a `slides` odkaz.
 - [ ] Úvodná veta „čo lekcia ukazuje“ (z `description`).
-- [ ] Každý krok mení jednu vec, má `explain` (1–2 vety) a neprázdny panel „Čo sa zmenilo“. Scéna má 4–9 krokov.
+- [ ] Každý krok mení jednu vec, má `explain` (1–2 vety) a neprázdny panel „Čo sa zmenilo“. Scéna má 3–9 krokov.
 - [ ] CSS lekcia: **parita Tailwind** (každý krok má `tw`) a fungujúce prepínanie tabov.
 - [ ] Obojsmerné prepojenie kód ↔ náhľad.
-- [ ] Aspoň jedna **predpoveď** a záverečný kvíz (3–5 otázok).
+- [ ] Záverečný kvíz (3–5 otázok) v súbore lekcie; web ho nezobrazuje (ADR 0051).
 - [ ] Zhrnutie (3–5 bodov) a ťahák.
 - [ ] Trace scenáre majú `verify` a test prechádza.
 - [ ] Klávesnica (← → medzera R T), mobil, tmavý režim a `prefers-reduced-motion`.
@@ -1465,7 +1473,7 @@ Každá fáza končí funkčným stavom. Fázy 2–6 sa dajú čiastočne parale
 - [x] CI a deploy na GitHub Pages, `docs/nasadenie.md`. *(Hotovo, ADR 0023. Web je na https://samuelbagin1.github.io/webte-resources/, overených 39 stránok naživo; `SITE_URL` doplnená.)*
 - [x] Nová paleta zadaná používateľom: teplá sivá a modrá `#0071DD` namiesto loblolly. *(ADR 0024.)*
 - [x] Vzhľad podľa predlohy aiforui.dev: pevná horná lišta, bočný panel ako strom, hlavičky stránok, karty lekcií s kresbou, spoločný rám scén. *(ADR 0025.)*
-- [x] Prepínač „Testovanie“ v lište, kvíz premenovaný na „Over sa“. *(ADR 0026.)*
+- [x] Prepínač „Testovanie“ v lište, kvíz premenovaný na „Over sa“. *(ADR 0026; prepínač aj kvízy na webe zrušené, ADR 0051.)*
 - [x] Graf DOM na začiatku lekcie „Čo je DOM“: `window`, `document` a strom prvkov prepojený s HTML. *(`DomOverview`; uzly sa odvodia zo zobrazeného zdroja, na mobile odsadený strom.)*
 - [x] `llms.txt` s návodom pre agentov a skill `webte-author` na pridávanie látky. *(ADR 0027; skill vyskúšaný pridaním skúšobnej lekcie a kapitoly v dočasnej kópii.)*
 - [x] Revízia dokumentácie: každý `docs/*.md` zodpovedá skutočnému stavu a odkazy fungujú.

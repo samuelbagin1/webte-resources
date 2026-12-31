@@ -11,22 +11,45 @@ import { vykreslovanie, kviz, tahak } from "./01-od-html-k-pixelom.steps"
 
 ## A · Od zdroja k vykresleniu
 
-Kroky ukazujú údaje z jednej ukážky. Prehliadač spracúva dokument priebežne a pri zmene môže zopakovať len potrebnú časť práce. Poradie pohľadov vyjadruje závislosti medzi údajmi. Jednotlivé časti dokumentu môžu dospieť k vykresleniu v rôznom čase.
+HTML a CSS sú iba text. Kým z nich vznikne obraz, prehliadač prejde päť krokov a každý potrebuje výsledok predošlých. Prejdi ich a nájdi dve miesta: kde sa stratí slovo Koncept a kde sa zo 140 px stane 156 px.
 
 <RenderingScene id="a" title="Od zdroja k vykresleniu" scenario={vykreslovanie} />
 
 V pohľade DOM sú vynechané textové uzly, ktoré obsahujú iba biele znaky.
 
-## B · Tri stromy
+### Načo je dobré poznať poradie
 
-Skombinuj prepínače a porovnaj výsledok. Pri samotnom `opacity: 0` stlač Tab alebo klikni na miesto vľavo od počítadla v náhľade. Neviditeľné tlačidlo stále dostane fokus a zvýši počítadlo. Pri `aria-hidden="true"` ukážka súčasne tlačidlo deaktivuje, pretože `aria-hidden` sa nesmie používať na fokusovateľnom obsahu.
+Pri zmene štýlu prehliadač nezačína odznova. Prepočíta štýly a zopakuje iba kroky, ktorých sa zmena týka. Zmena farby je preto lacnejšia než zmena šírky.
 
-<ThreeTreesScene />
+<div className="my-4 overflow-x-auto rounded-xl border" tabIndex={0} role="region" aria-label="Čo sa zopakuje pri zmene štýlu">
+  <table className="w-full border-collapse text-left text-sm">
+    <caption className="sr-only">Kroky, ktoré prehliadač zopakuje pri zmene vlastnosti</caption>
+    <thead className="bg-muted">
+      <tr>
+        <th scope="col" className="px-3 py-2">Zmeníš</th>
+        <th scope="col" className="px-3 py-2">Render tree</th>
+        <th scope="col" className="px-3 py-2">Layout</th>
+        <th scope="col" className="px-3 py-2">Paint</th>
+      </tr>
+    </thead>
+    <tbody className="[&_td]:px-3 [&_td]:py-2 [&_th]:px-3 [&_th]:py-2 [&_tr]:border-t">
+      <tr><th scope="row"><code>display</code></th><td>áno</td><td>áno</td><td>áno</td></tr>
+      <tr><th scope="row"><code>width</code>, <code>padding</code></th><td>nie</td><td>áno</td><td>áno</td></tr>
+      <tr><th scope="row"><code>color</code>, <code>background-color</code></th><td>nie</td><td>nie</td><td>áno</td></tr>
+    </tbody>
+  </table>
+</div>
+
+## B · Päť spôsobov, ako skryť prvok
+
+Vyber zápis v tabuľke a klikni v ukážke na miesto, kde bolo tlačidlo Uložiť. Potom stlač „Skús Tab“ a pozri, ktoré tlačidlo dostane fokus.
+
+<HideCard />
 
 ## Zhrnutie
 
 - DOM obsahuje uzly dokumentu. CSSOM sprístupňuje spracované CSS pravidlá.
-- Layout určuje polohu a rozmery boxov. Paint pripraví ich vizuálny obsah.
+- Layout určuje polohu a rozmery boxov, paint ich kreslí. Zmena farby zopakuje iba paint, zmena šírky aj layout.
 - `display: none` a bežný atribút `hidden` v tejto ukážke vyradia prvok z layoutu. `visibility: hidden` mu miesto ponechá.
 - `opacity: 0` prvok iba spriehľadní, klikať naň sa dá ďalej. `aria-hidden="true"` ho skryje iba pred čítačkou.
 

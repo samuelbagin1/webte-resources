@@ -32,7 +32,7 @@ export function ClearProgress() {
             <DialogHeader>
               <DialogTitle>Vymazať postup?</DialogTitle>
               <DialogDescription>
-                Zmaže sa zoznam navštívených a dokončených lekcií a miesto, kde si skončil. Nedá sa to vrátiť.
+                Zmaže sa zoznam navštívených lekcií a miesto, kde si skončil. Nedá sa to vrátiť.
               </DialogDescription>
             </DialogHeader>
             <DialogFooter>

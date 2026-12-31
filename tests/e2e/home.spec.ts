@@ -5,24 +5,6 @@ import { expectNoAxeViolationsBothThemes, trackErrors } from "./helpers"
 const overflow = (page: Page) =>
   page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
 
-/** Zodpovie a skontroluje všetky otázky kvízu (správnosť sa nehodnotí). */
-async function answerQuiz(page: Page) {
-  const quiz = page.locator('[id^="kviz-"]')
-  const groups = quiz.getByRole("radiogroup")
-  await expect(groups.first()).toBeVisible()
-  const count = await groups.count()
-  for (let i = 0; i < count; i++) {
-    const radio = groups.nth(i).getByRole("radio").first()
-    // Pred hydratáciou klik nemá účinok, preto sa opakuje, kým sa neprejaví.
-    await expect(async () => {
-      await radio.click()
-      await expect(radio).toBeChecked({ timeout: 500 })
-    }).toPass()
-    await quiz.getByRole("button", { name: "Skontrolovať" }).first().click()
-  }
-  await expect(quiz.getByText(/^Skóre:/)).toBeVisible()
-}
-
 test("domov bez postupu a s postupom, vymazanie s potvrdením", async ({ page }) => {
   const errors = trackErrors(page)
   await page.goto("/")
@@ -32,7 +14,6 @@ test("domov bez postupu a s postupom, vymazanie s potvrdením", async ({ page })
   await expectNoAxeViolationsBothThemes(page)
 
   await page.goto("/html/kostra/")
-  await answerQuiz(page)
   await page.goto("/css/tabulka/#krok-a-3")
   await expect(page.getByText(/krok 3\//).first()).toBeVisible()
   await page.getByRole("button", { name: "Ďalší krok" }).click()
@@ -40,7 +21,7 @@ test("domov bez postupu a s postupom, vymazanie s potvrdením", async ({ page })
 
   await page.goto("/")
   const main = page.getByRole("main")
-  await expect(main.getByRole("link", { name: /Kostra dokumentu.*dokončená/ })).toBeVisible()
+  await expect(main.getByRole("link", { name: /Kostra dokumentu.*navštívená/ })).toBeVisible()
   await expect(main.getByRole("link", { name: /Tabuľka.*navštívená/ })).toBeVisible()
   expect(await overflow(page)).toBeLessThanOrEqual(0)
   await expectNoAxeViolationsBothThemes(page)
@@ -57,7 +38,7 @@ test("domov bez postupu a s postupom, vymazanie s potvrdením", async ({ page })
   await dialog.getByRole("button", { name: "Vymazať", exact: true }).click()
   await expect(page.getByText("Postup je vymazaný.", { exact: true })).toBeVisible()
   await expect(start).toBeVisible()
-  await expect(page.getByText("dokončená", { exact: true })).toHaveCount(0)
+  await expect(page.getByText("navštívená", { exact: true })).toHaveCount(0)
   expect(errors).toEqual([])
 })
 
@@ -96,9 +77,11 @@ test("zakázané úložisko domovskú stránku nezhodí", async ({ page }) => {
   expect(errors).toEqual([])
 })
 
-test("panel označí dokončenú lekciu a ukáže celé názvy", async ({ page, isMobile }) => {
+test("panel označí skôr dokončenú lekciu a ukáže celé názvy", async ({ page, isMobile }) => {
+  await page.addInitScript(() =>
+    localStorage.setItem("webte:progress", JSON.stringify({ version: 1, visited: ["html/kostra"], finished: ["html/kostra"] }))
+  )
   await page.goto("/html/kostra/")
-  await answerQuiz(page)
   // Na počítači je panel rozbalený, na mobile sa otvára tlačidlom.
   if (isMobile) await page.getByRole("button", { name: "Prepnúť bočný panel" }).click()
   const link = page.getByRole("link", { name: /^Kostra dokumentu ?, dokončená$/ })
@@ -148,8 +131,8 @@ test("vyhľadávanie nájde pojem a otvorí jeho kotvu", async ({ page }) => {
 
 test("pojem v lekcii sa otvorí klávesnicou alebo ťuknutím", async ({ page, isMobile }) => {
   const errors = trackErrors(page)
-  await page.goto("/javascript/kopie/")
-  const term = page.getByRole("button", { name: "prototyp", exact: true })
+  await page.goto("/javascript/fetch/")
+  const term = page.getByRole("button", { name: "DOM", exact: true })
   const link = page.getByRole("link", { name: "Otvoriť v glosári" })
   await expect(async () => {
     if (isMobile) await term.tap()
@@ -162,7 +145,7 @@ test("pojem v lekcii sa otvorí klávesnicou alebo ťuknutím", async ({ page, i
   expect(await overflow(page)).toBeLessThanOrEqual(0)
   await expectNoAxeViolationsBothThemes(page)
   await link.click()
-  await expect(page).toHaveURL(/\/glosar\/#pojem-prototyp$/)
-  await expect(page.locator("#pojem-prototyp")).toBeInViewport()
+  await expect(page).toHaveURL(/\/glosar\/#pojem-dom$/)
+  await expect(page.locator("#pojem-dom")).toBeInViewport()
   expect(errors).toEqual([])
 })

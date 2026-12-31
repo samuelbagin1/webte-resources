@@ -7,7 +7,7 @@ import { PipelineView } from "@/components/learn/rendering/pipeline-view"
 import { ReaderPreview } from "@/components/learn/rendering/reader-preview"
 import { ThreeTreesView } from "@/components/learn/rendering/three-trees-view"
 import { RenderingLayout } from "@/components/learn/rendering/rendering-layout"
-import { renderingSource, treeFiles } from "@/lib/scenario/rendering"
+import { renderingSource } from "@/lib/scenario/rendering"
 import { disclosureFixture, renderingFixture } from "@/tests/fixtures/visualizers/rendering"
 
 afterEach(() => {
@@ -71,11 +71,11 @@ describe("vizualizéry vykresľovania", () => {
     expect(speak).not.toHaveBeenCalled()
   })
 
-  it("Copy používa presne viditeľný HTML zdroj vrátane zapnutých prepínačov", async () => {
-    const files = treeFiles({ visibility: true, opacity: true })
+  it("Copy používa presne viditeľný HTML zdroj vrátane štýlov", async () => {
+    const files = { html: '<p id="ukazka">Oznam</p>', css: "#ukazka {\n  opacity: 0;\n  visibility: hidden;\n}" }
     const writeText = vi.fn().mockResolvedValue(undefined)
     vi.stubGlobal("navigator", Object.assign(Object.create(navigator), { clipboard: { writeText } }))
-    render(<RenderingLayout title="Tri stromy" files={files} focus={[]} explain="" rows={() => []} visual={() => null} />)
+    render(<RenderingLayout title="Ukážka" files={files} focus={[]} explain="" rows={() => []} visual={() => null} />)
     const lines = [...document.querySelectorAll("[data-line]")].map((line) => line.lastElementChild?.textContent)
     expect(lines).toContain("  opacity: 0;")
     expect(lines).toContain("  visibility: hidden;")

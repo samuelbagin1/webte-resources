@@ -7,7 +7,7 @@
 - Cesta: `/javascript/kopie/`
 - Popis: Čo sa pri priradení a kopírovaní skopíruje, hodnota alebo odkaz na ten istý objekt
 - Tagy: javascript, referencie, kopia, const, structuredClone
-- Pojmy (glosar.md): hlboká kópia, plytká kópia, referencia
+- Pojmy (glosar.md): hlboká kópia, plytká kópia, prototyp, referencia
 
 ### Zhrnutie
 

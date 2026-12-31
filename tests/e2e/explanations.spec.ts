@@ -32,8 +32,6 @@ test("vypnutie nechá popis, nadpisy ukážok, ukážky a zmeny", async ({ page 
   for (const name of ["Vrstvy boxu", "Zoznam a položky", "Vyskúšaj", "display"]) await expect(section(name)).toBeVisible()
   await expect(page.getByText(/^Ako width, padding, border/)).toBeVisible()
   await expect(scene.getByRole("region", { name: "Čo sa zmenilo" })).toBeVisible()
-  // Kvíz riadi iba prepínač Testovanie.
-  await expect(page.locator('[data-slot="quiz"]')).toBeVisible()
 
   await toggle(page).click()
   await expect(explain).toBeVisible()
@@ -82,7 +80,11 @@ test("zmena v inej karte sa prejaví hneď", async ({ page, context }) => {
   await page.goto("/css/box-model/")
   const other = await context.newPage()
   await other.goto("/css/anatomia/")
-  await toggle(other).click()
+  // Klik pred hydratáciou sa stratí, preto sa opakuje, kým sa neprejaví.
+  await expect(async () => {
+    if (await toggle(other).isChecked()) await toggle(other).click()
+    await expect(toggle(other)).not.toBeChecked({ timeout: 500 })
+  }).toPass()
   await expect(toggle(page)).not.toBeChecked()
   await expect(page.locator("article > p:visible")).toHaveCount(5)
 })

@@ -19,7 +19,7 @@ Pole je tiež objekt: `const b = a` pri poli skopíruje iba odkaz a `b.push(4)` 
 
 <TraceSnippets id="a" title="Priradenie a kópie" snippets={zalozky} />
 
-`structuredClone` nevie skopírovať všetko: pri funkcii vyhodí `DataCloneError` a inštancie vlastných tried stratia <Term>prototyp</Term>.
+`structuredClone` nevie skopírovať všetko: pri funkcii vyhodí `DataCloneError` a inštancie vlastných tried stratia prototyp, teda aj metódy svojej triedy.
 
 ## B · Mutácia v praxi
 

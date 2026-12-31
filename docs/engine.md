@@ -168,7 +168,7 @@ Zvolená záložka sa pamätá v `localStorage` pod kľúčom `webte:code-tab` a
 
 Syntax sa zvýrazní, až keď je panel najviac 200 px od výhľadu (`use-near-viewport.ts`). Dovtedy sa ukazuje rovnaký text bez farieb, takže výška sa nemení.
 
-**Sledovanie zmeny** (`use-follow-lines.ts`): po zmene kroku sa oblasť kódu posunie na zvýraznený riadok, inak na prvý nový, zmenený alebo odstránený. Posúva sa iba táto oblasť, nikdy nie stránka; riadok, ktorý už vidieť, ňou nepohne.
+**Sledovanie zmeny** (`use-follow-lines.ts`): po zmene kroku sa oblasť kódu posunie tak, aby bolo vidieť celý zvýraznený úsek, inak prvý súvislý úsek nových, zmenených alebo odstránených riadkov. Posúva sa iba táto oblasť, nikdy nie stránka; riadok, ktorý už vidieť, ňou nepohne.
 
 ## ChangeLog
 
@@ -227,7 +227,7 @@ Prehrávanie krokov sa nemení, lebo ho spúšťa používateľ.
 
 Náhľad zachováva natívne správanie ovládacích prvkov. Aktivácia odkazov a odoslanie formulára sú zrušené, aby sa dokument náhľadu nepresmeroval ani neobnovil. Kliknutie stále posiela cestu prvku do rodiča.
 
-Požiadavka bez odpovede zlyhá po 3 s. Neplatný selektor odmietne volanie s chybou. Správy, polia a príklady sú v generovanom [protokole sandboxu](sandbox-protokol.md).
+Požiadavka bez odpovede zlyhá po 3 s, `domRender` po 30 s. DOM scéna po 3 s ukáže hlášku s tlačidlom „Skúsiť znova“ (nový iframe), ale odpoveď, ktorá príde neskôr, ešte použije. Neplatný selektor odmietne volanie s chybou. Správy, polia a príklady sú v generovanom [protokole sandboxu](sandbox-protokol.md).
 
 ## HtmlScene a stavebnica
 
@@ -245,9 +245,9 @@ Stavebnica (`components/learn/builder/`) má vlastný primitive nad `createTrans
 
 `DomScene` používa `StepPlayer` a iframe s nepriehľadným pôvodom. Každý skok vytvorí nový dokument, prehrá bloky 1 až N a porovná snímky N−1 a N.
 
-Klient `domRender` vráti identifikátor prehratia, snímky `before` a `snapshot` a polohu navigátora. `domNavigate` číta natívnu vlastnosť podľa požiadavky s identifikátorom rovnakého prehratia. `on` doručí `mutation { renderId, tree }` po 50 ms bez ďalšej mutácie. Pri zrušení prehratia sa staré výsledky ignorujú. Technické skripty sa odstránia pred vykonaním kódu a základné písmo aj CSS lekcie sa pripoja cez `adoptedStyleSheets`. Správa `size` v DOM scéne meria výšku obsahu bez zmeny DOM. Podľa nej má náhľad najmenšiu výšku (64 až 240 px), inak vypĺňa celú časť výsledku.
+Klient `domRender` vráti identifikátor prehratia, snímky `before` a `snapshot` a polohu navigátora. `domNavigate` číta natívnu vlastnosť podľa požiadavky s identifikátorom rovnakého prehratia. `on` doručí `mutation { renderId, tree, added }` po 50 ms bez ďalšej mutácie. `added { start, end }` je HTML detí, ktoré pribudli v prvku `keep` pred prvým pôvodným dieťaťom a za ním; ďalšie prehratie ich dostane v `restore` a vloží na tie isté miesta až po vykonaní kódu, takže živé kolekcie ich obsahujú a statické nie. „Obnoviť krok“ ich zahodí. Pri zrušení prehratia sa staré výsledky ignorujú. Technické skripty sa odstránia pred vykonaním kódu a základné písmo aj CSS lekcie sa pripoja cez `adoptedStyleSheets`. Správa `size` v DOM scéne meria výšku obsahu bez zmeny DOM. Podľa nej má náhľad najmenšiu výšku (64 až 240 px), inak vypĺňa celú časť výsledku.
 
-HTML a JavaScript sú vedľa seba s ťahateľným deličom a zalomenými riadkami (`dom-code.tsx`), na mobile v záložkách. Pod nimi je iba náhľad. Strom DOM, vrstvy rozhraní, cesta a objekt udalosti, navigátor, výsledné hodnoty, konzola, mini konzola a ovládanie parsera sú v paneli vpravo (`dom-tools.tsx`).
+HTML je na stránke od začiatku, takže nemá značky nových riadkov; kroky pridávajú iba JavaScript. Oba zdroje sú vedľa seba s ťahateľným deličom a zalomenými riadkami (`dom-code.tsx`), na mobile v záložkách, prvý je JavaScript. Pod nimi je iba náhľad. Strom DOM, vrstvy rozhraní, cesta a objekt udalosti, navigátor, výsledné hodnoty, konzola, mini konzola a ovládanie parsera sú v paneli vpravo (`dom-tools.tsx`).
 
 Snímka nesie uzly s identitou, rodičom a poradím, hodnoty výrazov vrátane referencií, výpisy konzoly a prípadnú výnimku. Odpojené uzly dosiahnuteľné z pomenovaných hodnôt sú v zóne „Mimo stromu“. `domDiff` počíta zmeny podľa identity. Pozri [zápis scenára](obsah.md#dom-scény) a [protokol](sandbox-protokol.md).
 

@@ -1,3 +1,4 @@
+import { HideCard } from "@/components/learn/rendering/hide-card"
 import { PipelineView } from "@/components/learn/rendering/pipeline-view"
 import { ReaderPreview } from "@/components/learn/rendering/reader-preview"
 import { ThreeTreesView } from "@/components/learn/rendering/three-trees-view"
@@ -20,6 +21,13 @@ export function RenderingSections() {
         </CatalogState>
         <CatalogState title="Všetky stanice" props={{ stage: "paint", snapshot: renderingFixture }}>
           <PipelineView stage="paint" snapshot={renderingFixture} />
+        </CatalogState>
+      </CatalogSection>
+      <CatalogSection id="hide-card" name="HideCard"
+        purpose="Päť spôsobov skrytia prvku vyskúšaných na skutočnom tlačidle."
+        source="components/learn/rendering/hide-card.tsx">
+        <CatalogState title="Predvolené hodnoty" props={{}}>
+          <HideCard />
         </CatalogState>
       </CatalogSection>
       <CatalogSection id="three-trees-view" name="ThreeTreesView"

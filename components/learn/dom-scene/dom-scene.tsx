@@ -30,7 +30,9 @@ function sceneData(scenario: DomScenario, index: number, formatted: boolean, sna
     return { tabs, html: "", focus: snapshot?.focus ?? [], stack: frame?.stack }
   }
   const html = formatted ? scenario.formatted ?? scenario.html : scenario.html
-  tabs[0] = { id: "html", code: { lines: html.split("\n"), introducedAt: [] } }
+  // HTML je na stránke od začiatku, kroky pridávajú iba JavaScript.
+  const lines = html.split("\n")
+  tabs[0] = { id: "html", code: { lines, introducedAt: lines.map(() => -1) } }
   tabs.push({ id: "js", code: scenario.code })
   return { tabs, html, focus: focusOf(scenario.blocks[index]?.focus), goal: scenario.navigation?.goal, format: !!scenario.formatted }
 }
@@ -68,12 +70,18 @@ function Body({ scenario, title }: Omit<Props, "id">) {
   const { root, hover, select } = useDomLinking(preview, scenario, index, focus, html)
   const lab = scenario.mode === "js" ? scenario.lab : undefined
   const whole = parser.token === undefined
+  const restart = () => setReplay((n) => n + 1)
+  const reset = () => {
+    preview.forget()
+    restart()
+  }
+  const edited = !!preview.shown?.liveBefore
   const reading = stepReading(scenario, index, whole, preview.shown)
 
   return <SceneLayout code={
     <div ref={root} className="h-full"><DomCode tabs={tabs} label={`Kód: ${title}`} onTabLineHover={hover} /></div>
   } result={
-    <DomStage title={title} preview={preview} />
+    <DomStage title={title} preview={preview} onRetry={restart} />
   } tools={
     <DomTools preview={preview} lab={lab}
       parserControls={parser.control} goal={goal} focus={focus} changed={reading.changed} onSelect={select}
@@ -81,7 +89,8 @@ function Body({ scenario, title }: Omit<Props, "id">) {
       stack={whole ? stack : undefined} />
   } aside={
     <DomReading rows={reading.rows} failed={preview.failed} explain={meta.explain}
-      onReplay={preview.shown?.liveBefore && (() => setReplay((n) => n + 1))} />
+      edited={edited}
+      onReplay={edited || preview.shown?.restored ? reset : undefined} />
   } />
 }
 

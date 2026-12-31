@@ -2,6 +2,8 @@ import { HolderPath } from "@/components/learn/leak-demo/holder-path"
 import { LeakDemo } from "@/components/learn/leak-demo/leak-demo"
 import { RetainedMeter } from "@/components/learn/leak-demo/retained-meter"
 import { ReachDiagram } from "@/components/learn/reach-diagram/reach-diagram"
+import { TraceScene } from "@/components/learn/trace/trace-scene"
+import { dosiahnutelnost } from "@/tests/fixtures/scenarios/dosiahnutelnost"
 import { holderPath, reachBefore, reachMarked } from "@/tests/fixtures/visualizers/memory"
 
 import { CatalogSection, CatalogState } from "./catalog-section"
@@ -10,6 +12,9 @@ const ENTRIES = [
   { id: "reach-diagram", name: "ReachDiagram", source: "reach-diagram/reach-diagram.tsx", purpose: "Graf odkazov od koreňov s fázami mark a sweep.",
     title: "Mark s nedosiahnuteľným objektom", props: { state: reachMarked, previous: reachBefore },
     demo: <ReachDiagram state={reachMarked} previous={reachBefore} /> },
+  { id: "reach-scene", name: "TraceScene: dosiahnuteľnosť", source: "trace/trace-scene.tsx", purpose: "Krokovaný graf dosiahnuteľnosti od koreňa.",
+    title: "Cyklus, mark a sweep", props: { scenario: "dosiahnutelnost" },
+    demo: <TraceScene id="katalog-dosiahnutelnost" title="Dosiahnuteľnosť od koreňa" scenario={dosiahnutelnost} /> },
   { id: "holder-path", name: "HolderPath", source: "leak-demo/holder-path.tsx", purpose: "Cesta od window, ktorá drží objekt.",
     title: "Zabudnutý poslucháč", props: { path: holderPath }, demo: <HolderPath path={holderPath} /> },
   { id: "retained-meter", name: "RetainedMeter", source: "leak-demo/retained-meter.tsx", purpose: "Počet zadržaných objektov z inštrumentácie.",

@@ -14,20 +14,22 @@ type Entry = Pick<ChangeLogProps, "rows" | "more" | "math" | "isEmpty">
 export type StepLogProps = ChangeLogProps & {
   /** Zmeny kroku, ktoré scenár pozná aj bez zobrazenia (preskočený krok tak nechýba). */
   entryAt?: (index: number) => Entry
+  /** Riadky sú úprava používateľa a do osi nepatria; predvolene podľa tlačidla `action`. */
+  edited?: boolean
   /** Pod zmenami je ešte diagram: osi ostane aspoň pár riadkov a panel sa posúva. */
   keepHistory?: boolean
 }
 
 /**
- * Zapamätá si zmeny každého dokončeného kroku. Úpravy používateľa (panel má
- * vtedy tlačidlo návratu) do časovej osi nepatria.
+ * Zapamätá si zmeny každého dokončeného kroku. Úpravy používateľa (`edited`)
+ * do časovej osi nepatria.
  */
-function useEntries(index: number, { rows, more, math, isEmpty, pending, action }: ChangeLogProps) {
+function useEntries(index: number, { rows, more, math, isEmpty, pending, action, edited = !!action }: StepLogProps) {
   const [entries, setEntries] = useState<Record<number, { key: string; entry: Entry }>>({})
   const entry = { rows, more, math, isEmpty }
   // Riadky vznikajú pri každom vykreslení nanovo, preto sa porovnáva obsah.
   const key = JSON.stringify(entry)
-  if (!pending && !action && entries[index]?.key !== key) {
+  if (!pending && !edited && entries[index]?.key !== key) {
     setEntries({ ...entries, [index]: { key, entry } })
   }
   return entries

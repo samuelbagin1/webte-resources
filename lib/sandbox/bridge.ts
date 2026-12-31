@@ -9,6 +9,9 @@ import {
 /** Predvolený limit čakania na odpoveď iframe (ms). */
 export const DEFAULT_TIMEOUT_MS = 3000
 
+/** Limit pre prehratie DOM scény (ms): na vyťaženom počítači sa oneskorená odpoveď ešte použije. */
+export const DOM_RENDER_TIMEOUT_MS = 30_000
+
 /** Minimálne rozhranie okna, ktoré most potrebuje (uľahčuje testovanie). */
 export type TargetWindow = {
   postMessage(message: unknown, targetOrigin: string): void
@@ -36,8 +39,8 @@ export type BridgeOptions = {
 
 /** Most medzi stránkou a iframe. */
 export type Bridge = {
-  /** Pošle správu a vráti odpoveď s rovnakým `id`; po vypršaní limitu odmietne. */
-  request(message: RequestInput): Promise<Response>
+  /** Pošle správu a vráti odpoveď s rovnakým `id`; po vypršaní limitu (predvolene limit mosta) odmietne. */
+  request(message: RequestInput, limitMs?: number): Promise<Response>
   /** Prihlási odber nepožadovaných správ (`ready`, `click`, `size`); vráti funkciu na odhlásenie. */
   subscribe(listener: (event: SandboxEvent) => void): () => void
   /** Odpojí poslucháča a odmietne čakajúce požiadavky. */
@@ -104,7 +107,7 @@ export function createBridge(options: BridgeOptions): Bridge {
   host.addEventListener("message", onMessage)
 
   return {
-    request(message) {
+    request(message, limitMs = timeoutMs) {
       const target = getTarget()
       if (!target) return Promise.reject(new Error("Iframe nie je pripravený"))
       const id = `m${++counter}`
@@ -114,7 +117,7 @@ export function createBridge(options: BridgeOptions): Bridge {
             store.settle(id, (p) =>
               p.reject(new Error(`Vypršal limit odpovede (${message.type})`))
             ),
-          timeoutMs
+          limitMs
         )
         store.add(id, { resolve, reject, timer })
         // Iframe má nepriehľadný origin, preto cieľový origin nemožno zúžiť.

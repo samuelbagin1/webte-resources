@@ -20,12 +20,13 @@ it("priradí členy k zobrazeným vrstvám", () => {
   expect(rows[4]).toHaveTextContent("HTMLButtonElementdisabled")
 })
 
-it("poskytne textovú alternatívu poradia aj celú cestu udalosti", () => {
+it("poskytne textovú alternatívu poradia, tiché vonkajšie stupne spojí a ukáže hodnoty udalosti", () => {
   render(<><EventPath {...eventPathFixture} /><EventObject event={eventPathFixture.event!} /></>)
   const path = screen.getByRole("region", { name: "Cesta udalosti" })
   expect(within(path).getAllByRole("listitem").map((row) => row.textContent?.match(/\d\. \p{L}+/u)?.[0]))
     .toEqual(["1. Zachytávanie", "2. Cieľ", "3. Bublanie"])
-  expect(screen.getByRole("region", { name: "Objekt udalosti" })).toHaveTextContent("#document → window")
+  expect(screen.getByRole("region", { name: "Objekt udalosti" })).toHaveTextContent("target<button>")
+  expect(path).toHaveTextContent("window › #document › <html> › <body>")
 })
 
 it("zmení poradie klávesnicou a overí odpoveď", async () => {

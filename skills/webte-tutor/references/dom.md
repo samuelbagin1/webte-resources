@@ -12,7 +12,7 @@
 ### Zhrnutie
 
 - DOM obsahuje uzly dokumentu. CSSOM sprístupňuje spracované CSS pravidlá.
-- Layout určuje polohu a rozmery boxov. Paint pripraví ich vizuálny obsah.
+- Layout určuje polohu a rozmery boxov, paint ich kreslí. Zmena farby zopakuje iba paint, zmena šírky aj layout.
 - `display: none` a bežný atribút `hidden` v tejto ukážke vyradia prvok z layoutu. `visibility: hidden` mu miesto ponechá.
 - `opacity: 0` prvok iba spriehľadní, klikať naň sa dá ďalej. `aria-hidden="true"` ho skryje iba pred čítačkou.
 
@@ -29,63 +29,15 @@
 ## Čo je DOM
 
 - Cesta: `/dom/co-je-dom/`
-- Popis: Ako HTML parser zostaví strom uzlov a ktoré prvky doplní sám
+- Popis: Ako zo zdroja HTML vznikne strom uzlov a čo v ňom je uzlom
 - Tagy: dom, html, parser
-- Pojmy (glosar.md): DOM, parser
+- Pojmy (glosar.md): DOM, parser, textový uzol, uzol
 
 ### Zhrnutie
 
 - HTML je zdrojový text a DOM je strom objektov vytvorený jeho spracovaním.
-- Parser môže implicitne ukončiť odsek a doplniť prvky `html`, `head`, `body` alebo `tbody`.
+- Uzlom je každý prvok, text aj komentár. Strom dokumentu začína v `document`.
 - Aktuálne rozhrania opisuje WHATWG DOM Standard.
-
-### Scény a kroky
-
-#### Parser krok po kroku
-
-1. Koreň dokumentu `/dom/co-je-dom/#krok-a-1`
-2. Hlavička a titul `/dom/co-je-dom/#krok-a-2`
-3. Telo a odsek `/dom/co-je-dom/#krok-a-3`
-4. Implicitné ukončenie odseku `/dom/co-je-dom/#krok-a-4`
-5. Doplnené tbody `/dom/co-je-dom/#krok-a-5`
-6. Výsledný dokument `/dom/co-je-dom/#krok-a-6`
-
-## Navigácia v strome: Node vs Element
-
-- Cesta: `/dom/navigacia/`
-- Popis: Ktoré navigačné vlastnosti vracajú všetky typy uzlov a ktoré vyberajú iba prvky
-- Tagy: dom, node, element, navigacia, prototyp, rozhrania
-- Pojmy (glosar.md): prototyp, textový uzol, uzol
-
-### Zhrnutie
-
-- `firstChild` a `nextSibling` môžu vrátiť textové uzly vrátane odsadenia.
-- `firstElementChild` a `nextElementSibling` vyberajú iba prvky.
-- `childNodes` je živý `NodeList` a `children` je živá `HTMLCollection` prvkov.
-- Doctype je uzol dokumentu. Na prístup ku koreňu použi `document.documentElement`.
-- Textový uzol má rozhranie `Node`, ale nie `Element`, preto nemá `classList`.
-
-### Scény a kroky
-
-#### Navigácia po uzloch
-
-1. Prvé dieťa dokumentu `/dom/navigacia/#krok-a-1`
-2. Posledné dieťa html `/dom/navigacia/#krok-a-2`
-3. Prvé dieťa body `/dom/navigacia/#krok-a-3`
-4. Prvé dieťa odseku `/dom/navigacia/#krok-a-4`
-5. Druhé dieťa odseku `/dom/navigacia/#krok-a-5`
-
-#### Biele znaky a navigácia po prvkoch
-
-1. Dokument s doctype `/dom/navigacia/#krok-b-1`
-2. firstChild `/dom/navigacia/#krok-b-2`
-3. firstElementChild `/dom/navigacia/#krok-b-3`
-4. Deti a súrodenci `/dom/navigacia/#krok-b-4`
-
-#### Rozhrania prvku a textu
-
-1. Vrstvy prvku `/dom/navigacia/#krok-c-1`
-2. Vrstvy textového uzla `/dom/navigacia/#krok-c-2`
 
 ## Hľadanie prvkov
 
@@ -96,10 +48,10 @@
 
 ### Zhrnutie
 
-- `getElementById` hľadá podľa identifikátora a `querySelector` vráti prvú zhodu CSS selektora.
-- `getElementsByClassName` a `getElementsByTagName` vracajú živú `HTMLCollection`.
-- `querySelectorAll` vráti statický `NodeList`. `childNodes` je živý `NodeList`.
-- Výber jedného chýbajúceho prvku dá `null`; viacprvkový výber bez zhody dá kolekciu s dĺžkou 0.
+- `querySelector` a `querySelectorAll` berú CSS selektor, `getElementById` a `getElementsBy…` iba holý názov bez bodky a `#`.
+- `getElementsByClassName` a `getElementsByTagName` vracajú živú `HTMLCollection`, `querySelectorAll` statický `NodeList`.
+- Keď sa nič nenájde, jeden prvok je `null` a kolekcia má dĺžku 0.
+- Čítanie vlastnosti z `null` skončí chybou `TypeError`, zápis `?.` jej predíde.
 
 ### Scény a kroky
 
@@ -111,104 +63,69 @@
 4. querySelector `/dom/hladanie/#krok-a-4`
 5. querySelectorAll `/dom/hladanie/#krok-a-5`
 6. Živá a statická kolekcia `/dom/hladanie/#krok-a-6`
-7. Chýbajúci prvok `/dom/hladanie/#krok-a-7`
 
 ## Tvorba, vkladanie, odstraňovanie
 
 - Cesta: `/dom/tvorba/`
-- Popis: Ako DOM metódy vytvoria, pripoja, presunú alebo odpoja uzly a kedy sa vstup spracuje ako HTML
-- Tagy: dom, innerhtml, textcontent, xss
-- Pojmy (glosar.md): innerHTML, textContent, XSS
+- Popis: Ako JavaScript vytvorí prvok, vloží ho na stránku, presunie ho a odstráni
+- Tagy: dom, createelement, append, remove
+- Pojmy (glosar.md): textContent
 
 ### Zhrnutie
 
-- `createElement` vytvorí odpojený prvok a `appendChild` ho pripojí.
-- `insertBefore` môže premiestniť existujúci uzol. `removeChild` vráti odpojený uzol.
-- `innerHTML` spracuje značky, kým `textContent` uloží text.
+- `createElement` vytvorí prvok mimo stránky, `append` alebo `prepend` ho na ňu vloží.
+- Vloženie prvku, ktorý už na stránke je, ho presunie. Kópiu vytvorí až `cloneNode(true)`.
+- `remove` prvok odstráni zo stránky, premenná ho drží ďalej.
 
 ### Scény a kroky
 
-#### Operácie s uzlami
+#### Zoznam úloh
 
-1. Vyber telo dokumentu `/dom/tvorba/#krok-a-1`
-2. Odpoj druhý odsek `/dom/tvorba/#krok-a-2`
-3. Vytvor čiaru `/dom/tvorba/#krok-a-3`
-4. Pripoj čiaru `/dom/tvorba/#krok-a-4`
-5. Presuň čiaru pred odsek `/dom/tvorba/#krok-a-5`
-6. Zmeň zdroj obrázka `/dom/tvorba/#krok-a-6`
-
-#### innerHTML a DOM API
-
-1. Vytvor div `/dom/tvorba/#krok-b-1`
-2. Pridaj text `/dom/tvorba/#krok-b-2`
-3. Pridaj odkaz `/dom/tvorba/#krok-b-3`
-4. Pripoj obsluhu `/dom/tvorba/#krok-b-4`
-
-#### Inertné HTML a textContent
-
-1. Prečítaj vstup `/dom/tvorba/#krok-c-1`
-2. Vlož pevný testovací script `/dom/tvorba/#krok-c-2`
-3. Rozpoznaj atribút onerror `/dom/tvorba/#krok-c-3`
-4. Vlož iba text `/dom/tvorba/#krok-c-4`
+1. Vytvor úlohu `/dom/tvorba/#krok-a-1`
+2. Vlož ju na koniec `/dom/tvorba/#krok-a-2`
+3. Presuň ju na začiatok `/dom/tvorba/#krok-a-3`
+4. Vlož ju pred inú úlohu `/dom/tvorba/#krok-a-4`
+5. Vytvor kópiu `/dom/tvorba/#krok-a-5`
+6. Preškrtni pôvodnú úlohu `/dom/tvorba/#krok-a-6`
+7. Odstráň pôvodnú úlohu `/dom/tvorba/#krok-a-7`
+8. Pridávaj vlastné úlohy `/dom/tvorba/#krok-a-8`
+9. Preškrtávaj a maž `/dom/tvorba/#krok-a-9`
 
 ## Udalosti
 
 - Cesta: `/dom/udalosti/`
-- Popis: Ktoré poslucháče sa spustia, v akom poradí a aké hodnoty nesie objekt udalosti
-- Tagy: dom, event, capture, bubble, delegovanie
+- Popis: Ako stránka reaguje na klikanie a písanie, kadiaľ udalosť prechádza a prečo stačí jeden poslucháč na celý zoznam
+- Tagy: dom, event, preventdefault, bubble, delegovanie
 - Pojmy (glosar.md): bublanie, delegovanie udalostí, poslucháč udalosti
 
 ### Zhrnutie
 
-- `removeEventListener` porovná typ udalosti, identitu poslucháča a hodnotu `capture`.
-- Jeden `AbortSignal` môže zrušiť viac registrácií.
-- `eventPhase` označuje fázu počas volania poslucháča. `composedPath()` vtedy vráti cestu udalosti.
-- Pri delegovaní poslucháč predka využije bublanie udalosti aj z nových detí.
+- `addEventListener` dostane názov udalosti a funkciu bez zátvoriek.
+- `target` je prvok, na ktorom udalosť vznikla, `currentTarget` prvok, ktorého poslucháč beží.
+- `preventDefault` zruší bežné správanie prehliadača, `stopPropagation` zastaví cestu udalosti.
+- Udalosť po cieli bublá hore k rodičom. Vďaka tomu stačí na zoznam jeden poslucháč.
 
 ### Scény a kroky
 
-#### Poslucháči a objekt udalosti
+#### Stránka, ktorá reaguje
 
-1. Pridaj poslucháča `/dom/udalosti/#krok-a-1`
-2. Prečítaj objekt udalosti `/dom/udalosti/#krok-a-2`
-3. Odstránenie inej funkcie `/dom/udalosti/#krok-a-3`
-4. Odstráň registrovanú funkciu `/dom/udalosti/#krok-a-4`
-5. Pridaj spoločný signál `/dom/udalosti/#krok-a-5`
-6. Zruš poslucháčov naraz `/dom/udalosti/#krok-a-6`
-7. Vyšli vlastnú udalosť `/dom/udalosti/#krok-a-7`
+1. Reaguj na kliknutie `/dom/udalosti/#krok-a-1`
+2. Prečítaj, čo sa stalo `/dom/udalosti/#krok-a-2`
+3. Reaguj na písanie `/dom/udalosti/#krok-a-3`
+4. Zisti stlačenú klávesu `/dom/udalosti/#krok-a-4`
+5. Zabráň bežnému správaniu `/dom/udalosti/#krok-a-5`
+6. Odober poslucháča `/dom/udalosti/#krok-a-6`
 
-#### Cesta a delegovanie udalosti
+#### Cesta udalosti
 
-1. Zachytávanie na predkovi `/dom/udalosti/#krok-b-1`
-2. Poslucháč v cieli `/dom/udalosti/#krok-b-2`
-3. Bublanie k predkom `/dom/udalosti/#krok-b-3`
-4. Zastav šírenie v cieli `/dom/udalosti/#krok-b-4`
-5. Deleguj kliknutia na ul `/dom/udalosti/#krok-b-5`
-6. Pridaj novú položku `/dom/udalosti/#krok-b-6`
+1. Poslucháč na tlačidle `/dom/udalosti/#krok-b-1`
+2. Bublanie hore `/dom/udalosti/#krok-b-2`
+3. target a currentTarget `/dom/udalosti/#krok-b-3`
+4. Zachytávanie dole `/dom/udalosti/#krok-b-4`
+5. Zastav udalosť `/dom/udalosti/#krok-b-5`
 
-## Memory leaks
+#### Delegovanie
 
-- Cesta: `/dom/memory-leaks/`
-- Popis: Prečo objekt s cestou odkazov od koreňa ostáva v pamäti a ako takú cestu nechajú štyri časté chyby
-- Tagy: dom, javascript, pamat, garbage-collection, devtools
-- Pojmy (glosar.md): closure, garbage collection, memory leak
-
-### Zhrnutie
-
-- GC smie uvoľniť iba objekt nedosiahnuteľný od koreňov. Cyklus bez cesty od koreňa uvoľniť smie.
-- Poslucháč na `window` zruš, napríklad cez `AbortController`.
-- Interval zruš cez `clearInterval`.
-- Odstránené prvky nedrž v poliach a premenných; údaje k nim ulož do `WeakMap`.
-- Premenné deklaruj cez `let` a `const`; prísny režim a moduly zápis bez deklarácie odmietnu.
-
-### Scény a kroky
-
-#### Dosiahnuteľnosť od koreňa
-
-1. Objekty vo window `/dom/memory-leaks/#krok-a-1`
-2. Dve premenné `/dom/memory-leaks/#krok-a-2`
-3. Vzájomné odkazy `/dom/memory-leaks/#krok-a-3`
-4. Zruš odkaz na user `/dom/memory-leaks/#krok-a-4`
-5. Zruš a aj b `/dom/memory-leaks/#krok-a-5`
-6. Mark: označ dosiahnuteľné `/dom/memory-leaks/#krok-a-6`
-7. Sweep: uvoľni ostatné `/dom/memory-leaks/#krok-a-7`
+1. Poslucháč na každej úlohe `/dom/udalosti/#krok-c-1`
+2. Nová úloha nereaguje `/dom/udalosti/#krok-c-2`
+3. Jeden poslucháč na zozname `/dom/udalosti/#krok-c-3`

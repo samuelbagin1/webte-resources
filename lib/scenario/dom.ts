@@ -39,6 +39,8 @@ type Options = {
   lab?: DomLab
   formatted?: string
   navigation?: { goal: string }
+  /** Selektor prvku, v ktorom deti pridané používateľom na začiatok alebo na koniec ostanú aj po prechode na iný krok. */
+  keep?: string
 }
 
 type ParserOptions = {
@@ -50,7 +52,7 @@ type Shared = { kind: "dom"; steps: (StepMeta & { result?: string[] })[]; code: 
 
 /** Zmrazené dáta DOM scény: beh JavaScriptu alebo HTML parsera. */
 export type DomScenario = Shared & (
-  | { mode: "js"; html: string; css: string; lab?: DomLab; blocks: DomBlock[]; formatted?: string; navigation?: Options["navigation"] }
+  | { mode: "js"; html: string; css: string; lab?: DomLab; blocks: DomBlock[]; formatted?: string; navigation?: Options["navigation"]; keep?: string }
   | { mode: "parser"; prefix: string; frames: DomParserStep[] }
 )
 
@@ -71,12 +73,12 @@ function codeVersions(chunks: string[]): CodeVersions {
 }
 
 /** Vytvorí scenár, ktorého krok prehrá kompletné bloky JavaScriptu od začiatku. */
-export function domScenario({ html, css = "", steps, formatted, navigation, lab }: Options): DomScenario {
+export function domScenario({ html, css = "", steps, formatted, navigation, lab, keep }: Options): DomScenario {
   check(steps)
   if (!html.trim()) throw new ScenarioError("DOM scenár potrebuje html.")
   const retained: Record<string, string> = {}
   const blocks = steps.map((step) => buildBlock(step, retained, lab))
-  return { kind: "dom", mode: "js", html, css, steps, blocks, formatted, navigation, lab, code: codeVersions(steps.map((step) => step.code)) }
+  return { kind: "dom", mode: "js", html, css, steps, blocks, formatted, navigation, lab, keep, code: codeVersions(steps.map((step) => step.code)) }
 }
 
 function stepSource({ code, execution, after, id }: DomStep, lab?: DomLab) {

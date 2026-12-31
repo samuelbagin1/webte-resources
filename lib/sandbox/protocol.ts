@@ -1,13 +1,13 @@
 import * as z from "zod/mini"
 
-import { domCursorSchema, domRequests, domSnapshotSchema } from "../dom/schema"
+import { domCursorSchema, domRequests, domKeptSchema, domSnapshotSchema } from "../dom/schema"
 import { renderingInspectionSchema } from "../rendering/inspection"
 
 export { renderingInspectionSchema } from "../rendering/inspection"
 export type { RenderingInspection } from "../rendering/inspection"
 export { domCursorSchema, domSnapshotSchema } from "../dom/schema"
 export { DOM_PROPERTIES } from "../dom/types"
-export type { DomBlock, DomCursor, DomEventTrace, DomLab, DomNode, DomSnapshot, DomValue } from "../dom/types"
+export type { DomBlock, DomCursor, DomEventTrace, DomKept, DomLab, DomNode, DomSnapshot, DomValue } from "../dom/types"
 
 /** Čo sledovať pri `patch-css` a `set-classes`: prvky podľa selektora a ich vypočítané vlastnosti. */
 export const watchSchema = z.object({
@@ -180,7 +180,11 @@ export const replySchema = z.discriminatedUnion("type", [
   /** Potrebná šírka obsahu (min-content) a výška `<body>` v iframe, po zmene. */
   z.object({ type: z.literal("size"), w: z.number(), h: z.number() }),
   /** Zmena živého dokumentu po vykonaní kroku. */
-  z.object({ type: z.literal("mutation"), renderId: z.string(), tree: domSnapshotSchema }),
+  z.object({
+    type: z.literal("mutation"), renderId: z.string(), tree: domSnapshotSchema,
+    /** HTML prvkov, ktoré pribudli v kontajneri `keep`. */
+    added: z.optional(domKeptSchema),
+  }),
   /** Náhľad sa posunul (dokument alebo vnútorný prvok), polohy v prekrytí treba znova zmerať. */
   z.object({ type: z.literal("scroll") }),
 ])

@@ -12,20 +12,19 @@ afterEach(() => {
   for (const name of html.getAttributeNames()) html.removeAttribute(name)
 })
 
-describe.each([
-  ["Testovanie", "webte:testing", "data-testing"],
-  ["Vysvetlenie", "webte:explanations", "data-explanations"],
-])("prepínač %s", (name, key, attribute) => {
-  const toggle = () => screen.getByRole("switch", { name })
+describe("prepínač Vysvetlenie", () => {
+  const key = "webte:explanations"
+  const attribute = "data-explanations"
+  const toggle = () => screen.getByRole("switch", { name: "Vysvetlenie" })
 
-  it("je predvolene zapnutý a vypnutie uloží bez vplyvu na druhý", () => {
+  it("je jediný, predvolene zapnutý a vypnutie uloží", () => {
     render(<LessonSwitches />)
     expect(toggle().getAttribute("aria-checked")).toBe("true")
     fireEvent.click(toggle())
     expect(toggle().getAttribute("aria-checked")).toBe("false")
     expect(window.localStorage.getItem(key)).toBe("off")
     expect(html.getAttributeNames()).toEqual([attribute])
-    expect(screen.getAllByRole("switch", { checked: true })).toHaveLength(1)
+    expect(screen.getAllByRole("switch")).toHaveLength(1)
   })
 
   it("prevezme zmenu z inej karty", () => {

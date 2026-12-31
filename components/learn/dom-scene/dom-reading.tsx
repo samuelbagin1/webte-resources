@@ -11,19 +11,21 @@ export type DomReadingProps = {
   rows?: readonly ChangeRow[]
   failed: boolean
   explain: string
-  /** Návrat na stav kroku, ak ho používateľ v náhľade zmenil. */
+  /** Riadky opisujú úpravu používateľa v náhľade, nie krok. */
+  edited: boolean
+  /** Návrat na pôvodný stav kroku bez úprav používateľa. */
   onReplay?: () => void
 }
 
 const LIMIT = 3
 
 /** Zmeny kroku v DOM a vysvetlenie. */
-export function DomReading({ rows, failed, explain, onReplay }: DomReadingProps) {
+export function DomReading({ rows, failed, explain, edited, onReplay }: DomReadingProps) {
   const visible = rows?.slice(0, LIMIT) ?? []
   return (
     <>
       {!failed && (
-        <StepLog rows={visible} pending={!rows} more={Math.max((rows?.length ?? 0) - LIMIT, 0)}
+        <StepLog rows={visible} pending={!rows} edited={edited} more={Math.max((rows?.length ?? 0) - LIMIT, 0)}
           action={onReplay && <Button size="sm" variant="outline" onClick={onReplay}>Obnoviť krok</Button>} />
       )}
       <p aria-live="polite" className="sr-only">{visible.map(rowText).join(". ")}</p>
