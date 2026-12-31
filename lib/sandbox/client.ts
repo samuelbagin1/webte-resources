@@ -1,4 +1,4 @@
-import type { Bridge } from "./bridge"
+import { DOM_RENDER_TIMEOUT_MS, type Bridge } from "./bridge"
 import type {
   Attrs,
   Box,
@@ -81,7 +81,7 @@ export function createClient(bridge: Bridge): SandboxClient {
       await bridge.request({ type: "render", html, css, tailwind, js })
     },
     async domRender(input) {
-      const r = resultOf(await bridge.request({ ...input, type: "dom-render" }))
+      const r = resultOf(await bridge.request({ ...input, type: "dom-render" }, DOM_RENDER_TIMEOUT_MS))
       if (!r.snapshot || !r.before || !r.cursor) throw new Error("Chýba snímka DOM")
       return { id: r.id, before: r.before, snapshot: r.snapshot, cursor: r.cursor }
     },

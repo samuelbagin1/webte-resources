@@ -1,5 +1,4 @@
 import { cssScenario } from "@/lib/scenario/css"
-import { cssPlayground } from "@/lib/scenario/playground"
 
 const stromBase = `@layer base {
   *, ::before, ::after { box-sizing: border-box; }
@@ -7,12 +6,11 @@ const stromBase = `@layer base {
   h1 { margin: 0 0 6px; font-size: 20px; font-weight: 700; }
   p { margin: 0 0 6px; }
   ul { margin: 0 0 6px; padding: 0 0 0 20px; list-style-type: disc; }
-  strong { font-weight: 700; }
 }`
 
 const stromHtml = `<main>
   <h1>Nadpis</h1>
-  <p>Odsek s <strong>dôležitým</strong> slovom.</p>
+  <p>Odsek s <a href="#viac">odkazom</a>.</p>
   <ul>
     <li>Prvá položka</li>
     <li>Druhá položka</li>
@@ -35,28 +33,30 @@ export const sirenie = cssScenario({
       tw: { main: "text-[brown]" },
       target: "main, main *",
       watch: { selector: "main, main *", props: ["color"] },
+      inherits: { selector: "main *:not(a)", prop: "color" },
       explain:
-        "Farbu dostal iba `main`. Potomkovia vlastnú farbu nemajú, preto ju zdedia a hnedý je každý text v `main`.",
+        "Farbu nastavuje iba pravidlo pre `main`. Potomkovia vlastnú farbu nemajú, preto ju zdedia. Odkaz ostal modrý, lebo mu farbu nastavuje predvolený štýl prehliadača.",
+    },
+    {
+      id: "odkaz",
+      title: "Odkaz prevezme farbu",
+      css: `a { color: inherit; }`,
+      tw: { a: "text-inherit" },
+      target: "a",
+      watch: { selector: "a", props: ["color"] },
+      inherits: { selector: "a", prop: "color" },
+      explain:
+        "`inherit` znamená „vezmi hodnotu rodiča“. Rodičom odkazu je hnedý odsek, preto zhnedne aj odkaz. V Tailwinde je to `text-inherit`; základné štýly Tailwindu to odkazom nastavujú aj bez triedy.",
     },
     {
       id: "okraj",
-      title: "Okraj sa nededí",
-      css: `main { border: 1px solid; }`,
-      tw: { main: "border border-solid" },
+      title: "Okraj a padding sa nededia",
+      css: `main { border: 1px solid; padding: 8px; }`,
+      tw: { main: "border border-solid p-2" },
       target: "main",
-      watch: { selector: "main, main *", props: ["border-width"] },
+      watch: { selector: "main, main *", props: ["border-width", "padding"] },
       explain:
-        "`border` sa nededí, preto má rámik iba `main`. Bez zadanej farby má rámik farbu textu prvku.",
-    },
-    {
-      id: "padding",
-      title: "Padding sa nededí",
-      css: `main { padding: 8px; }`,
-      tw: { main: "p-2" },
-      target: "main",
-      watch: { selector: "main, main *", props: ["padding"] },
-      explain:
-        "Ani `padding` sa nededí. Odsadenie pribudlo iba vnútri `main`, potomkovia ostali bez zmeny.",
+        "Rámik aj vnútorný okraj má iba `main`, potomkovia ostali bez zmeny. Rámik nemá zadanú farbu, preto má farbu textu prvku, teda hnedú.",
     },
     {
       id: "prepis",
@@ -65,8 +65,9 @@ export const sirenie = cssScenario({
       tw: { aside: "text-[dimgray]" },
       target: "aside, aside *",
       watch: { selector: "aside, aside *", props: ["color"] },
+      inherits: { selector: "aside p", prop: "color" },
       explain:
-        "`aside` má vlastnú deklaráciu `color`, tá má prednosť pred zdedenou. Jeho potomok zdedí sivú od neho.",
+        "`aside` má vlastnú deklaráciu `color`, tá má prednosť pred zdedenou. Odsek v ňom dedí od najbližšieho rodiča, preto je tiež sivý.",
     },
     {
       id: "inherit",
@@ -75,26 +76,9 @@ export const sirenie = cssScenario({
       tw: { aside: "[border:inherit]" },
       target: "aside",
       watch: { selector: "aside", props: ["border-width", "border-color"] },
+      inherits: { selector: "aside", prop: "border" },
       explain:
-        "`inherit` prevezme hodnotu rodiča aj pri vlastnosti, ktorá sa sama nededí. `aside` dostane rámik ako `main`, v jeho vlastnej sivej farbe textu.",
-    },
-  ],
-})
-
-/** Ihrisko: vypni deklaráciu a sleduj, odkiaľ prvok berie farbu. */
-export const ihrisko = cssPlayground({
-  html: stromHtml,
-  base: stromBase,
-  css: `main { color: brown; border: 1px solid; }
-aside { color: dimgray; }`,
-  toggles: true,
-  watch: { selector: "aside, aside *", props: ["color"] },
-  controls: [
-    {
-      type: "select",
-      selector: "main",
-      prop: "color",
-      options: ["brown", "teal", "navy"],
+        "`inherit` funguje aj pri vlastnosti, ktorá sa sama nededí. `aside` prevezme rámik od `main`. Farba v ňom zadaná nie je, preto je rámik sivý ako text v `aside`.",
     },
   ],
 })

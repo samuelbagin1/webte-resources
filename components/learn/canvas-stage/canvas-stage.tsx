@@ -29,6 +29,10 @@ export type CanvasStageProps = {
   protractor?: "always"
 }
 
+/** Bod posledného textu, kým sa po ňom nenakreslí niečo iné. */
+const textAnchor = ({ painted, anchor }: CanvasState) =>
+  painted.at(-1)?.kind === "fillText" ? anchor : undefined
+
 /** Prekrytie nad pixelmi: mriežka, gradient, uhlomer, text a cesta. */
 function Overlay({ state, gradient, protractor }: { state: CanvasState; gradient: boolean; protractor: boolean }) {
   const { size, matrix } = state
@@ -36,7 +40,8 @@ function Overlay({ state, gradient, protractor }: { state: CanvasState; gradient
   const moved = matrix.some((v, i) => v !== IDENTITY[i])
   const waiting = segmentsOf(state).some((s) => s.kind === "arc" && !s.painted)
   const last = state.gradients.at(-1)
-  const text = state.painted.at(-1)?.kind === "fillText"
+  // Po zmene sústavy už krok nie je o zarovnaní textu.
+  const anchor = moved ? undefined : textAnchor(state)
   return (
     <svg
       aria-hidden
@@ -52,7 +57,7 @@ function Overlay({ state, gradient, protractor }: { state: CanvasState; gradient
       )}
       {gradient && last && <GradientOverlay gradient={last} />}
       {state.arc && (waiting || protractor) && <Protractor arc={state.arc} />}
-      {text && state.anchor && <TextGuides anchor={state.anchor} size={size} />}
+      {anchor && <TextGuides anchor={anchor} size={size} />}
       <PathOverlay state={state} />
     </svg>
   )

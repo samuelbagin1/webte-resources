@@ -1,10 +1,11 @@
 import { expect, test, type Locator, type Page } from "./test"
 
-import { alignScene, copyFrom, expectNoAxeViolationsBothThemes, trackErrors } from "./helpers"
+import { copyFrom, trackErrors } from "./helpers"
 
-const URL = "/dom/memory-leaks/"
+// Lekcia je zrušená, ukážky ostávajú v katalógu; prístupnosť celého katalógu stráži katalog.spec.ts.
+const URL = "/katalog/#reach-scene"
 
-const scene = (page: Page) => page.locator('[data-scene="trace"]')
+const scene = (page: Page) => page.locator('#reach-scene [data-scene="trace"]')
 const changes = (scope: Locator | Page) => scope.getByRole("region", { name: "Čo sa zmenilo" })
 const frames = (page: Page) => page.locator("iframe[data-leak-frame]")
 const overflow = (page: Page) =>
@@ -32,9 +33,10 @@ async function showResult(root: Locator) {
   await expect(tab).toHaveAttribute("aria-selected", "true")
 }
 
-async function open(page: Page, hash = "") {
-  await page.goto(`${URL}${hash}`)
+async function open(page: Page, step = 1) {
+  await page.goto(URL)
   await showResult(scene(page))
+  if (step > 1) await scene(page).getByRole("button", { name: new RegExp(`^Krok ${step}:`) }).click()
   return scene(page)
 }
 
@@ -55,7 +57,7 @@ test("dosiahnuteľnosť sa dá prekrokovať, mark a sweep menia graf", async ({ 
 })
 
 test("cyklus má dve šípky, ktoré nekončia mimo kariet", async ({ page }) => {
-  const root = await open(page, "#krok-a-3")
+  const root = await open(page, 3)
   const graph = root.getByRole("region", { name: "Graf dosiahnuteľnosti" })
   await expect(graph.locator('path[data-arrow="A.druhy"], path[data-arrow="B.druhy"]')).toHaveCount(2)
   const gaps = () =>
@@ -102,17 +104,13 @@ test("úniky a opravy bežia v izolovanom okne a po prepnutí zaniknú", async (
   expect(errors).toEqual([])
 })
 
-test("opakované klikanie má hornú hranicu a odchod okno odstráni", async ({ page }) => {
+test("opakované klikanie má hornú hranicu", async ({ page }) => {
   const errors = trackErrors(page)
   await page.goto(URL)
   for (let i = 0; i < 10; i++) await runButton(demo(page)).click()
   await expect(runButton(demo(page))).toBeDisabled()
   await expect(meter(demo(page))).toHaveAttribute("aria-valuenow", "100")
   await expect(changes(demo(page)).getByText("jedna udalosť resize spustí obslúh: 90 → 100", { exact: true })).toBeVisible()
-  // Prechod na inú lekciu bez načítania dokumentu.
-  await page.locator('a[href$="/dom/udalosti/"]').filter({ visible: true }).first().click()
-  await expect(page).toHaveURL(/\/dom\/udalosti\/$/)
-  await expect(frames(page)).toHaveCount(0)
   expect(errors).toEqual([])
 })
 
@@ -142,37 +140,5 @@ test("skopírovaný kód beží a prísny režim odmietne globálnu premennú", 
       const throws = item.tab === "Globálna premenná" && variant === "Únik"
       expect(outcome.strict, `${item.tab} ${variant}`).toBe(throws ? "ReferenceError" : "ok")
     }
-  }
-})
-
-test("axe v oboch režimoch s bežiacimi ukážkami", async ({ page }) => {
-  const errors = trackErrors(page)
-  await open(page, "#krok-a-6")
-  await runButton(demo(page)).click()
-  await expectNoAxeViolationsBothThemes(page)
-  expect(errors).toEqual([])
-})
-
-test("typický krok a úniky sa zmestia do 1280 × 800", async ({ page }, info) => {
-  test.skip(info.project.name !== "desktop")
-  await page.setViewportSize({ width: 1280, height: 800 })
-  for (const step of [1, 3, 4, 5, 7]) {
-    const root = await open(page, `#krok-a-${step}`)
-    const panel = root.getByRole("region", { name: "Výsledok", exact: true })
-    await alignScene(panel)
-    await expect(panel.getByRole("region", { name: "Graf dosiahnuteľnosti" }), `krok ${step}`).toBeInViewport({ ratio: 0.99 })
-    await expect(changes(root), `krok ${step}`).toBeInViewport({ ratio: 0.99 })
-    await expect(changes(root).locator("xpath=following-sibling::p[1]"), `krok ${step}`).toBeInViewport({ ratio: 0.99 })
-  }
-  await page.goto(URL)
-  for (const item of CASES) {
-    const panel = await select(page, item.tab)
-    await runButton(panel).click()
-    await tabs(page).evaluate((node) => node.scrollIntoView({ block: "start" }))
-    await page.evaluate(() => window.scrollBy(0, -64))
-    await expect(meter(panel), item.tab).toBeInViewport({ ratio: 0.99 })
-    await expect(panel.getByRole("region", { name: "Čo drží objekt" }), item.tab).toBeInViewport({ ratio: 0.99 })
-    await expect(changes(panel), item.tab).toBeInViewport({ ratio: 0.99 })
-    await expect(changes(panel).locator("xpath=following-sibling::p[1]"), item.tab).toBeInViewport({ ratio: 0.99 })
   }
 })

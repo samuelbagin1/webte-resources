@@ -13,7 +13,7 @@ import { scena, kviz, tahak } from "./${name}.steps"
 
 TODO: úvodná veta, ktorý kód a aký účinok lekcia ukazuje.
 
-<Scene id="a" title={${JSON.stringify(title)}} scenario={scena} />
+<Scene id="a" title={${JSON.stringify(title)}} scenario={scena} columns />
 
 ## Zhrnutie
 

@@ -1,28 +1,3 @@
-import { cssPlayground } from "@/lib/scenario/playground"
-
-/** Ihrisko: `px` a `rem` pri zmene základnej veľkosti písma. */
-export const jednotky = cssPlayground({
-  html: `<p class="px">Text s veľkosťou v px</p>
-<p class="rem">Text s veľkosťou v rem</p>`,
-  base: `@layer base {
-  body { margin: 0; padding: 12px; color: #111827; font-family: system-ui, sans-serif; }
-}`,
-  css: `html { font-size: 16px; }
-.px { font-size: 16px; }
-.rem { font-size: 1rem; }`,
-  watch: { selector: ".rem", props: ["font-size"] },
-  controls: [
-    {
-      type: "slider",
-      selector: "html",
-      prop: "font-size",
-      label: "veľkosť písma koreňa",
-      min: 12,
-      max: 32,
-    },
-  ],
-})
-
 export const fontFace = `@font-face {
   font-family: "Moje";
   src: url("moje.woff2") format("woff2");
@@ -49,13 +24,10 @@ export const kviz = [
     explain: "Obe majú `(0,1,1)`, vyhráva neskoršie pravidlo.",
   },
   {
-    question: "Čo urobí `overflow-x: auto` na `pre`?",
-    options: [
-      "Zalomí dlhé riadky",
-      "Pri presahu pridá vodorovný posuvník",
-      "Skryje presah",
-    ],
+    question: "Koreň má 16 px, rodič 20 px. Koľko je `font-size: 1.5em`?",
+    options: ["24 px", "30 px", "20 px"],
     answer: 1,
+    explain: "`em` násobí písmo rodiča: 1,5 × 20 = 30 px. Pri `1.5rem` by to bolo 24 px.",
   },
 ]
 
@@ -63,4 +35,5 @@ export const tahak = `.clanok { font-family: system-ui, sans-serif; line-height:
 p { max-width: 65ch; margin: 0 0 1rem; }
 /* poradie stavov odkazu: L-V-F-H-A */
 a:link { } a:visited { } a:focus-visible { } a:hover { } a:active { }
-pre { overflow-x: auto; }`
+/* px: pevné, rem: podľa html, em: podľa rodiča */
+h1 { font-size: 2rem; }`

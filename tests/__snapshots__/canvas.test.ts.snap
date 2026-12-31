@@ -11,7 +11,7 @@ exports[`scény lekcie 5.2 > kód a panel: cesta 1`] = `
     "id": "kontext",
     "rows": [
       "ctx: 2D kontext plátna 300 × 200",
-      "pixely: bez zmeny",
+      "plátno: nič sa nenakreslilo",
     ],
   },
   {
@@ -21,8 +21,9 @@ exports[`scény lekcie 5.2 > kód a panel: cesta 1`] = `
     ],
     "id": "pero",
     "rows": [
-      "pero → (125, 100)",
-      "pixely: bez zmeny",
+      "cesta: začala sa nová",
+      "pero: bez polohy → (125, 100)",
+      "plátno: nič sa nenakreslilo",
     ],
   },
   {
@@ -32,9 +33,9 @@ exports[`scény lekcie 5.2 > kód a panel: cesta 1`] = `
     ],
     "id": "usecky",
     "rows": [
-      "pero → (175, 100)",
-      "cesta: + 2 úsečky",
-      "pixely: bez zmeny",
+      "cesta: pribudli 2 úsečky",
+      "pero: (125, 100) → (175, 100)",
+      "plátno: nič sa nenakreslilo",
     ],
   },
   {
@@ -44,9 +45,9 @@ exports[`scény lekcie 5.2 > kód a panel: cesta 1`] = `
     ],
     "id": "stroke",
     "rows": [
-      "nakreslené: obrys cesty (2 úsečky), #000000",
-      "cesta: ostáva (2 úsečky)",
       "lineWidth: 1 → 6",
+      "plátno: nakreslený obrys cesty, čierna",
+      "cesta: nezmazaná (2 úsečky)",
     ],
   },
   {
@@ -56,9 +57,9 @@ exports[`scény lekcie 5.2 > kód a panel: cesta 1`] = `
     ],
     "id": "fill",
     "rows": [
-      "nakreslené: výplň cesty (2 úsečky), gold",
-      "cesta: ostáva (2 úsečky)",
-      "fillStyle: #000000 → gold",
+      "fillStyle: čierna → gold",
+      "plátno: nakreslená výplň cesty, gold",
+      "cesta: nezmazaná (2 úsečky)",
     ],
   },
   {
@@ -68,9 +69,9 @@ exports[`scény lekcie 5.2 > kód a panel: cesta 1`] = `
     ],
     "id": "nova",
     "rows": [
-      "pero → (210, 135)",
-      "cesta: zahodená (2 úsečky)",
-      "pixely: bez zmeny",
+      "cesta: stará zahodená (2 úsečky), začala sa nová",
+      "pero: (175, 100) → (210, 135)",
+      "plátno: nič sa nenakreslilo",
     ],
   },
   {
@@ -80,10 +81,10 @@ exports[`scény lekcie 5.2 > kód a panel: cesta 1`] = `
     ],
     "id": "obluk",
     "rows": [
-      "pero → (170, 135)",
-      "cesta: + úsečka k začiatku oblúka (250, 135)",
-      "cesta: + oblúk 0 → π, v smere ručičiek",
-      "pixely: bez zmeny",
+      "cesta: pribudla úsečka k začiatku oblúka (250, 135)",
+      "cesta: pribudol oblúk 0 → π v smere hodinových ručičiek",
+      "pero: (210, 135) → (170, 135)",
+      "plátno: nič sa nenakreslilo",
     ],
   },
   {
@@ -92,9 +93,9 @@ exports[`scény lekcie 5.2 > kód a panel: cesta 1`] = `
     ],
     "id": "uzavri",
     "rows": [
-      "pero → (210, 135)",
-      "cesta: + úsečka späť na začiatok (210, 135)",
-      "pixely: bez zmeny",
+      "cesta: pribudla úsečka späť na začiatok (210, 135)",
+      "pero: (170, 135) → (210, 135)",
+      "plátno: nič sa nenakreslilo",
     ],
   },
   {
@@ -103,8 +104,8 @@ exports[`scény lekcie 5.2 > kód a panel: cesta 1`] = `
     ],
     "id": "obrys",
     "rows": [
-      "nakreslené: obrys cesty (2 úsečky, 1 oblúk), #000000",
-      "cesta: ostáva (2 úsečky, 1 oblúk)",
+      "plátno: nakreslený obrys cesty, čierna",
+      "cesta: nezmazaná (2 úsečky, 1 oblúk)",
     ],
   },
 ]
@@ -124,8 +125,8 @@ exports[`scény lekcie 5.2 > kód a panel: prechody 1`] = `
     "id": "linearny",
     "rows": [
       "ctx: 2D kontext plátna 300 × 200",
-      "prechod: lineárny (20, 55) → (280, 55)",
-      "pixely: bez zmeny",
+      "prechod: vznikol lineárny (20, 55) → (280, 55)",
+      "plátno: nič sa nenakreslilo",
     ],
   },
   {
@@ -135,9 +136,9 @@ exports[`scény lekcie 5.2 > kód a panel: prechody 1`] = `
     ],
     "id": "zarazky",
     "rows": [
-      "zarážka 0: gold",
-      "zarážka 1: teal",
-      "pixely: bez zmeny",
+      "prechod: na začiatku (0) je gold",
+      "prechod: na konci (1) je teal",
+      "plátno: nič sa nenakreslilo",
     ],
   },
   {
@@ -146,8 +147,8 @@ exports[`scény lekcie 5.2 > kód a panel: prechody 1`] = `
     ],
     "id": "styl",
     "rows": [
-      "fillStyle: #000000 → lineárny prechod",
-      "pixely: bez zmeny",
+      "fillStyle: čierna → lineárny prechod",
+      "plátno: nič sa nenakreslilo",
     ],
   },
   {
@@ -156,7 +157,7 @@ exports[`scény lekcie 5.2 > kód a panel: prechody 1`] = `
     ],
     "id": "obdlznik",
     "rows": [
-      "nakreslené: obdĺžnik (20, 20) 260 × 70, lineárny prechod",
+      "plátno: nakreslený obdĺžnik (20, 20) 260 × 70, lineárny prechod",
     ],
   },
 ]
@@ -175,8 +176,8 @@ exports[`scény lekcie 5.2 > kód a panel: text 1`] = `
     "id": "text",
     "rows": [
       "ctx: 2D kontext plátna 300 × 200",
-      "nakreslené: text „Canvas“ v bode (150, 40), #000000",
       "font: 10px sans-serif → 24px sans-serif",
+      "plátno: nakreslený text „Canvas“ v bode (150, 40), čierna",
     ],
   },
   {
@@ -186,8 +187,8 @@ exports[`scény lekcie 5.2 > kód a panel: text 1`] = `
     ],
     "id": "align",
     "rows": [
-      "nakreslené: text „Stred“ v bode (150, 75), #000000",
       "textAlign: start → center",
+      "plátno: nakreslený text „Stred“ v bode (150, 75), čierna",
     ],
   },
   {
@@ -197,8 +198,8 @@ exports[`scény lekcie 5.2 > kód a panel: text 1`] = `
     ],
     "id": "baseline",
     "rows": [
-      "nakreslené: text „Vrch“ v bode (150, 100), #000000",
       "textBaseline: alphabetic → top",
+      "plátno: nakreslený text „Vrch“ v bode (150, 100), čierna",
     ],
   },
   {
@@ -208,9 +209,9 @@ exports[`scény lekcie 5.2 > kód a panel: text 1`] = `
     ],
     "id": "translate",
     "rows": [
-      "save(): transformácia a štýly uložené",
+      "save(): sústava a štýly uložené",
       "počiatok: (0, 0) → (150, 130)",
-      "pixely: bez zmeny",
+      "plátno: nič sa nenakreslilo",
     ],
   },
   {
@@ -219,8 +220,8 @@ exports[`scény lekcie 5.2 > kód a panel: text 1`] = `
     ],
     "id": "rotate",
     "rows": [
-      "otočenie: 0 → π/12",
-      "pixely: bez zmeny",
+      "otočenie: 0° → 15° (π/12)",
+      "plátno: nič sa nenakreslilo",
     ],
   },
   {
@@ -230,7 +231,7 @@ exports[`scény lekcie 5.2 > kód a panel: text 1`] = `
     "id": "scale",
     "rows": [
       "mierka: 1 → 1,5",
-      "pixely: bez zmeny",
+      "plátno: nič sa nenakreslilo",
     ],
   },
   {
@@ -239,7 +240,7 @@ exports[`scény lekcie 5.2 > kód a panel: text 1`] = `
     ],
     "id": "obdlznik",
     "rows": [
-      "nakreslené: obdĺžnik (0, 0) 60 × 30 v transformovanej sústave, #000000",
+      "plátno: nakreslený obdĺžnik (0, 0) 60 × 30 v transformovanej sústave, čierna",
     ],
   },
   {
@@ -249,8 +250,8 @@ exports[`scény lekcie 5.2 > kód a panel: text 1`] = `
     ],
     "id": "restore",
     "rows": [
-      "nakreslené: obdĺžnik (0, 0) 60 × 30, #000000",
-      "restore(): počiatok (0, 0), otočenie 0, mierka 1",
+      "restore(): sústava späť, počiatok (0, 0), otočenie 0°, mierka 1",
+      "plátno: nakreslený obdĺžnik (0, 0) 60 × 30, čierna",
     ],
   },
 ]

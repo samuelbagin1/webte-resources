@@ -66,6 +66,16 @@ describe("SelectorLens", () => {
       selectorLensFixtures[0].props.matches[2].path
     )
   })
+  it("pri dedení ukáže šípku a pôvod hodnoty", () => {
+    const { props } = selectorLensFixtures[1]
+    const path = props.matches[0].path
+    const { container } = render(
+      <SelectorLens {...props} onSelect={() => {}} inherited={{ prop: "color", paths: [path] }} />
+    )
+    expect(container.querySelectorAll("[data-arrow]")).toHaveLength(1)
+    expect(screen.getByRole("button", { name: /hodnota od ul\.menu/ }).dataset.node).toBe(path)
+    expect(container.textContent).toContain("prevzal color")
+  })
   it("bez zhody ukáže 0 zhôd", () => {
     const { container } = render(
       <SelectorLens {...selectorLensFixtures[2].props} onSelect={() => {}} />

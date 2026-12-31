@@ -1,6 +1,6 @@
 # 0029 · Prepínač vysvetlení a pamäť bočného panela
 
-Dátum: 2026-12-28 · Stav: prijaté
+Dátum: 2026-12-28 · Stav: prijaté; prepínač Testovanie zrušil [ADR 0051](0051-kvizy-sa-nezobrazuju.md)
 
 ## Kontext
 

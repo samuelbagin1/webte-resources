@@ -1,8 +1,12 @@
 "use client"
 
+import { useMemo, useState } from "react"
+
 import type { CssScenario } from "@/lib/scenario/css"
+import { cssColumns, RULES_AT, type CssAttach } from "@/lib/scenario/css-columns"
 import { linesInStep } from "@/lib/step/line-time"
 
+import { CssColumnsView } from "./css-columns"
 import { SceneBody } from "./scene-body"
 import { ShortcutsHelp } from "./shortcuts-help"
 import { StepPlayer } from "./step-player/step-player"
@@ -20,6 +24,8 @@ export type SceneProps = {
   scenario: CssScenario
   /** Záložky kódu. Predvolene `css`, `tailwind` (ak ho scenár má) a `html`. */
   tabs?: readonly SceneTabId[]
+  /** Namiesto záložiek dva stĺpce: vľavo HTML s CSS (interné alebo externé), vpravo HTML s Tailwindom. */
+  columns?: boolean
 }
 
 function Steps({
@@ -41,13 +47,40 @@ function Steps({
   )
 }
 
+const CSS_ONLY: readonly SceneTabId[] = ["css"]
+
+/** Kroky s kódom v dvoch stĺpcoch; náhľad beží s CSS, triedy dávajú rovnaký výsledok. */
+function ColumnSteps({ scenario, title }: { scenario: CssScenario; title: string }) {
+  const { index } = useStep()
+  const [attach, setAttach] = useState<CssAttach>("internal")
+  const columns = useMemo(() => cssColumns(scenario), [scenario])
+  const state = useScene(scenario, CSS_ONLY, index, false, RULES_AT[attach])
+  return (
+    <SceneBody
+      scenario={scenario}
+      state={state}
+      title={title}
+      code={
+        <CssColumnsView
+          title={title}
+          columns={columns}
+          attach={attach}
+          onAttach={setAttach}
+          root={state.root}
+          onHover={state.highlight}
+        />
+      }
+    />
+  )
+}
+
 /**
  * Scéna „kód ↔ výsledok“ pre CSS scenár: vľavo `CodePanel`, vpravo náhľad
  * v izolovanom iframe s panelom zmien a vysvetlením, dole ovládanie krokov.
  * Sama nič nepočíta: kroky aplikuje `useCssScene`, prepojenie hovera a
  * kliknutia `useSceneLinking`.
  */
-export function Scene({ id, title, scenario, tabs }: SceneProps) {
+export function Scene({ id, title, scenario, tabs, columns }: SceneProps) {
   const tabIds = tabs ?? defaultTabs(scenario)
   return (
     <div className="my-6">
@@ -56,9 +89,13 @@ export function Scene({ id, title, scenario, tabs }: SceneProps) {
         steps={scenario.steps}
         linesAt={(i) => linesInStep(scenario.code.css, i) || linesInStep(scenario.code.html, i)}
         label={title}
-        tools={<ShortcutsHelp codeToggle={tabIds.includes("tailwind")} />}
+        tools={<ShortcutsHelp codeToggle={!columns && tabIds.includes("tailwind")} />}
       >
-        <Steps scenario={scenario} tabIds={tabIds} title={title} />
+        {columns ? (
+          <ColumnSteps scenario={scenario} title={title} />
+        ) : (
+          <Steps scenario={scenario} tabIds={tabIds} title={title} />
+        )}
       </StepPlayer>
     </div>
   )

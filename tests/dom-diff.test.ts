@@ -24,6 +24,14 @@ describe("domDiff", () => {
     expect(domDiff(attached, detached)).toMatchObject([{ id: "a", label: "Odpojený uzol" }])
   })
 
+  it("poradie prvku neráta biele znaky medzi značkami", () => {
+    const space = (id: string, index: number) => node(id, "ul", index, { nodeType: 3, nodeName: "#text", nodeValue: "\n" })
+    const list = [node("ul", null, 0, { nodeName: "UL" }), space("s1", 0), node("a", "ul", 1), space("s2", 2)]
+    const before = snapshot(...list, node("x", null, 0, { connected: false }))
+    const after = snapshot(...list, node("x", "ul", 3))
+    expect(domDiff(before, after)).toMatchObject([{ before: "Mimo stromu", after: "2. v <ul>" }])
+  })
+
   it("porovná atribúty a zmeny textu aj komentára", () => {
     const text = node("text", "a", 0, { nodeType: 3, nodeName: "#text", nodeValue: "Starý" })
     const note = node("note", "a", 1, { nodeType: 8, nodeName: "#comment", nodeValue: "a" })

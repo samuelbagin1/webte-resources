@@ -7,29 +7,21 @@ level: zaklad
 tags: [css]
 ---
 
-import { kontajner, kviz, tahak } from "./09-flexbox.steps"
-import { zalamovanie, rast } from "./09-flexbox.polozky"
-import { ihrisko } from "./09-flexbox.ihrisko"
+import { kviz, tahak } from "./09-flexbox.steps"
 
-Flexbox rozmiestňuje priame deti kontajnera po **hlavnej osi** a zarovnáva ich po **priečnej osi**. Prekrytie nad náhľadom ukazuje obe osi a poradie položiek.
+Flexbox rozmiestňuje priame deti kontajnera po **hlavnej osi** a zarovnáva ich po **priečnej osi**.
 
 ## Kontajner
 
-<Scene id="a" title="Osi a zarovnanie" scenario={kontajner} />
+Najprv prepni `flex-direction` a sleduj, ako sa obe šípky vymenia. Potom skús to isté zarovnanie pri `row` aj pri `column`.
 
-## Zmenšovanie a zalamovanie
+<FlexContainer />
 
-<Scene id="b" title="Keď položkám nestačí miesto" scenario={zalamovanie} />
+## Šírka položiek
 
-## Voľné miesto
+Číslo v položke je jej skutočná šírka. V prvej karte zúž oba kontajnery naraz, v druhej zmeň, koľko dielov miesta položka dostane.
 
-<Scene id="c" title="flex-grow a flex-basis" scenario={rast} />
-
-## Vyskúšaj
-
-Meň vlastnosti kontajnera, počet položiek a `flex-grow` či `order` druhej položky.
-
-<Playground title="Ihrisko flexboxu" scenario={ihrisko} />
+<FlexItems />
 
 ## Zhrnutie
 

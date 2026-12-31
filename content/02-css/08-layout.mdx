@@ -1,41 +1,34 @@
 ---
-title: Layout kedysi a dnes
-description: Ako sa rozloženie stránky stavalo tabuľkami, pozicovaním a floatmi a ako dnes flexboxom a gridom
-lecture: [3]
-slides: "P03 s. 16"
+title: Layout
+description: Ako float a position posúvajú prvky mimo bežného toku stránky
+lecture: [2, 3]
+slides: "P02 s. 14–17, P03 s. 16"
 level: zaklad
 tags: [css]
 ---
 
-import { floaty, pozicie, kviz, tahak } from "./08-layout.steps"
-import { ery } from "./08-layout.ery"
+import { kviz, tahak } from "./08-layout.steps"
 
-Rozloženie stránky sa postupne presunulo od tabuliek a plávajúcich prvkov k flexboxu a gridu. Najprv dve scény ukazujú, ako sa správajú `float`, `clear` a `position`.
+Prvky idú na stránke bežne za sebou, tak ako sú v HTML. Vlastnosti `float` a `position` ich z tohto poradia vyberú alebo posunú. Stĺpce a rozloženie celej stránky sa dnes robia cez [Flexbox](/css/flexbox/) a [Grid](/css/grid/).
 
 ## Float a clear
 
-<Scene id="a" title="Float, clear a výška rodiča" scenario={floaty} />
+Prepínaj hodnoty a sleduj, kam sa presunie žltý druhý odsek.
 
-Starší spôsob, ako obklopiť floaty, je clearfix: `.obal::after { content: ""; display: block; clear: both; }`. `display: flow-root` robí to isté bez pseudoprvku.
+<FloatCard />
 
 ## position
 
-<Scene id="b" title="position" scenario={pozicie} />
+Predvolená hodnota je `static`, prvok je na svojom mieste v toku. Hýb posuvníkmi a sleduj ružový štítok. Modrý čiarkovaný obrys ukazuje, od čoho sa jeho poloha meria.
 
-## Päť techník, jedno rozloženie
-
-Všetkých päť záložiek zobrazuje hlavičku, navigáciu, obsah, bočný panel a pätu. Zapni dlhý text v paneli, zmeň šírku náhľadu a porovnaj, čo sa rozpadne. Prepínač „Panel vľavo“ mení poradie iba v CSS; pri tabuľke sa bez úpravy HTML nedá, preto ho tá záložka nemá. Roky sú približné, označujú obdobie, keď sa technika bežne používala.
-
-Záložka Tailwind je iba pri flexboxe a gride. Staršie techniky sa v nových projektoch na rozloženie stránky nepoužívajú.
-
-<Timeline label="Obdobie" items={ery} />
+<PositionCards />
 
 ## Zhrnutie
 
-- `float` vyberie prvok z toku, text ho obteká a rodič sa o jeho výšku nezväčší.
-- `clear` posunie prvok pod floaty, `display: flow-root` ich obklopí rodičom.
+- `float` posunie obrázok na kraj a text ho obteká, `clear` obtekanie ukončí.
 - `position: relative` si miesto v toku necháva, `absolute` nie a meria sa od najbližšieho pozicovaného predka.
-- Flexbox rozmiestňuje v jednom smere, grid v riadkoch aj stĺpcoch.
+- `fixed` sa drží okna, `sticky` sa prilepí, až keď k nemu doposúvaš.
+- Na stĺpce použi flexbox alebo grid, nie `float`.
 
 <Quiz id="layout" questions={kviz} />
 

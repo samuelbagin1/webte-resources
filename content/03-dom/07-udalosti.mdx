@@ -1,32 +1,61 @@
 ---
 title: Udalosti
-description: Ktoré poslucháče sa spustia, v akom poradí a aké hodnoty nesie objekt udalosti
+description: Ako stránka reaguje na klikanie a písanie, kadiaľ udalosť prechádza a prečo stačí jeden poslucháč na celý zoznam
 lecture: [6, 7, 4]
 slides: "P06 s. 12, P07 s. 8–9, P04 s. 15"
 level: zaklad
-tags: [dom, event, capture, bubble, delegovanie]
+tags: [dom, event, preventdefault, bubble, delegovanie]
 ---
 
 import { posluchaci, cesta, poradie, kviz, tahak } from "./07-udalosti.steps"
+import { delegovanie } from "./07-udalosti.delegovanie.steps"
 
-## A · Registrácia a objekt udalosti
+Udalosť je správa prehliadača, že sa na stránke niečo stalo: niekto klikol, napísal písmeno alebo odoslal formulár. Ak na ňu má stránka reagovať, prvku pridáš poslucháča. To je funkcia, ktorú prehliadač zavolá vždy, keď udalosť nastane.
 
-Po prechode na krok „Prečítaj objekt udalosti“ klikni na tlačidlo v náhľade. `target` označuje cieľ udalosti a `currentTarget` uzol, ktorého poslucháč sa práve vykonáva. V karte je hodnota z posledného vykonaného poslucháča.
+<div className="my-4 overflow-x-auto rounded-xl border" tabIndex={0} role="region" aria-label="Najčastejšie udalosti">
+  <table className="w-full border-collapse text-left text-sm">
+    <caption className="sr-only">Najčastejšie udalosti</caption>
+    <thead className="bg-muted">
+      <tr>
+        <th scope="col" className="px-3 py-2">Udalosť</th>
+        <th scope="col" className="px-3 py-2">Kedy nastane</th>
+        <th scope="col" className="px-3 py-2">Kde sa používa</th>
+      </tr>
+    </thead>
+    <tbody className="[&_td]:px-3 [&_td]:py-2 [&_th]:px-3 [&_tr]:border-t">
+      <tr><th scope="row"><code>click</code></th><td>po kliknutí, ťuknutí alebo stlačení Enter na tlačidle</td><td>tlačidlá, menu</td></tr>
+      <tr><th scope="row"><code>input</code></th><td>pri každej zmene textu v políčku</td><td>hľadanie počas písania</td></tr>
+      <tr><th scope="row"><code>change</code></th><td>po potvrdení novej hodnoty</td><td>výber zo zoznamu, zaškrtnutie</td></tr>
+      <tr><th scope="row"><code>keydown</code></th><td>pri stlačení klávesy</td><td>klávesové skratky</td></tr>
+      <tr><th scope="row"><code>submit</code></th><td>pri odoslaní formulára</td><td>kontrola údajov pred odoslaním</td></tr>
+    </tbody>
+  </table>
+</div>
 
-<DomScene id="a" title="Poslucháči a objekt udalosti" scenario={posluchaci} />
+## A · Poslucháč a objekt udalosti
 
-## B · Zachytávanie, cieľ, bublanie
+V každom kroku pribudne stránke nová reakcia. Hneď si ju vyskúšaj v náhľade: klikaj na tlačidlo a píš do políčka. Karta „Objekt udalosti“ vpravo ukáže údaje o poslednej udalosti.
 
-Klikni na „Položka 1“ a porovnaj poradie volaní s úplnou cestou z `composedPath()` pod vysvetlením. Prepnúť `stopPropagation()` môžeš od štvrtého kroku. V poslednom kroku pridaj ďalšiu položku a klikni na ňu.
+<DomScene id="a" title="Stránka, ktorá reaguje" scenario={posluchaci} />
 
-<DomScene id="b" title="Cesta a delegovanie udalosti" scenario={cesta} />
+## B · Kadiaľ udalosť prechádza
+
+Tlačidlo je v dvoch boxoch. Ukážka naň v každom kroku klikne sama, kliknúť môžeš aj ty. Sleduj vpravo, v akom poradí sa poslucháči zavolajú: čísla v grafe znamenajú poradie.
+
+<DomScene id="b" title="Cesta udalosti" scenario={cesta} />
+
+## C · Jeden poslucháč na celý zoznam
+
+Úlohy v zozname sa klikom preškrtnú. Najprv má každá vlastného poslucháča, potom ich nahradí jeden spoločný na zozname. V každom kroku klikni na úlohy v náhľade, v krokoch 2 a 3 aj na novú.
+
+<DomScene id="c" title="Delegovanie" scenario={delegovanie} />
 
 ## Zhrnutie
 
-- `removeEventListener` porovná typ udalosti, identitu poslucháča a hodnotu `capture`.
-- Jeden `AbortSignal` môže zrušiť viac registrácií.
-- `eventPhase` označuje fázu počas volania poslucháča. `composedPath()` vtedy vráti cestu udalosti.
-- Pri delegovaní poslucháč predka využije bublanie udalosti aj z nových detí.
+- `addEventListener` dostane názov udalosti a funkciu bez zátvoriek.
+- `target` je prvok, na ktorom udalosť vznikla, `currentTarget` prvok, ktorého poslucháč beží.
+- `preventDefault` zruší bežné správanie prehliadača, `stopPropagation` zastaví cestu udalosti.
+- Udalosť po cieli bublá hore k rodičom. Vďaka tomu stačí na zoznam jeden poslucháč.
 
 <OrderQuiz {...poradie} />
 

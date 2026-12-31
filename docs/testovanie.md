@@ -52,22 +52,22 @@ Na mobile je scéna v záložkách „Kód“ a „Výsledok“. Pomocníci `sho
 
 ### Špecifické testy
 
-- `tabulka.spec.ts`: odkaz `#krok-a-6` otvorí šiesty krok, šípka doprava posunie o krok a po prepnutí na záložku Tailwind majú bunky v poslednom kroku rovnaké vypočítané štýly ako v CSS. Ďalej: po skoku, návrate a odkaze na krok ukazuje panel zmien tie isté riadky ako pri prechode po poradí, počas zacielenia neukazuje riadky predchádzajúceho kroku a klávesy `T` a `?` fungujú (dialóg prejde axe).
+- `tabulka.spec.ts`: odkaz `#krok-a-6` otvorí šiesty krok, šípka doprava posunie o krok a vzorec v ihrisku `nth-child` vyfarbí správne odseky. V katalógu, kde má ukážka kód v záložkách, majú po prepnutí na Tailwind položky rovnakú polohu ako v CSS. Ďalej: po skoku, návrate a odkaze na krok ukazuje panel zmien tie isté riadky ako pri prechode po poradí, počas zacielenia neukazuje riadky predchádzajúceho kroku a kláves `?` otvorí skratky (dialóg prejde axe). Kláves `T` stráži `tests/components/scene-shortcuts.test.tsx`.
 - `html.spec.ts`: stavebnica klávesnicou, ťahaním a cez ponuku, filter a detail atlasu a zhoda štítkov `display` s Chromiom. Scéna s `data-scene="html"` iframe nemá, preto ho `lessons.spec.ts` pri nej nečaká.
 - `uvod.spec.ts`: zvýraznenie HTTP kódu a výber paketu, časová os, statické pakety pri obmedzenom pohybe, prepínače vrstiev, reakcia DOM v izolovanom iframe a odolnosť statického servera pri `//`.
 - `dom.spec.ts`: po pripojení pripraveného iframe otvorí výsledok a overí doplnené prvky parsera, zmenu poradia formulárov, navigáciu bez doctype, počty bielych uzlov, živú kolekciu a úmyselnú výnimku. Jednotkové testy prehrávajú rovnaké lekcie v jsdom a overujú diff.
 - `dom-interactions.spec.ts` pokrýva prepnutie vrstiev, konzolu, inertný vstup, delegovanie udalostí, obmedzený pohyb a klávesnicové poradie. Vitest prehrá aj všetky nové kroky a uloží riadky panelu do snapshotov.
-- `testing.spec.ts` a `explanations.spec.ts`: prepínače v hornej lište (bez bliknutia a posunu, iná karta, axe pri 360 px); druhý overí aj to, že Atlas HTML tagov ostane viditeľný a lišta sa neprekrýva. `shell.spec.ts` overuje pamäť bočného panela.
+- `explanations.spec.ts`: prepínač Vysvetlenie v hornej lište (bez bliknutia a posunu, iná karta, axe pri 360 px) a to, že Atlas HTML tagov ostane viditeľný a lišta sa neprekrýva. `shell.spec.ts` overuje pamäť bočného panela.
 - `pages.spec.ts`: domov, stránka kapitoly a glosár sa načítajú bez chýb, prejdú axe v oboch režimoch a Ctrl+K otvorí vyhľadávanie.
-- `home.spec.ts`: postup, „Pokračuj“, vymazanie, stabilita rozloženia, zakázané úložisko, dokončené lekcie v paneli, filter a kotvy glosára, pojmy vo vyhľadávaní a `<Term>` klávesnicou aj dotykom.
-- `quality.spec.ts`: posun rozloženia pri načítaní a krokovaní troch vzorových stránok, žiadne vodorovné pretečenie na 360 px na všetkých stránkach, axe na stránkach kapitol a na 404, preskočenie na obsah a návrat fokusu z vyhľadávania. Šírkové a axe testy bežia iba v projekte `mobile`.
+- `home.spec.ts`: postup, „Pokračuj“, vymazanie, stabilita rozloženia, zakázané úložisko, skôr dokončené lekcie v paneli, filter a kotvy glosára, pojmy vo vyhľadávaní a `<Term>` klávesnicou aj dotykom.
+- `quality.spec.ts`: posun rozloženia pri načítaní a krokovaní troch vzorových stránok, poloha kódu v HTML bez bočného panela (stav počas načítania), žiadne vodorovné pretečenie na 360 px na všetkých stránkach, axe na stránkach kapitol a na 404, preskočenie na obsah a návrat fokusu z vyhľadávania. Šírkové a axe testy bežia iba v projekte `mobile`.
 - `step-link.spec.ts`: odkaz a `hashchange` posunú na scénu s fokusom, zmena kroku neposúva.
 - `javascript.spec.ts`, `katalog.spec.ts`, `fields.spec.ts`, `ai.spec.ts` a `rendering.spec.ts`: trace scény, katalóg vizualizérov (každý má sekciu v zozname `SECTIONS`), kontrast polí formulárov, stránka a nástroje pre AI, lekcia 3.1.
 - `defects.spec.ts`: poloha ovládania krokov na mobile, riadok cookie v lekcii o úložiskách, šírka `/katalog` a omrvinky.
 
 Postup sa ukladá do `localStorage`; každý test má vlastný kontext, takže začína bez neho.
 
-Lekcia 3.1 má snímky zdroja a riadkov zmien v `tests/rendering-runtime.test.ts`. JSDOM číta DOM a CSSOM, rozmery pre tento test dodáva fixture. Playwright overuje skutočný layout, kombinácie skrývania, klávesovú aktiváciu a hlasový výstup so simulovaným slovenským hlasom.
+Lekcia 3.1 má snímky zdroja a riadkov zmien v `tests/rendering-runtime.test.ts`. JSDOM číta DOM a CSSOM, rozmery pre tento test dodáva fixture. Playwright overuje skutočný layout, a kartu skrývania (klik, fokus a posun susedného tlačidla). Hlasový výstup `ReaderPreview` so simulovaným slovenským hlasom overuje `tests/components/rendering.test.tsx`.
 
 ## Testy s pevným počtom
 

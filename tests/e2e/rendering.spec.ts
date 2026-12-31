@@ -35,116 +35,37 @@ test("layout zobrazuje skutočne odmeraný box a navigácia vedie do susedných 
   await expect(page.getByRole("link", { name: /^Ďalšia lekcia:/ })).toHaveAttribute("href", /\/dom\/co-je-dom\/$/)
 })
 
-test("kombinácie skrývania, reálny fokus a kliknutie pri opacity: 0", async ({ page }) => {
+test("skrytie rozhodne o posune, kliku aj fokuse skutočného tlačidla", async ({ page }) => {
   await page.goto(path)
-  const scene = page.locator('[data-scene="three-trees"]')
-  await ready(scene)
-  await showResult(scene)
-  const frame = scene.frameLocator("iframe")
-  const button = frame.locator("#ukazka")
-  const initialHeight = await button.evaluate((element) => element.getBoundingClientRect().height)
-  const toggle = (name: string) => scene.getByRole("checkbox", { name, exact: true })
-  const visual = scene.getByRole("region", { name: "Tri stromy", exact: true })
-  const log = scene.getByRole("region", { name: "Čo sa zmenilo", exact: true })
+  const card = page.locator('[data-demo-card="Skry tlačidlo"]')
+  const live = card.getByRole("group", { name: "Živá ukážka tlačidiel" })
+  const note = (name: string) => card.locator(`[data-note="${name}"]`)
+  await live.scrollIntoViewIfNeeded()
+  await expect(card.getByRole("button", { name: "bez skrytia" })).toHaveAttribute("aria-pressed", "true")
+  const cancelX = () => live.locator("button").nth(1).evaluate((el) => el.getBoundingClientRect().x - el.parentElement!.getBoundingClientRect().x)
+  const start = await cancelX()
+  const table = card.getByRole("region", { name: "Spôsoby skrytia" })
+  expect(await table.evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1)
 
-  await expect(log.getByText("Zatiaľ bez zmien. Vyskúšaj niektorý prepínač.", { exact: true })).toBeVisible()
-  await expect(button).toHaveCSS("font-family", "system-ui, sans-serif")
-  await toggle("opacity: 0").check()
-  await ready(scene)
-  await expect(visual.getByText("✓ V strome", { exact: true })).toHaveCount(3)
-  await expect(visual.getByText("Box bez viditeľnej kresby", { exact: true })).toBeVisible()
-  await button.focus()
-  await expect(button).toBeFocused()
-  await button.click()
-  await expect(frame.locator("output")).toHaveText("1")
-
-  await toggle("visibility: hidden").check()
-  await ready(scene)
-  await expect(log.getByText("Accessibility", { exact: true })).toBeVisible()
-  expect(await button.evaluate((element) => element.getBoundingClientRect().height)).toBe(initialHeight)
-  await expect(button).toHaveCSS("opacity", "0")
-
-  await toggle("hidden").check()
-  await ready(scene)
-  await expect(log.getByText("Render", { exact: true })).toBeVisible()
-  await expect(button).toHaveAttribute("hidden", "")
-  await expect(button).toBeHidden()
-  await expect(visual.getByText("Bez boxu", { exact: true })).toBeVisible()
-
-  const codeTab = scene.getByRole("tab", { name: "Kód", exact: true })
-  if (await codeTab.isVisible()) await codeTab.click()
-  const code = scene.getByRole("region", { name: "Kód: Tri stromy", exact: true })
-  await expect.poll(() => code.locator("[data-line]").evaluateAll((lines) =>
-    lines.map((line) => line.lastElementChild?.textContent?.trim())
-  )).toEqual(expect.arrayContaining(["opacity: 0;", "visibility: hidden;", "hidden"]))
-
-  await showResult(scene)
-  await toggle("visibility: hidden").uncheck()
-  await ready(scene)
-  await toggle("hidden").uncheck()
-  await ready(scene)
-  await toggle('aria-hidden="true"').check()
-  await ready(scene)
-  await expect(button).toBeDisabled()
-  await expect(button).toHaveAttribute("aria-hidden", "true")
-  await expect(visual.getByText("✓ V strome", { exact: true })).toHaveCount(2)
+  const cases = [
+    ["display: none", false, /Zrušiť, stojí na mieste Uložiť/, "Fokus dostalo Zrušiť.", "Zrušiť, tlačidlo"],
+    ["hidden", false, /Zrušiť, stojí na mieste Uložiť/, "Fokus dostalo Zrušiť.", "Zrušiť, tlačidlo"],
+    ["visibility: hidden", true, /dostala stránka/, "Fokus dostalo Zrušiť.", "Zrušiť, tlačidlo"],
+    ["opacity: 0", true, /Uložiť, hoci ho nevidno. Spolu: 1/, "Fokus dostalo Uložiť, hoci ho nevidno.", "★ Uložiť, tlačidlo · Zrušiť, tlačidlo"],
+    ['aria-hidden="true"', true, /Klik dostalo Uložiť. Spolu: 1/, "Fokus dostalo Uložiť.", "Uložiť, tlačidlo · Zrušiť, tlačidlo"],
+  ] as const
+  for (const [way, stays, click, focus, reader] of cases) {
+    await card.getByRole("button", { name: way, exact: true }).click()
+    expect(await cancelX() === start, way).toBe(stays)
+    // Vždy to isté miesto: stred pôvodného tlačidla Uložiť (odsadenie 24 px, rozmer 112 × 40).
+    await live.click({ position: { x: 24 + 40, y: 24 + 20 } })
+    await expect(note("click")).toHaveText(click)
+    await card.getByRole("button", { name: "Skús Tab" }).click()
+    await expect(note("tab")).toHaveText(focus)
+    await expect(note("reader")).toHaveText(reader)
+    await expect(card.locator("[data-marked]").first()).toBeAttached()
+  }
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(page.viewportSize()!.width)
-})
-
-test("klávesová aktivácia a hlasové prehrávanie nezávislé od systému", async ({ page }) => {
-  await page.addInitScript(() => {
-    class Utterance {
-      constructor(readonly text: string) {}
-    }
-    const record = (key: string, value: string) => document.documentElement.setAttribute(key, value)
-    Object.defineProperties(window, {
-      SpeechSynthesisUtterance: { value: Utterance },
-      speechSynthesis: { value: {
-        getVoices: () => [{ lang: "sk-SK" }],
-        speak: (utterance: Utterance) => record("data-spoken", utterance.text),
-        cancel: () => record("data-speech-cancelled", "true"),
-      } },
-    })
-  })
-  await page.goto(`${path}#krok-c-3`)
-  const scene = page.locator('[data-scene="aria"]')
-  await ready(scene)
-  await showResult(scene)
-  const html = page.locator("html")
-  const frame = scene.frameLocator("iframe")
-  const target = frame.locator("#ukazka")
-  const menu = frame.locator("#menu")
-  await expect(target).toHaveAttribute("tabindex", "0")
-  await target.focus()
-  await expect(target).toBeFocused()
-  await target.press("Enter")
-  await target.press("Space")
-  await expect(menu).toBeHidden()
-  await target.click()
-  await expect(menu).toBeVisible()
-
-  await scene.getByRole("button", { name: /^Krok 6:/ }).click()
-  await ready(scene)
-  await expect(target).toHaveAttribute("aria-expanded", "false")
-  const iframe = scene.locator("iframe")
-  const height = () => iframe.evaluate((node) => node.getBoundingClientRect().height)
-  const closedHeight = await height()
-  expect(closedHeight).toBeLessThan(88)
-  await target.press("Enter")
-  await expect(menu).toBeVisible()
-  await expect.poll(height).toBeGreaterThan(closedHeight)
-  const reader = scene.getByRole("region", { name: "Čo prečíta čítačka", exact: true })
-  await expect(reader.getByText("Menu, tlačidlo, rozbalené", { exact: true })).toBeVisible()
-  await target.press("Space")
-  await expect(menu).toBeHidden()
-  await expect.poll(height).toBe(closedHeight)
-  await expect(reader.getByText("Menu, tlačidlo, zbalené", { exact: true })).toBeVisible()
-
-  await expect(html).not.toHaveAttribute("data-spoken", /.+/)
-  await reader.getByRole("button", { name: "Prečítaj nahlas", exact: true }).click()
-  await expect(html).toHaveAttribute("data-spoken", "Menu, tlačidlo, zbalené")
-  await scene.getByRole("button", { name: /^Krok 5:/ }).click()
-  await expect(html).toHaveAttribute("data-speech-cancelled", "true")
 })
 
 test("hlavné výsledky sú pri 1280 × 800 dostupné bez posunu stĺpca", async ({ page }, info) => {
@@ -153,8 +74,6 @@ test("hlavné výsledky sú pri 1280 × 800 dostupné bez posunu stĺpca", async
   await page.goto(`${path}#krok-a-5`)
   const cases = [
     ["pipeline", "Paint"],
-    ["three-trees", "Tri stromy"],
-    ["aria", "Čo prečíta čítačka"],
   ]
   for (const [mode, visual] of cases) {
     const scene = page.locator(`[data-scene="${mode}"]`)

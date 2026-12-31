@@ -36,7 +36,7 @@ export const domSnapshotSchema = z.object({
     active: z.array(z.string()), revision: z.number(),
   })),
   event: z.optional(z.object({
-    revision: z.number(), type: z.string(), target: z.string(), clientX: z.optional(z.number()), detail: z.optional(z.string()),
+    revision: z.number(), type: z.string(), target: z.string(), clientX: z.optional(z.number()), key: z.optional(z.string()), detail: z.optional(z.string()),
     path: z.array(z.string()),
     visits: z.array(z.object({ currentTarget: z.string(), phase: z.number(), pathIndex: z.number() })),
   })),
@@ -65,10 +65,17 @@ export const domCursorSchema = z.object({
   reached: z.boolean(),
 })
 
+/** HTML detí, ktoré používateľ pridal na začiatok a na koniec prvku `keep`. */
+export const domKeptSchema = z.object({ start: z.string(), end: z.string() })
+
 /** Správy DOM scén vložené do protokolu sandboxu. */
 export const domRequests = [
   z.object({
     type: z.literal("dom-render"), id: z.string(), html: z.string(),
+    /** Prvok, ktorého pridané deti sa hlásia v `mutation.added`. */
+    keep: z.optional(z.string()),
+    /** HTML detí, ktoré sa po vykonaní blokov vložia na začiatok a na koniec prvku `keep`. */
+    restore: z.optional(domKeptSchema),
     from: z.optional(z.string()), css: z.string(), blocks: z.array(domBlockSchema),
     implied: z.array(z.string()), fromImplied: z.array(z.string()),
     target: z.optional(z.string()),

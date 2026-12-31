@@ -18,6 +18,7 @@ export function createEventTrace() {
         trace = {
           revision: (trace?.revision ?? 0) + 1, type: event.type, target: label(event.target),
           ...(event instanceof MouseEvent && { clientX: event.clientX }),
+          ...(event instanceof KeyboardEvent && { key: event.key }),
           ...(event instanceof CustomEvent && { detail: String(event.detail) }),
           path: path.map(label), visits: [],
         }

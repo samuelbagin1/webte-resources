@@ -1,42 +1,47 @@
 ---
 title: Tvorba, vkladanie, odstraňovanie
-description: Ako DOM metódy vytvoria, pripoja, presunú alebo odpoja uzly a kedy sa vstup spracuje ako HTML
+description: Ako JavaScript vytvorí prvok, vloží ho na stránku, presunie ho a odstráni
 lecture: [6]
 slides: "P06 s. 18–29"
 level: zaklad
-tags: [dom, innerhtml, textcontent, xss]
+tags: [dom, createelement, append, remove]
 ---
 
-import { operacie, dvaZapisy, kviz, tahak } from "./06-tvorba.steps"
-import { xss } from "./06-tvorba.xss.steps"
+import { operacie, kviz, tahak } from "./06-tvorba.steps"
 
-## A · Od vytvorenia po odstránenie
+JavaScript vie prvky na stránke aj vytvárať, nielen hľadať. Tak pribudne nový komentár, položka v košíku alebo správa v chate bez obnovenia stránky. Vždy sú to dva kroky: prvok najprv vytvoríš a potom ho vložíš na miesto.
 
-Ukážka používa kompaktný zdroj bez doctype, takže medzi odsekmi nevzniknú textové uzly s odsadením. V bežnom dokumente použi `document.body` na prístup k telu a `children` na výber jeho prvkov.
+<div className="my-4 overflow-x-auto rounded-xl border" tabIndex={0} role="region" aria-label="Metódy na tvorbu a vkladanie">
+  <table className="w-full border-collapse text-left text-sm">
+    <caption className="sr-only">Metódy na tvorbu a vkladanie</caption>
+    <thead className="bg-muted">
+      <tr>
+        <th scope="col" className="px-3 py-2">Zápis</th>
+        <th scope="col" className="px-3 py-2">Čo urobí</th>
+        <th scope="col" className="px-3 py-2">Starší zápis z prednášky</th>
+      </tr>
+    </thead>
+    <tbody className="[&_td]:px-3 [&_td]:py-2 [&_th]:px-3 [&_tr]:border-t">
+      <tr><th scope="row"><code>document.createElement("li")</code></th><td>vytvorí prvok mimo stránky</td><td>rovnaký</td></tr>
+      <tr><th scope="row"><code>rodic.append(nova)</code></th><td>vloží na koniec rodiča</td><td><code>rodic.appendChild(nova)</code></td></tr>
+      <tr><th scope="row"><code>rodic.prepend(nova)</code></th><td>vloží na začiatok rodiča</td><td><code>rodic.insertBefore(nova, rodic.firstChild)</code></td></tr>
+      <tr><th scope="row"><code>prvok.before(nova)</code></th><td>vloží tesne pred prvok</td><td><code>rodic.insertBefore(nova, prvok)</code></td></tr>
+      <tr><th scope="row"><code>prvok.after(nova)</code></th><td>vloží tesne za prvok</td><td><code>rodic.insertBefore(nova, prvok.nextSibling)</code></td></tr>
+      <tr><th scope="row"><code>nova.cloneNode(true)</code></th><td>vytvorí kópiu aj s obsahom, zatiaľ mimo stránky</td><td>rovnaký</td></tr>
+      <tr><th scope="row"><code>nova.remove()</code></th><td>odstráni prvok zo stránky</td><td><code>rodic.removeChild(nova)</code></td></tr>
+    </tbody>
+  </table>
+</div>
 
-<DomScene id="a" title="Operácie s uzlami" scenario={operacie} />
+Z krokov postupne vznikne zoznam úloh. V každom kroku porovnaj stránku so stromom DOM vpravo: prvok, ktorý ešte nie je na stránke, je v strome v časti „Mimo stromu“. Od kroku 8 ovládaš zoznam sám priamo v náhľade: pridávaš vlastné úlohy a v kroku 9 ich klikom preškrtneš a vymažeš. Do pôvodného stavu ho vráti tlačidlo „Obnoviť krok“.
 
-### Vyskúšaj mini konzolu
-
-Pod výsledkami vyber alebo napíš jeden príkaz. Konzola podporuje `createElement` pre `p`, `strong`, `span`, `div`, `hr`, `ul` a `li`, ďalej priradenie `textContent`, `document.body.appendChild` a `remove`. Použi dvojité úvodzovky. Prechod na ďalší krok alebo obnovenie kroku začne s čistým dokumentom.
-
-## B · Značky a explicitné uzly
-
-Posledná ukážka pripojí obsluhu k obom odkazom. Kliknutím porovnaj počítadlo s výsledkom porovnania stromov.
-
-<DomScene id="b" title="innerHTML a DOM API" scenario={dvaZapisy} />
-
-## C · Používateľský vstup a XSS
-
-Panel kódu ukazuje, ako by vyzeralo priame priradenie do `innerHTML`, ako komentovaný príklad nebezpečného spracovania používateľského vstupu. Náhľad toto priradenie nahrádza parsovaním do odpojeného `template` a výsledné uzly ponechá mimo dokumentu. V poslednom kroku vloží vstup doslova cez `textContent`. [Bezpečnostné poznámky k `innerHTML`](https://developer.mozilla.org/en-US/docs/Web/API/Element/innerHTML#security_considerations).
-
-<DomScene id="c" title="Inertné HTML a textContent" scenario={xss} />
+<DomScene id="a" title="Zoznam úloh" scenario={operacie} />
 
 ## Zhrnutie
 
-- `createElement` vytvorí odpojený prvok a `appendChild` ho pripojí.
-- `insertBefore` môže premiestniť existujúci uzol. `removeChild` vráti odpojený uzol.
-- `innerHTML` spracuje značky, kým `textContent` uloží text.
+- `createElement` vytvorí prvok mimo stránky, `append` alebo `prepend` ho na ňu vloží.
+- Vloženie prvku, ktorý už na stránke je, ho presunie. Kópiu vytvorí až `cloneNode(true)`.
+- `remove` prvok odstráni zo stránky, premenná ho drží ďalej.
 
 <Quiz id="tvorba" questions={kviz} />
 

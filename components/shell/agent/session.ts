@@ -53,8 +53,9 @@ export function startAgentSession({ context, chapters, navigate }: AgentSession)
     },
     scenes: () => readScenes(document),
     setLanguage: (language) => {
-      const tailwind = [...document.querySelectorAll('[aria-label="Jazyk kódu"]')].some((list) =>
-        list.textContent?.includes("Tailwind")
+      // Stĺpec „HTML s Tailwindom“ nie je záložka na prepnutie.
+      const tailwind = [...document.querySelectorAll('[aria-label="Jazyk kódu"] [role="tab"]')].some(
+        (tab) => tab.textContent?.trim() === "Tailwind"
       )
       if (tailwind) selectCodeTab(language)
       return tailwind

@@ -12,7 +12,7 @@ const base = `@layer base {
 }`
 
 /** Dve sekcie: zoznam s vnoreným zoznamom a zoznam s atribútmi a triedami. */
-export const html = `<div class="stlpce">
+const html = `<div class="stlpce">
   <section>
     <h2>Ovocie</h2>
     <p>Lorem ipsum dolor sit.</p>
@@ -37,7 +37,10 @@ export const html = `<div class="stlpce">
       <li data-akcia>Cibuľa</li>
       <li>Cesnak</li>
     </ul>
-    <p><a href="https://example.com">Web</a> · <a href="#kontakt">Kontakt</a></p>
+    <p>
+      <a href="https://example.com">Web</a> ·
+      <a href="#kontakt">Kontakt</a>
+    </p>
   </section>
 </div>`
 
@@ -54,7 +57,7 @@ export const selektory = cssScenario({
       tw: { li: "text-[#1e40af]" },
       watch: { selector: "li", props: ["color"] },
       explain:
-        "Selektor typu `li` vyberie všetkých 9 prvkov `li`, aj tie vo vnorenom zozname.",
+        "Selektor typu `li` vyberie všetkých 9 prvkov `li`, aj tie vo vnorenom zozname. V Tailwinde selektor nie je, triedu má každé `li` zvlášť.",
     },
     {
       id: "trieda",
@@ -63,7 +66,7 @@ export const selektory = cssScenario({
       tw: { ".cena": "font-bold" },
       watch: { selector: ".cena", props: ["font-weight"] },
       explain:
-        "`.cena` vyberie prvky s atribútom `class=\"cena\"` bez ohľadu na značku. Tu sú to 2 položky.",
+        "`.cena` vyberie prvky s atribútom `class=\"cena\"` bez ohľadu na značku. Tu sú to 2 položky. V Tailwinde dostanú triedu `font-bold` iba ony.",
     },
     {
       id: "id",
@@ -72,7 +75,7 @@ export const selektory = cssScenario({
       tw: { "#akcia": "bg-[#fde68a]" },
       watch: { selector: "#akcia", props: ["background-color"] },
       explain:
-        "`#akcia` vyberie prvok s `id=\"akcia\"`. Hodnota `id` má byť v dokumente jedinečná, preto je zhoda jedna.",
+        "`#akcia` vyberie prvok s `id=\"akcia\"`. Hodnota `id` má byť v dokumente jedinečná, preto je zhoda jedna. V Tailwinde je trieda priamo na tomto prvku.",
     },
     {
       id: "potomok",
@@ -81,7 +84,7 @@ export const selektory = cssScenario({
       tw: { "#ovocie": "[&_li]:italic" },
       watch: { selector: "#ovocie li", props: ["font-style"] },
       explain:
-        "Medzera znamená potomka na ľubovoľnej úrovni. Kurzívu má všetkých 5 `li` vnútri `#ovocie`, aj dve vnorené.",
+        "Medzera znamená potomka na ľubovoľnej úrovni. Kurzívu má všetkých 5 `li` vnútri `#ovocie`, aj dve vnorené. V Tailwinde stačí variant `[&_li]:` na zozname, `_` zastupuje medzeru.",
     },
     {
       id: "dieta",
@@ -90,7 +93,7 @@ export const selektory = cssScenario({
       tw: { "#ovocie": "[&>li]:border-l-4 [&>li]:border-l-[#15803d]" },
       watch: { selector: "#ovocie > li", props: ["border-left-width"] },
       explain:
-        "`>` vyberie iba priame deti, preto zhody klesnú z 5 na 3. Vnorené `li` sú deťmi vnútorného `ul`, nie `#ovocie`.",
+        "Znak `>` vyberie iba priame deti, preto zhody klesnú z 5 na 3. Vnorené `li` sú deťmi vnútorného `ul`, nie `#ovocie`. V Tailwinde je to variant `[&>li]:` na zozname.",
     },
     {
       id: "sused",
@@ -99,7 +102,7 @@ export const selektory = cssScenario({
       tw: { h2: "[&+p]:text-[#b91c1c]" },
       watch: { selector: "h2 + p", props: ["color"] },
       explain:
-        "`h2 + p` vyberie iba odsek, ktorý nasleduje hneď za `h2`. V každej sekcii je to jeden, spolu 2.",
+        "`h2 + p` vyberie iba odsek, ktorý nasleduje hneď za `h2`. V každej sekcii je to jeden, spolu 2. V Tailwinde je variant `[&+p]:` na nadpise, nie na odseku.",
     },
     {
       id: "surodenci",
@@ -108,7 +111,7 @@ export const selektory = cssScenario({
       tw: { h2: "[&~p]:font-bold" },
       watch: { selector: "h2 ~ p", props: ["font-weight"] },
       explain:
-        "`h2 ~ p` vyberie všetky odseky za `h2`, ktoré s ním majú spoločného rodiča. Zhôd je 4.",
+        "`h2 ~ p` vyberie všetky odseky za `h2`, ktoré s ním majú spoločného rodiča. Zhody sú 4, k odsekom z minulého kroku pribudli tie, ktoré nestoja hneď za nadpisom. V Tailwinde je to variant `[&~p]:` na nadpise.",
     },
     {
       id: "atribut",
@@ -117,7 +120,7 @@ export const selektory = cssScenario({
       tw: { li: "data-akcia:bg-[#bbf7d0]" },
       watch: { selector: "[data-akcia]", props: ["background-color"] },
       explain:
-        "`[data-akcia]` vyberie prvky, ktoré tento atribút majú, s akoukoľvek hodnotou. Tu sú to 2 položky.",
+        "`[data-akcia]` vyberie prvky, ktoré tento atribút majú, s akoukoľvek hodnotou. Tu sú to 2 položky. V Tailwinde majú triedu s variantom `data-akcia:` všetky `li`, prejaví sa iba na týchto dvoch.",
     },
     {
       id: "atribut-zaciatok",
@@ -126,7 +129,7 @@ export const selektory = cssScenario({
       tw: { a: "[&[href^='https']]:text-[#15803d]" },
       watch: { selector: 'a[href^="https"]', props: ["color"] },
       explain:
-        "`^=` porovnáva začiatok hodnoty. Vyberie sa odkaz s `href`, ktorý začína na `https`, odkaz `#kontakt` nie.",
+        "Zápis `^=` porovnáva začiatok hodnoty. Vyberie sa odkaz s `href`, ktorý začína na `https`, odkaz `#kontakt` nie. V Tailwinde je tá istá podmienka v hranatých zátvorkách pred triedou.",
     },
     {
       id: "neparne",
@@ -135,7 +138,7 @@ export const selektory = cssScenario({
       tw: { li: "odd:border-b-2 odd:border-b-[#7c3aed]" },
       watch: { selector: "li:nth-child(odd)", props: ["border-bottom-width"] },
       explain:
-        "`:nth-child(odd)` vyberie `li` s poradím 1, 3, 5… medzi súrodencami. Poradie sa počíta v každom zozname osobitne.",
+        "`:nth-child(odd)` vyberie `li` s poradím 1, 3, 5… medzi súrodencami. Poradie sa počíta v každom zozname osobitne, spolu je zhôd 5: Jablko, Slivka, zelená, Mrkva a Cibuľa. V Tailwinde je to variant `odd:`.",
     },
     {
       id: "prve",
@@ -144,7 +147,7 @@ export const selektory = cssScenario({
       tw: { li: "first:uppercase" },
       watch: { selector: "li:first-child", props: ["text-transform"] },
       explain:
-        "`:first-child` vyberie `li`, ktoré je prvým dieťaťom svojho zoznamu. Zoznamy sú tri, zhody sú tiež tri.",
+        "`:first-child` vyberie `li`, ktoré je prvým dieťaťom svojho zoznamu. Zoznamy sú tri, preto sú tri aj zhody: Jablko, zelená a Mrkva. V Tailwinde je to variant `first:`.",
     },
     {
       id: "nie",
@@ -153,7 +156,7 @@ export const selektory = cssScenario({
       tw: { li: "not-[.vypredane]:list-[square]" },
       watch: { selector: "li:not(.vypredane)", props: ["list-style-type"] },
       explain:
-        "`:not(.vypredane)` vyberie každé `li` bez triedy `vypredane`. Odrážka „Paprika“ ostane okrúhla.",
+        "`:not(.vypredane)` vyberie každé `li` bez triedy `vypredane`, zhôd je 8. Tie dostanú štvorcovú odrážku, „Paprika“ ostane s okrúhlou. V Tailwinde je to variant `not-[.vypredane]:`.",
     },
     {
       id: "hover",
@@ -169,7 +172,7 @@ export const selektory = cssScenario({
         },
       ],
       explain:
-        "`:hover` platí iba, kým je myš nad prvkom. Prejdi myšou nad odkaz v náhľade a dostane žlté pozadie.",
+        "`:hover` platí iba, kým je myš nad prvkom, preto strom ukazuje 0 zhôd. Prejdi myšou nad odkaz v náhľade a dostane žlté pozadie. V Tailwinde je to variant `hover:`.",
     },
   ],
 })
@@ -230,19 +233,28 @@ export const kviz = [
   },
 ]
 
-export const tahak = `p { }              /* typ */
-.cena { }          /* trieda */
-#akcia { }         /* id */
-* { }              /* všetky prvky */
-h1, h2 { }         /* h1 aj h2 */
-ul li { }          /* potomok */
-ul > li { }        /* priame dieťa */
-h2 + p { }         /* susedný súrodenec */
-h2 ~ p { }         /* všetci ďalší súrodenci */
-[data-akcia] { }   /* má atribút */
-a[href^="https"] { } /* hodnota začína */
-li:nth-child(odd) { }
-li:first-child { }
-li:not(.vypredane) { }
-a:hover { }        /* stav */
-p::first-line { }  /* pseudoprvok */`
+export const tahak = `/* základ */
+p { }                   /* všetky odseky */
+.cena { }               /* prvky s class="cena" */
+#akcia { }              /* jeden prvok s id="akcia" */
+* { }                   /* všetky prvky stránky */
+h1, h2 { }              /* všetky h1 aj všetky h2 */
+
+/* vzťahy medzi prvkami */
+ul li { }               /* každé li vnútri ul, aj vnorené */
+ul > li { }             /* iba li priamo v ul */
+h2 + p { }              /* iba p hneď za h2 */
+h2 ~ p { }              /* všetky p za h2 s rovnakým rodičom */
+
+/* atribúty */
+[data-akcia] { }        /* prvky, ktoré majú tento atribút */
+a[href^="https"] { }    /* odkazy, ktorých adresa začína na https */
+
+/* poloha a stav */
+li:nth-child(odd) { }   /* 1., 3., 5. položka zoznamu */
+li:first-child { }      /* prvá položka zoznamu */
+li:not(.vypredane) { }  /* položky bez triedy vypredane */
+a:hover { }             /* odkaz, kým je nad ním myš */
+
+/* časť prvku */
+p::first-line { }       /* iba prvý riadok odseku */`

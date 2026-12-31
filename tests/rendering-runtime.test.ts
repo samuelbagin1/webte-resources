@@ -2,12 +2,13 @@
 import { afterEach, describe, expect, it, vi } from "vitest"
 
 import { rowText } from "@/components/learn/change-log"
-import { aria, vykreslovanie } from "@/content/03-dom/01-od-html-k-pixelom.steps"
-import { ariaRows, pipelineRows, treeMembership, treeRows } from "@/lib/rendering/results"
+import { vykreslovanie } from "@/content/03-dom/01-od-html-k-pixelom.steps"
+import { aria } from "@/tests/fixtures/scenarios/aria-tlacidlo"
+import { ariaRows, pipelineRows } from "@/lib/rendering/results"
 import { replySchema, type Reply } from "@/lib/sandbox/protocol"
 import { handleInspectRendering } from "@/lib/sandbox/runtime/handlers/inspect-rendering"
 import { handleRender } from "@/lib/sandbox/runtime/handlers/render"
-import { renderingSource, treeFiles, type AriaStage, type PipelineStage, type RenderingFiles } from "@/lib/scenario/rendering"
+import { renderingSource, type AriaStage, type PipelineStage, type RenderingFiles } from "@/lib/scenario/rendering"
 
 function inspect() {
   const replies: Reply[] = []
@@ -73,22 +74,5 @@ describe("3.1 · vykresľovanie a ARIA", () => {
     button.click()
     expect(menu.hidden).toBe(true)
     expect(inspect().expanded).toBe(before.expanded)
-  })
-
-  it("prepínače sa skladajú a riadky porovnávajú členstvo", () => {
-    const states = [
-      {}, { display: true }, { visibility: true }, { opacity: true },
-      { hidden: true }, { aria: true }, { visibility: true, opacity: true }, { display: true, aria: true },
-    ] as const
-    const base = render(treeFiles({}))
-    expect(states.map((flags) => {
-      const files = treeFiles(flags)
-      const s = render(files)
-      expect(renderingSource(files).split("\n").every((line) => line.length <= 38)).toBe(true)
-      return {
-        flags, code: renderingSource(files), trees: treeMembership(s),
-        tabStop: s.tabStop, rows: treeRows(s, Object.keys(flags).length ? base : undefined).map(rowText),
-      }
-    })).toMatchSnapshot()
   })
 })

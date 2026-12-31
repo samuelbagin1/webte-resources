@@ -1,0 +1,28 @@
+/* Čiara sa kreslí od rodiča k prvku, hrot sa ukáže pri príchode. `--wait` posúva ďalšiu generáciu. */
+.line {
+  stroke-dasharray: 1;
+  animation: draw 300ms cubic-bezier(0.23, 1, 0.32, 1) var(--wait) backwards;
+}
+
+.head {
+  animation: appear 100ms cubic-bezier(0.23, 1, 0.32, 1) calc(var(--wait) + 150ms) backwards;
+}
+
+@keyframes draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Bez pohybu: šípky sa iba objavia, poradie generácií ostáva. */
+@media (prefers-reduced-motion: reduce) {
+  .line {
+    animation-name: appear;
+  }
+}

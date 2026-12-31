@@ -20,13 +20,13 @@ Inštalácia: `npx skills add samuelbagin1/webte-resources --skill webte-tutor`.
 
 ## Skill webte-author
 
-`skills/webte-author/SKILL.md` je postup pre agenta, ktorý pridáva obsah: rozhodnutia (kapitola, druh scény), poradie práce, kontroly a časté chyby ([ADR 0027](rozhodnutia/0027-pomoc-pre-agentov-a-autorov.md)). Je celý písaný ručne a pravidlá neopakuje, iba na ne odkazuje do `docs/`. Potrebuje naklonovaný repozitár, lebo odkazy sú relatívne. Agent pracujúci v repozitári ho nájde cez `AGENTS.md`. Inštalovať sa dá rovnako ako skill pre študentov, keď je vo vetve `main`:
+`skills/webte-author/SKILL.md` je postup pre agenta, ktorý pridáva alebo upravuje obsah: rozhodnutia (kapitola, komponent), tvar lekcie, poradie práce, kontroly a časté chyby ([ADR 0027](rozhodnutia/0027-pomoc-pre-agentov-a-autorov.md)). Je celý písaný ručne a pravidlá neopakuje, iba na ne odkazuje do `docs/`. Vedľa neho je `references/komponenty.md`, katalóg hotových komponentov so zápisom a vzorovou lekciou. Potrebuje naklonovaný repozitár, lebo odkazy sú relatívne. Agent pracujúci v repozitári ho nájde cez `AGENTS.md`. Inštalovať sa dá rovnako ako skill pre študentov, keď je vo vetve `main`:
 
 ```bash
 npx skills add samuelbagin1/webte-resources --skill webte-author
 ```
 
-`tests/author-skill.test.ts` overuje, že cesty, príkazy `npm`, komponenty a buildery scén uvedené v skille existujú. Odkazy a kotvy kontroluje `npm run docs:check`.
+`tests/author-skill.test.ts` overuje, že cesty, príkazy `npm`, komponenty a buildery scén uvedené v skille existujú. Overuje aj to, že katalóg má každý komponent, prekrytie a režim scény a že vyradené sú práve tie, ktoré žiadna lekcia nepoužíva. Odkazy a kotvy kontroluje `npm run docs:check`.
 
 ## Adresa webu
 

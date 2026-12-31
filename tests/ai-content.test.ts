@@ -44,7 +44,7 @@ function expectStepExists(link: string) {
 
 describe("údaje kurzu", () => {
   it("obsahujú všetky lekcie so zhrnutím", () => {
-    expect(lessonFiles.length).toBeGreaterThanOrEqual(27)
+    expect(lessonFiles.length).toBeGreaterThanOrEqual(24)
     expect(lessons()).toHaveLength(lessonFiles.length)
     for (const lesson of lessons()) expect(lesson.summary.length, lesson.path).toBeGreaterThan(0)
   })
@@ -60,7 +60,8 @@ describe("údaje kurzu", () => {
         }
       }
     }
-    expect(count).toBeGreaterThan(300)
+    // Poistka, že sa kroky naozaj načítali; nie je to presný počet.
+    expect(count).toBeGreaterThan(200)
   })
 
   it("rozloží záložky úryvkov na samostatné scény v poradí stránky", () => {

@@ -1,6 +1,6 @@
 # 0012 · Obmedzená DOM konzola a inertný vstup
 
-Dátum: 2026-12-22 · Stav: prijaté
+Dátum: 2026-12-22 · Stav: prijaté, lekcia 3.6 ho už nepoužíva ([0050](0050-vyradenie-innerhtml.md))
 
 ## Kontext
 

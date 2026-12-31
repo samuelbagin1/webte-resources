@@ -31,14 +31,21 @@ const LEADING = /(^|:)leading-[^:]*$/
 /** Veľkosť alebo farba textu bez zápisu `/riadkovanie`. */
 const TEXT_WITHOUT_LEADING = /(^|:)text-[^:/]*$/
 
+const GRID_AREA = /(^|:)\[grid-area:/
+const GRID_LINES = /(^|:)\[grid-(column|row):/
+
 /**
  * Nahradí trieda `newer` staršiu triedu `older`?
+ *
+ * `[grid-area:…]` nahradí `[grid-column:…]` aj `[grid-row:…]` ako v CSS; `twMerge`
+ * vlastnosti v hranatých zátvorkách neporovnáva.
  *
  * Výnimka oproti `twMerge`: `text-lg` ani `text-[24px]` nerušia `leading-*`.
  * V Tailwinde 4 má `leading-*` prednosť pred riadkovaním veľkosti písma.
  */
 export function overrides(newer: string, older: string): boolean {
   if (LEADING.test(older) && TEXT_WITHOUT_LEADING.test(newer)) return false
+  if (GRID_AREA.test(newer) && GRID_LINES.test(older)) return true
   return twMerge(older, newer) === newer
 }
 

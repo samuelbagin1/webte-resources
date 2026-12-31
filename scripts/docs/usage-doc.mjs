@@ -35,6 +35,14 @@ export const VISUALIZERS = [
   "SpecificityCalculator",
   "WhichWins",
   "LinkStates",
+  "LinkStatesTable",
+  "FontUnits",
+  "PositionCards",
+  "FloatCard",
+  "FlexContainer",
+  "FlexItems",
+  "AutoFitCard",
+  "MediaCard",
   "HtmlScene",
   "HtmlBuilder",
   "TagAtlas",
@@ -44,6 +52,7 @@ export const VISUALIZERS = [
   "WebLayers",
   "NetworkWire",
   "WaterfallView",
+  "DomWalk",
   "DomScene",
   "DomOverview",
   "DomTree",
@@ -54,7 +63,7 @@ export const VISUALIZERS = [
   "DomConsole",
   "OrderQuiz",
   "RenderingScene",
-  "ThreeTreesScene",
+  "HideCard",
   "PipelineView",
   "ThreeTreesView",
   "ReaderPreview",
@@ -112,8 +121,7 @@ const PARTS = {
   PredictCard: ["Predict"],
   NetworkScene: [...SCENE_PARTS, "NetworkWire", "WaterfallView"],
   WebLayers: ["CodePanel", "ChangeLog"],
-  RenderingScene: [...SCENE_PARTS, "PipelineView", "ReaderPreview"],
-  ThreeTreesScene: ["CodePanel", "ChangeLog", "Explain", "ThreeTreesView"],
+  RenderingScene: [...SCENE_PARTS, "PipelineView"],
   TraceScene: SCENE_PARTS,
   TraceSnippets: SCENE_PARTS,
   FreezeDemo: ["Explain"],
@@ -129,7 +137,6 @@ const PARTS = {
   LeakDemo: ["HolderPath", "RetainedMeter", "ChangeLog", "Explain"],
   CanvasScene: [...SCENE_PARTS, "CanvasStage"],
   CanvasPlayground: ["CanvasStage", "CodePanel"],
-  PointsBenchmark: ["FpsMeter"],
 }
 
 /** Vizualizéry, ktoré zapína pohľad scény nad modelom. */
@@ -152,7 +159,8 @@ const OVERLAYS = {
 
 const DOM_LABS = {
   prototype: ["LayerStack"],
-  events: ["EventPath", "EventObject"],
+  events: ["EventPath"],
+  "event-object": ["EventObject"],
   console: ["DomConsole"],
 }
 

@@ -1,5 +1,4 @@
 import { cssScenario } from "@/lib/scenario/css"
-import { cssPlayground } from "@/lib/scenario/playground"
 
 const base = `@layer base {
   :root, :root *, :root *::before, :root *::after { box-sizing: content-box; }
@@ -16,22 +15,15 @@ export const vrstvy = cssScenario({
   html: cards,
   base,
   overlay: "box",
-  numbers: [
-    { selector: ".karta", prop: "width", min: 80, max: 300 },
-    { selector: ".karta", prop: "padding", min: 0, max: 40 },
-    { selector: ".karta", prop: "border", min: 0, max: 20 },
-    { selector: ".prva", prop: "margin", min: 0, max: 40 },
-    { selector: ".druha", prop: "margin", min: 0, max: 40 },
-  ],
   steps: [
     {
       id: "obsah",
       title: "Šírka obsahu",
-      css: `.karta { width: 200px; }`,
-      tw: { ".karta": "w-[200px]" },
+      css: `.karta { width: 200px; background-color: #bfdbfe; }`,
+      tw: { ".karta": "w-[200px] bg-[#bfdbfe]" },
       watch: boxWatch(["width"]),
       explain:
-        "`width` nastaví šírku obsahu na 200 px. Karta nemá padding ani okraj, preto je aj celá 200 px široká.",
+        "`width` nastaví šírku obsahu na 200 px, bez nej by karta zabrala celý riadok. Padding ani okraj ešte nemá, preto je celá široká 200 px.\n\nTailwind: `w-[200px]` má v zátvorkách presnú hodnotu.",
     },
     {
       id: "padding",
@@ -41,7 +33,7 @@ export const vrstvy = cssScenario({
       watch: boxWatch(["width", "padding"]),
       math: "20 + 200 + 20 = 240 px",
       explain:
-        "`padding` pridá priestor okolo obsahu z každej strany. Celá karta sa rozšíri z 200 na 240 px, `width` ostáva 200 px.",
+        "`padding` pridá priestor medzi obsah a okraj z každej strany. `width` ostáva 200 px, ale celá karta sa rozšíri na 240 px. Pozadie karty siaha aj pod padding.\n\nTailwind: `p-5` je 5 × 4 px, teda 20 px.",
     },
     {
       id: "okraj",
@@ -51,7 +43,7 @@ export const vrstvy = cssScenario({
       watch: boxWatch(["width", "border-width"]),
       math: "5 + 20 + 200 + 20 + 5 = 250 px",
       explain:
-        "`border` sa pripočíta zvonka k paddingu. Celá karta má 250 px.",
+        "`border` obopína padding zvonka. Aj on sa pripočíta k šírke, celá karta má 250 px.\n\nTailwind: hrúbka, štýl a farba okraja sú tri samostatné triedy.",
     },
     {
       id: "margin",
@@ -61,26 +53,17 @@ export const vrstvy = cssScenario({
       watch: boxWatch(["width", "margin"]),
       math: "od ľavého okraja náhľadu: 8 → 8 + 16 = 24 px",
       explain:
-        "`margin` je priestor mimo prvku. Šírka karty sa nezmení, karta sa iba odsunie od okolia.",
-    },
-    {
-      id: "pozadie",
-      title: "Pozadie",
-      css: `.karta { background-color: #bfdbfe; }`,
-      tw: { ".karta": "bg-[#bfdbfe]" },
-      watch: boxWatch(["background-color"]),
-      explain:
-        "Pozadie vyplní obsah, padding a siaha pod okraj. Margin je priehľadný.",
+        "`margin` dostala iba prvá karta. Odsunie sa od okraja stránky aj od druhej karty. Jej šírka sa nezmení, lebo margin je mimo prvku a nemá pozadie.\n\nTailwind: `m-4` je 4 × 4 px, teda 16 px.",
     },
     {
       id: "kolaps",
       title: "Kolaps marginov",
-      css: `.druha { margin: 16px; }`,
-      tw: { ".druha": "m-4" },
+      css: `.druha { margin: 24px; }`,
+      tw: { ".druha": "m-6" },
       watch: boxWatch(["margin"]),
-      math: "max(16, 16) = 16 px, nie 16 + 16",
+      math: "max(16, 24) = 24 px, nie 16 + 24 = 40 px",
       explain:
-        "Zvislé marginy susedných blokov sa zlúčia do väčšieho z nich. Medzera ostane 16 px.",
+        "Prvá karta má dole margin 16 px, druhá hore 24 px. Zvislé marginy susedných blokov sa nesčítajú, platí väčší z nich. Vodorovné marginy sa nezlučujú nikdy.\n\nTailwind: `m-6` je 24 px, zlúčenie funguje rovnako.",
     },
     {
       id: "border-box",
@@ -90,14 +73,15 @@ export const vrstvy = cssScenario({
       watch: boxWatch(["width", "box-sizing"]),
       math: "200 − 2 × 5 − 2 × 20 = 150 px na obsah",
       explain:
-        "Pri `border-box` patria padding aj okraj do `width`. Celá karta sa zúži z 250 na 200 px a obsahu ostane 150 px.",
+        "Pri `border-box` patria padding aj okraj do `width`. Celá karta sa zúži z 250 na 200 px a obsahu ostane 150 px. Šírka karty je potom presne tá, ktorú zadáš.\n\nTailwind: `border-box` nastavuje všetkým prvkom sám, `box-border` je tu iba pre úplnosť.",
     },
   ],
 })
 
 /** Scéna B: odsadenia zoznamu a položiek. */
 export const zoznam = cssScenario({
-  html: `<ul class="zoznam">
+  html: `<p>Odsek nad zoznamom</p>
+<ul>
   <li>Položka 1</li>
   <li>Položka 2</li>
   <li>Položka 3</li>
@@ -105,6 +89,7 @@ export const zoznam = cssScenario({
   base: `@layer base {
   *, ::before, ::after { box-sizing: border-box; }
   body { margin: 0; padding: 8px; color: #111827; font: 16px/24px system-ui, sans-serif; }
+  p { margin: 0; }
   :root ul { margin: 0; padding: 0 0 0 24px; list-style: disc; }
 }`,
   overlay: "box",
@@ -116,7 +101,7 @@ export const zoznam = cssScenario({
       tw: { ul: "py-4 px-8 bg-[#fde68a]" },
       watch: { selector: "ul", props: ["padding", "background-color"] },
       explain:
-        "`padding` na `ul` odsadí všetky položky od hrany žltej plochy. Odrážky sú v jeho ľavom paddingu.",
+        "Prvá hodnota je hore a dole, druhá vľavo a vpravo. `padding` na `ul` odsunie všetky položky naraz od hrany zoznamu. Odrážky sú v jeho ľavom paddingu.\n\nTailwind: `py-4` je 16 px zvisle, `px-8` je 32 px vodorovne.",
     },
     {
       id: "li-margin",
@@ -124,61 +109,29 @@ export const zoznam = cssScenario({
       css: `li { margin: 8px 0; background-color: #bfdbfe; }`,
       tw: { li: "my-2 bg-[#bfdbfe]" },
       watch: { selector: "li", props: ["margin", "background-color"] },
-      math: "medzi položkami 8 px, nie 16 px",
+      math: "medzi položkami max(8, 8) = 8 px, nad prvou 16 + 8 = 24 px",
       explain:
-        "`margin` na `li` oddelí položky medzerou, cez ktorú vidno pozadie zoznamu. Susedné marginy sa zlúčia na 8 px.",
+        "`margin` na `li` urobí medzery, cez ktoré vidno pozadie zoznamu. Medzi položkami sa marginy zlúčia na 8 px. Nad prvou položkou sa margin pripočíta k paddingu zoznamu, lebo margin a padding sa nezlučujú.\n\nTailwind: `my-2` je 8 px hore a dole.",
     },
-  ],
-})
-
-const slider = (
-  prop: string,
-  min: number,
-  max: number,
-  tw: string
-) => ({
-  type: "slider" as const,
-  selector: ".karta",
-  prop,
-  label: prop,
-  min,
-  max,
-  tw,
-})
-
-/** Ihrisko: všetky vlastnosti box modelu naraz. */
-export const ihrisko = cssPlayground({
-  html: `<div class="karta">Položka 1</div>`,
-  base,
-  css: `.karta {
-  width: 200px;
-  padding: 20px;
-  border: 5px solid #1d4ed8;
-  margin: 16px;
-  box-sizing: content-box;
-  background-color: #bfdbfe;
-}`,
-  tw: {
-    ".karta":
-      "w-[200px] p-5 border-[5px] border-solid border-[#1d4ed8] m-4 box-content bg-[#bfdbfe]",
-  },
-  overlay: "box",
-  watch: { selector: ".karta", props: ["width", "padding", "margin"] },
-  controls: [
-    slider("width", 80, 300, "w-[{value}]"),
-    slider("padding", 0, 40, "p-[{value}]"),
-    slider("padding-left", 0, 60, "pl-[{value}]"),
-    slider("border-width", 0, 20, "border-[{value}]"),
-    slider("margin", 0, 40, "m-[{value}]"),
-    slider("margin-top", 0, 40, "mt-[{value}]"),
     {
-      type: "toggle",
-      selector: ".karta",
-      prop: "box-sizing",
-      options: [
-        { value: "content-box", tw: "box-content" },
-        { value: "border-box", tw: "box-border" },
-      ],
+      id: "li-padding",
+      title: "Padding položiek",
+      css: `li { padding: 4px 12px; }`,
+      tw: { li: "py-1 px-3" },
+      watch: { selector: "li", props: ["padding", "box-height"] },
+      math: "4 + 24 + 4 = 32 px na výšku",
+      explain:
+        "`padding` na `li` je vnútri položky, preto má jej pozadie. Položka je vyššia a text sa odsunie od jej hrany. Medzera medzi položkami ostane 8 px.\n\nTailwind: `py-1` je 4 px, `px-3` je 12 px.",
+    },
+    {
+      id: "unik",
+      title: "Margin unikne z rodiča",
+      css: `ul { padding: 0 32px; }`,
+      tw: { ul: "py-0" },
+      watch: { selector: "ul", props: ["padding", "box-height"] },
+      math: "160 − 2 × 16 − 2 × 8 = 112 px",
+      explain:
+        "Zoznam už nemá hore ani dole padding. Margin prvej položky sa preto zlúči s marginom zoznamu a prejaví sa nad ním: medzi odsekom a zoznamom je 8 px. Dole sa stane to isté, preto je zoznam nižší aj o tieto marginy.\n\nZabráni tomu zvislý padding, okraj alebo `display: flow-root` na zozname. Tailwind: `flow-root`.",
     },
   ],
 })
@@ -209,6 +162,17 @@ export const kviz = [
     options: ["`padding`", "`border`", "`margin`"],
     answer: 2,
   },
+  {
+    question: "Čo urobí `span { width: 200px; }` bez ďalších pravidiel?",
+    options: [
+      "Rozšíri `span` na 200 px",
+      "Nezmení šírku, lebo `span` je riadkový prvok",
+      "Zalomí riadok",
+      "Skryje `span`",
+    ],
+    answer: 1,
+    explain: "`width` sa na riadkový prvok s textom neuplatňuje. S `inline-block` by platila a prvok by ostal v riadku.",
+  },
 ]
 
 export const tahak = `/* zvonka dovnútra: margin, border, padding, obsah */
@@ -218,4 +182,10 @@ export const tahak = `/* zvonka dovnútra: margin, border, padding, obsah */
   border: 5px solid;
   margin: 16px;           /* mimo prvku */
   box-sizing: border-box; /* width vrátane paddingu a okraja */
-}`
+}
+
+/* inline: v riadku, width neplatí
+   inline-block: v riadku, width platí
+   block: vlastný riadok, width platí
+   none: žiadny box */
+.slovo { display: inline-block; }`

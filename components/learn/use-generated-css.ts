@@ -18,7 +18,7 @@ export function useGeneratedCss(html: string) {
     if (!ready) return
     let alive = true
     async function read() {
-      await client.render(html, "", true)
+      await client.render(html, "body { padding: 12px; }", true)
       // `setClasses` počká, kým Tailwind vygeneruje štýly.
       await client.setClasses({})
       const text = await client.utilities()

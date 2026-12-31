@@ -7,40 +7,55 @@ level: stredne
 tags: [css]
 ---
 
-import { mriezka, responzivita, kviz, tahak } from "./10-grid.steps"
-import { karty } from "./10-grid.karty"
-import { meta } from "./10-grid.meta"
+import { mriezka, kviz, tahak } from "./10-grid.steps"
 
-Grid rozmiestňuje prvky v riadkoch aj stĺpcoch naraz. Prekrytie nad náhľadom ukazuje čiary s číslami a pomenované oblasti.
+Grid rozmiestňuje prvky v riadkoch aj stĺpcoch naraz. Hodí sa na rozloženie celej stránky, flexbox na jeden rad prvkov.
 
 ## Mriežka
 
-<Scene id="a" title="Stĺpce, riadky a oblasti" scenario={mriezka} />
+Čísla v krúžkoch sú čísla čiar: modré patria stĺpcom, ružové riadkom. V rohu každej položky je jej šírka × výška v px.
+
+<Scene id="a" title="Stĺpce, riadky a oblasti" scenario={mriezka} columns />
 
 ## Počet stĺpcov podľa šírky
 
-<Scene id="b" title="repeat, auto-fit a minmax" scenario={karty} />
+Najprv meň šírku kontajnera, potom najmenšiu šírku karty, a sleduj, kedy pravá mriežka pridá alebo uberie stĺpec.
+
+<AutoFitCard />
 
 ## Media queries
 
-Šírku náhľadu meň posuvníkom. Pod ním je vidieť, ktorá podmienka `@media` práve platí.
+Vyber zariadenie alebo posuň šírku okna. Podmienky, ktoré práve platia, sú v kóde zvýraznené.
 
-<Scene id="c" title="Rozloženie podľa šírky" scenario={responzivita} />
+<MediaCard />
 
-## Viewport meta
-
-Telefón bez značky `<meta name="viewport" content="width=device-width, initial-scale=1">` rozloží stránku na širokej ploche, bežne 980 px, a celú ju zmenší na displej. Náhľad to **simuluje**: tlačidlá nastavia šírku rozloženia a zmenšia ju na šírku telefónu 360 px.
-
-<Playground title="Simulácia: s meta viewport a bez neho" scenario={meta} />
+Na telefóne to funguje iba vtedy, keď je v `<head>` značka `<meta name="viewport" content="width=device-width, initial-scale=1">`. Bez nej telefón predstiera okno široké asi 980 px, celú stránku zmenší a pravidlá pre mobil sa neuplatnia.
 
 ## Breakpointy v knižniciach
 
-Predvolené hranice, od ktorých nahor platí predpona (`min-width`):
+Breakpoint je šírka, od ktorej sa rozloženie zmení. Knižnice ich majú pomenované a platia od danej šírky nahor (`min-width`):
 
-- **Tailwind:** `sm` 640 px, `md` 768 px, `lg` 1024 px, `xl` 1280 px, `2xl` 1536 px. Zápis `md:grid-cols-3`; predpona `max-md:` platí pod hranicou.
-- **Bootstrap 5:** `sm` 576 px, `md` 768 px, `lg` 992 px, `xl` 1200 px, `xxl` 1400 px. Zápis `col-md-6` znamená 6 z 12 stĺpcov od 768 px.
-
-Lekcia používa hranicu 600 px; v Tailwinde ju zapisuje arbitrárny variant `max-[600px]:`, ktorý platí pre šírku menšiu ako 600 px, rovnako ako `max-width: 599px` pri celých pixeloch.
+<div className="my-4 overflow-x-auto rounded-xl border" tabIndex={0} role="region" aria-label="Breakpointy">
+  <table className="w-full border-collapse text-left text-sm">
+    <caption className="sr-only">Breakpointy v Tailwinde a v Bootstrape 5</caption>
+    <thead className="bg-muted">
+      <tr>
+        <th scope="col" className="px-3 py-2">Názov</th>
+        <th scope="col" className="px-3 py-2">Tailwind</th>
+        <th scope="col" className="px-3 py-2">Bootstrap 5</th>
+      </tr>
+    </thead>
+    <tbody className="[&_td]:px-3 [&_td]:py-2 [&_th]:px-3 [&_th]:py-2 [&_tr]:border-t">
+      <tr><th scope="row"><code>sm</code></th><td>640 px</td><td>576 px</td></tr>
+      <tr><th scope="row"><code>md</code></th><td>768 px</td><td>768 px</td></tr>
+      <tr><th scope="row"><code>lg</code></th><td>1024 px</td><td>992 px</td></tr>
+      <tr><th scope="row"><code>xl</code></th><td>1280 px</td><td>1200 px</td></tr>
+      <tr><th scope="row"><code>2xl</code> / <code>xxl</code></th><td>1536 px</td><td>1400 px</td></tr>
+      <tr><th scope="row">Zápis</th><td><code>md:grid-cols-3</code></td><td><code>col-md-6</code></td></tr>
+      <tr><th scope="row">Význam</th><td>od 768 px tri stĺpce</td><td>od 768 px šírka 6 z 12 stĺpcov</td></tr>
+    </tbody>
+  </table>
+</div>
 
 ## Zhrnutie
 

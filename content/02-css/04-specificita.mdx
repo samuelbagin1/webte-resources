@@ -7,64 +7,32 @@ level: stredne
 tags: [css, selektory, kaskada, dedicnost]
 ---
 
-import { nadpis, nula, poradie, kola, utility, kviz, tahak } from "./04-specificita.steps"
-import { sirenie, ihrisko } from "./04-specificita.dedicnost.steps"
+import { nadpis, nula, kviz, tahak } from "./04-specificita.steps"
+import { sirenie } from "./04-specificita.dedicnost.steps"
 
 Keď viac pravidiel nastavuje tú istú vlastnosť, prehliadač vyberie jedno. Najprv rozhoduje `!important`, potom <Term>atribút</Term> `style`, potom špecificita selektora a až nakoniec poradie v kóde. Keď vlastnosť prvku nenastaví žiadne pravidlo, niektoré vlastnosti prevezmú hodnotu rodiča.
 
 ## Kto nastaví farbu
 
-Pod náhľadom sú karty pravidiel zoradené podľa sily so skóre (ID, trieda, prvok).
+Všetky pravidlá nastavujú farbu toho istého nadpisu. Vedľa náhľadu sú zoradené od najsilnejšieho aj so skóre (ID, trieda, prvok).
 
-<Scene id="a" title="Súboj o farbu nadpisu" scenario={nadpis} />
+<Scene id="a" title="Súboj o farbu nadpisu" scenario={nadpis} columns />
 
-## Poradie pri remíze
+## Čo špecificitu nezvyšuje
 
-Dve triedy majú rovnakú špecificitu. Šípkami zmeň ich poradie v kóde.
+Niektoré časti selektora sa do skóre nepočítajú. Pravidlo potom prehrá, aj keď je v kóde neskôr.
 
-<SpecificityBoard property="color" element="h1.title.nadpis" rules={poradie} reorderable />
-
-## Nulová váha
-
-<Scene id="b" title=":where, :is, * a kombinátory" scenario={nula} />
-
-## Kalkulačka špecificity
-
-Napíš selektor a sleduj, do ktorého stĺpca patrí každá jeho časť.
-
-<SpecificityCalculator />
-
-## Ktoré vyhrá?
-
-Obe pravidlá vyberajú ten istý prvok. Pravidlo A je v kóde pred pravidlom B.
-
-<WhichWins rounds={kola} />
+<Scene id="b" title=":where, :is, * a kombinátory" scenario={nula} columns />
 
 ## Dedičnosť
 
-Zdedená hodnota sa použije, iba ak prvok nemá vlastnú deklaráciu. Prebije ju preto každé pravidlo, ktoré prvku nastaví tú istú vlastnosť, aj `*` so špecificitou `(0,0,0)`.
+Zdedená hodnota sa použije, iba ak prvok nemá vlastnú deklaráciu. Prebije ju preto každé pravidlo, ktoré prvku nastaví tú istú vlastnosť, aj `*` so špecificitou `(0,0,0)`. Vľavo je HTML s CSS, vpravo to isté s Tailwindom. Šípky v strome vedú od rodiča k prvku, ktorý od neho hodnotu prevzal.
 
-<Scene id="c" title="Čo sa dedí" scenario={sirenie} />
+<Scene id="c" title="Čo sa dedí" scenario={sirenie} columns />
 
 **Dedia sa** napríklad `color`, `font-family`, `font-size`, `font-weight`, `line-height`, `letter-spacing`, `text-align`, `visibility` a `list-style`.
 
 **Nededia sa** napríklad `margin`, `padding`, `border`, `background`, `width`, `height` a `display`.
-
-Odkaz má v prehliadači vlastnú farbu z predvoleného štýlu, preto farbu rodiča nezdedí. Ak ju má prevziať, nastav `a { color: inherit; }`.
-
-### Vyskúšaj
-
-Vypni deklaráciu `color` pri `aside` a sleduj, od koho jeho text zdedí farbu.
-
-<Playground title="Dedenie farby" scenario={ihrisko} />
-
-## Tailwind
-
-Scény o špecificite nemajú záložku Tailwind: triedy sú takmer všetky selektory s jednou triedou `(0,1,0)`, takže sa na nich nedá ukázať rozdiel medzi prvkom, triedou a ID. Pri dvoch utility triedach tej istej vlastnosti rozhoduje poradie pravidiel v štýlovom hárku, nie poradie v atribúte `class`. Tlačidlo ukáže vygenerované CSS: pravidlo `.text-red-700` je za `.text-blue-700`, preto sú oba odseky červené.
-
-<GeneratedCss html={utility} />
-
-Na vynútenie sa pridáva `!` za triedu, napríklad `text-blue-700!`, čo vygeneruje `!important`.
 
 ## Zhrnutie
 

@@ -1,5 +1,5 @@
 import { domLabel, domValueText, isWhitespace } from "../dom/labels"
-import type { DomNode, DomSnapshot } from "../dom/types"
+import type { DomNode, DomSnapshot, DomValue } from "../dom/types"
 import type { ChangeRow } from "./style-diff"
 
 const absent = "—"
@@ -51,9 +51,14 @@ function siblingGroups(nodes: DomNode[], other: Map<string, DomNode>) {
   return groups
 }
 
+/** Miesto prvku medzi súrodencami, ktoré sú prvkami: biele znaky medzi značkami čitateľ nevidí. Ostatné uzly majú index v childNodes. */
 function placement(node: DomNode, nodes: Map<string, DomNode>) {
   const parent = node.parent && nodes.get(node.parent)
-  return parent ? `${domLabel(parent)} [${node.index}]` : node.connected ? "Dokument" : "Mimo stromu"
+  if (!parent) return node.connected ? "Dokument" : "Mimo stromu"
+  if (node.nodeType !== 1) return `${domLabel(parent)} [${node.index}]`
+  const earlier = [...nodes.values()].filter((other) =>
+    other.parent === node.parent && other.nodeType === 1 && other.index < node.index)
+  return `${earlier.length + 1}. v ${domLabel(parent)}`
 }
 
 function changedNode(node: DomNode, old: DomNode) {
@@ -108,17 +113,25 @@ export function domResultRows(before: DomSnapshot, after: DomSnapshot, live = fa
   for (const [name, value] of Object.entries(after.values)) {
     const previous = before.values[name]
     if (JSON.stringify(value) !== JSON.stringify(previous) || (live && value.length !== undefined)) {
-      const afterText = previous ? valueText(value) : domValueText(value)
-      add(name, value.length === undefined ? "Výsledok" : "Dĺžka", valueText(previous), afterText)
+      rows.push(valueRow(name, value, previous))
     }
   }
   after.console.slice(before.console.length).forEach(({ level, args, line }, index) => {
     rows.push({ ...row("", `Riadok ${line}`, `console.${level}`, absent, args.join(" ")), prop: `console-${line}-${index}` })
   })
-  if (after.error) add(`Riadok ${after.error.line}`, after.error.name, absent, after.error.message)
+  const { error } = after
+  if (error) rows.push({ ...row("", `Riadok ${error.line}`, error.name, absent, error.message), failure: true })
   return rows
 }
 
-function valueText(value: DomSnapshot["values"][string] | undefined) {
-  return value ? value.length?.toString() ?? domValueText(value) : absent
+/** Nová premenná ukáže celú hodnotu, už známa kolekcia iba dĺžku, aj keď sa nezmenila. */
+function valueRow(name: string, value: DomValue, previous?: DomValue): ChangeRow {
+  if (!previous) return row("", name, "Výsledok", absent, domValueText(value))
+  const change = row("", name, value.length === undefined ? "Výsledok" : "Dĺžka", valueText(previous), valueText(value))
+  const same = value.length !== undefined && value.length === previous.length
+  return same ? { ...change, summary: `${name} · dĺžka ostáva ${value.length}` } : change
+}
+
+function valueText(value: DomValue) {
+  return value.length?.toString() ?? domValueText(value)
 }

@@ -1,5 +1,5 @@
 ---
-title: Tabuľka krok po kroku
+title: Tabuľka
 description: Ako sa HTML tabuľka mení pridávaním CSS vlastností riadok po riadku
 lecture: [2]
 slides: "P02 s. 26"
@@ -11,19 +11,17 @@ import { tabulka, finalCss, kviz } from "./07-tabulka.steps"
 
 Jedenásť CSS pravidiel s pseudotriedami postupne zmení surovú HTML tabuľku na prehľadný súpis tovaru. Pred každým pravidlom bliknú bunky, ktoré selektor vyberie, a pri `nth-*` selektoroch sa nad riadkami a bunkami zobrazí ich poradie.
 
-<Scene id="a" title="Tabuľka krok po kroku" scenario={tabulka} />
+<Scene id="a" title="Tabuľka" scenario={tabulka} columns />
 
-[Pôvodná ukážka](https://webte1.fei.stuba.sk/~zakova/ukazky/tabulka.html) prof. Žákovej (STU FEI).
+## Vyskúšaj nth-child
 
-## Vyskúšaj
-
-Zadaj vzorec `an+b` a vyber pseudotriedu. Selektor je `p:…` nad súrodencami `p` a `h4`, preto `nth-child` a `nth-of-type` vyberú iné prvky.
+Zadaj vzorec alebo klikni na hotový a sleduj, ktoré odseky sa zafarbia. Potom prepni pseudotriedu: medzi odsekmi `p` sú aj nadpisy `h4` a každá ich počíta inak.
 
 <NthPlayground />
 
 ## Tailwind
 
-Záložka Tailwind zapisuje rovnaké pravidlá ako triedy. Jednoduché stavy sú krátke a zrozumiteľné: `last:font-bold`, `even:bg-[#F3F3F3]` a `odd:bg-[#ddd]` na `tr`. `even:` je v Tailwinde `:nth-child(even)`; pri riadkoch `tr` dá rovnaký výsledok ako `:nth-of-type(even)`.
+Pravý stĺpec zapisuje rovnaké pravidlá ako triedy. Jednoduché stavy sú krátke a zrozumiteľné: `last:font-bold`, `even:bg-[#F3F3F3]` a `odd:bg-[#ddd]` na `tr`. `even:` je v Tailwinde `:nth-child(even)`; pri riadkoch `tr` dá rovnaký výsledok ako `:nth-of-type(even)`.
 
 Zložené štrukturálne selektory sú v Tailwinde dlhšie. Pravidlo `td:nth-child(n+2)` sa zapisuje ako arbitrárny variant `[&_td:nth-child(n+2)]:text-right` na rodiča `table` a `tr:nth-last-child(-n+3) td` ako `[&_tr:nth-last-child(-n+3)_td]:text-right`. Pri takýchto pravidlách je čisté CSS kratšie a čitateľnejšie. Slajd P11 s. 9 hovorí, že Tailwind vyžaduje dobrú znalosť natívneho CSS, a tu je to vidieť: trieda sa nakoniec prekladá na ten istý selektor.
 

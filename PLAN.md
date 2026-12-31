@@ -366,7 +366,7 @@ draft: false
 - **Navigačný sidebar** (shadcn `Sidebar`, `collapsible="icon"`) je v lekcii predvolene zbalený, aby bol priestor pre kód. Rozbalí sa na ⌘B.
 - **Pracovná plocha** je `ResizablePanelGroup`: vľavo `CodePanel` (sticky), vpravo náhľad alebo vizualizácia a pod ňou panel **Čo sa zmenilo** s vysvetlením. Pomer 40 : 60 si web pamätá v `localStorage`.
 - **Mobil (< 768 px):** `Tabs` [Kód | Výsledok], panel zmien pod výsledkom a ovládanie krokov ako fixný panel dole.
-- **Sekcie pod scénou:** *Vyskúšaj* (voľný režim), *Zhrnutie* (3–5 bodov), *Kvíz*, *Ťahák* (karta s kódom na skopírovanie) a odkazy na predchádzajúcu a ďalšiu lekciu.
+- **Sekcie pod scénou:** *Vyskúšaj* (voľný režim), *Zhrnutie* (3–5 bodov), *Kvíz* (iba v súbore, ADR 0051), *Ťahák* (karta s kódom na skopírovanie) a odkazy na predchádzajúcu a ďalšiu lekciu.
 
 ### 6.6 Engine: `StepPlayer`
 
@@ -689,7 +689,7 @@ Voliteľne v F8 je k dispozícii aj reťaz z [aiforui.dev/polish](https://aiforu
 
 ### 7.0 Prehľad (rozsah B, 30 lekcií)
 
-Lekcie 2.3 a 3.4 sú zlúčené do susedných, z ďalších sa vyradil opakovaný materiál ([ADR 0030](docs/rozhodnutia/0030-zlucenie-lekcii.md)). Lekcia 4.2 je vyradená ([ADR 0031](docs/rozhodnutia/0031-vyradenie-scope.md)). Web má 27 lekcií.
+Lekcie 2.3 a 3.4 sú zlúčené do susedných, z ďalších sa vyradil opakovaný materiál ([ADR 0030](docs/rozhodnutia/0030-zlucenie-lekcii.md)). Lekcia 4.2 je vyradená ([ADR 0031](docs/rozhodnutia/0031-vyradenie-scope.md)). Lekcia 3.3 je vyradená ([ADR 0048](docs/rozhodnutia/0048-vyradenie-navigacie.md)). Lekcia 3.8 je vyradená ([ADR 0049](docs/rozhodnutia/0049-vyradenie-memory-leaks.md)). Web má 24 lekcií.
 
 | # | Lekcia | Prednáška | Scenár | Hlavný vizualizér |
 |---|---|---|---|---|
@@ -706,10 +706,10 @@ Lekcie 2.3 a 3.4 sú zlúčené do susedných, z ďalších sa vyradil opakovan�
 | 2.4 | Špecificita a kaskáda | P03 | CSS | SpecificityBoard |
 | 2.5 | Box model | P02 | CSS | BoxOverlay |
 | 2.6 | Text pred CSS a po ňom | P01, P02 | CSS | DevTools checkboxy |
-| 2.7 | Tabuľka krok po kroku | P02 | CSS | NthRuler |
-| 2.8 | Layout kedysi a dnes | P02, P03, P11 | CSS | časová os a záťažový test |
-| 2.9 | Flexbox | P03 | CSS | AxisOverlay |
-| 2.10 | Grid a responzivita | P03, P11 | CSS | čiary a oblasti, Resizable |
+| 2.7 | Tabuľka | P02 | CSS | NthRuler |
+| 2.8 | Layout | P02, P03 | CSS | karty float a position |
+| 2.9 | Flexbox | P03 | CSS | karty kontajnera a položiek |
+| 2.10 | Grid a responzivita | P03, P11 | CSS | čiary a oblasti, karty `auto-fit` a `@media` |
 | **03 Prehliadač a DOM** | | | | |
 | 3.1 | Od HTML k pixelom (DOM, CSSOM, render a accessibility tree) | P03 | trace | tri stromy |
 | 3.2 | Čo je DOM a jeho história | P06, P04 | DOM | parser animácia, časová os |
@@ -746,7 +746,7 @@ Pri každom kroku platí formát z [§5](#5-formát-vysvetlenia-kód--efekt): zm
 
 - **Zdroj:** P01 s. 4–5 (WWW, klient/server, HTTP, štyri technológie).
 - **Čo ukazuje:** čo sa deje medzi zadaním URL a vykreslenou stránkou a čo k stránke pridá HTML, CSS a JS.
-- **Scéna A · Cesta stránky** (`NetworkWire`, `Waterfall`). Vľavo je surový HTTP text (request a response) so zvýraznením aktuálnych riadkov.
+- **Scéna A · Cesta stránky** (vyradená, [ADR 0044](docs/rozhodnutia/0044-uvod-bez-cesty-stranky.md); `NetworkWire`, `Waterfall`). Vľavo je surový HTTP text (request a response) so zvýraznením aktuálnych riadkov.
   1. URL v adresnom riadku.
   2. Prehliadač pošle paket `GET /index.html` (hlavičky `Host` a `Accept`). *Zmenilo sa:* `+1 request (čaká)`.
   3. Server odpovie `200 OK` s `Content-Type: text/html` a telom. *Zmenilo sa:* `request 1: 200, 1.2 kB`.
@@ -764,6 +764,7 @@ Pri každom kroku platí formát z [§5](#5-formát-vysvetlenia-kód--efekt): zm
 #### 1.1 Kostra dokumentu a blokové vs riadkové prvky
 
 - **Zdroj:** P01 s. 11–13 (syntax, kostra), s. 16 (`div` vs `span`).
+- **Zmena:** „Vyskúšaj“ je v 2.5 (kroky 5 až 7 boli vyradené), do kostry pribudli významové prvky ([ADR 0045](docs/rozhodnutia/0045-display-v-box-modeli.md)).
 - **Čo ukazuje:** ako `display` určuje, či prvok zaberie celý riadok, alebo tečie v texte.
 - **Scéna** (CSS kumulatívny; náhľad má zapnuté **obrysy so štítkami tagov** cez `Switch`):
   1. Kostra `<!DOCTYPE html>`, `<html lang="sk">`, `<head>`, `<body>` a malý strom vedľa (head a body sú dve vetvy).
@@ -779,6 +780,8 @@ Pri každom kroku platí formát z [§5](#5-formát-vysvetlenia-kód--efekt): zm
 - **Pozor na:** `div` a `span` nenesú význam. To je most k 1.2.
 
 #### 1.2 Sémantické tagy a stavebnica (drag and drop)
+
+> Lekcia je zrušená, stavebnica je v 1.1 a scéna A je vyradená ([ADR 0046](docs/rozhodnutia/0046-stavebnica-v-kostre.md)).
 
 - **Zdroj:** P01 s. 17–18 a obrázok štruktúry stránky v HTML4 vs HTML5.
 - **Čo ukazuje:** výmena `div`ov za sémantické tagy nezmení vzhľad, ale zmení, čo o stránke vie prehliadač a čítačka.
@@ -813,6 +816,8 @@ Pri každom kroku platí formát z [§5](#5-formát-vysvetlenia-kód--efekt): zm
 
 #### 2.1 Anatómia pravidla, pripojenie CSS a Tailwind
 
+> Scéna o Tailwinde je vyradená na žiadosť autora webu (2026-12-30), lekcia sa volá „Anatómia pravidla a pripojenie CSS“. Triedy ukazuje pravý stĺpec prvej ukážky ([ADR 0047](docs/rozhodnutia/0047-css-ukazka-v-dvoch-stlpcoch.md)).
+
 - **Zdroj:** P02 s. 2–6 (CSS, prepojenie HTML a CSS, základné pojmy), P11 s. 9 (Tailwind).
 - **Čo ukazuje:** z čoho sa skladá CSS pravidlo, ktorá časť čo ovplyvní, a že Tailwind triedy sú nakoniec tiež CSS.
 - **Scéna A · Rozklad pravidla.** `p { color: blue; font-size: 120%; }` (príklad z P02 s. 6)
@@ -825,7 +830,7 @@ Pri každom kroku platí formát z [§5](#5-formát-vysvetlenia-kód--efekt): zm
 - **Scéna B · Kam s CSS:** taby *inline* / *interný* / *externý*. Výsledok je rovnaký. Vizuálne vidno, **kde CSS je** (ikona súboru `index.html` vs `styly.css`) a koľko requestov to stojí (odkaz na 0.1).
 - **Scéna C · To isté v Tailwinde:** `<h1 class="text-blue-700 text-2xl">`. Prepojenie pri hoveri `color: … ↔ text-blue-700`. Tlačidlo **„Ukáž vygenerované CSS“** prečíta štýly, ktoré vygeneroval `@tailwindcss/browser` v iframe.
 - **Kvíz:** pomenuj časti pravidla (presuň štítky na správne miesto, `createTransfer`).
-- **Pozor na:** chýbajúca bodkočiarka zruší aj nasledujúcu deklaráciu (krok s chybou, panel zmien ukáže, že sa neuplatnila).
+- **Pozor na:** chýbajúca bodkočiarka zruší aj nasledujúcu deklaráciu (krok s chybou, panel zmien ukáže, že sa neuplatnila). *(Vyradené na žiadosť autora webu 2026-12-30.)*
 
 #### 2.2 Selektory
 
@@ -842,6 +847,7 @@ Pri každom kroku platí formát z [§5](#5-formát-vysvetlenia-kód--efekt): zm
   8. `[data-akcia]`, `a[href^="https"]`: atribúty.
   9. `li:nth-child(odd)`, `li:first-child`, `li:not(.vypredane)`: štrukturálne pseudotriedy.
   10. `a:hover`: prejdi myšou (alebo `force-state`).
+- *Selektorový golf je vyradený na žiadosť autora webu (2026-12-30), `SelectorGolf` ostáva v katalógu.*
 - **Vyskúšaj:** **Selektorový golf**, päť výziev („Vyber iba položky s atribútom `data-akcia` v druhom zozname“). Študent píše do `Input`, zhody sa ukazujú naživo, neplatný selektor má zrozumiteľnú hlášku a pri zhode s cieľom sa výzva splní. Krátky selektor dostane bonusovú hviezdičku.
 - **Tailwind:** triedy priamo na prvkoch. Štruktúra cez varianty `first:`, `odd:`, `hover:`, `[&>li]:`, `group-hover:`, `peer-checked:`. Tabuľka „CSS selektor → Tailwind zápis“.
 - **Kvíz:** „Ktoré prvky vyberie `div > p`?“ (klik na prvky v náhľade).
@@ -878,8 +884,9 @@ Pri každom kroku platí formát z [§5](#5-formát-vysvetlenia-kód--efekt): zm
   6. `color: purple !important` prebije všetko. Varovanie, prečo to v praxi nepoužívať.
   7. `:where(.title)` má 0 a `:is(#header)` preberá najsilnejší argument.
   8. `*` a kombinátory (`>`, `+`, `~`) majú 0.
+- *Kalkulačka, hra „Ktoré vyhrá?“ a ihrisko „Dedenie farby“ sú vyradené na žiadosť autora webu (2026-12-30), komponenty ostávajú v katalógu. Remíza je iba krok prvej scény, scéna o `:where` a `:is` má tri kroky.*
 - **Vyskúšaj:** **kalkulačka špecificity**. Študent napíše selektor a ten sa rozfarbí na tokeny (ID červené, triedy modré, prvky sivé) s vektorom. Potom mini hra „Ktoré vyhrá?“ (5 kôl, dva selektory, vyber víťaza).
-- **Tailwind:** utility majú takmer všetky rovnakú špecificitu (0,1,0). Rozhoduje **poradie v štýlovom hárku, nie v atribúte `class`**. Prekvapenie: `class="text-blue-500 text-red-500"` aj `class="text-red-500 text-blue-500"` dajú rovnaký výsledok. Na vynútenie slúži `!`.
+- **Tailwind:** utility majú takmer všetky rovnakú špecificitu (0,1,0). Rozhoduje **poradie v štýlovom hárku, nie v atribúte `class`**. Prekvapenie: `class="text-blue-500 text-red-500"` aj `class="text-red-500 text-blue-500"` dajú rovnaký výsledok. Na vynútenie slúži `!`. *(Vyradené z lekcie, `GeneratedCss` ostáva v katalógu.)*
 - **Pozor na:** „neskoršie vyhráva“ platí iba pri rovnakej špecificite.
 
 #### 2.5 Box model
@@ -898,6 +905,7 @@ Pri každom kroku platí formát z [§5](#5-formát-vysvetlenia-kód--efekt): zm
 - **Vyskúšaj:** `Slider` pre `width`, `padding`, `border`, `margin`, prepínač strán (všetky / hore / vpravo / dole / vľavo) a `ToggleGroup` `content-box | border-box`. Panel zmien sa prepočítava naživo.
 - **Tailwind:** `w-[200px] p-5 border-[5px] m-4 box-border`. Pri slideri sa trieda prepisuje naživo a ukáže sa škála (`p-5 = 1.25rem = 20px`, jednotka 0.25rem).
 - **Kvíz:** „Aká je celková šírka?“ (výpočet so štyrmi hodnotami).
+- **Zmena:** pozadie je súčasťou prvého kroku, scéna A má šesť krokov bez posuvných čísel; scéna B má navyše `li padding` a únik marginu z rodiča ([ADR 0047](docs/rozhodnutia/0047-css-ukazka-v-dvoch-stlpcoch.md)).
 
 #### 2.6 Text pred CSS a po ňom (iteratívne)
 
@@ -919,8 +927,9 @@ Pri každom kroku platí formát z [§5](#5-formát-vysvetlenia-kód--efekt): zm
   12. Bonus: `@font-face` s vlastným písmom a `font-display: swap`.
 - **Tailwind:** triedy pribúdajú na prvkoch (`font-sans`, `text-zinc-800`, `text-4xl font-bold`, `leading-relaxed max-w-prose`, `hover:underline`, …). **Zastávka:** porovnanie vedľa seba „predvolené štýly prehliadača vs preflight“. V Tailwinde je `h1` na začiatku rovnako veľký ako `p`.
 - **Pozor na:** `px` vs `rem` (prístupnosť pri zväčšení písma).
+- **Zmena:** kroky o farbe odkazu a bloku kódu (`pre`, `code`) boli vyradené; jednotky porovnávajú `px`, `rem`, `em` a triedy Tailwindu. Pravidlá sa nedajú vypínať políčkami, odsadenie prvého riadku je vyradené a stavy odkazu sú tabuľka `LinkStatesTable` so živými odkazmi, jednotky prepočítava `FontUnits` (simulácia `LinkStates` ostáva v katalógu).
 
-#### 2.7 Tabuľka krok po kroku (prepracovaná `tabulka.html`)
+#### 2.7 Tabuľka (prepracovaná `tabulka.html`)
 
 - **Zdroj:** P02 s. 26, ukážka prof. Žákovej (odkaz „Pôvodná ukážka“).
 - **Čo ukazuje:** ako 11 CSS pravidiel s pseudotriedami postupne zmení surovú HTML tabuľku.
@@ -931,9 +940,10 @@ Pri každom kroku platí formát z [§5](#5-formát-vysvetlenia-kód--efekt): zm
   - **Panel zmien:** napr. `td:nth-child(n+2): 18 buniek, text-align left → right`.
   - Vysvetlenie preloží vzorec: „`n+2` = od druhého ďalej“, „`-n+3` = posledné tri“.
 - **Vyskúšaj:** **nth ihrisko**: `Input` so vzorcom `an+b` a voľba `nth-child | nth-of-type | nth-last-child` rozsvieti riadky.
+- **Zmena:** kód je v dvoch stĺpcoch, ihrisko vyfarbuje skutočné odseky medzi nadpismi, má hotové vzorce, CSS aj Tailwind a pri každom prvku dôvod. Odkaz „Pôvodná ukážka“ je z lekcie odstránený.
 - **Tailwind:** `even:bg-zinc-100` na `tr`, `[&_td:nth-child(n+2)]:text-right` na `table`, `last:font-bold`. Úprimné porovnanie: štrukturálne selektory sú v Tailwinde dlhšie. Kedy je čisté CSS lepšie (P11 s. 9: Tailwind „vyžaduje dobrú znalosť natívneho CSS“).
 
-#### 2.8 Layout kedysi a dnes
+#### 2.8 Layout
 
 - **Zdroj:** P03 s. 16 (kedysi: tabuľky, absolútne pozíciovanie, floaty; dnes: flexbox a grid), P02 s. 14–17 (floaty), P11 s. 7 (Bootstrap: od floatov k flexboxu).
 - **Čo ukazuje:** to isté rozloženie (hlavička, navigácia, obsah, bočný panel, päta) postavené piatimi technikami a ako sa každá správa pri zmenách.
@@ -950,6 +960,7 @@ Pri každom kroku platí formát z [§5](#5-formát-vysvetlenia-kód--efekt): zm
 - **Záťažový test** (`Switch` prepínače): „dlhý text v bočnom paneli“, „úzke okno (mobil)“, „prehoď poradie“. Každá éra zlyhá inak a panel zmien to ukáže číslami (napr. `prekrytie: obsah × bočný panel 120 px`, `výška rodiča 0 px`). Absolútne prvky sa prekrývajú, floaty kolabujú, tabuľka nie je responzívna a čítačka ju číta ako dáta. Grid sa prispôsobí.
 - **Hodnotenie éry** (`Badge`): sémantika / responzivita / riadky kódu.
 - **Tailwind:** pri ére flexbox a grid.
+- **Zmena:** lekcia sa volá „Layout“ a má dve časti. `FloatCard` ukazuje obtekanie obrázka a `clear`, `PositionCards` štyri hodnoty `position` s posuvníkmi x a y. Porovnanie techník podľa období a výška rodiča s plávajúcimi stĺpcami sú vyradené. `Timeline` ostáva v katalógu.
 
 #### 2.9 Flexbox
 
@@ -967,6 +978,7 @@ Pri každom kroku platí formát z [§5](#5-formát-vysvetlenia-kód--efekt): zm
   8. Trik `margin-left: auto`.
 - **Vyskúšaj:** ihrisko s `ToggleGroup` pre každú vlastnosť kontajnera, +/− položky a klik na položku nastaví `flex-grow` a `order`.
 - **Tailwind:** `flex justify-between items-center gap-4 flex-wrap` sa mapuje naživo.
+- **Zmena:** kroky a ihrisko nahradili karty s ovládačmi. `FlexContainer` má smer, zarovnanie a medzeru so šípkami osí, `FlexItems` má `flex-wrap`, `flex-grow` a `margin-left: auto`. Hodnoty `-reverse`, `order` a počet položiek sú vyradené. `AxisOverlay` v režime `flex` ostáva v katalógu.
 
 #### 2.10 Grid a responzivita
 
@@ -984,6 +996,7 @@ Pri každom kroku platí formát z [§5](#5-formát-vysvetlenia-kód--efekt): zm
   1. `@media (max-width: 600px)`: oblasti sa preskupia pod seba. Šírka náhľadu sa ťahá úchytom (`Resizable`) a indikátor breakpointu sa prepne.
   2. **Viewport meta:** „telefón“ s meta tagom a bez neho. Bez neho sa vykreslí 980 px plocha s mikroskopickým textom (P03 s. 15).
 - **Tailwind:** `grid grid-cols-[200px_1fr_200px] max-md:grid-cols-1` a tabuľka breakpointov (Tailwind `sm/md/lg` vs Bootstrap `col-md-6`).
+- **Zmena:** `auto-fit` a `@media` sú karty s ovládačmi (`AutoFitCard`, `MediaCard`) namiesto krokov. Rozmery položiek ukazuje prekrytie priamo v náhľade. Simulácia telefónu bez viewport meta je vyradená, ostala veta pri media queries a otázka v kvíze.
 
 ---
 
@@ -1001,6 +1014,8 @@ Pri každom kroku platí formát z [§5](#5-formát-vysvetlenia-kód--efekt): zm
   3. Rovnaké s natívnym `<button>`: **prvé pravidlo ARIA** („ak existuje natívny prvok, použi ho“).
   Panel „Čo prečíta čítačka“ a tlačidlo **„Prečítaj nahlas“** (Web Speech API, P08 s. 19).
 - **Kvíz:** „Ktorá vlastnosť skryje prvok aj pred čítačkou?“
+- **Zmena:** scénu B nahradila karta `HideCard`: jeden zvolený spôsob skrytia namiesto kombinácií, skutočné tlačidlá, tabuľka a kód v CSS aj v Tailwinde.
+- **Zmena:** scéna C je vyradená aj s odhadom textu čítačky a hlasom. `ReaderPreview` ostáva v katalógu.
 
 #### 3.2 Čo je DOM a jeho história
 
@@ -1019,8 +1034,11 @@ Pri každom kroku platí formát z [§5](#5-formát-vysvetlenia-kód--efekt): zm
   - DOM Level 1 (1998): `getElementById`. Level 2: udalosti a CSS. Level 3: načítanie a validácia.
   - Selectors API: `querySelector`.
   - WHATWG Living Standard: jedna priebežne aktualizovaná špecifikácia, W3C DOM4 ukončené v roku 2020.
+- **Zmena:** scéna A (parser) aj cvičenie s dokumentom bez značiek kostry sú vyradené, ostáva graf stromu. Parser je v katalógu.
 
 #### 3.3 Navigácia v strome: Node vs Element
+
+> Vyradené ([ADR 0048](docs/rozhodnutia/0048-vyradenie-navigacie.md)).
 
 - **Zdroj:** P06 s. 13–17 (vlastnosti Node, `nodeType`, Node vs Element, príklad z quirksmode, adresovanie prvkov).
 - **Čo ukazuje:** kam ukáže každá navigačná vlastnosť a prečo `firstChild` niekedy vráti text namiesto prvku.
@@ -1029,6 +1047,7 @@ Pri každom kroku platí formát z [§5](#5-formát-vysvetlenia-kód--efekt): zm
 - **Scéna B · Biele znaky:** `Switch` „HTML naformátované s odsadením“. Objavia sa textové uzly `#text "\n  "` (`+ 6 textových uzlov`) a `firstChild` zrazu vráti text, nie `p`. **Element režim** (`children`, `firstElementChild`, `nextElementSibling`) ich preskočí. Porovnanie vedľa seba ako na slajde Node vs Element.
 - **Legenda `nodeType`:** 1, 3, 8, 9, 11 (tabuľka P06 s. 14).
 - **Vyskúšaj:** výzva „Dostaň sa k ‚Druhý odsek‘ na čo najmenej krokov“ s počítadlom krokov.
+- **Zmena:** scény A a B nahradila jedna ukážka `DomWalk` bez krokov (graf, zápis HTML a vlastnosti sa prepínajú), časť o rozhraniach je vyradená. Pôvodné krokované scény sú v katalógu.
 
 #### 3.4 Hierarchia rozhraní
 
@@ -1057,6 +1076,7 @@ Pri každom kroku platí formát z [§5](#5-formát-vysvetlenia-kód--efekt): zm
   6. **Živá vs statická kolekcia:** tlačidlo „Pridaj položku“. *Zmenilo sa:* `HTMLCollection.length 4 → 5`, `NodeList.length 4 → 4` (dve počítadlá vedľa seba).
   7. `getElementById('neexistuje')` vráti `null` a ďalší riadok spadne s chybou „Cannot read properties of null“. Najčastejšia chyba v zadaniach.
 - **Kvíz:** „Ktorá metóda vráti živú kolekciu?“
+- **Zmena:** jedna zo štyroch položiek nemá triedu, aby sa výsledky metód líšili (trieda 3, značka 4). Krok 7 s chýbajúcim prvkom je vyradený, `null` a `?.` ostali v tabuľke, zhrnutí a ťaháku. Pridané položky ostávajú aj po prechode na iný krok. Pred ukážkou je tabuľka metód.
 
 #### 3.6 Tvorba, vkladanie, odstraňovanie
 
@@ -1073,6 +1093,7 @@ Pri každom kroku platí formát z [§5](#5-formát-vysvetlenia-kód--efekt): zm
 - **Scéna C · XSS:** `Input` „meno používateľa“ s hodnotou `<img src=x onerror=…>`. Pri `innerHTML` sa ukáže červený panel „Skript by sa spustil!“ (v sandboxe zachytené, nič sa nevykoná) a panel zmien ukáže `+ <img onerror>`. Pri `textContent` sa zobrazí iba text (`+ text`). Pravidlo: na text používať `textContent` (P06 s. 13: „bezpečný pred XSS“).
 - **Scéna D · DocumentFragment:** pridanie 100 položiek. Počítadlo zápisov do živého DOM: 100 vs 1 (P06 s. 20).
 - **Vyskúšaj:** mini konzola (`Input` a tlačidlo „Spusti“) nad sandboxom. Strom a panel zmien sa aktualizujú cez `MutationObserver`.
+- **Zmena:** ostala iba scéna A. V deviatich krokoch z nej vznikne zoznam úloh (`createElement`, `append`, `prepend`, `before`, `cloneNode`, `classList.toggle`, `remove`), ktorý si čitateľ v krokoch 8 a 9 ovláda sám. Starší zápis z P06 je v tabuľke pred ňou. Scény B, C, D a mini konzola sú vyradené ([ADR 0050](docs/rozhodnutia/0050-vyradenie-innerhtml.md)).
 
 #### 3.7 Udalosti
 
@@ -1087,8 +1108,11 @@ Pri každom kroku platí formát z [§5](#5-formát-vysvetlenia-kód--efekt): zm
   6. `dispatchEvent(new CustomEvent('hotovo'))`: vlastná udalosť.
 - **Scéna B · Cesta udalosti** (vnorené boxy `div` › `li` › `button`): bodka ide **nadol** (capture, modrá) a potom **nahor** (bubbling, oranžová). Poslucháči na úrovniach blikajú a konzola ukazuje poradie. Prepínač `stopPropagation()`. **Delegovanie:** jeden poslucháč na `ul` obslúži aj novo pridané `li`.
 - **Kvíz:** poradie výpisov pri capture a bubble (preusporiadanie čipov cez `createReorder`).
+- **Zmena:** scéna A ukazuje `click`, objekt udalosti, `input`, `keydown`, `preventDefault` a `removeEventListener` na jednej stránke. `AbortController` a `CustomEvent` sú iba v ťaháku, `handleEvent` je vyradený. `submit` náhľad nevyvolá, lebo iframe nemá `allow-forms`, preto `preventDefault` blokuje číslice v políčku. Cesta udalosti je scéna B bez prepínača, delegovanie je samostatná scéna C.
 
 #### 3.8 Memory leaks
+
+> Vyradené ([ADR 0049](docs/rozhodnutia/0049-vyradenie-memory-leaks.md)).
 
 - **Zdroj:** P04 s. 10–15 (živá ukážka hlavného vlákna, Memory tool, pravidlo GC, štyri spôsoby prevencie).
 - **Čo ukazuje:** prečo objekt, na ktorý ešte vedie referencia od `window`, nezmizne z pamäte, a ako štyri typické chyby takú referenciu nechajú.
@@ -1259,10 +1283,10 @@ Pri každom kroku platí formát z [§5](#5-formát-vysvetlenia-kód--efekt): zm
 
 - [ ] Frontmatter prejde schémou, má `lecture` a `slides` odkaz.
 - [ ] Úvodná veta „čo lekcia ukazuje“ (z `description`).
-- [ ] Každý krok mení jednu vec, má `explain` (1–2 vety) a neprázdny panel „Čo sa zmenilo“. Scéna má 4–9 krokov.
+- [ ] Každý krok mení jednu vec, má `explain` (1–2 vety) a neprázdny panel „Čo sa zmenilo“. Scéna má 3–9 krokov.
 - [ ] CSS lekcia: **parita Tailwind** (každý krok má `tw`) a fungujúce prepínanie tabov.
 - [ ] Obojsmerné prepojenie kód ↔ náhľad.
-- [ ] Aspoň jedna **predpoveď** a záverečný kvíz (3–5 otázok).
+- [ ] Záverečný kvíz (3–5 otázok) v súbore lekcie; web ho nezobrazuje (ADR 0051).
 - [ ] Zhrnutie (3–5 bodov) a ťahák.
 - [ ] Trace scenáre majú `verify` a test prechádza.
 - [ ] Klávesnica (← → medzera R T), mobil, tmavý režim a `prefers-reduced-motion`.
@@ -1449,7 +1473,7 @@ Každá fáza končí funkčným stavom. Fázy 2–6 sa dajú čiastočne parale
 - [x] CI a deploy na GitHub Pages, `docs/nasadenie.md`. *(Hotovo, ADR 0023. Web je na https://samuelbagin1.github.io/webte-resources/, overených 39 stránok naživo; `SITE_URL` doplnená.)*
 - [x] Nová paleta zadaná používateľom: teplá sivá a modrá `#0071DD` namiesto loblolly. *(ADR 0024.)*
 - [x] Vzhľad podľa predlohy aiforui.dev: pevná horná lišta, bočný panel ako strom, hlavičky stránok, karty lekcií s kresbou, spoločný rám scén. *(ADR 0025.)*
-- [x] Prepínač „Testovanie“ v lište, kvíz premenovaný na „Over sa“. *(ADR 0026.)*
+- [x] Prepínač „Testovanie“ v lište, kvíz premenovaný na „Over sa“. *(ADR 0026; prepínač aj kvízy na webe zrušené, ADR 0051.)*
 - [x] Graf DOM na začiatku lekcie „Čo je DOM“: `window`, `document` a strom prvkov prepojený s HTML. *(`DomOverview`; uzly sa odvodia zo zobrazeného zdroja, na mobile odsadený strom.)*
 - [x] `llms.txt` s návodom pre agentov a skill `webte-author` na pridávanie látky. *(ADR 0027; skill vyskúšaný pridaním skúšobnej lekcie a kapitoly v dočasnej kópii.)*
 - [x] Revízia dokumentácie: každý `docs/*.md` zodpovedá skutočnému stavu a odkazy fungujú.

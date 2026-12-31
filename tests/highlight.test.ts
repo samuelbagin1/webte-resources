@@ -17,4 +17,10 @@ describe("highlightToTokens", () => {
     expect(tokens.some((t) => t.content === "color")).toBe(true)
     expect(tokens.every((t) => "--shiki-light" in t.vars && "--shiki-dark" in t.vars)).toBe(true)
   })
+
+  it("vlastnosť nemá farbu bežného textu", async () => {
+    const [line] = await highlightToTokens("uzol.parentNode", "javascript")
+    const [object, property] = ["uzol", "parentNode"].map((name) => line.find((t) => t.content.includes(name))!)
+    for (const theme of ["--shiki-light", "--shiki-dark"]) expect(property.vars[theme]).not.toBe(object.vars[theme])
+  })
 })

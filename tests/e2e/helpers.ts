@@ -71,8 +71,8 @@ export async function waitSandboxReady(page: Page): Promise<void> {
 }
 
 /** Na mobile prepne scénu na záložku „Kód“. Na desktope nerobí nič. */
-export async function showCode(page: Page): Promise<void> {
-  const tab = page.getByRole("tab", { name: "Kód", exact: true })
+export async function showCode(scope: Page | Locator): Promise<void> {
+  const tab = scope.getByRole("tab", { name: "Kód", exact: true })
   if (await tab.isVisible()) await tab.click()
 }
 

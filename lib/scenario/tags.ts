@@ -58,6 +58,8 @@ export interface TagInfo {
   purpose: string
   /** HTML ukážka obsahujúca prvok; bez nej sa prvok na stránke nezobrazuje. */
   demo?: string
+  /** Selektor časti ukážky, ktorá sa zvýrazní (napríklad bunky v celej tabuľke). */
+  mark?: string
   /** Zápis v dokumente, ak ukážka chýba. */
   code?: string
   attributes?: { name: string; note: string }[]

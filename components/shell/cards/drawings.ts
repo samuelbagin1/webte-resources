@@ -12,8 +12,7 @@ const TREE = path(box(40, 6, 16, 10), "M48 16v8M24 34v-10h48v10", box(16, 34, 16
 
 export const DRAWINGS: Record<string, string> = {
   "uvod/ako-funguje-web": path(box(10, 14, 22, 28), box(64, 14, 22, 28), "M36 22h22l-5-4M60 34H38l5 4"),
-  "html/kostra": path(box(24, 6, 48, 44), box(30, 12, 36, 8), box(30, 24, 36, 20)),
-  "html/semantika": path(box(20, 6, 56, 9), box(20, 19, 14, 22), box(38, 19, 38, 22), box(20, 45, 56, 6)),
+  "html/kostra": path(box(20, 6, 56, 9), box(20, 19, 14, 22), box(38, 19, 38, 22), box(20, 45, 56, 6)),
   "html/atlas-tagov": "M36 16L22 28l14 12M60 16l14 12-14 12M54 12L42 44",
   "css/anatomia": path("M30 8c-6 0-6 4-6 8v4c0 4-2 8-6 8 4 0 6 4 6 8v4c0 4 0 8 6 8", "M66 8c6 0 6 4 6 8v4c0 4 2 8 6 8-4 0-6 4-6 8v4c0 4 0 8-6 8", row(36, 22, 24), row(36, 34, 18)),
   "css/selektory": path(box(14, 10, 26, 14), box(56, 10, 26, 14), box(14, 32, 26, 14), "M58 30l18 8-8 2-4 8z"),
@@ -26,11 +25,9 @@ export const DRAWINGS: Record<string, string> = {
   "css/grid": path(box(20, 6, 26, 20), box(50, 6, 26, 20), box(20, 30, 56, 20)),
   "dom/od-html-k-pixelom": path(box(10, 18, 18, 20), box(68, 18, 18, 20), dot(48, 28, 8), "M31 28h7M58 28h7"),
   "dom/co-je-dom": TREE,
-  "dom/navigacia": path(TREE, "M36 39h24M56 35l4 4-4 4"),
   "dom/hladanie": path(dot(42, 24, 16), "M54 36l16 14", row(34, 24, 16)),
   "dom/tvorba": path(box(18, 10, 40, 36), row(26, 22, 24), row(26, 34, 16), "M72 20v16M64 28h16"),
   "dom/udalosti": path("M40 20l26 11-12 3-6 12z", "M40 6v6M26 20h6M30 10l4 4M52 10l-4 4"),
-  "dom/memory-leaks": path(dot(22, 28, 9), dot(52, 14, 9), dot(52, 42, 9), "M31 24l12-6M31 32l12 6M52 23v10", box(72, 22, 12, 12)),
   "javascript/kopie": path(box(22, 8, 32, 32), box(42, 18, 32, 32)),
   "javascript/event-loop": path("M66 28a18 18 0 1 1-6-13M60 6v10H50", box(74, 22, 12, 12), box(10, 22, 12, 12)),
   "javascript/promise-async": path(dot(18, 28, 6), "M24 28h14c8 0 8-14 16-14h14M38 28c8 0 8 14 16 14h14", dot(74, 14, 6), dot(74, 42, 6)),

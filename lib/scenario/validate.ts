@@ -58,5 +58,8 @@ export function validateOptions(options: CssScenarioOptions): void {
   }
   const seen = new Set<string>()
   options.steps.forEach((step, i) => checkStep(step, i, seen))
+  if (options.overlay !== "selector" && options.steps.some((s) => s.inherits)) {
+    throw new ScenarioError('inherits kreslí iba overlay „selector“.')
+  }
   checkAdd(options.steps)
 }

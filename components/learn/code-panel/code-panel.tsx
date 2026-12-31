@@ -6,6 +6,7 @@ import {
   useRef,
   useState,
   type KeyboardEvent,
+  type ReactNode,
 } from "react"
 
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
@@ -57,6 +58,8 @@ export type CodePanelProps = {
   onLineHover?: (lineIndex: number | null) => void
   /** Prepojenie riadka aj s identitou záložky. */
   onTabLineHover?: (lineIndex: number | null, tab: CodeTabId) => void
+  /** Ovládanie v hlavičke medzi záložkami a tlačidlom „Kopírovať“. */
+  actions?: ReactNode
 }
 
 const TAB_LABEL: Record<CodeTabId, string> = {
@@ -93,6 +96,7 @@ export function CodePanel({
   onLineClick,
   onLineHover,
   onTabLineHover,
+  actions,
 }: CodePanelProps) {
   const ids = tabs.map((t) => t.id)
   const [active, select] = useCodeTab(ids)
@@ -120,9 +124,8 @@ export function CodePanel({
               </TabsTrigger>
             ))}
           </TabsList>
-          <CopyButton
-            text={activeTab.copy ?? copyTextAt(activeTab.code, current)}
-          />
+          {actions}
+          <CopyButton text={activeTab.copy ?? copyTextAt(activeTab.code, current)} />
         </div>
         {tabs.map((t) => (
           <TabsContent key={t.id} value={t.id}>
@@ -185,11 +188,15 @@ function useRovingLines(targets: readonly (number | null)[]) {
   return { root, rovingLine, setRoving, onKeyDown }
 }
 
-/** Riadok, ktorý má krok ukázať: zvýraznený, inak prvý nový, zmenený alebo odstránený. */
-function followedLine(focus: readonly number[] | undefined, states: readonly LineState[]) {
-  if (focus?.length) return focus[0]
-  const changed = states.findIndex(({ mark }) => mark === "new" || mark === "changed" || mark === "removed")
-  return changed < 0 ? undefined : changed
+const isChanged = ({ mark }: LineState) => mark === "new" || mark === "changed" || mark === "removed"
+
+/** Riadky, ktoré má krok ukázať: zvýraznené od prvého po posledný, inak prvý súvislý úsek nových, zmenených alebo odstránených. */
+function followedLines(focus: readonly number[] | undefined, states: readonly LineState[]) {
+  if (focus?.length) return [Math.min(...focus), Math.max(...focus)]
+  const first = states.findIndex(isChanged)
+  if (first < 0) return []
+  const after = states.findIndex((state, i) => i > first && !isChanged(state))
+  return [first, (after < 0 ? states.length : after) - 1]
 }
 
 /** Riadky jednej záložky, prípadne s políčkami a ťahateľnými číslami. */
@@ -204,7 +211,8 @@ function CodeTabBody(props: BodyProps) {
   )
   const { root, rovingLine, setRoving, onKeyDown } = useRovingLines(targets)
   const tokens = useHighlightedLines(text, LANG[id], root)
-  useFollowLines(root, followedLine(code.focusAt?.[step], states))
+  const [first, last] = followedLines(code.focusAt?.[step], states)
+  useFollowLines(root, first, last)
 
   return (
     <div

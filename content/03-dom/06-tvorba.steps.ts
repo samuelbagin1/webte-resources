@@ -1,94 +1,116 @@
 import { domScenario } from "@/lib/scenario/dom"
 
-const modraVzorka = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGNwa9oCAAKOAX3Ic40cAAAAAElFTkSuQmCC"
-const zelenaVzorka = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGPQ6w4HAAH7ARF0JhTpAAAAAElFTkSuQmCC"
-
 export const operacie = domScenario({
-  lab: "console",
-  html: `<html lang="sk"><head><title>Odseky</title></head><body><p>Prvý odsek</p><p>Druhý odsek</p><img width="32" height="16" alt="Farebná vzorka" src="${modraVzorka}" data-nova="${zelenaVzorka}"></body></html>`,
-  css: "p { margin: .25rem 0; }",
-  steps: [
-    { id: "body", title: "Vyber telo dokumentu", code: "const uzol = document.firstChild.lastChild;",
-      bindings: ["uzol"], focus: "uzol", result: ["uzol"],
-      explain: "V kompaktnom dokumente bez doctype je `document.firstChild` prvok `html` a jeho posledné dieťa je `body`." },
-    { id: "remove", title: "Odpoj druhý odsek", code: `const druhy = uzol.childNodes[1];
-const odpojeny = uzol.removeChild(druhy);`,
-      bindings: ["odpojeny"], focus: "odpojeny", result: [],
-      explain: "`removeChild` odpojí druhý odsek. Premenná `odpojeny` stále odkazuje na ten istý uzol." },
-    { id: "create", title: "Vytvor čiaru", code: 'const ciara = document.createElement("hr");',
-      bindings: ["ciara"], focus: "ciara", result: [],
-      explain: "`createElement` vytvorí `hr` bez rodiča. Náhľad sa zmení po pripojení prvku k dokumentu." },
-    { id: "append", title: "Pripoj čiaru", code: "uzol.firstChild.appendChild(ciara);",
-      focus: "ciara", result: [],
-      explain: "`appendChild` pripojí `hr` na koniec detí prvého odseku. DOM API takto umožní zostaviť aj štruktúru, ktorú by HTML parser pri čítaní značiek upravil." },
-    { id: "insert", title: "Presuň čiaru pred odsek", code: "uzol.insertBefore(ciara, uzol.firstChild);",
-      focus: "ciara", result: [],
-      explain: "`insertBefore` presunie už pripojený uzol. V tomto kroku sa `hr` stane prvým dieťaťom `body`." },
-    { id: "src", title: "Zmeň zdroj obrázka",
-      code: `const vzorka = uzol.querySelector("img");
-vzorka.setAttribute(
-  "src", vzorka.dataset.nova,
-);`,
-      inspect: { vzorka: "vzorka" }, focus: "vzorka", result: [],
-      explain: "`setAttribute` nastaví novú hodnotu `src`. Prvok `img` potom zobrazí druhú farebnú vzorku." },
-  ],
-})
-
-const porovnanie = `<!doctype html><html lang="sk"><head><title>Dva zápisy</title></head><body>
-<section><strong>innerHTML</strong><div id="html"></div></section>
-<section><strong>DOM API</strong><div id="api"></div></section></body></html>`
-
-export const dvaZapisy = domScenario({
-  html: porovnanie,
-  css: "body { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; } section { overflow-wrap: anywhere; }",
-  steps: [
-    { id: "div", title: "Vytvor div", code: `const html = document.querySelector("#html");
-const api = document.querySelector("#api");
-html.innerHTML = "<div></div>";
-const div = document.createElement("div");
-api.appendChild(div);`,
-      inspect: { div: "div", "Rovnaký vnútorný strom": "html.firstChild.isEqualNode(div)" }, focus: "div", result: ["Rovnaký vnútorný strom"],
-      explain: "`innerHTML` spracuje reťazec značiek. `createElement` a `appendChild` vytvoria rovnakú štruktúru explicitnými operáciami." },
-    { id: "text", title: "Pridaj text", code: `html.innerHTML = "<div>Obsah</div>";
-div.appendChild(document.createTextNode("Obsah"));`,
-      inspect: { div: "div", "Rovnaký vnútorný strom": "html.firstChild.isEqualNode(div)", text: "div.firstChild" },
-      focus: "div", result: ["text", "Rovnaký vnútorný strom"],
-      explain: "Parser uloží obsah medzi značkami ako textový uzol. `createTextNode` vytvorí rovnaký uzol priamo z textu." },
-    { id: "odkaz", title: "Pridaj odkaz", code: `html.innerHTML = "<div>Obsah " +
-  '<a href="#detail">Detail</a></div>';
-div.firstChild.data = "Obsah ";
-const odkaz = document.createElement("a");
-odkaz.setAttribute("href", "#detail");
-odkaz.textContent = "Detail";
-div.appendChild(odkaz);`,
-      inspect: { odkaz: "odkaz", "Rovnaký vnútorný strom": "html.firstChild.isEqualNode(div)" },
-      focus: "odkaz", result: ["odkaz", "Rovnaký vnútorný strom"],
-      explain: "Parser odčíta `href` zo značky. Pri DOM API nastaví ten istý atribút `setAttribute`." },
-    { id: "obsluha", title: "Pripoj obsluhu", code: `let kliknutia = 0;
-function spocitaj(event) {
-  event.preventDefault();
-  kliknutia++;
+  html: `<style>
+.hotova {
+  text-decoration: line-through;
 }
-html.querySelector("a").onclick = spocitaj;
-odkaz.onclick = spocitaj;`,
-      inspect: { odkaz: "odkaz", "Rovnaký vnútorný strom": "html.firstChild.isEqualNode(div)", Kliknutia: "kliknutia" },
-      focus: "odkaz", result: ["Kliknutia", "Rovnaký vnútorný strom"],
-      explain: "Oba odkazy používajú rovnaký postup obsluhy kliknutia cez `onclick`. Táto vlastnosť sa do porovnania štruktúry `isEqualNode` nezapočítava." },
+</style>
+<body>
+<fieldset id="panel" disabled>
+  <input id="text" value="Nová úloha"
+    aria-label="Text úlohy">
+  <button id="hore">Na začiatok</button>
+  <button id="dole">Na koniec</button>
+</fieldset>
+<ul id="zoznam">
+  <li>Upratať</li>
+  <li>Nakúpiť</li>
+</ul>
+<button id="vymaz" disabled>
+  Vymaž hotové
+</button>
+</body>`,
+  css: "li { margin: .5rem 0; cursor: default; } fieldset { display: flex; flex-wrap: wrap; gap: .5rem; border: 0; margin: 0; padding: 0; }",
+  keep: "#zoznam",
+  steps: [
+    { id: "vytvor", title: "Vytvor úlohu", code: `const nova =
+  document.createElement("li");
+nova.textContent = "Učiť sa DOM";`,
+      bindings: ["nova"], focus: "nova", result: [],
+      explain: "`createElement` vytvorí prázdny prvok `<li>` a `textContent` doň vloží text. Úloha ešte nemá rodiča, preto je v strome v časti „Mimo stromu“ a na stránke ju nevidno." },
+    { id: "koniec", title: "Vlož ju na koniec", code: `const zoznam = document
+  .querySelector("#zoznam");
+zoznam.append(nova);`,
+      focus: "nova", result: [],
+      explain: "`append` vloží úlohu ako posledné dieťa zoznamu. Až teraz sa objaví na stránke." },
+    { id: "zaciatok", title: "Presuň ju na začiatok", code: "zoznam.prepend(nova);",
+      focus: "nova", result: [],
+      explain: "`prepend` vloží úlohu ako prvé dieťa. V zozname už bola, preto sa iba presunie a nevznikne jej kópia. Jeden prvok môže byť v strome len na jednom mieste." },
+    { id: "pred", title: "Vlož ju pred inú úlohu", code: `const nakup =
+  zoznam.lastElementChild;
+nakup.before(nova);`,
+      focus: "nova", result: [],
+      explain: "`append` a `prepend` voláš na zozname, `before` na úlohe, pred ktorú chceš vkladať. Premenná `nakup` drží úlohu „Nakúpiť“, nová úloha sa preto presunie tesne pred ňu. Metóda `after` vkladá tesne za prvok." },
+    { id: "kopia", title: "Vytvor kópiu", code: `const kopia = nova.cloneNode(true);
+zoznam.append(kopia);`,
+      bindings: ["kopia"], focus: "kopia", result: [],
+      explain: "`cloneNode` vytvorí nový prvok, preto je úloha „Učiť sa DOM“ na stránke dvakrát. Hodnota `true` znamená, že sa skopíruje aj obsah. Bez nej by bola kópia prázdna." },
+    { id: "hotova", title: "Preškrtni pôvodnú úlohu", code: 'nova.classList.add("hotova");',
+      focus: "nova", result: [],
+      explain: "`classList.add` pridá úlohe triedu. Pravidlo `.hotova` v HTML vľavo text preškrtne. Kópia sa nezmenila, lebo je to samostatný prvok." },
+    { id: "odstran", title: "Odstráň pôvodnú úlohu", code: "nova.remove();",
+      focus: "nova", result: [],
+      explain: "`remove` vyberie úlohu zo stránky. Premenná `nova` ju drží ďalej aj s textom a triedou, preto je znova v časti „Mimo stromu“. Cez `append` by si ju vedel vrátiť." },
+    { id: "pridavaj", title: "Pridávaj vlastné úlohy", code: `const panel = document
+  .querySelector("#panel");
+const [text, hore, dole] =
+  panel.children;
+function vytvor() {
+  const uloha =
+    document.createElement("li");
+  uloha.textContent = text.value;
+  return uloha;
+}
+hore.onclick = () =>
+  zoznam.prepend(vytvor());
+dole.onclick = () =>
+  zoznam.append(vytvor());
+panel.disabled = false;`,
+      result: [],
+      explain: "Funkcia `vytvor` spojí krok 1 do jedného volania a text zoberie z políčka. Napíš v náhľade vlastnú úlohu a klikni na „Na začiatok“ alebo „Na koniec“. Strom vpravo ukáže, kam pribudla. Tvoje úlohy ostanú aj v ostatných krokoch." },
+    { id: "klikaj", title: "Preškrtávaj a maž", code: `zoznam.onclick = (udalost) =>
+  udalost.target.closest("li")
+    ?.classList.toggle("hotova");
+const vymaz = document
+  .querySelector("#vymaz");
+vymaz.onclick = () => zoznam
+  .querySelectorAll(".hotova")
+  .forEach((uloha) => uloha.remove());
+vymaz.disabled = false;`,
+      result: [],
+      explain: "Klikni v náhľade na úlohu: `closest` nájde `<li>`, na ktoré si klikol. Na rozdiel od `add` vie `toggle` oboje: triedu pridá, ak chýba, a odoberie, ak ju prvok má. Druhý klik preto úlohu vráti späť. Tlačidlo „Vymaž hotové“ nájde všetky preškrtnuté úlohy a každú odstráni." },
   ],
 })
 
 export const kviz = [
-  { question: "Čo sa stane s hodnotou uloženou z `removeChild`?", options: ["Odkazuje na odpojený uzol", "Vždy sa zmení na `null`"], answer: 0,
-    explain: "`removeChild` vráti odpojený uzol, ktorý môžeš znova pripojiť." },
-  { question: "Čo použiješ na zobrazenie používateľského textu?", options: ["`innerHTML`", "`textContent`"], answer: 1,
-    explain: "`textContent` vytvorí textový uzol bez parsovania značiek." },
-  { question: "Čo urobí `insertBefore` s uzlom, ktorý už v dokumente je?", options: ["Presunie ho", "Vytvorí jeho kópiu"], answer: 0,
-    explain: "Uzol môže mať iba jedného rodiča a jedno miesto, preto sa premiestni." },
+  { question: "Zavolal si `document.createElement(\"li\")`. Kde je nový prvok?", options: ["Na konci `<body>`", "Mimo stránky, kým ho nevložíš", "Na začiatku najbližšieho zoznamu"], answer: 1,
+    explain: "`createElement` prvok iba vytvorí. Na stránke sa objaví, až keď ho vložíš, napríklad cez `append`." },
+  { question: "Prvok je v zozname posledný. Čo urobí `zoznam.prepend(prvok)`?", options: ["Presunie ho na začiatok", "Vloží na začiatok jeho kópiu", "Skončí chybou"], answer: 0,
+    explain: "Jeden prvok môže byť v strome iba na jednom mieste, preto sa presunie." },
+  { question: "Prvok `nova` je na stránke. Koľkokrát tam bude po `zoznam.append(nova.cloneNode(true))`?", options: ["Raz, iba sa presunie", "Ani raz", "Dvakrát"], answer: 2,
+    explain: "`cloneNode` vytvorí samostatnú kópiu, pôvodný prvok ostane na svojom mieste. Bez `cloneNode` by sa iba presunul." },
+  { question: "Čo ostane v premennej `nova` po `nova.remove()`?", options: ["`null`", "Ten istý prvok, ale mimo stránky", "`undefined`"], answer: 1,
+    explain: "`remove` prvok iba vyberie zo stromu. Premenná ho drží ďalej a môžeš ho znova vložiť." },
 ]
 
-export const tahak = `const uzol = document.createElement("p");
-uzol.textContent = "Obsah";
-rodic.appendChild(uzol);
-rodic.insertBefore(uzol, referencia);
-const odpojeny = rodic.removeChild(uzol);
-odpojeny.setAttribute("class", "poznamka");`
+export const tahak = `// vytvorenie, prvok je zatiaľ mimo stránky
+const nova = document.createElement("li");
+nova.textContent = "Nová"; // text prvku
+
+// vloženie alebo presun
+zoznam.append(nova); // na koniec
+zoznam.prepend(nova); // na začiatok
+prvok.before(nova); // tesne pred prvok
+prvok.after(nova); // tesne za prvok
+
+// skutočná kópia aj s obsahom
+const kopia = nova.cloneNode(true);
+
+// úprava
+nova.classList.add("nova"); // pridá triedu
+nova.classList.toggle("nova"); // prepne triedu
+nova.setAttribute("id", "x"); // nastaví atribút
+
+// odstránenie, premenná prvok drží ďalej
+nova.remove();`

@@ -1,11 +1,15 @@
 "use client"
 
-import { useEffect, useMemo, useState } from "react"
+import { useEffect, useMemo, useRef, useState } from "react"
 
-import type { DomCursor, DomProperty, DomSnapshot } from "@/lib/dom/types"
+import type { DomCursor, DomKept, DomProperty, DomSnapshot } from "@/lib/dom/types"
 import { parserSource, type DomScenario } from "@/lib/scenario/dom"
 
 import { useSandbox } from "../sandbox/use-sandbox"
+
+/** Po tomto čase bez odpovede sa ukáže hláška; neskoršia odpoveď ju zruší. */
+const SLOW_MS = 3000
+const NOTHING: DomKept = { start: "", end: "" }
 
 function parserInput(scenario: Extract<DomScenario, { mode: "parser" }>, index: number, token?: number) {
   const frame = scenario.frames[index]
@@ -24,7 +28,7 @@ function inputOf(scenario: DomScenario, index: number, formatted: boolean, token
   if (scenario.mode === "parser") return parserInput(scenario, index, token)
   return {
     html: formatted ? scenario.formatted ?? scenario.html : scenario.html,
-    css: scenario.css, lab: scenario.lab,
+    css: scenario.css, lab: scenario.lab, keep: scenario.keep,
     blocks: scenario.blocks.slice(0, index + 1),
     implied: [], fromImplied: [], goal: scenario.navigation?.goal,
   }
@@ -41,6 +45,8 @@ type Loaded = {
   cursor: DomCursor
   previousCursor?: DomCursor
   height?: number
+  /** Krok obsahuje prvky, ktoré používateľ pridal v inom kroku. */
+  restored: boolean
 }
 
 /** Prehrá krok v samostatnom dokumente a spáruje udalosti s tým istým prehratím. */
@@ -54,12 +60,16 @@ export function useDomStep(scenario: DomScenario, index: number, formatted: bool
   const { client, ready, generation } = sandbox
   const [loaded, setLoaded] = useState<Loaded>()
   const [error, setError] = useState("")
+  // Mimo stavu: nové kliknutie nesmie spustiť prehratie kroku odznova.
+  const added = useRef(NOTHING)
   const shown = loaded?.key === key && loaded.generation === generation ? loaded : undefined
 
   useEffect(() => {
     if (!ready) return
     let active = true
     let id = ""
+    const stall = () => { if (active) setError(`${key}/${generation}`) }
+    const slow = setTimeout(stall, SLOW_MS)
     const unsubscribe = client.on((event) => {
       if (!active) return
       if (event.type === "size") {
@@ -67,20 +77,23 @@ export function useDomStep(scenario: DomScenario, index: number, formatted: bool
         return
       }
       if (event.type !== "mutation" || event.renderId !== id) return
+      added.current = event.added ?? NOTHING
       setLoaded((previous) => previous?.id === id
         ? { ...previous, snapshot: event.tree, liveBefore: previous.snapshot }
         : previous)
     })
-    void client.domRender(request).then((result) => {
+    const { start, end } = added.current
+    const restore = start || end ? { start, end } : undefined
+    void client.domRender({ ...request, restore }).then((result) => {
       if (!active) return
       id = result.id
       setError("")
       setLoaded((previous) => ({
-        ...result, key, generation,
+        ...result, key, generation, restored: !!restore,
         formatBefore: previous?.key === `${position}-${Number(!formatted)}` ? previous.snapshot : undefined,
       }))
-    }).catch(() => { if (active) setError(`${key}/${generation}`) })
-    return () => { active = false; unsubscribe() }
+    }).catch(stall).finally(() => clearTimeout(slow))
+    return () => { active = false; clearTimeout(slow); unsubscribe() }
   }, [client, ready, generation, key, request, position, formatted])
 
   function navigate(property: DomProperty | "reset", index?: number) {
@@ -96,5 +109,10 @@ export function useDomStep(scenario: DomScenario, index: number, formatted: bool
     await client.domCommand({ source, renderId: shown.id })
   }
 
-  return { ...sandbox, shown, navigate, command, failed: error === `${key}/${generation}` }
+  /** Zahodí prvky pridané používateľom; platí od ďalšieho prehratia. */
+  function forget() {
+    added.current = NOTHING
+  }
+
+  return { ...sandbox, shown, navigate, command, forget, failed: error === `${key}/${generation}` }
 }

@@ -17,7 +17,7 @@ async function expectRevealed(target: Locator) {
 
 test("odkaz s hashom kroku posunie na scénu, hashchange tiež", async ({ page }) => {
   const errors = trackErrors(page)
-  await page.goto("/html/kostra/#krok-b-2")
+  await page.goto("/css/box-model/#krok-b-2")
   await expect(page.getByText(/krok 2\//).first()).toBeVisible()
   await expectRevealed(scene(page, "b"))
 

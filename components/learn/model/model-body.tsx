@@ -2,6 +2,7 @@
 
 import type { ModelData, ModelStep } from "@/lib/scenario/model"
 
+import { CodePair } from "../code-panel/code-pair"
 import { CodePanel, type CodePanelTab } from "../code-panel/code-panel"
 import { Explain } from "../explain"
 import { SceneLayout } from "../scene-layout"
@@ -50,6 +51,12 @@ function codeTabs({ code, source, html }: ModelData): CodePanelTab[] {
   return [{ ...program, followFocus: true }, { id: "html", code: markup, copy: html }]
 }
 
+/** Jeden panel kódu, alebo dva kódy vedľa seba. */
+function Code({ scenario, title }: Props) {
+  if (scenario.panes) return <CodePair title={title} panes={scenario.panes} />
+  return <CodePanel label={`Kód: ${title}`} tabs={codeTabs(scenario)} />
+}
+
 /** Kód, stav po kroku, zmeny s vysvetlením a oznámenie pre čítače obrazovky. */
 export function ModelBody({ scenario, title }: Props) {
   const { index } = useStep()
@@ -57,7 +64,7 @@ export function ModelBody({ scenario, title }: Props) {
   return (
     <>
       <SceneLayout
-        code={<CodePanel label={`Kód: ${title}`} tabs={codeTabs(scenario)} />}
+        code={<Code scenario={scenario} title={title} />}
         result={<Result scenario={scenario} shown={index} />}
         aside={
           <>

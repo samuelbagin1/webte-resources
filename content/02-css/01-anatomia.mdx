@@ -1,37 +1,30 @@
 ---
-title: Anatómia pravidla, pripojenie CSS a Tailwind
-description: Z čoho sa skladá CSS pravidlo, kam ho zapísať a čo vytvorí trieda v Tailwinde
-lecture: [2, 11]
-slides: "P02 s. 5–6, P11 s. 9"
+title: Anatómia pravidla a pripojenie CSS
+description: Z čoho sa skladá CSS pravidlo a kam ho zapísať
+lecture: [2]
+slides: "P02 s. 5–6"
 level: zaklad
 tags: [css, tailwind]
 ---
 
 import {
   pravidlo,
-  chyba,
-  tailwind,
   deklaracie,
-  nadpisSTriedami,
   ihrisko,
   kviz,
   tahak,
 } from "./01-anatomia.steps"
 import { pripojenie } from "./01-anatomia.subory"
 
-CSS pravidlo vyberie prvky stránky a nastaví im vlastnosti. Lekcia ukazuje jeho časti, tri miesta, kde môže byť zapísané, a zápis tých istých deklarácií triedami Tailwindu.
+CSS pravidlo vyberie prvky stránky a nastaví im vlastnosti. Lekcia ukazuje jeho časti a tri miesta, kde môže byť zapísané.
 
 ## Časti pravidla
 
 <RuleAnatomy selector="p" declarations={deklaracie} />
 
-<Scene id="a" title="Pravidlo po deklaráciách" scenario={pravidlo} />
+Vľavo je HTML s CSS, vpravo to isté s triedami Tailwindu. Prepínač **Interný** a **Externý** zmení, či je CSS v značke `<style>`, alebo vo vlastnom súbore. Tailwind trieda je skratka pre jednu alebo viac CSS deklarácií.
 
-## Bodkočiarka a neplatná hodnota
-
-Chybnú deklaráciu prehliadač potichu zahodí. Tailwind takýto zápis nemá, preto je scéna iba v CSS.
-
-<Scene id="b" title="Chybné deklarácie" scenario={chyba} />
+<Scene id="a" title="Pravidlo po deklaráciách" scenario={pravidlo} columns />
 
 ## Kam zapísať CSS
 
@@ -41,27 +34,19 @@ Vo všetkých troch prípadoch je odsek modrý. Líši sa miesto zápisu a poče
 
 Štýly sa dajú pripojiť aj príkazom `@import url("styly.css")` vnútri `<style>` alebo iného CSS súboru.
 
-## To isté v Tailwinde
-
-Tailwind trieda je skratka pre CSS deklarácie. Záložky CSS a Tailwind dávajú rovnaký výsledok.
-
-<Scene id="c" title="Triedy a vlastnosti" scenario={tailwind} />
-
-<GeneratedCss html={nadpisSTriedami} />
-
-Tlačidlo ukáže pravidlá, ktoré `@tailwindcss/browser` vytvoril pre triedy `text-blue-700` a `text-2xl`. Hodnoty sú zapísané cez premenné témy, napríklad `var(--color-blue-700)`.
-
 ## Vyskúšaj
 
-<Playground title="Zmeň pravidlo" scenario={ihrisko} />
+Ovládačmi pod náhľadom meň vlastnosti odsekov a sleduj, čo sa zmení v CSS. HTML ostáva rovnaké.
+
+<Playground title="Zmeň pravidlo" scenario={ihrisko} stacked />
 
 ## Zhrnutie
 
 - Pravidlo má selektor a v `{ }` deklarácie `vlastnosť: hodnota;`.
-- Deklarácie oddeľuje `;`. Neplatnú deklaráciu prehliadač zahodí.
+- Deklarácie oddeľuje `;`.
 - CSS sa pripája atribútom `style`, značkou `<style>` alebo externým súborom cez `<link>` či `@import`.
 - Externý súbor je jeden pre viac stránok, ale je to ďalšia požiadavka.
-- Tailwind trieda sa prekladá na CSS deklarácie; jedna trieda ich môže nastaviť viac.
+- Tailwind trieda je skratka pre CSS deklarácie.
 
 <Quiz id="anatomia" questions={kviz} />
 

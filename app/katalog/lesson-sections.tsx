@@ -1,4 +1,10 @@
+import { FontUnits } from "@/components/learn/font-units"
+import { FlexContainer } from "@/components/learn/flex/container-card"
+import { FlexItems } from "@/components/learn/flex/item-cards"
+import { FloatCard } from "@/components/learn/float-card"
 import { LinkStates } from "@/components/learn/link-states"
+import { LinkStatesTable } from "@/components/learn/link-states-table"
+import { PositionCards } from "@/components/learn/position-cards"
 import { SpecificityCalculator } from "@/components/learn/specificity/specificity-calculator"
 import { WhichWins } from "@/components/learn/specificity/which-wins"
 import { FileTabs } from "@/components/learn/file-tabs"
@@ -122,6 +128,102 @@ export function LinkStatesSection() {
     >
       <CatalogState title="Poradie L-V-F-H-A" props={{}}>
         <LinkStates />
+      </CatalogState>
+    </CatalogSection>
+  )
+}
+
+/** Sekcia katalógu: LinkStatesTable. */
+export function LinkStatesTableSection() {
+  return (
+    <CatalogSection
+      id="link-states-table"
+      name="LinkStatesTable"
+      purpose="Stavy odkazu v tabuľke: kód, živý odkaz a vysvetlenie."
+      source="components/learn/link-states-table.tsx"
+    >
+      <CatalogState title="Všetky stavy" props={{}}>
+        <LinkStatesTable />
+      </CatalogState>
+    </CatalogSection>
+  )
+}
+
+/** Sekcia katalógu: FontUnits. */
+export function FontUnitsSection() {
+  return (
+    <CatalogSection
+      id="font-units"
+      name="FontUnits"
+      purpose="Veľkosť písma v px, rem, em a v Tailwinde."
+      source="components/learn/font-units.tsx"
+    >
+      <CatalogState title="Predvolená veľkosť" props={{}}>
+        <FontUnits />
+      </CatalogState>
+    </CatalogSection>
+  )
+}
+
+/** Sekcia katalógu: PositionCards. */
+export function PositionCardsSection() {
+  return (
+    <CatalogSection
+      id="position-cards"
+      name="PositionCards"
+      purpose="Hodnoty vlastnosti position: karty so živou ukážkou a posuvníkmi."
+      source="components/learn/position-cards.tsx"
+    >
+      <CatalogState title="Všetky hodnoty" props={{}}>
+        <PositionCards />
+      </CatalogState>
+    </CatalogSection>
+  )
+}
+
+/** Sekcia katalógu: FloatCard. */
+export function FloatCardSection() {
+  return (
+    <CatalogSection
+      id="float-card"
+      name="FloatCard"
+      purpose="Vlastnosť float: text obteká obrázok, clear obtekanie ukončí."
+      source="components/learn/float-card.tsx"
+    >
+      <CatalogState title="Obrázok vľavo" props={{}}>
+        <FloatCard />
+      </CatalogState>
+    </CatalogSection>
+  )
+}
+
+/** Sekcia katalógu: FlexContainer. */
+export function FlexContainerSection() {
+  return (
+    <CatalogSection
+      id="flex-container"
+      name="FlexContainer"
+      purpose="Flex kontajner: smer, zarovnanie po oboch osiach a medzera."
+      source="components/learn/flex/container-card.tsx"
+    >
+      <CatalogState title="Predvolené hodnoty" props={{}}>
+        <FlexContainer />
+      </CatalogState>
+    </CatalogSection>
+  )
+}
+
+/** Sekcia katalógu: FlexItems. */
+export function FlexItemsSection() {
+  return (
+    <CatalogSection
+      id="flex-items"
+      name="FlexItems"
+      purpose="Flex položky: zalomenie a zmenšenie, delenie voľného miesta, automatický okraj."
+      source="components/learn/flex/item-cards.tsx"
+    >
+      <CatalogState title="Tri karty" props={{}}>
+        <FlexItems />
       </CatalogState>
     </CatalogSection>
   )

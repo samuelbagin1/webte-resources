@@ -31,6 +31,7 @@ export function SelectorKind({ context, children }: OverlayProps) {
         matches={data.matches}
         selected={selected}
         onSelect={setPicked}
+        inherited={data.inherited}
       />
     ),
   })

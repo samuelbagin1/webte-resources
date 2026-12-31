@@ -32,6 +32,7 @@ function MainVisual({ lab, shown, focus, navigator, changed, onSelect }: DomPane
   const { snapshot } = shown
   if (snapshot.prototype) return <LayerStack {...snapshot.prototype} />
   if (lab === "events") return <EventPath event={snapshot.event} nodes={snapshot.nodes} />
+  if (lab === "event-object") return <EventObject event={snapshot.event} />
   return <DomTree snapshot={snapshot} current={currentNode(shown, focus, !!navigator)}
     matches={focus} changed={changed} onSelect={onSelect} compact />
 }
@@ -43,7 +44,6 @@ export function DomPanel(props: DomPanelProps) {
     <>
       <MainVisual {...props} />
       {navigator}
-      {shown.snapshot.event && <EventObject event={shown.snapshot.event} />}
       <DomResults snapshot={shown.snapshot} />
       {stack && <p className="rounded-lg border p-2 text-sm">Otvorené prvky · model pred koncom vstupu<br /><code>{stack.map((tag) => `<${tag}>`).join(" → ") || "prázdny"}</code></p>}
     </>

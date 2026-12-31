@@ -7,25 +7,18 @@ level: zaklad
 tags: [css, selektory]
 ---
 
-import { selektory, html, kviz, tahak } from "./02-selektory.steps"
+import { selektory, kviz, tahak } from "./02-selektory.steps"
 import { ciarka, apply } from "./02-selektory.ciarka.steps"
-import { golf } from "./02-selektory.golf"
 
-Selektor určuje, na ktoré prvky sa pravidlo použije. V scéne má každý krok vlastnú vlastnosť, takže vidno, čo pribudlo; pod vysvetlením je zoznam zhôd v strome prvkov.
+Selektor určuje, na ktoré prvky sa pravidlo použije. Každý krok pridá jedno pravidlo s iným selektorom. Vľavo je HTML s CSS, vpravo to isté s Tailwindom. Vybrané prvky majú v náhľade oranžový obrys a číslo, to isté číslo majú v strome prvkov vedľa.
 
-<Scene id="a" title="Selektory krok po kroku" scenario={selektory} />
+<Scene id="a" title="Selektory krok po kroku" scenario={selektory} columns />
 
 ## Čiarka a medzera
 
-Čiarka zapíše jedno pravidlo pre viac selektorov (hromadná deklarácia). Medzera vyberá potomkov (kontextová deklarácia).
+Čiarka zapíše jedno pravidlo pre viac selektorov (hromadná deklarácia). Medzera vyberá potomkov (kontextová deklarácia). Ukážka porovnáva správny zápis s tromi častými zámenami. Pri dvoch z nich selektor nič nevyberie.
 
-<Scene id="b" title="Čiarka a medzera v selektore" scenario={ciarka} />
-
-## Vyskúšaj: selektorový golf
-
-Napíš selektor, ktorý vyberie presne požadované prvky. Zhody sa ukazujú v strome. Za selektor nie dlhší než vzorový dostaneš hviezdičku.
-
-<SelectorGolf html={html} challenges={golf} />
+<Scene id="b" title="Čiarka a medzera v selektore" scenario={ciarka} columns />
 
 ## Pseudoprvky
 

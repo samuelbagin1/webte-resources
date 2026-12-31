@@ -11,12 +11,15 @@ const NAME = { html: "HTML", js: "JavaScript" } as Record<CodePanelTab["id"], st
 
 /**
  * Kód DOM scény: HTML a JavaScript vedľa seba s ťahateľným deličom. Na mobile a
- * pri jedinom zdroji (parser) je to jeden panel, dva zdroje sú v záložkách.
+ * pri jedinom zdroji (parser) je to jeden panel, dva zdroje sú v záložkách,
+ * prvý je JavaScript.
  */
 export function DomCode({ tabs, label, ...props }: CodePanelProps) {
   const mobile = useIsMobile()
   const [left, right] = tabs
-  if (mobile || !right) return <CodePanel tabs={tabs} label={label} {...props} />
+  if (!right) return <CodePanel tabs={tabs} label={label} {...props} />
+  // Kroky pribúdajú v JavaScripte, preto je na mobile prvou záložkou.
+  if (mobile) return <CodePanel tabs={[right, left]} label={label} {...props} />
   const panel = (tab: CodePanelTab) => <CodePanel tabs={[tab]} label={`${label} · ${NAME[tab.id]}`} {...props} />
   return (
     <ResizablePanelGroup

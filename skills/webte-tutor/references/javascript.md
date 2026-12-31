@@ -7,7 +7,7 @@
 - Cesta: `/javascript/kopie/`
 - Popis: Čo sa pri priradení a kopírovaní skopíruje, hodnota alebo odkaz na ten istý objekt
 - Tagy: javascript, referencie, kopia, const, structuredClone
-- Pojmy (glosar.md): hlboká kópia, plytká kópia, referencia
+- Pojmy (glosar.md): hlboká kópia, plytká kópia, prototyp, referencia
 
 ### Zhrnutie
 
@@ -158,7 +158,7 @@
 - Cesta: `/javascript/fetch/`
 - Popis: Čo sa deje na sieti a v kóde pri načítaní dát a ako sa dáta dostanú do stránky
 - Tagy: javascript, fetch, ajax, xhr, jquery, axios, json, xml
-- Pojmy (glosar.md): AJAX, JSON
+- Pojmy (glosar.md): AJAX, HTTP odpoveď, HTTP požiadavka, JSON
 
 ### Zhrnutie
 

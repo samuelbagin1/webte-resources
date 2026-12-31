@@ -33,10 +33,16 @@ export const ruleKey = (rule: Pick<ParsedRule, "selector" | "at">) =>
 /** Selektor z kľúča pravidla (bez at-pravidla). */
 export const plainSelector = (key: string) => key.split(AT_KEY).at(-1)!
 
+/** Hodnota na viacerých riadkoch (`grid-template-areas`) si ich nechá, odsadenie bude jednotné. */
+function parseValue(raw: string): string {
+  const value = raw.trim().replace(/\s*\n\s*/g, "\n    ")
+  return value && /^\s*\n/.test(raw) ? `\n    ${value}` : value
+}
+
 function parseDeclaration(chunk: string, where: string): Declaration {
   const colon = chunk.indexOf(":")
   const prop = chunk.slice(0, colon).trim().toLowerCase()
-  const value = chunk.slice(colon + 1).trim()
+  const value = parseValue(chunk.slice(colon + 1))
   if (colon < 1 || !/^-{0,2}[a-z][a-z0-9-]*$/.test(prop) || value === "") {
     throw new ScenarioError(`${where}: neplatná deklarácia „${chunk.trim()}“.`)
   }

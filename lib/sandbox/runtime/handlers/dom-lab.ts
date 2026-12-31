@@ -7,7 +7,7 @@ import { readPrototype } from "./dom-prototype"
 /** Viaže merania a interakcie na jedno prehratie DOM scény. */
 export function createDomLab(mode: DomLab | undefined, refresh: () => void) {
   const trace = createEventTrace()
-  const listeners = mode === "events" ? instrumentListeners((event) => {
+  const listeners = mode === "events" || mode === "event-object" ? instrumentListeners((event) => {
     trace.record(event)
     refresh()
   }) : undefined

@@ -8,17 +8,15 @@ Cesty sa pripájajú za `BASE_URL` zo `SKILL.md`.
 
 Ako prehliadač načíta stránku a čo v nej robia HTML, CSS a JavaScript.
 
-- **Ako funguje web** `/uvod/ako-funguje-web/`: Od zadania URL po vykreslenie stránky a reakciu na kliknutie
-  Tagy: web, http, html, css, javascript · prednáška 1
+- **Ako funguje web** `/uvod/ako-funguje-web/`: Čo v stránke robí HTML, CSS a JavaScript a čo sa stane, keď jednu vrstvu vypneš
+  Tagy: web, html, css, javascript · prednáška 1
 
 ## 1. HTML ([html.md](html.md))
 
 Kostra dokumentu, prvky a ich význam pre prehliadač a čítačku obrazovky.
 
-- **Kostra dokumentu a blokové prvky** `/html/kostra/`: Ako vzniká HTML dokument a ako display určuje, či prvok zaberie celý riadok, alebo tečie v texte
-  Tagy: html, display, kostra · prednáška 1
-- **Sémantické tagy a stavebnica** `/html/semantika/`: Výmena div za významové prvky nezmení vzhľad, ale zmení, čo o stránke vie prehliadač a čítačka
-  Tagy: html, semantika, pristupnost · prednáška 1
+- **Kostra dokumentu** `/html/kostra/`: Z čoho sa skladá HTML dokument a na čo sú header, nav, main, section, footer, div a span
+  Tagy: html, kostra, semantika, pristupnost · prednáška 1
 - **Atlas HTML tagov** `/html/atlas-tagov/`: Bežné tagy na jednom mieste, každý so živou ukážkou a predvoleným štýlom, ktorý mu dá prehliadač
   Tagy: html, tagy, atribúty · prednáška 1
 
@@ -26,20 +24,20 @@ Kostra dokumentu, prvky a ich význam pre prehliadač a čítačku obrazovky.
 
 Kaskádové štýly: výber prvkov, box model, rozloženie a vzhľad stránky.
 
-- **Anatómia pravidla, pripojenie CSS a Tailwind** `/css/anatomia/`: Z čoho sa skladá CSS pravidlo, kam ho zapísať a čo vytvorí trieda v Tailwinde
-  Tagy: css, tailwind · prednáška 2, 11
+- **Anatómia pravidla a pripojenie CSS** `/css/anatomia/`: Z čoho sa skladá CSS pravidlo a kam ho zapísať
+  Tagy: css, tailwind · prednáška 2
 - **Selektory** `/css/selektory/`: Ktoré prvky stránky vyberie selektor, ukázané v náhľade aj v strome prvkov
   Tagy: css, selektory · prednáška 2, 3
 - **Špecificita, kaskáda a dedičnosť** `/css/specificita/`: Ktorá deklarácia vyhrá, keď viac pravidiel nastavuje tú istú vlastnosť, a odkiaľ prvok berie hodnotu, keď ju nenastaví žiadne
   Tagy: css, selektory, kaskada, dedicnost · prednáška 2, 3
-- **Box model** `/css/box-model/`: Ako width, padding, border, margin a box-sizing menia veľkosť prvku a priestor okolo neho
-  Tagy: css, rozlozenie · prednáška 2
-- **Text pred CSS a po ňom** `/css/text/`: Ako textové vlastnosti postupne menia neštýlovaný HTML článok, odkazy a blok kódu
+- **Box model** `/css/box-model/`: Ako width, padding, border, margin a box-sizing menia veľkosť prvku a ako display určuje, či zaberie celý riadok
+  Tagy: css, rozlozenie, display · prednáška 2
+- **Text pred CSS a po ňom** `/css/text/`: Ako textové vlastnosti postupne menia neštýlovaný HTML článok, ako fungujú stavy odkazu a čím sa líšia jednotky px, rem a em
   Tagy: css, text · prednáška 1, 2
-- **Tabuľka krok po kroku** `/css/tabulka/`: Ako sa HTML tabuľka mení pridávaním CSS vlastností riadok po riadku
+- **Tabuľka** `/css/tabulka/`: Ako sa HTML tabuľka mení pridávaním CSS vlastností riadok po riadku
   Tagy: css · prednáška 2
-- **Layout kedysi a dnes** `/css/layout/`: Ako sa rozloženie stránky stavalo tabuľkami, pozicovaním a floatmi a ako dnes flexboxom a gridom
-  Tagy: css · prednáška 3
+- **Layout** `/css/layout/`: Ako float a position posúvajú prvky mimo bežného toku stránky
+  Tagy: css · prednáška 2, 3
 - **Flexbox** `/css/flexbox/`: Ako vlastnosti flex kontajnera a položiek rozmiestnia prvky v jednom smere
   Tagy: css · prednáška 3
 - **Grid a responzivita** `/css/grid/`: Ako grid rozdelí stránku na riadky a stĺpce a ako media queries menia rozloženie podľa šírky
@@ -49,20 +47,16 @@ Kaskádové štýly: výber prvkov, box model, rozloženie a vzhľad stránky.
 
 Ako prehliadač vytvorí dokument a ako JavaScript číta a mení jeho uzly.
 
-- **Od HTML k pixelom** `/dom/od-html-k-pixelom/`: Ako prehliadač vykreslí HTML a CSS a ako skrývanie a ARIA ovplyvňujú prístupnosť
-  Tagy: dom, cssom, layout, paint, aria, pristupnost · prednáška 3, 8
-- **Čo je DOM** `/dom/co-je-dom/`: Ako HTML parser zostaví strom uzlov a ktoré prvky doplní sám
+- **Od HTML k pixelom** `/dom/od-html-k-pixelom/`: Ako prehliadač vykreslí HTML a CSS a čo sa stane, keď prvok skryješ
+  Tagy: dom, cssom, layout, paint, aria, pristupnost · prednáška 3
+- **Čo je DOM** `/dom/co-je-dom/`: Ako zo zdroja HTML vznikne strom uzlov a čo v ňom je uzlom
   Tagy: dom, html, parser · prednáška 6, 4
-- **Navigácia v strome: Node vs Element** `/dom/navigacia/`: Ktoré navigačné vlastnosti vracajú všetky typy uzlov a ktoré vyberajú iba prvky
-  Tagy: dom, node, element, navigacia, prototyp, rozhrania · prednáška 6
 - **Hľadanie prvkov** `/dom/hladanie/`: Ako vybrať prvok podľa identifikátora, triedy, značky alebo CSS selektora a čo vráti každá metóda
   Tagy: dom, selektory, kolekcie, nodelist · prednáška 6
-- **Tvorba, vkladanie, odstraňovanie** `/dom/tvorba/`: Ako DOM metódy vytvoria, pripoja, presunú alebo odpoja uzly a kedy sa vstup spracuje ako HTML
-  Tagy: dom, innerhtml, textcontent, xss · prednáška 6
-- **Udalosti** `/dom/udalosti/`: Ktoré poslucháče sa spustia, v akom poradí a aké hodnoty nesie objekt udalosti
-  Tagy: dom, event, capture, bubble, delegovanie · prednáška 6, 7, 4
-- **Memory leaks** `/dom/memory-leaks/`: Prečo objekt s cestou odkazov od koreňa ostáva v pamäti a ako takú cestu nechajú štyri časté chyby
-  Tagy: dom, javascript, pamat, garbage-collection, devtools · prednáška 4
+- **Tvorba, vkladanie, odstraňovanie** `/dom/tvorba/`: Ako JavaScript vytvorí prvok, vloží ho na stránku, presunie ho a odstráni
+  Tagy: dom, createelement, append, remove · prednáška 6
+- **Udalosti** `/dom/udalosti/`: Ako stránka reaguje na klikanie a písanie, kadiaľ udalosť prechádza a prečo stačí jeden poslucháč na celý zoznam
+  Tagy: dom, event, preventdefault, bubble, delegovanie · prednáška 6, 7, 4
 
 ## 4. JavaScript ([javascript.md](javascript.md))
 

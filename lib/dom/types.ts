@@ -33,13 +33,15 @@ export interface DomEventTrace {
   type: string
   target: string
   clientX?: number
+  /** Stlačená klávesa pri `keydown` a `keyup`. */
+  key?: string
   detail?: string
   path: string[]
   visits: { currentTarget: string; phase: number; pathIndex: number }[]
 }
 
 /** Voliteľné možnosti interaktívnej DOM scény. */
-export const DOM_LABS = ["prototype", "events", "markup", "console"] as const
+export const DOM_LABS = ["prototype", "events", "event-object", "markup", "console"] as const
 /** Doplnkové ovládanie DOM scény. */
 export type DomLab = (typeof DOM_LABS)[number]
 
@@ -85,3 +87,6 @@ export interface DomCursor {
   count: number
   reached: boolean
 }
+
+/** HTML detí, ktoré používateľ pridal na začiatok a na koniec prvku `keep`. */
+export type DomKept = { start: string; end: string }

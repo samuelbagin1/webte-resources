@@ -17,7 +17,11 @@ const page = `<div class="stranka">
   <footer class="pata">Päta</footer>
 </div>`
 
-const AREAS = `"hlavicka hlavicka hlavicka" "navigacia obsah panel" "pata pata pata"`
+/** Názvy pod sebou, aby kód mal tvar stránky. */
+const AREAS = `
+    "hlavicka  hlavicka hlavicka"
+    "navigacia obsah    panel"
+    "pata      pata     pata"`
 const twAreas =
   "[grid-template-areas:'hlavicka_hlavicka_hlavicka'_'navigacia_obsah_panel'_'pata_pata_pata']"
 const namedCss = `.hlavicka { grid-area: hlavicka; }
@@ -43,7 +47,7 @@ const tracks = {
 }
 const wide = { width: 600, min: 320, max: 900 }
 
-/** Scéna A: stopy, čiary, oblasti a `fr`. */
+/** Scéna: stopy, čiary, oblasti a `fr`. */
 export const mriezka = cssScenario({
   html: page,
   base: pageBase,
@@ -59,7 +63,7 @@ export const mriezka = cssScenario({
       watch: tracks,
       math: "1fr = 584 − 150 − 150 = 284 px",
       explain:
-        "`grid-template-columns` vytvorí tri stĺpce a prvky ich obsadia v poradí HTML. Stredný stĺpec `1fr` dostane zvyšok šírky.",
+        "`grid-template-columns` vytvorí tri stĺpce a prvky ich obsadia v poradí HTML. Bočné majú pevnú šírku, stredný `1fr` dostane zvyšok, preto sa pri zmene šírky okna mení iba on.\n\nV Tailwinde `grid-cols-[150px_1fr_150px]`: medzeru v hranatých zátvorkách nahrádza podčiarkovník.",
     },
     {
       id: "riadky",
@@ -68,7 +72,7 @@ export const mriezka = cssScenario({
       tw: { ".stranka": "grid-rows-[40px_100px]" },
       watch: tracks,
       explain:
-        "`grid-template-rows` určí výšku prvých dvoch riadkov. Položky sa predvolene roztiahnu na celú bunku.",
+        "`grid-template-rows` určí výšku prvých dvoch riadkov. Bez neho je riadok vysoký iba podľa obsahu. Položky sa predvolene roztiahnu na celú bunku, preto sa zväčšili aj ony.\n\nV Tailwinde `grid-rows-[40px_100px]`.",
     },
     {
       id: "gap",
@@ -78,7 +82,7 @@ export const mriezka = cssScenario({
       watch: tracks,
       math: "1fr = 584 − 300 − 2 × 8 = 268 px",
       explain:
-        "`gap` vloží 8 px medzi riadky a stĺpce. `fr` sa počíta až po odpočítaní medzier, preto sa stredný stĺpec zúži.",
+        "`gap` vloží 8 px medzi riadky a stĺpce, na okraje mriežky nič nepridá. `fr` sa počíta až po odpočítaní medzier, preto sa stredný stĺpec zúžil.\n\nV Tailwinde `gap-2`, teda 2 × 4 px.",
     },
     {
       id: "ciary",
@@ -88,17 +92,17 @@ export const mriezka = cssScenario({
       watch: { selector: ".hlavicka", props: ["width"] },
       math: "150 + 8 + 268 = 426 px",
       explain:
-        "Čísla v `grid-column` sú čísla čiar, nie stĺpcov. Od čiary 1 po čiaru 3 ležia dva stĺpce a medzera medzi nimi.",
+        "Hlavička má byť širšia než jeden stĺpec, preto jej `grid-column` povie, od ktorej čiary po ktorú siaha. Čísla sú čísla čiar, nie stĺpcov: medzi čiarami 1 a 3 sú dva stĺpce a medzera. Ostatné položky sa posunuli za ňu.",
     },
     {
       id: "oblasti",
       title: "Oblasti",
-      css: `.stranka { grid-template-areas: ${AREAS}; }
+      css: `.stranka { grid-template-areas:${AREAS}; }
 ${namedCss}`,
       tw: { ".stranka": twAreas, ...named },
       watch: cells,
       explain:
-        "`grid-template-areas` nakreslí rozloženie názvami a `grid-area` priradí prvok k názvu. Priradenie nahradí aj skôr nastavený `grid-column`.",
+        "`grid-template-areas` nakreslí stránku názvami: každý reťazec je jeden riadok a opakovaný názov znamená, že oblasť zaberie viac stĺpcov. `grid-area` potom priradí prvok k názvu.\n\nOproti číslam čiar je tvar stránky vidieť priamo v kóde. Riadok `grid-column` nahradil `grid-area`, lebo miesto hlavičky už určuje názov.",
     },
     {
       id: "fr",
@@ -108,71 +112,7 @@ ${namedCss}`,
       watch: tracks,
       math: "584 − 16 = 568; 1fr = 568 / 4 = 142 px",
       explain:
-        "Voľné miesto sa rozdelí na 4 diely a prostredný stĺpec dostane dva. `fr` nezmenší stĺpec pod šírku jeho najdlhšieho obsahu.",
-    },
-  ],
-})
-
-/** Scéna C: media queries. */
-export const responzivita = cssScenario({
-  html: page,
-  base: pageBase,
-  overlay: "grid",
-  container: ".stranka",
-  viewport: { width: 700, min: 320, max: 1000, height: 280 },
-  steps: [
-    {
-      id: "desktop",
-      title: "Desktop",
-      css: `.stranka { display: grid; grid-template-columns: 150px 1fr 150px; grid-template-areas: ${AREAS}; gap: 8px; }
-${namedCss}`,
-      tw: {
-        ".stranka": `grid grid-cols-[150px_1fr_150px] ${twAreas} gap-2`,
-        ...named,
-      },
-      width: 700,
-      watch: cells,
-      explain:
-        "Tri stĺpce a pomenované oblasti tvoria rozloženie pre široké okno.",
-    },
-    {
-      id: "mobil",
-      title: "max-width",
-      css: `@media (max-width: 599px) {
-  .stranka { grid-template-columns: 1fr; grid-template-areas: "hlavicka" "navigacia" "obsah" "panel" "pata"; }
-}`,
-      tw: {
-        ".stranka":
-          "max-[600px]:grid-cols-[1fr] max-[600px]:[grid-template-areas:'hlavicka'_'navigacia'_'obsah'_'panel'_'pata']",
-      },
-      width: 400,
-      watch: tracks,
-      explain:
-        "Podmienka platí, lebo šírka je najviac 599 px. Mriežka má jeden stĺpec a oblasti idú pod seba; rozšír náhľad nad 599 px a vráti sa pôvodné rozloženie.",
-    },
-    {
-      id: "siroke",
-      title: "min-width",
-      css: `@media (min-width: 900px) {
-  .stranka { grid-template-columns: 200px 1fr 200px; }
-}`,
-      tw: { ".stranka": "min-[900px]:grid-cols-[200px_1fr_200px]" },
-      width: 960,
-      watch: tracks,
-      explain:
-        "`min-width: 900px` platí od 900 px nahor. Bočné stĺpce sa rozšíria na 200 px; pri užšom okne sa pravidlo neuplatní.",
-    },
-    {
-      id: "skrytie",
-      title: "Skrytie na mobile",
-      css: `@media (max-width: 599px) {
-  .navigacia { display: none; }
-}`,
-      tw: { ".navigacia": "max-[600px]:hidden" },
-      width: 400,
-      watch: { selector: ".navigacia", props: ["display"] },
-      explain:
-        "Ďalšie pravidlo pod tou istou podmienkou skryje navigáciu iba v úzkom okne. Jej riadok v mriežke ostane prázdny s nulovou výškou, medzery okolo neho zostávajú.",
+        "Voľné miesto sa rozdelí na 4 diely a prostredný stĺpec dostane dva. Všetky tri stĺpce sa teraz menia spolu s oknom a držia pomer 1 : 2 : 1. `fr` nezmenší stĺpec pod šírku jeho najdlhšieho slova.",
     },
   ],
 })

@@ -24,7 +24,11 @@ function route(event: DomEventTrace) {
   return trail
 }
 
-/** Animuje jediný bod medzi zmeranými polohami stupňov skutočnej cesty. */
+/** Čas presunu bodu o jeden stupeň a trvanie rozsvietenia stupňa s poslucháčom. */
+const STEP_MS = 160
+const GLOW_MS = 500
+
+/** Animuje bod po zmeraných stupňoch skutočnej cesty a rozsvieti stupeň, keď sa na ňom zavolá poslucháč. */
 export function useEventPulse(event?: DomEventTrace) {
   const diagram = useRef<HTMLDivElement>(null)
   useEffect(() => {
@@ -32,19 +36,26 @@ export function useEventPulse(event?: DomEventTrace) {
     const pulse = root?.querySelector<HTMLElement>("[data-event-pulse]")
     if (!root || !pulse?.animate || !event || window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return
     const origin = root.getBoundingClientRect()
-    const keys = route(event).flatMap(({ pathIndex, phase }) => {
-      const row = root.querySelector(`[data-event-level="${pathIndex}"]`)?.getBoundingClientRect()
-      if (!row) return []
-      return [{
+    const stops = route(event).flatMap((stop) => {
+      const level = root.querySelector<HTMLElement>(`[data-event-level="${stop.pathIndex}"]`)
+      return level ? [{ ...stop, level }] : []
+    })
+    if (!stops.length) return
+    const keys = stops.map(({ level, phase }) => {
+      const row = level.getBoundingClientRect()
+      return {
         transform: `translate(${row.left - origin.left}px, ${row.top - origin.top + (row.height - 8) / 2}px)`,
         backgroundColor: color[phase], opacity: 1,
-      }]
+      }
     })
-    if (!keys.length) return
-    const animation = pulse.animate([...keys, { ...keys.at(-1)!, opacity: 0 }], {
-      duration: Math.max(400, keys.length * 85),
+    const animations = [pulse.animate([...keys, { ...keys.at(-1)!, opacity: 0 }], { duration: keys.length * STEP_MS })]
+    stops.forEach(({ level, phase, pathIndex }, index) => {
+      if (!event.visits.some((visit) => visit.pathIndex === pathIndex && visit.phase === phase)) return
+      animations.push(level.animate(
+        [{ backgroundColor: `color-mix(in oklab, ${color[phase]} 45%, transparent)` }, { backgroundColor: "transparent" }],
+        { delay: index * STEP_MS, duration: GLOW_MS, easing: "ease-out" }))
     })
-    return () => animation.cancel()
+    return () => animations.forEach((animation) => animation.cancel())
   }, [event])
   return diagram
 }

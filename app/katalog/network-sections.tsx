@@ -3,6 +3,9 @@ import {
   type NetworkWireProps,
 } from "@/components/learn/network/network-wire"
 import { WaterfallView } from "@/components/learn/network/waterfall-view"
+import { NetworkScene } from "@/components/learn/web-scene/network-scene"
+import { stranka } from "@/content/00-uvod/01-ako-funguje-web.steps"
+import { cesta } from "@/tests/fixtures/scenarios/cesta-stranky"
 import {
   networkFixture,
   waterfallFixture,
@@ -44,6 +47,16 @@ export function NetworkSections() {
           props={{ timings: waterfallFixture, end: 200 }}
         >
           <WaterfallView timings={waterfallFixture} end={200} />
+        </CatalogState>
+      </CatalogSection>
+      <CatalogSection
+        id="network-scene"
+        name="NetworkScene"
+        purpose="Krokovanie HTTP správ s časovou osou a náhľadom stránky."
+        source="components/learn/web-scene/network-scene.tsx"
+      >
+        <CatalogState title="Načítanie stránky" props={{ scenario: "cesta" }}>
+          <NetworkScene id="siet" title="Cesta stránky" scenario={cesta} page={stranka} />
         </CatalogState>
       </CatalogSection>
     </>

@@ -1,5 +1,7 @@
 "use client"
 
+import type { ReactNode } from "react"
+
 import { controlValue } from "@/lib/edit/controls"
 import { declaredValue } from "@/lib/edit/edits"
 import { mediaQueries } from "@/lib/css/media"
@@ -7,7 +9,7 @@ import type { CssScenario } from "@/lib/scenario/types"
 
 import { rowText } from "./change-log"
 import { ContentControls } from "./controls/content-controls"
-import { CodePanel } from "./code-panel/code-panel"
+import { CodePanel, type CodePanelTab } from "./code-panel/code-panel"
 import { PropertyControls } from "./controls/property-controls"
 import { Overlay } from "./overlay/overlay"
 import { Preview } from "./preview"
@@ -51,15 +53,46 @@ function Controls({
   )
 }
 
+/** CSS a pod ním HTML; na mobile má každý blok prirodzenú výšku. */
+function StackedCode({
+  scenario,
+  state,
+  title,
+  css,
+}: {
+  scenario: CssScenario
+  state: State
+  title: string
+  css: readonly CodePanelTab[]
+}) {
+  const { root, onLineHover, highlight, htmlPaths } = state
+  return (
+    <div ref={root} className="flex h-full flex-col gap-2 md:gap-0 md:divide-y">
+      <div className="min-h-0 md:flex-1">
+        <CodePanel tabs={css} label={`Kód CSS: ${title}`} onLineHover={onLineHover} />
+      </div>
+      <div className="min-h-0 md:max-h-1/2">
+        <CodePanel
+          tabs={[{ id: "html", code: scenario.code.html }]}
+          label={`Kód HTML: ${title}`}
+          onLineHover={(line) => highlight(line === null ? null : htmlPaths[line])}
+        />
+      </div>
+    </div>
+  )
+}
+
 /** Panel kódu s políčkami a ťahateľnými číslami záložky CSS. */
 function Code({
   scenario,
   state,
   title,
+  stacked,
 }: {
   scenario: CssScenario
   state: State
   title: string
+  stacked?: boolean
 }) {
   const { tabs, edit, root, onLineHover, index } = state
   const withEdits = tabs.map((tab) => {
@@ -85,6 +118,7 @@ function Code({
       },
     }
   })
+  if (stacked) return <StackedCode scenario={scenario} state={state} title={title} css={withEdits} />
   return (
     <div ref={root} className="h-full">
       <CodePanel
@@ -115,28 +149,38 @@ function Announcement({ text }: { text: string }) {
   )
 }
 
+/** Pravítko `nth` je pod náhľadom, lebo tabuľka potrebuje celú šírku. */
+const hasRuler = (scenario: CssScenario) => scenario.overlay === "nth"
+
+/** Dva stĺpce kódu; ihrisko a pravítko `nth` pod náhľadom potrebujú vyšší výsledok. */
+const columnsLayout = (tallResult?: boolean) => (tallResult ? "lab" : "columns")
+
 /** Telo scény aj ihriska: kód, výsledok, bočný panel a oznámenie pre čítače. */
 export function SceneBody({
   scenario,
   state,
   title,
   playground,
+  code,
+  stacked,
 }: {
   scenario: CssScenario
   state: State
   title: string
   playground?: boolean
+  /** Vlastné zobrazenie kódu namiesto panela so záložkami. */
+  code?: ReactNode
+  /** CSS a pod ním HTML v dvoch blokoch namiesto záložiek. */
+  stacked?: boolean
 }) {
-  const { meta, sandbox, changes, overlay, error, edit } = state
-  const { viewport } = state
+  const { meta, sandbox, changes, overlay, error, edit, viewport } = state
   const resized = viewport.userWidth !== undefined
-  const edited = edit.active
-    ? { changes: state.edited, onReset: edit.reset }
-    : undefined
+  const edited = edit.active ? { changes: state.edited, onReset: edit.reset } : undefined
   return (
     <>
       <SceneLayout
-        code={<Code scenario={scenario} state={state} title={title} />}
+        codeLayout={code ? columnsLayout(playground || hasRuler(scenario)) : stacked ? "stacked" : "tabs"}
+        code={code ?? <Code scenario={scenario} state={state} title={title} stacked={stacked} />}
         result={
           <Overlay context={overlay}>
             {({ layer, details }) => (
@@ -150,11 +194,11 @@ export function SceneBody({
                     queries={mediaQueries(overlay.css)}
                   />
                 }
-                controls={
-                  <Controls scenario={scenario} state={state} />
-                }
+                controls={<Controls scenario={scenario} state={state} />}
                 details={details}
                 error={error}
+                beside={!!code && !hasRuler(scenario)}
+                controlsFirst={!!code && playground}
               />
             )}
           </Overlay>

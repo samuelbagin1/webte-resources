@@ -37,7 +37,7 @@ export const tabulka = cssScenario({
       tw: { table: "w-[600px] border-collapse" },
       watch: { selector: "table", props: ["width", "border-collapse"] },
       explain:
-        "`width` nastaví šírku tabuľky na 600 px. `border-collapse: collapse` zlúči okraje susedných buniek do jednej čiary, takže zmizne medzera medzi bunkami.",
+        "`width` dá tabuľke 600 px, bez neho je široká iba podľa obsahu. `border-collapse: collapse` spojí okraje susedných buniek do jednej čiary, takže medzi bunkami zmizne medzera.\n\nTailwind: `w-[600px]` je šírka, `border-collapse` má rovnaký názov ako v CSS.",
     },
     {
       id: "bez-okrajov",
@@ -46,7 +46,7 @@ export const tabulka = cssScenario({
       tw: { th: "border-none", td: "border-none" },
       watch: { selector: "td", props: ["border-style", "border-width"] },
       explain:
-        "`border: none` odstráni okraj každej bunky `th` aj `td`. Ostane iba text v zarovnaných stĺpcoch.",
+        "Mriežka odvádza pozornosť od čísel. `border: none` ju zruší v bunkách `th` aj `td`, riadky neskôr odlíši pozadie.\n\nTailwind: triedu `border-none` musí mať každá bunka, CSS stačí jedno pravidlo.",
     },
     {
       id: "hlavicka",
@@ -55,7 +55,7 @@ export const tabulka = cssScenario({
       tw: { th: "bg-black text-white" },
       watch: { selector: "th", props: ["background-color", "color"] },
       explain:
-        "Selektor `th` vyberie iba bunky hlavičky, teda prvý riadok. Dostanú čierne pozadie a biele písmo.",
+        "`th` vyberie iba bunky hlavičky. Čierne pozadie a biele písmo ju oddelia od údajov.\n\nTailwind: `bg-black` a `text-white` sú hotové farby.",
     },
     {
       id: "parne",
@@ -63,9 +63,9 @@ export const tabulka = cssScenario({
       css: `tr:nth-of-type(even) { background-color: #F3F3F3; }`,
       tw: { tr: "even:bg-[#F3F3F3]" },
       watch: { selector: "tr", props: ["background-color"] },
-      math: "even = 2n → n = 1, 2, 3 → riadky 2, 4, 6",
+      math: "even = 2n: n = 1, 2, 3 → riadky 2, 4, 6",
       explain:
-        "`even` je vzorec `2n`: vyberie riadky s poradím 2, 4 a 6 medzi súrodencami `tr`. Dostanú svetlosivé pozadie.",
+        "Striedavé pozadie pomáha oku udržať sa v riadku. `even` je vzorec `2n`. Pre `n = 0` vyjde 0 a taký riadok neexistuje, preto je prvý riadok 2.\n\nTailwind: predpona `even:` platí pre párne poradie.",
     },
     {
       id: "neparne",
@@ -73,9 +73,9 @@ export const tabulka = cssScenario({
       css: `tr:nth-of-type(odd) { background-color: #ddd; }`,
       tw: { tr: "odd:bg-[#ddd]" },
       watch: { selector: "tr", props: ["background-color"] },
-      math: "odd = 2n+1 → n = 0, 1, 2, 3 → riadky 1, 3, 5, 7",
+      math: "odd = 2n+1: n = 0, 1, 2, 3 → riadky 1, 3, 5, 7",
       explain:
-        "`odd` je vzorec `2n+1`: vyberie riadky 1, 3, 5 a 7. Pozadie prvého riadku zakrývajú čierne bunky `th`.",
+        "`odd` je vzorec `2n+1`, pre `n = 0` vyjde prvý riadok. Aj ten dostane sivé pozadie, ale nevidno ho, lebo ho zakrývajú čierne bunky `th`.\n\nTailwind: predpona `odd:` platí pre nepárne poradie.",
     },
     {
       id: "pravy-text",
@@ -85,7 +85,7 @@ export const tabulka = cssScenario({
       watch: { selector: "td", props: ["text-align"] },
       math: "n+2: n = 0, 1, 2 → bunky 2, 3, 4",
       explain:
-        "`n+2` vyberie bunky s poradím 2, 3, 4 a ďalej, teda všetky okrem prvej. V riadkoch s `colspan` je druhou bunkou suma.",
+        "Čísla zarovnané vpravo majú jednotky pod sebou a ľahšie sa porovnávajú. `n+2` znamená „od druhej bunky ďalej“, názov tovaru ostane vľavo. V riadkoch s `colspan` je druhou bunkou suma.\n\nTailwind: `[&_td:nth-child(n+2)]:` je vlastný selektor v zátvorkách. `&` je prvok s triedou, tu `table`, a `_` je medzera.",
     },
     {
       id: "posledny-riadok",
@@ -93,9 +93,8 @@ export const tabulka = cssScenario({
       css: `tr:last-child { font-weight: bold; }`,
       tw: { tr: "last:font-bold" },
       watch: { selector: "tr", props: ["font-weight"] },
-      math: ":last-child = posledný zo súrodencov",
       explain:
-        "`:last-child` vyberie riadok, ktorý je v tabuľke posledný. Hrúbka písma sa zdedí do všetkých jeho buniek.",
+        "Výsledná cena je najdôležitejší riadok, preto je tučná. `:last-child` ho nájde, aj keď do tabuľky pribudne tovar. Pravidlo má `tr`, bunky hrúbku zdedia.\n\nTailwind: predpona `last:` je `:last-child`.",
     },
     {
       id: "posledny-stlpec",
@@ -104,7 +103,7 @@ export const tabulka = cssScenario({
       tw: { td: "last:font-bold" },
       watch: { selector: "td", props: ["font-weight"] },
       explain:
-        "`td:last-child` vyberie poslednú bunku každého riadku. Posledná bunka posledného riadku už tučná bola, preto sa jej hodnota nezmení.",
+        "`td:last-child` vyberie poslednú bunku každého riadku, teda sumy. Zmení sa ich iba 5 zo 6, posledná bola tučná už z predošlého kroku.\n\nTailwind: rovnaká predpona `last:`, teraz na `td`.",
     },
     {
       id: "vysledna-cena",
@@ -113,7 +112,7 @@ export const tabulka = cssScenario({
       tw: { table: "[&_tr:last-child_td:last-child]:text-[24px]" },
       watch: { selector: "td", props: ["font-size"] },
       explain:
-        "Obe podmienky platia naraz: bunka je posledná v riadku a riadok je posledný v tabuľke. Vyberie sa preto jediná bunka s výslednou cenou.",
+        "Medzera v selektore znamená „vnútri“: posledná bunka v poslednom riadku. Obe podmienky spĺňa jediná bunka, výsledná cena.\n\nTailwind: selektor s dvoma prvkami sa zapíše na `table` ako `[&_tr:last-child_td:last-child]:`.",
     },
     {
       id: "druhy-od-konca",
@@ -121,9 +120,8 @@ export const tabulka = cssScenario({
       css: `tr:nth-last-child(2) { color: blue; }`,
       tw: { tr: "nth-last-2:text-[#0000ff]" },
       watch: { selector: "tr", props: ["color"] },
-      math: "nth-last-child(2): počíta sa od konca → riadok 6 z 7",
       explain:
-        "`nth-last-child` čísluje súrodencov od konca, takže `2` je predposledný riadok („Zľava 5 %“). Jeho text je modrý.",
+        "`nth-last-child` čísluje od konca, `2` je teda predposledný riadok, zľava. Modrá ju odlíši od súm. Farbu má `tr` a bunky ju zdedia.\n\nTailwind: `nth-last-2:` je `:nth-last-child(2)`.",
     },
     {
       id: "posledne-tri",
@@ -133,7 +131,7 @@ export const tabulka = cssScenario({
       watch: { selector: "td", props: ["text-align"] },
       math: "-n+3: n = 0, 1, 2 → od konca 3, 2, 1 → posledné tri riadky",
       explain:
-        "`-n+3` dáva poradia 3, 2, 1, preto vyberie posledné tri riadky. Ich prvé bunky (popisky) sa zarovnajú doprava k sumám.",
+        "`-n+3` dá od konca poradia 3, 2 a 1, teda posledné tri riadky. Zmenia sa iba ich popisky, posunú sa k sumám. Sumy sú vpravo už od kroku 6.\n\nTailwind: opäť vlastný selektor na `table`, je dlhší než samotné CSS.",
     },
   ],
 })

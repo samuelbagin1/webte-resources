@@ -49,6 +49,16 @@ function subtrees(changes: DomChange[], nodes: DomNode[], added: boolean, pinned
   })
 }
 
+/** Rovnaké riadky (viac pridaných položiek naraz) spojí do jedného s počtom. */
+function mergeSame<T extends ChangeRow>(rows: T[]): T[] {
+  const counts = new Map<string | undefined, number>()
+  for (const { summary } of rows) counts.set(summary, (counts.get(summary) ?? 0) + 1)
+  return rows.filter((row, i) => rows.findIndex(({ summary }) => summary === row.summary) === i).map((row) => {
+    const count = counts.get(row.summary)!
+    return count > 1 ? { ...row, summary: `${row.summary} (${count}×)` } : row
+  })
+}
+
 function structureRows(changes: DomChange[], before: DomSnapshot, after: DomSnapshot) {
   const focus = after.focus ?? []
   const pinned = after.nodes.filter((node) => node.implied && focus.includes(node.id)).map((node) => node.id)
@@ -57,7 +67,7 @@ function structureRows(changes: DomChange[], before: DomSnapshot, after: DomSnap
   const moved = changes.filter((row) => MOVES.has(row.label)).map((row) => ({
     ...row, summary: `${row.label} ${row.selector} · ${row.before} → ${row.after}`,
   }))
-  const rows = [...added, ...removed, ...moved]
+  const rows = mergeSame([...added, ...removed, ...moved])
   return rows.sort((a, b) => Number(pinned.includes(b.id)) - Number(pinned.includes(a.id)))
 }
 
@@ -105,11 +115,13 @@ function featuredRows(names: string[], before: DomSnapshot, after: DomSnapshot) 
     const value = after.values[name]
     if (!value) return []
     const previous = before.values[name]
+    const text = domValueText(value)
+    if (text === DASH) return []
+    const old = previous && domValueText(previous)
     return [{
       selector: name, prop: name, label: "", count: 1,
-      before: previous ? domValueText(previous) : DASH,
-      after: domValueText(value),
-      summary: previous ? undefined : `${name} · ${domValueText(value)}`,
+      before: old ?? DASH, after: text,
+      summary: old === undefined ? `${name} · ${text}` : old === text ? `${name} · ostáva ${text}` : undefined,
     }]
   })
 }
@@ -121,6 +133,12 @@ function scriptRows(step: Step, before: DomSnapshot, changes: DomChange[], struc
   const rows = [...structural.map((row) => row.label === ADD && row.after === "Mimo stromu"
     ? { ...row, summary: `${row.summary} · mimo stromu` } : row), ...content]
   if (liveStructure && step.liveBefore && rows.length) return rows
+  // Po kliknutí v náhľade nezmenené výsledky iba zakrývajú to, čo sa naozaj stalo.
+  if (step.liveBefore) {
+    const updated = featured.filter((row) => row.before !== row.after)
+    if (updated.length) return updated
+    if (rows.length) return rows
+  }
   return result.length ? featured : rows
 }
 

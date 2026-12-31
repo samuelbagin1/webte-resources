@@ -13,17 +13,21 @@ import { cesta, prechody, text, ihrisko, kviz, tahak } from "./02-kreslime-na-ca
 
 ## A · Cesta, výplň a oblúk
 
+Najprv pripravíš cestu, teda čiary a oblúky, a až potom ju nakreslíš. Ukážka takto nakreslí trojuholník a polkruh. Kým nezavoláš `stroke` alebo `fill`, na plátne nič nepribudne; pripravenú cestu ukazuje iba čiarkovaná pomôcka. Od kroku `arc` môžeš pod plátnom prepnúť smer oblúka.
+
 <CanvasScene id="a" title="Cesta, výplň a oblúk" scenario={cesta} />
 
 ## B · Gradient
 
-Body prechodu môžeš ťahať na plátne, posúvať šípkami (so `Shift` po 1 px) alebo meniť posuvníkmi pod vysvetlením.
+Body prechodu môžeš ťahať na plátne, posúvať šípkami (so `Shift` po 1 px) alebo meniť posuvníkmi pod plátnom.
 
 <CanvasScene id="b" title="Lineárny prechod" scenario={prechody} />
 
 Radiálny prechod `createRadialGradient(x0, y0, r0, x1, y1, r1)` má namiesto dvoch bodov dve kružnice. Zarážky aj `fillStyle` fungujú rovnako.
 
 ## C · Text a transformácie
+
+`fillText` nakreslí text k zadanému bodu. `textAlign` a `textBaseline` určia, ktorou časťou text na tomto bode sedí. Druhá polovica ukážky posunie, otočí a zväčší súradnicovú sústavu, ktorú ukazuje fialová mriežka. Porovnaj dva obdĺžniky na konci: oba kreslí rovnaké `fillRect(0, 0, 60, 30)`, každý v inej sústave.
 
 <CanvasScene id="c" title="Text a súradnicová sústava" scenario={text} />
 

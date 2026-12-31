@@ -1,7 +1,5 @@
 import { expect, test, type Locator } from "./test"
 
-import { waitSandboxReady } from "./helpers"
-
 /** Kontrast (WCAG) dvoch farieb tak, ako ich prehliadač zloží na plátne. */
 function contrasts(field: Locator) {
   return field.evaluate((el) => {
@@ -43,8 +41,8 @@ for (const scheme of ["light", "dark"] as const) {
     page,
   }) => {
     await page.emulateMedia({ colorScheme: scheme })
-    await page.goto("/css/selektory/")
-    const field = page.locator('input[type="text"], input:not([type])').first()
+    await page.goto("/katalog/")
+    const field = page.locator("#selector-golf input").first()
     await field.scrollIntoViewIfNeeded()
     await field.blur()
     const { border, fill } = await contrasts(field)
@@ -73,11 +71,9 @@ test("zbalený bočný panel neukazuje orezaný text loga", async ({
 })
 
 test("prázdny prepínač v kvíze má okraj 3:1", async ({ page }) => {
-  await page.goto("/css/anatomia/")
+  await page.goto("/katalog/")
   // Iné prvky s rolou `radio` (prepínače ovládačov) majú vlastný štýl.
-  const radio = page.locator('[data-slot="radio"]').first()
-  // Po hydratácii sa prvok vymení, odpojený prvok nemá štýly.
-  await waitSandboxReady(page)
+  const radio = page.locator('#quiz [data-slot="radio"]').first()
   await expect.poll(async () => (await contrasts(radio)).border).toBeGreaterThanOrEqual(3)
   expect((await contrasts(radio)).fill).toBeLessThan(1.3)
 })

@@ -27,6 +27,8 @@ export type SelectorMatch = {
 export type SelectorOverlayData = {
   selector: string
   matches: SelectorMatch[]
+  /** Prvky, ktoré v kroku prevzali hodnotu od rodiča (`inherits` kroku). */
+  inherited?: { prop: string; paths: string[] }
 }
 
 /** Prvky mimo `body` (`head`, `style` pri `*`) sa neukazujú. */
@@ -46,10 +48,12 @@ export function useSelectorOverlay(
   context: OverlayContext
 ): SelectorOverlayData | null {
   const selector = targetAt(context.scenario, context.step)
+  const inherits = context.scenario.steps[context.step].inherits
   return useOverlayData(context, async (client) => {
-    const [found, boxes, explainers] = await Promise.all([
+    const [found, boxes, heirs, explainers] = await Promise.all([
       client.query(selector),
       client.measure(selector),
+      inherits ? client.query(inherits.selector) : null,
       Promise.all(
         splitSelectorList(selector).map((i) => itemExplainer(client, i))
       ),
@@ -62,6 +66,7 @@ export function useSelectorOverlay(
       })
       return [{ path, rect: boxes[i].rect, why }]
     })
-    return { selector, matches }
+    const inherited = inherits && heirs ? { prop: inherits.prop, paths: heirs.paths.filter(inBody) } : undefined
+    return { selector, matches, inherited }
   })
 }
