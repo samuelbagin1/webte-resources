@@ -13,12 +13,20 @@ const phases: Record<number, { name: string; direction: string; tone: string }> 
   3: { name: "Bublanie", direction: "↑", tone: "border-html" },
 }
 
+const SHELL = new Set(["window", "#document", "<html>", "<body>"])
+
+/** Koľko vonkajších stupňov cesty (okno, dokument, `html`, `body`) nemá volanie a zmestí sa do jedného rámika. */
+function quietShell({ path, visits }: DomEventTrace) {
+  const loud = path.findLastIndex((name, index) => !SHELL.has(name) || visits.some((visit) => visit.pathIndex === index))
+  return path.length - 1 - loud
+}
+
 function AncestorBox({ event, index }: { event: DomEventTrace; index: number }) {
   const visits = event.visits.flatMap((visit, order) => visit.pathIndex === index
     ? [{ ...phases[visit.phase], order }] : [])
   return (
     <div data-event-box={event.path[index]} className="min-w-0 rounded-md border border-input/60 bg-card pl-2">
-      <div data-event-level={index} className="flex min-h-5 flex-wrap items-center gap-x-1 pl-3 pr-1 text-xs">
+      <div data-event-level={index} className="flex min-h-5 flex-wrap items-center gap-x-1 rounded-sm pl-3 pr-1 text-xs">
         <code className="wrap-anywhere">{event.path[index]}</code>
         {visits.map(({ direction, tone, name, order }) => (
           <span key={order} title={name} className={`rounded border px-1 text-[0.6875rem] leading-4 ${tone}`}>
@@ -35,6 +43,7 @@ function AncestorBox({ event, index }: { event: DomEventTrace; index: number }) 
 export function EventPath({ event, nodes }: Pick<DomSnapshot, "event" | "nodes">) {
   const diagram = useEventPulse(event)
   const listeners = nodes.filter((node) => node.listeners)
+  const quiet = event ? quietShell(event) : 0
   return (
     <section aria-label="Cesta udalosti" className="min-w-0 space-y-1 rounded-lg border p-2">
       <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
@@ -46,7 +55,8 @@ export function EventPath({ event, nodes }: Pick<DomSnapshot, "event" | "nodes">
       </div>
       {event ? <>
         <div ref={diagram} aria-hidden="true" className="relative min-w-0">
-          <AncestorBox event={event} index={event.path.length - 1} />
+          {quiet > 0 && <p className="px-1 pb-0.5 text-xs text-muted-foreground"><code>{event.path.slice(-quiet).reverse().join(" › ")}</code></p>}
+          <AncestorBox event={event} index={event.path.length - 1 - quiet} />
           <span data-event-pulse className="pointer-events-none absolute top-0 left-0 size-2 rounded-full opacity-0 motion-reduce:hidden" />
         </div>
         <p aria-hidden="true" className="text-xs text-muted-foreground">↓ Zachytávanie · ● Cieľ · ↑ Bublanie</p>

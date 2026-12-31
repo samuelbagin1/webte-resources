@@ -15,6 +15,8 @@ Každá požiadavka rodiča nesie `id`. Iframe odpovedá správou `result`, `cha
 |---|---|---|---|
 | `id` | `string` | áno |  |
 | `html` | `string` | áno |  |
+| `keep` | `string` | nie |  |
+| `restore` | `object` | nie |  |
 | `from` | `string` | nie | Zmeny sa rátajú voči tomuto stavu (CSS, resp. triedy), nie voči zobrazenému. |
 | `css` | `string` | áno | Vygenerované CSS (`utilities`). |
 | `blocks` | `object[]` | áno |  |
@@ -22,13 +24,18 @@ Každá požiadavka rodiča nesie `id`. Iframe odpovedá správou `result`, `cha
 | `fromImplied` | `string[]` | áno |  |
 | `target` | `string` | nie |  |
 | `goal` | `string` | nie |  |
-| `lab` | `"prototype" \| "events" \| "markup" \| "console"` | nie |  |
+| `lab` | `"prototype" \| "events" \| "event-object" \| "markup" \| "console"` | nie |  |
 
 ```json
 {
   "type": "dom-render",
   "id": "r1",
   "html": "<p class=\"karta\">Ahoj</p>",
+  "keep": "…",
+  "restore": {
+    "start": "…",
+    "end": "…"
+  },
   "from": "…",
   "css": ".karta { width: 240px; }",
   "blocks": [
@@ -400,6 +407,7 @@ Bez ďalších polí.
       "type": "…",
       "target": "…",
       "clientX": 1,
+      "key": "…",
       "detail": "…",
       "path": [
         "body > p:nth-child(1)"
@@ -478,6 +486,7 @@ Bez ďalších polí.
       "type": "…",
       "target": "…",
       "clientX": 1,
+      "key": "…",
       "detail": "…",
       "path": [
         "body > p:nth-child(1)"
@@ -652,6 +661,7 @@ Zmena živého dokumentu po vykonaní kroku.
 |---|---|---|---|
 | `renderId` | `string` | áno |  |
 | `tree` | `DomSnapshot` | áno |  |
+| `added` | `object` | nie | HTML prvkov, ktoré pribudli v kontajneri `keep`. |
 
 ```json
 {
@@ -697,6 +707,7 @@ Zmena živého dokumentu po vykonaní kroku.
       "type": "…",
       "target": "…",
       "clientX": 1,
+      "key": "…",
       "detail": "…",
       "path": [
         "body > p:nth-child(1)"
@@ -734,6 +745,10 @@ Zmena živého dokumentu po vykonaní kroku.
       "message": "Neplatný selektor",
       "line": 1
     }
+  },
+  "added": {
+    "start": "…",
+    "end": "…"
   }
 }
 ```

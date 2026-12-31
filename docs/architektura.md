@@ -148,7 +148,7 @@ Interaktívne ukážky asynchrónnosti (`freeze`, `promise-card`, `combinators`)
 - `focusAt[n]`: riadky, na ktoré krok `n` upozorňuje (z poľa `focus` kroku). Stlmený riadok focus nemá.
 - Klik na riadok skočí na krok, v ktorom riadok pribudol (`lineToStep`). Mimo `StepPlayer` bez prop `step` panel ukazuje „hotovo“ a klik iba zavolá `onLineClick`.
 
-Prehrávač a kvíz hlásia udalosti na `window` (`STEP_EVENT`, `QUIZ_DONE_EVENT` z `lib/progress.ts`), ktoré zapisuje `ProgressTracker`; vizualizéry o úložisku postupu nevedia.
+Prehrávač a kvíz hlásia udalosti na `window` (`STEP_EVENT`, `QUIZ_DONE_EVENT` z `lib/progress.ts`), ktoré zapisuje `ProgressTracker`; kvíz sa v lekciách nevykresľuje ([ADR 0051](rozhodnutia/0051-kvizy-sa-nezobrazuju.md)), udalosť je pripravená na jeho návrat; vizualizéry o úložisku postupu nevedia.
 
 Zvolená záložka sa pamätá globálne v `localStorage` (`webte:code-tab`) cez `useCodeTab`, takže všetky scény na stránke sa prepnú naraz.
 
@@ -190,7 +190,7 @@ Zvolená záložka sa pamätá globálne v `localStorage` (`webte:code-tab`) cez
 | `components/shell/progress/` | zapisuje otvorenie, krok a kvíz; `useProgress` | nevykresľuje |
 | `components/shell/home/`, `glossary/` | domovská stránka a glosár nad dátami zo servera | nečíta `content/` |
 | `components/shell/step-link/` | posun na scénu z odkazu `#krok-…` | scénu pozná iba podľa atribútov `data-step-*` |
-| `components/shell/switches/`, `lib/page-switch.ts` | prepínače Vysvetlenie a Testovanie, pamäť bočného panela | komponenty o voľbe nevedia, vzhľad riadi CSS podľa atribútu na `<html>` |
+| `components/shell/switches/`, `lib/page-switch.ts` | prepínač Vysvetlenie, pamäť bočného panela | komponenty o voľbe nevedia, vzhľad riadi CSS podľa atribútu na `<html>` |
 | `lib/content/mark-explanations.mjs` | rehype plugin: pri builde označí v lekcii text, ktorý skryje prepínač Vysvetlenie | nepozná React; nové cvičenie alebo text s kódom treba doplniť do jeho zoznamov |
 | `components/learn/scene-layout.tsx` | rozloženie scény: kód, výsledok, zmeny a vysvetlenie | nepozná kroky ani sandbox |
 | `components/shell/page-layout.tsx` | stĺpec obsahu a hlavička stránky | nečíta obsah |

@@ -18,14 +18,14 @@
 | 2.8 | Layout | upravená | premenovaná z „Layout kedysi a dnes“; `float` ako karta s obrázkom a obtekaním, `position` ako štyri karty s posuvníkmi x a y, bez porovnania piatich techník |
 | 2.9 | Flexbox | upravená | kroky a ihrisko nahradili štyri karty s ovládačmi: kontajner s osami, `flex-wrap`, `flex-grow` a `margin-left: auto`; CSS a Tailwind v stĺpcoch |
 | 2.10 | Grid a responzivita | upravená | mriežka má dva stĺpce kódu a rozmery položiek v náhľade, `auto-fit` a `@media` sú karty s ovládačmi, breakpointy tabuľka; ukážka viewport meta je preč |
-| 3.1 | Od HTML k pixelom | upravená | bez časti „ARIA a klávesnica“, kvíz a ťahák o skrývaní prvkov |
-| 3.2 | Čo je DOM | upravená | história skrátená na odsek, bez cvičenia „Vynechané značky“ |
-| 3.3 | Navigácia v strome: Node vs Element | upravená | pribudli rozhrania uzlov, bez textu „Nájdi druhý odsek“ |
-| 3.4 | Hierarchia rozhraní | odstránená | skrátený obsah presunutý do 3.3 |
-| 3.5 | Hľadanie prvkov | - | - |
-| 3.6 | Tvorba, vkladanie, odstraňovanie | upravená | bez ukážky `DocumentFragment` |
-| 3.7 | Udalosti | - | - |
-| 3.8 | Memory leaks | drobná úprava | closure je vysvetlená priamo v zhrnutí |
+| 3.1 | Od HTML k pixelom | upravená | bez časti „ARIA a klávesnica“, kvíz a ťahák o skrývaní prvkov, pri vykresľovaní pointa a tabuľka, čo sa pri zmene štýlu zopakuje; tri stromy nahradila interaktívna karta o skrývaní prvku |
+| 3.2 | Čo je DOM | upravená | história skrátená na odsek, bez parsera krok po kroku a cvičenia „Vynechané značky“, kvíz o grafe |
+| 3.3 | Navigácia v strome | odstránená | celá, do 3.2 prešla iba poznámka o `firstChild` a odsadení |
+| 3.4 | Hierarchia rozhraní | odstránená | obsah bol v 3.3, ktorá je tiež odstránená |
+| 3.5 | Hľadanie prvkov | upravená | úvod s tabuľkou metód, metódy majú rôzne výsledky, bez kroku s chýbajúcim prvkom, pridané položky ostávajú medzi krokmi, jasnejší výpis zmien, pomalý náhľad sa už nezasekne |
+| 3.6 | Tvorba, vkladanie, odstraňovanie | prerobená | úvod s tabuľkou metód, krokovaná ukážka, z ktorej vznikne zoznam úloh ovládaný v náhľade; preč sú mini konzola, `innerHTML` a XSS, porovnanie dvoch zápisov a `DocumentFragment` |
+| 3.7 | Udalosti | prerobená | úvod s tabuľkou udalostí; tri krokované ukážky: stránka reagujúca na klik, písanie a klávesy, cesta udalosti v dvoch boxoch, delegovanie na zozname úloh; preč sú `handleEvent`, `AbortController` a `CustomEvent` (posledné dva ostali v ťaháku) |
+| 3.8 | Memory leaks | odstránená | celá, obsah sa nikam nepresunul |
 | 4.1 | Kópie a referencie | drobná úprava | veta o poliach namiesto záložky „Polia“ |
 | 4.2 | Scope a closures | odstránená | celá, obsah sa nikam nepresunul |
 | 4.3 | Event loop | prerobená | porovnávacia tabuľka zamrznutia a konzola |

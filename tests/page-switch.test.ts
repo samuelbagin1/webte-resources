@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { describe, expect, it, vi } from "vitest"
 
-import { createSwitchStore, explanationsSwitch, PAGE_SWITCH_SCRIPT, sidebarSwitch, testingSwitch, type SwitchStorage } from "@/lib/page-switch"
+import { createSwitchStore, explanationsSwitch, PAGE_SWITCH_SCRIPT, sidebarSwitch, type SwitchStorage } from "@/lib/page-switch"
 
 const KEY = "webte:voľba"
 
@@ -54,7 +54,6 @@ describe("voľba nad úložiskom", () => {
   })
 
   it.each([
-    [testingSwitch, "data-testing"],
     [explanationsSwitch, "data-explanations"],
     [sidebarSwitch, "data-sidebar-open"],
   ])("$key: skript pred prvým vykreslením nastaví iba svoj atribút", (store, attribute) => {

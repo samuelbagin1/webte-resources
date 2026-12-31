@@ -7,7 +7,6 @@
 
 @custom-variant dark (&:is(.dark *));
 /* Vypnuté voľby lekcie (`lib/page-switch.ts`). */
-@custom-variant testing-off (&:is([data-testing="off"] *));
 @custom-variant explanations-off (&:is([data-explanations="off"] *));
 
 /* Pevné farby na bielych náhľadoch: v tmavom režime sa nemenia. */

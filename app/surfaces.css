@@ -52,11 +52,6 @@
         --fill-bottom: color-mix(in srgb, var(--primary-hover), black 10%);
     }
 
-    /* Vypnuté testovanie: kvíz ostáva pripojený (odpovede sa nestratia), ale nie je
-       vidieť ani v strome prístupnosti. Bez JavaScriptu atribút nie je. */
-    :root[data-testing="off"] [data-slot="quiz"] {
-        display: none;
-    }
     /* Vypnuté vysvetlenie: ostane popis lekcie, nadpisy ukážok a ukážky. Text označuje
        `lib/content/mark-explanations.mjs`. */
     :root[data-explanations="off"] :is([data-explanation], [data-step-explain]) {

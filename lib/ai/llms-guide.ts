@@ -21,7 +21,7 @@ function stepExample(course: Course, url: Url): string {
 /** Odseky a zoznamy medzi citátom a prvým nadpisom; nadpisy sem formát llms.txt nedovoľuje. */
 export function guideLines(course: Course, url: Url): string[] {
   return [
-    "Statický web bez servera, účtov a API. Kapitoly obsahujú lekcie. Lekcia má text, krokované scény (kód a jeho účinok), zhrnutie a kvíz.",
+    "Statický web bez servera, účtov a API. Kapitoly obsahujú lekcie. Lekcia má text, krokované scény (kód a jeho účinok), zhrnutie a ťahák.",
     "",
     `- Adresa lekcie: ${url("/<kapitola>/<lekcia>/")}`,
     `- Odkaz na krok: adresa lekcie a \`#krok-<scéna>-<n>\`, kde \`n\` sa čísluje od 1${stepExample(course, url)}. Odkazy neskladaj z hlavy, všetky sú v llms-full.txt.`,
@@ -33,9 +33,8 @@ export function guideLines(course: Course, url: Url): string[] {
     "",
     "Hranice:",
     "",
-    "- Nástroje nepíšu do polí, nespúšťajú ukážky a neodpovedajú na kvízy.",
+    "- Nástroje nepíšu do polí a nespúšťajú ukážky.",
     "- Postup študenta je iba v úložisku jeho prehliadača. Z webu ani zo súborov sa nedá zistiť.",
-    "- Prepínač „Testovanie“ v hornej lište lekcie skryje kvízy „Over sa“. Chýbajúci kvíz preto neznamená, že ho lekcia nemá.",
     "- Lekcie nie sú oficiálne materiály predmetu.",
   ]
 }

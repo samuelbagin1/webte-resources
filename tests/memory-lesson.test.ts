@@ -9,7 +9,7 @@ import { ref } from "@/lib/scenario/trace-memory"
 import type { ReachState } from "@/lib/scenario/trace-reach"
 import { verifyTrace } from "@/lib/trace/run-trace"
 
-import { dosiahnutelnost } from "../content/03-dom/08-memory-leaks.steps"
+import { dosiahnutelnost } from "./fixtures/scenarios/dosiahnutelnost"
 
 const LEAKS = Object.keys(LEAK_SOURCES) as LeakId[]
 

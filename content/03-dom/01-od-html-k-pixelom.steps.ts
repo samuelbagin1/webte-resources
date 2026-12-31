@@ -18,15 +18,15 @@ export const vykreslovanie = renderingScenario({
   mode: "pipeline",
   steps: [
     { id: "dom", title: "HTML → DOM", files: karta, focus: [9, 10, 11, 12],
-      explain: "Parser z HTML vytvorí prvky a textové uzly. V podstrome oznamu je aj prvok `span` s textom Koncept." },
+      explain: "Parser prečíta HTML a postaví z neho strom. Je v ňom aj `span` s textom Koncept, hoci ho v náhľade nevidno." },
     { id: "cssom", title: "CSS → CSSOM", files: karta, focus: [1, 7],
-      explain: "Prehliadač spracuje CSS na pravidlá v CSSOM. Zhodné selektory a kaskáda určia, ktoré deklarácie sa na prvok uplatnia." },
+      explain: "Z CSS vzniknú dve pravidlá. Selektory a kaskáda určia, ktoré deklarácie dostane ktorý prvok z DOM." },
     { id: "render", title: "Render tree", files: karta, focus: [7],
-      explain: "`display: none` vynechá box prvku aj jeho potomkov. Uzly prvku a textu Koncept ostávajú v DOM." },
+      explain: "Spojením DOM a štýlov vznikne strom toho, čo dostane miesto na stránke. `span` má `display: none`, preto tu chýba aj s textom. V DOM ostáva." },
     { id: "layout", title: "Layout", files: karta, focus: [2, 3],
-      explain: "Layout určí polohu a rozmery boxu. K šírke obsahu 140 px sa pripočíta po 8 px paddingu na oboch stranách." },
+      explain: "Layout vypočíta polohu a rozmery. K obsahu širokému 140 px pridá 8 px paddingu vľavo aj vpravo, box má teda 156 px." },
     { id: "paint", title: "Paint", files: karta, focus: [4, 5],
-      explain: "Pri paint prehliadač pripraví vykreslenie pozadia a textu na určených miestach. Farby ukážky vychádzajú z vypočítaných štýlov." },
+      explain: "Až teraz sa kreslí pozadie a text, na miestach z layoutu. Keď neskôr zmeníš iba farbu, rozmery sa znova počítať nemusia." },
   ],
 })
 

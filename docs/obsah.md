@@ -380,23 +380,23 @@ export const scena = domScenario({
 
 Krok pridá jeden kompletný blok `code`. V kroku N sa vykonajú bloky 1 až N v spoločnom rozsahu. `bindings` sleduje pomenované premenné od ich zavedenia po koniec scény. `inspect` je mapa `{ popis: "výraz" }` pre čítania v aktuálnom kroku. Výraz zapisuj bez vedľajších účinkov, pretože po mutácii sa číta znova. `focus` ukazuje na meno z `bindings` alebo `inspect`. Výnimka v ukážke sa vypíše spolu s konzolou. `npm run content:check` overí syntax kumulatívnych blokov bez vykonania zdroja.
 
-`formatted` pridá prepínač alternatívneho HTML. `navigation: { goal: "Druhý odsek" }` pridá ovládanie natívnej navigácie s cieľovým textom. Scénu vlož cez `<DomScene id="a" title="Tvorba prvku" scenario={scena} />`.
+`formatted` pridá prepínač alternatívneho HTML. `navigation: { goal: "Druhý odsek" }` pridá ovládanie natívnej navigácie s cieľovým textom. `keep: "#zoznam"` zachová deti, ktoré používateľ pridal na začiatok alebo na koniec tohto prvku, aj po prechode na iný krok. Vracajú sa z HTML bez vlastných poslucháčov, preto na nich klik obslúž na rodičovi. Zmeny prvkov z HTML alebo z kódu kroku sa nedržia; vysvetlenie kroku potom nesmie uvádzať ich presný počet. Scénu vlož cez `<DomScene id="a" title="Tvorba prvku" scenario={scena} />`.
 
-`domParserScenario({ prefix, steps })` spracuje postupne pridávané úseky `html`. Voliteľný `prefix` typicky obsahuje doctype a nový riadok. `stack` uvádza otvorené prvky tesne pred koncom vstupu, `implied` je zoznam selektorov uzlov doplnených parserom a `target` označuje výsledok v kroku. Voliteľné `tokens` rozdelia jeden úsek na menšie hranice, pričom spojením musia dať presné `html` kroku. Pozri [ukážku parsera](../content/03-dom/02-co-je-dom.steps.ts).
+`domParserScenario({ prefix, steps })` spracuje postupne pridávané úseky `html`. Voliteľný `prefix` typicky obsahuje doctype a nový riadok. `stack` uvádza otvorené prvky tesne pred koncom vstupu, `implied` je zoznam selektorov uzlov doplnených parserom a `target` označuje výsledok v kroku. Voliteľné `tokens` rozdelia jeden úsek na menšie hranice, pričom spojením musia dať presné `html` kroku. Žiadna lekcia ho teraz nepoužíva, [ukážka parsera](../tests/fixtures/scenarios/parser.ts) je v katalógu.
 
 V kroku použi `result: ["názov čítania"]`, keď do hlavného panelu patria konkrétne výsledky z `inspect` alebo `bindings`. `result: []` ponechá zmeny stromu, atribútov a textu. Doplňujúce čítania ostávajú pod vysvetlením.
 
 Panel a tlačidlo „Kopírovať“ používajú iba `code`. Do `after` zapíš skryté meranie alebo doplňujúce ovládanie náhľadu. Vykoná sa v tom istom rozsahu po kóde kroku a pred odčítaním `inspect`. `npm run content:check` odmietne názov `domLab` v zobrazenom kóde.
 
-V scéne s `lab: "prototype"` zavolaj `domLab.prototype(uzol, ["click", "disabled"], ["click"])` v `after`. Druhý argument vyberá členy, tretí zvýraznené členy. V `inspect` môžeš čítať `domLab.layers()`. Pri `lab: "events"` runtime automaticky zaznamenáva volania registrovaných poslucháčov vrátane `eventPhase`, `currentTarget` a `composedPath()`. V meraní použi `domLab.event()` a `domLab.listeners(tlacidlo)`. Náhľad obnoví snímku po kliknutí alebo zmene ovládacieho prvku.
+V scéne s `lab: "prototype"` zavolaj `domLab.prototype(uzol, ["click", "disabled"], ["click"])` v `after`. Druhý argument vyberá členy, tretí zvýraznené členy. V `inspect` môžeš čítať `domLab.layers()`. Pri `lab: "events"` runtime automaticky zaznamenáva volania registrovaných poslucháčov vrátane `eventPhase`, `currentTarget` a `composedPath()`. V meraní použi `domLab.event()` a `domLab.listeners(tlacidlo)`. Vpravo je cesta udalosti (`EventPath`). `lab: "event-object"` zaznamenáva to isté, ale namiesto cesty ukáže kartu poslednej udalosti (`EventObject`), hodí sa na jednoduché reakcie na klik a písanie. Náhľad obnoví snímku po kliknutí alebo zmene ovládacieho prvku. Udalosť `submit` v náhľade nenastane, lebo iframe nemá `allow-forms`.
 
-`lab: "markup"` dovoľuje použiť `execution` ako vykonateľnú náhradu `code`, napríklad pri inertnej analýze vstupu. Rozdiel vysvetli v texte lekcie. `lab: "console"` pridá mini konzolu s pevnou sadou príkazov. Príklady obsahujú [tvorba uzlov](../content/03-dom/06-tvorba.steps.ts) a [ukážka spracovania vstupu](../content/03-dom/06-tvorba.xss.steps.ts). [Rozhodnutie o izolácii](rozhodnutia/0012-obmedzena-dom-konzola.md).
+`lab: "markup"` dovoľuje použiť `execution` ako vykonateľnú náhradu `code`, napríklad pri inertnej analýze vstupu. Rozdiel vysvetli v texte lekcie. `lab: "console"` pridá mini konzolu s pevnou sadou príkazov. Žiadna lekcia ich teraz nepoužíva, [scéna s konzolou](../tests/fixtures/visualizers/dom.ts) a [spracovanie vstupu](../tests/fixtures/scenarios/inertny-vstup.ts) sú v katalógu. Rozhodnutia: [izolácia](rozhodnutia/0012-obmedzena-dom-konzola.md), [vyradenie z lekcie](rozhodnutia/0050-vyradenie-innerhtml.md).
 
 ## Vykresľovanie a ARIA
 
 Lekcia [Od HTML k pixelom](../content/03-dom/01-od-html-k-pixelom.mdx) používa `renderingScenario({ mode, steps })` v režime `pipeline`. Režim `aria` (odhad textu čítačky) už žiadna lekcia nemá, drží ho test s [vlastným tlačidlom](../tests/fixtures/scenarios/aria-tlacidlo.ts). Každý krok má `id`, `title`, `explain`, `files: { html, css?, js? }` a `focus` (číslované riadky od nuly). Zdroj v kóde aj pri kopírovaní obsahuje HTML spolu so štýlom a skriptom. Validácia pri `content:check` overuje poradie, cieľ merania, rozsah riadkov, predpovede a syntax skriptu.
 
-Režim `pipeline` ukazuje päť pohľadov na rovnaký dokument. Režim `aria` ukazuje kroky od klikateľného `div` po natívny `button`. `ThreeTreesScene` vytvorí HTML a CSS aktuálnej kombinácie prepínačov cez `treeFiles`.
+Režim `pipeline` ukazuje päť pohľadov na rovnaký dokument. Režim `aria` ukazuje kroky od klikateľného `div` po natívny `button`. Skrývanie prvku ukazuje karta `<HideCard />`, jej texty a kód sú v `lib/css/hide-ways.ts`.
 
 ## Sieťová scéna a Tri vrstvy
 
@@ -552,13 +552,14 @@ Zle: „Text sa konečne môže nadýchnuť.“
 
 ## MDX komponenty
 
-Tieto komponenty sú v každej lekcii bez importu (zoznam je v `components/mdx/index.ts`). Nadpisy, odseky, zoznamy, `code` a odkazy majú štýl automaticky.
+Tieto komponenty sú v každej lekcii bez importu (zoznam je v `components/mdx/index.ts`). Ktorý na čo použiť a v ktorej lekcii je vzor, hovorí [katalóg komponentov](../skills/webte-author/references/komponenty.md). Nadpisy, odseky, zoznamy, `code` a odkazy majú štýl automaticky.
 
 | Komponent | Props |
 |---|---|
 | `<Scene>` | `id` (povinné, jedinečné na stránke, tvorí adresu `#krok-<id>-<n>`), `title` (povinné), `scenario` (povinné), `tabs` (nepovinné, napr. `["css", "html"]`; predvolene `css`, `tailwind` ak má scenár `tw`, a `html`) |
 | `<RenderingScene>` | `id`, `title`, `scenario` z `renderingScenario` |
-| `<ThreeTreesScene />` | žiadne |
+| `<HideCard />` | žiadne |
+| `<DomWalk />` | žiadne |
 | `<DomScene>` | `id`, `title`, `scenario` z `domScenario` alebo `domParserScenario` |
 | `<DomOverview>` | `data` z `domOverview(source)` |
 | `<ModelScene>`, `<ModelSnippets>` | `id`, `title`, `scenario` alebo `snippets` z `modelScenario` |
@@ -572,7 +573,7 @@ Tieto komponenty sú v každej lekcii bez importu (zoznam je v `components/mdx/i
 | `<JsonXml>` | `json`, `xml` |
 | `<JsonParseDemo />` | žiadne |
 | `<OrderQuiz>` | Vlastnosti otázky z `orderQuestion({ items, answer, explain })`, zápis `<OrderQuiz {...otazka} />`; voliteľne `title`. `items` obsahujú dvojice `{ id, label }`, `answer` je správne poradie identifikátorov. |
-| `<Quiz>` | `id` (povinné), `questions` (`{ question, options, answer, explain? }[]`), `title` (predvolene „Over sa“). Lekcia je dokončená po skontrolovaní všetkých otázok, preto ho má mať každá. Čitateľ si kvízy môže skryť prepínačom „Testovanie“ v hornej lište ([ADR 0026](rozhodnutia/0026-prepinac-testovania.md)), preto na kvíz v texte lekcie neodkazuj. |
+| `<Quiz>` | `id` (povinné), `questions` (`{ question, options, answer, explain? }[]`), `title` (predvolene „Over sa“). Má ho mať každá lekcia, ale web ho nevykreslí, rovnako ako `<OrderQuiz>` a `<PredictCard>` ([ADR 0051](rozhodnutia/0051-kvizy-sa-nezobrazuju.md)). Na kvíz v texte lekcie neodkazuj. |
 | `<Term>` | pojem z `content/_glossary.json` s definíciou po kliknutí: `<Term>prototyp</Term>` alebo `<Term term="kaskáda">kaskádou</Term>`. Používaj iba tam, kde lekcia prvýkrát použije pojem z inej kapitoly; nie v nadpisoch, odkazoch a v `## Zhrnutie`. Neznámy pojem zastaví build. |
 | `<Cheatsheet>` | `children` (text s kódom), `lang` (`css`, `html`, `javascript`, `json`, `http`; predvolene `css`), `title` (predvolene „Ťahák“) |
 | `<Playground>` | `title` (povinné), `scenario` (z `cssPlayground`), `tabs`, `stacked` (CSS a pod ním HTML namiesto záložiek), `columns` (dva stĺpce ako v `Scene`; každá hodnota ovládača potrebuje `tw`) |
@@ -612,7 +613,7 @@ V otázkach, možnostiach a vysvetleniach `Quiz` a `PredictCard` platí `**tučn
 | nadpis bez ukážky (Zhrnutie) | skrytý |
 | vysvetlenie kroku v scéne | skryté |
 | „Čo sa zmenilo“, ukážky a všetky ostatné komponenty vrátane `<TagAtlas>` | ostanú |
-| `<Quiz>`, `<OrderQuiz>`, `<PredictCard>` | ostanú, ale nadpis samy neudržia |
+| `<Quiz>`, `<OrderQuiz>`, `<PredictCard>` | na webe nie sú nikdy, nadpis samy neudržia |
 
 Daj preto každej ukážke nadpis, ktorý hovorí, čo sa v nej mení. Pokyn, čo má čitateľ urobiť alebo sledovať, napíš pred ukážku, nie za ňu.
 
@@ -703,7 +704,7 @@ import { karta, kviz, tahak } from "./99-priklad.steps"
 
 Štyri pravidlá postupne menia jeden `div`.
 
-<Scene id="a" title="Karta krok za krokom" scenario={karta} />
+<Scene id="a" title="Karta krok za krokom" scenario={karta} columns />
 
 ## Zhrnutie
 
@@ -720,9 +721,9 @@ import { karta, kviz, tahak } from "./99-priklad.steps"
 
 - [ ] Frontmatter prejde schémou a má `lecture` a `slides` (ak téma vychádza z prednášky, pozri [zdroje](#zdroje-a-autorské-práva)).
 - [ ] `description` jednou vetou hovorí, čo lekcia ukazuje.
-- [ ] Scéna má 4–9 krokov (referenčná lekcia má 11, lebo ukážka má 11 pravidiel). Každý krok mení jednu vec, má `explain` a v paneli „Čo sa zmenilo“ aspoň jeden riadok, ak zmena má byť viditeľná.
-- [ ] Každý krok má `tw` a záložky CSS a Tailwind dávajú rovnaký výsledok.
-- [ ] Záverečný kvíz s 3–5 otázkami.
+- [ ] Scéna má 3–9 krokov (referenčná lekcia má 11, lebo ukážka má 11 pravidiel). Každý krok mení jednu vec, má `explain` a v paneli „Čo sa zmenilo“ aspoň jeden riadok, ak zmena má byť viditeľná.
+- [ ] CSS scéna má `columns`, každý krok má `tw` a CSS aj Tailwind dávajú rovnaký výsledok.
+- [ ] Záverečný kvíz s 3–5 otázkami (iba v súbore).
 - [ ] Zhrnutie s 3–5 bodmi a ťahák.
 - [ ] Pri vypnutom prepínači „Vysvetlenie“ sú ukážky zrozumiteľné z nadpisu a popisu lekcie.
 - [ ] Funguje klávesnica (← → medzera R T ?), mobil, tmavý režim a `prefers-reduced-motion`.

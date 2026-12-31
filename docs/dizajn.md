@@ -59,7 +59,7 @@ Rozhodnutie: [ADR 0025](rozhodnutia/0025-vizualny-smer.md).
 | Karta lekcie | `components/shell/cards/`: rám, tmavá obrazovka s kresbou, názov a popis; celá karta je jeden odkaz |
 | Hlavné tlačidlo | prechod z `--primary` do `--primary-hover` s 1 px svetlou hornou hranou; biely text má na oboch koncoch prechodu aspoň 4,7 : 1. Ostatné tlačidlá sú bez výplne. |
 | Záložky | nevybraná má plnú farbu `--muted-foreground` (60 % textu malo 4,2 : 1); vybraná v tmavom režime `--border` |
-| Prepínače lekcie | `components/shell/switches/` („Vysvetlenie“, „Testovanie“), iba na lekciách: popis a dráha od 1280 px, pod tým ikona. Stav vzhľadu riadia varianty `explanations-off:` a `testing-off:` z atribútov na `<html>`. Vyhľadávanie je pod 1024 px iba ikona. |
+| Prepínač lekcie | `components/shell/switches/` („Vysvetlenie“), iba na lekciách: popis a dráha od 1280 px, pod tým ikona. Stav vzhľadu riadi variant `explanations-off:` z atribútu na `<html>`. Vyhľadávanie je pod 1024 px iba ikona. |
 | Kód v odkaze | bez sivej plochy, s vlasovým obrysom; modrý text na `--muted` mal 4,19 : 1 |
 | Pohyb | pribudol posun gombíka prepínača (vypnutý pri obmedzenom pohybe) a kreslenie šípok dedenia v strome prvkov (vysvetľuje smer dedenia, pri obmedzenom pohybe iba prelínanie); ostatné sú krátke farebné prechody komponentov |
 
@@ -77,7 +77,7 @@ Pozadia riadkov a farby konceptov sú v `app/globals.css` (`:root` aj `.dark`) a
 | `--js` | `oklch(0.58 0.14 85)` | `oklch(0.82 0.14 90)` | koncept JavaScript |
 | `--dom` | `oklch(0.55 0.15 150)` | `oklch(0.75 0.15 150)` | koncept DOM a HTTP |
 
-Pozadia sú svetlé (svetlý režim) alebo tmavé (tmavý režim) a text zostáva v `--foreground` a farbách Shiki, takže kontrast textu sa nemení. Farby konceptov sú len okraje a akcenty (nie text), potrebujú aspoň 3 : 1 voči pozadiu (vypočítané: svetlý režim 4.2 až 4.8 : 1, tmavý 7.5 až 11.3 : 1). Stav riadku nikdy nenesie iba farba: `+`, `~`, `−`, `▶`, prečiarknutie a skrytý popis pre čítače obrazovky (`sr-only`); stlmený riadok má 40 % nepriehľadnosť.
+Pozadia sú svetlé (svetlý režim) alebo tmavé (tmavý režim) a text zostáva v `--foreground` a farbách Shiki, takže kontrast textu sa nemení. Farby konceptov sú len okraje a akcenty (nie text), potrebujú aspoň 3 : 1 voči pozadiu (vypočítané: svetlý režim 4.2 až 4.8 : 1, tmavý 7.5 až 11.3 : 1). Stav riadku nikdy nenesie iba farba: `+`, `~`, `−`, `▶`, prečiarknutie a skrytý popis pre čítače obrazovky (`sr-only`); stlmený riadok má 40 % nepriehľadnosť. Vlastnosti v JavaScripte (`uzol.parentNode`) dostanú modrú konštánt z tej istej témy (`lib/highlight.ts`).
 
 ## Tokeny box modelu
 

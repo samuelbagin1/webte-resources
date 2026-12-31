@@ -1,6 +1,6 @@
 /**
- * Voľby vzhľadu stránky, ktoré si prehliadač pamätá: testovanie, vysvetlenie a
- * bočný panel. Každá má jeden kľúč v `localStorage` a jeden atribút na `<html>`.
+ * Voľby vzhľadu stránky, ktoré si prehliadač pamätá: vysvetlenie a bočný
+ * panel. Každá má jeden kľúč v `localStorage` a jeden atribút na `<html>`.
  * Ukladá sa iba hodnota `off`; bez záznamu je voľba zapnutá. Vzhľad riadi CSS
  * podľa atribútu, takže skryté komponenty ostávajú pripojené.
  */
@@ -72,12 +72,8 @@ function createPageSwitch({ key, attribute }: PageSwitchNames): PageSwitch {
   )
 }
 
-const TESTING = { key: "webte:testing", attribute: "data-testing" }
 const EXPLANATIONS = { key: "webte:explanations", attribute: "data-explanations" }
 const SIDEBAR = { key: "webte:sidebar", attribute: "data-sidebar-open" }
-
-/** Kvíz „Over sa“ na konci lekcie. */
-export const testingSwitch = createPageSwitch(TESTING)
 
 /** Text lekcie, zhrnutie, ťahák a vysvetlenia v ukážkach. */
 export const explanationsSwitch = createPageSwitch(EXPLANATIONS)
@@ -87,5 +83,5 @@ export const sidebarSwitch = createPageSwitch(SIDEBAR)
 
 /** Skript do `<head>`: atribúty nastaví pred prvým vykreslením, aby nič nebliklo. */
 export const PAGE_SWITCH_SCRIPT = `try{${JSON.stringify(
-  [TESTING, EXPLANATIONS, SIDEBAR].map(({ key, attribute }) => [key, attribute])
+  [EXPLANATIONS, SIDEBAR].map(({ key, attribute }) => [key, attribute])
 )}.forEach(function(s){if(localStorage.getItem(s[0])==="off")document.documentElement.setAttribute(s[1],"off")})}catch(e){}`

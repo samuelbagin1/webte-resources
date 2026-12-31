@@ -1,6 +1,6 @@
 # 0020 · Postup študenta: čo je navštívená a dokončená lekcia
 
-Dátum: 2026-12-22 · Stav: prijaté
+Dátum: 2026-12-22 · Stav: prijaté; dokončenie lekcie pozastavil [ADR 0051](0051-kvizy-sa-nezobrazuju.md)
 
 ## Kontext
 

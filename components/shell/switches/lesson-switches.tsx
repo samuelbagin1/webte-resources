@@ -1,10 +1,10 @@
 "use client"
 
 import { Switch } from "@ui-sdk/react/switch"
-import { BookOpen, BookX, ListChecks, ListX, type LucideIcon } from "lucide-react"
+import { BookOpen, BookX, type LucideIcon } from "lucide-react"
 
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
-import { explanationsSwitch, testingSwitch, type PageSwitch } from "@/lib/page-switch"
+import { explanationsSwitch, type PageSwitch } from "@/lib/page-switch"
 import { cn } from "@/lib/utils"
 
 import { usePageSwitch } from "./use-page-switch"
@@ -64,34 +64,20 @@ function HeaderSwitch({ store, label, icons, hints, off }: HeaderSwitchProps) {
   )
 }
 
-/** Prepínače lekcie: vysvetlenia a kvízy „Over sa“. */
+/** Prepínače lekcie: vysvetlenia. */
 export function LessonSwitches() {
   return (
-    <>
-      <HeaderSwitch
-        store={explanationsSwitch}
-        label="Vysvetlenie"
-        icons={{ on: BookOpen, off: BookX }}
-        hints={{ on: "Vysvetlenia sa ukazujú", off: "Ukazujú sa iba popisy a ukážky" }}
-        off={{
-          hideIcon: "explanations-off:hidden",
-          showIcon: "explanations-off:max-xl:block",
-          track: "explanations-off:border-input explanations-off:bg-muted",
-          thumb: "explanations-off:translate-x-0 explanations-off:bg-muted-foreground",
-        }}
-      />
-      <HeaderSwitch
-        store={testingSwitch}
-        label="Testovanie"
-        icons={{ on: ListChecks, off: ListX }}
-        hints={{ on: "Kvízy „Over sa“ sa ukazujú", off: "Kvízy „Over sa“ sú skryté" }}
-        off={{
-          hideIcon: "testing-off:hidden",
-          showIcon: "testing-off:max-xl:block",
-          track: "testing-off:border-input testing-off:bg-muted",
-          thumb: "testing-off:translate-x-0 testing-off:bg-muted-foreground",
-        }}
-      />
-    </>
+    <HeaderSwitch
+      store={explanationsSwitch}
+      label="Vysvetlenie"
+      icons={{ on: BookOpen, off: BookX }}
+      hints={{ on: "Vysvetlenia sa ukazujú", off: "Ukazujú sa iba popisy a ukážky" }}
+      off={{
+        hideIcon: "explanations-off:hidden",
+        showIcon: "explanations-off:max-xl:block",
+        track: "explanations-off:border-input explanations-off:bg-muted",
+        thumb: "explanations-off:translate-x-0 explanations-off:bg-muted-foreground",
+      }}
+    />
   )
 }

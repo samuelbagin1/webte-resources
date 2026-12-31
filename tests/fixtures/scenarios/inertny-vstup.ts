@@ -1,3 +1,5 @@
+/** Krokovaná ukážka vyradená z lekcie Tvorba, vkladanie, odstraňovanie. Drží `lab: "markup"` a náhradu `execution` v `DomScene` otestované. */
+
 import { domScenario } from "@/lib/scenario/dom"
 
 const markup = '<script>/* ukážkový obsah */</script><img src="chyba" onerror="/* obsluha */">'

@@ -1,133 +1,146 @@
 import { domScenario } from "@/lib/scenario/dom"
 import { orderQuestion } from "@/lib/scenario/order-question"
 
+const NA_TLACIDLE = "Poslucháči na tlačidle"
+const NA_POLICKU = "Poslucháči na políčku"
+const tlacidlo = { [NA_TLACIDLE]: "domLab.listeners(plus)" }
+const policko = { [NA_POLICKU]: "domLab.listeners(meno)", Výpis: 'vypis.textContent || "—"' }
+
 export const posluchaci = domScenario({
-  lab: "events",
-  html: '<!doctype html><html lang="sk"><head><title>Poslucháči</title></head><body><button type="button">Klikni</button></body></html>',
+  lab: "event-object",
+  html: `<body>
+<button id="plus">Klikni</button>
+<p>Kliknutia: <b id="pocet">0</b></p>
+<label>Meno
+  <input id="meno" autocomplete="off">
+</label>
+<p id="vypis"></p>
+</body>`,
+  css: "body { color: black; } p { min-height: 1.5em; }",
   steps: [
-    { id: "add", title: "Pridaj poslucháča", code: `const tlacidlo =
-  document.querySelector("button");
-function pridaj(event) {
-  console.log(event.type);
+    { id: "klik", title: "Reaguj na kliknutie", code: `const plus = document
+  .querySelector("#plus");
+const pocet = document
+  .querySelector("#pocet");
+let kliky = 0;
+function pripocitaj() {
+  kliky += 1;
+  pocet.textContent = kliky;
 }
-tlacidlo.addEventListener("click", pridaj);`,
-      bindings: ["tlacidlo"], inspect: { Poslucháči: "domLab.listeners(tlacidlo)" }, focus: "tlacidlo", result: ["Poslucháči"],
-      explain: "`addEventListener` zaregistruje funkciu `pridaj` pre udalosť `click`. Odznak ukáže jedného registrovaného poslucháča." },
-    { id: "click", title: "Prečítaj objekt udalosti", code: "tlacidlo.click();",
-      inspect: { type: "domLab.event()?.type", target: "domLab.event()?.target", Poslucháči: "domLab.listeners(tlacidlo)" },
-      focus: "tlacidlo", result: ["type", "target"],
-      explain: "`click()` vyvolá udalosť a prehliadač ju odovzdá poslucháčovi. Klikni aj priamo v náhľade a porovnaj hodnotu `clientX` v karte udalosti." },
-    { id: "ina", title: "Odstránenie inej funkcie", code: `tlacidlo.removeEventListener(
-  "click", () => {},
+plus.addEventListener(
+  "click", pripocitaj
 );`,
-      inspect: { Poslucháči: "domLab.listeners(tlacidlo)" }, focus: "tlacidlo", result: ["Poslucháči"],
-      explain: "`removeEventListener` porovná referencie funkcií. Nová šípková funkcia sa preto nezhoduje s registrovaným poslucháčom." },
-    { id: "remove", title: "Odstráň registrovanú funkciu", code: 'tlacidlo.removeEventListener("click", pridaj);',
-      inspect: { Poslucháči: "domLab.listeners(tlacidlo)" }, focus: "tlacidlo", result: ["Poslucháči"],
-      explain: "Typ udalosti, referencia `pridaj` a predvolená hodnota `capture` sa zhodujú s registráciou. Prehliadač poslucháča odpojí." },
-    { id: "signal", title: "Pridaj spoločný signál", code: `const controller = new AbortController();
-const signal = controller.signal;
-tlacidlo.addEventListener(
-  "click", pridaj, { signal },
-);
-const obsluha = { handleEvent: pridaj };
-tlacidlo.addEventListener(
-  "focus", obsluha, { signal },
+      inspect: { ...tlacidlo, Kliknutia: "kliky" }, result: [NA_TLACIDLE, "Kliknutia"],
+      explain: "`addEventListener` povie prehliadaču: keď na tlačidlo niekto klikne, zavolaj `pripocitaj`. Takejto funkcii sa hovorí poslucháč. Jej názov píš bez zátvoriek, inak by sa zavolala hneď. Klikni na tlačidlo v náhľade, číslo narastie." },
+    { id: "objekt", title: "Prečítaj, čo sa stalo", code: `const vypis = document
+  .querySelector("#vypis");
+plus.addEventListener(
+  "click", (udalost) => {
+    vypis.textContent =
+      udalost.type + " na prvku " +
+      udalost.target.id;
+  }
 );`,
-      inspect: { Poslucháči: "domLab.listeners(tlacidlo)" }, focus: "tlacidlo", result: ["Poslucháči"],
-      explain: "Obe registrácie používajú ten istý `AbortSignal`. Poslucháč môže byť aj objekt s metódou `handleEvent`." },
-    { id: "abort", title: "Zruš poslucháčov naraz", code: "controller.abort();",
-      inspect: { Poslucháči: "domLab.listeners(tlacidlo)", "signal.aborted": "signal.aborted" },
-      focus: "tlacidlo", result: ["Poslucháči", "signal.aborted"],
-      explain: "`abort()` zruší všetky registrácie pripojené k tomuto signálu. Odznak zmizne a počet klesne na nulu." },
-    { id: "custom", title: "Vyšli vlastnú udalosť", code: `tlacidlo.addEventListener("hotovo", pridaj);
-const hotovo = new CustomEvent("hotovo", {
-  detail: "Uložené",
-});
-tlacidlo.dispatchEvent(hotovo);`,
-      inspect: { type: "domLab.event()?.type", detail: "domLab.event()?.detail", Poslucháči: "domLab.listeners(tlacidlo)" },
-      focus: "tlacidlo", result: ["type", "detail", "Poslucháči"],
-      explain: "`dispatchEvent` vyvolá `hotovo` na tlačidle. Poslucháč dostane doplnkovú hodnotu v `detail`." },
+      inspect: { ...tlacidlo, Výpis: 'vypis.textContent || "—"' }, result: [NA_TLACIDLE, "Výpis"],
+      explain: "Poslucháč dostane od prehliadača objekt s údajmi o udalosti. `type` je jej názov a `target` prvok, na ktorom vznikla. Klikni na tlačidlo: tieto hodnoty uvidíš aj v karte vpravo. Tlačidlo má teraz dvoch poslucháčov a zavolajú sa obaja." },
+    { id: "pisanie", title: "Reaguj na písanie", code: `const meno = document
+  .querySelector("#meno");
+meno.addEventListener("input", () => {
+  vypis.textContent =
+    "Ahoj, " + meno.value;
+});`,
+      inspect: policko, result: [NA_POLICKU, "Výpis"],
+      explain: "Udalosť `input` nastane pri každej zmene textu v políčku. Napíš do neho svoje meno: pozdrav sa mení hneď, bez potvrdenia." },
+    { id: "klavesa", title: "Zisti stlačenú klávesu", code: `meno.addEventListener(
+  "keydown", (udalost) => {
+    if (udalost.key !== "Escape")
+      return;
+    meno.value = "";
+    vypis.textContent = "Vymazané";
+  }
+);`,
+      inspect: policko, result: [NA_POLICKU, "Výpis"],
+      explain: "`keydown` nastane pri stlačení klávesy a jej názov je v `key`. Napíš niečo do políčka a stlač Escape, text sa vymaže. Klávesu uvidíš v karte vpravo." },
+    { id: "zabran", title: "Zabráň bežnému správaniu", code: `const cislice = "0123456789";
+meno.addEventListener(
+  "keydown", (udalost) => {
+    if (cislice.includes(udalost.key))
+      udalost.preventDefault();
+  }
+);`,
+      inspect: { ...policko, ...tlacidlo }, result: [NA_POLICKU, "Výpis"],
+      explain: "Po `keydown` by prehliadač znak normálne napísal. `preventDefault()` mu to zakáže, preto políčko číslice neprijme. Písmená fungujú ďalej. Najčastejšie sa takto zabráni obnoveniu stránky pri odoslaní formulára, zápis je v ťaháku." },
+    { id: "odober", title: "Odober poslucháča", code: `plus.removeEventListener(
+  "click", pripocitaj
+);`,
+      inspect: { ...tlacidlo, Kliknutia: "kliky", Výpis: 'vypis.textContent || "—"' }, result: [NA_TLACIDLE, "Kliknutia", "Výpis"],
+      explain: "`removeEventListener` potrebuje tú istú udalosť a tú istú funkciu. Klikni na tlačidlo: počítadlo už stojí, druhý poslucháč však text pod políčkom stále vypíše. Toho by si takto neodobral, lebo jeho funkcia nemá názov." },
   ],
 })
 
-const poradieVolani = 'domLab.event()?.visits.map(({ currentTarget, phase }) => currentTarget + " (" + phase + ")").join(" · ")'
+const poradieVolani = `domLab.event()?.visits.map(({ currentTarget, phase }, i) =>
+  (i + 1) + ". " + currentTarget.replace(/.*#|>/g, "") + " (" + ["", "dole", "cieľ", "hore"][phase] + ")").join(" · ")`
+const poradieKroku = { inspect: { tlacidlo: "tlacidlo", Poradie: poradieVolani }, focus: "tlacidlo", result: ["Poradie"], after: "tlacidlo.click();" }
 
 export const cesta = domScenario({
   lab: "events",
-  html: `<!doctype html><html lang="sk"><head><title>Cesta udalosti</title></head><body>
-<div id="obal"><ul tabindex="0" aria-label="Položky"><li><button type="button">Položka 1</button></li></ul></div>
-<label><input type="checkbox" disabled> stopPropagation()</label>
-<button type="button" id="pridat" hidden>Pridaj položku</button></body></html>`,
-  css: `#obal { border: 1px solid #53656c; padding: 3px; margin-bottom: 4px; }
-ul { padding: 2px 2px 2px 1.5em; margin: 0; max-height: 3.75em; overflow: auto; }
-li { padding: 2px; border: 1px solid #bac5c9; }
-label { font-size: .82rem; }`,
+  html: `<body>
+<div id="vonkajsi">vonkajsi
+  <div id="vnutorny">vnutorny
+    <button id="tlacidlo">
+      tlacidlo
+    </button>
+  </div>
+</div>
+</body>`,
+  css: "body { color: black; } div { padding: .75rem; border: 2px solid; border-radius: .5rem; } #vonkajsi { background: #dbeafe; border-color: #2563eb; } #vnutorny { background: #ffedd5; border-color: #ea580c; margin-top: .5rem; } button { display: block; margin-top: .5rem; }",
   steps: [
-    { id: "capture", title: "Zachytávanie na predkovi", code: `const obal = document.querySelector("#obal");
-function zapis(e) {
-  const meno = e.currentTarget.localName;
-  console.log(e.eventPhase, meno);
+    { ...poradieKroku, id: "ciel", title: "Poslucháč na tlačidle", code: `const tlacidlo = document
+  .querySelector("#tlacidlo");
+function zapis(udalost) {
+  console.log(
+    udalost.currentTarget.id
+  );
 }
-obal.addEventListener("click", zapis, true);`,
-      after: `const klikni = () => obal.querySelector("button").click();
-klikni();`,
-      inspect: { ciel: 'obal.querySelector("button")', Poradie: poradieVolani }, focus: "ciel", result: ["Poradie"],
-      explain: "Tretí argument `true` zapne zachytávanie. Poslucháč na obale sa vykoná počas zostupu k tlačidlu a `eventPhase` má hodnotu 1." },
-    { id: "target", title: "Poslucháč v cieli", code: `const ciel = obal.querySelector("button");
-ciel.addEventListener("click", zapis);`,
-      after: "klikni();",
-      inspect: { ciel: "ciel", Poradie: poradieVolani }, focus: "ciel", result: ["Poradie"],
-      explain: "Po zachytávaní vykoná prehliadač poslucháča na tlačidle. Počas cieľovej fázy má `eventPhase` hodnotu 2." },
-    { id: "bubble", title: "Bublanie k predkom", code: `const li = obal.querySelector("li");
-li.addEventListener("click", zapis);
-obal.addEventListener("click", zapis);`,
-      after: "klikni();",
-      inspect: { ciel: "ciel", Poradie: poradieVolani }, focus: "ciel", result: ["Poradie"],
-      explain: "Pri bublaní sa poslucháči bez `capture` vykonajú najprv na `li`, potom na `div`. Obe volania majú `eventPhase` 3." },
-    { id: "stop", title: "Zastav šírenie v cieli", code: `const stop = document.querySelector("input");
-ciel.removeEventListener("click", zapis);
-ciel.addEventListener("click", (e) => {
-  zapis(e);
-  if (stop.checked) e.stopPropagation();
-});`,
-      after: `stop.disabled = false;
-stop.checked = true;
-stop.onchange = klikni;
-klikni();`,
-      inspect: { ciel: "ciel", Poradie: poradieVolani }, focus: "ciel", result: ["Poradie"],
-      explain: "`stopPropagation()` v cieli zabráni doručeniu udalosti ďalším uzlom. Zachytávanie na obale už prebehlo." },
-    { id: "delegacia", title: "Deleguj kliknutia na ul", code: `const ul = obal.querySelector("ul");
-let vybavena = "—";
-ul.addEventListener("click", (e) => {
-  const riadok = e.target.closest("li");
-  if (riadok?.parentElement !== ul) return;
-  zapis(e);
-  vybavena = riadok.textContent;
-});`,
-      after: "stop.checked = false; klikni();",
-      inspect: { ul: "ul", "Vybavená položka": "vybavena", "Poslucháči na ul": "domLab.listeners(ul)" },
-      focus: "ul", result: ["Vybavená položka", "Poslucháči na ul"],
-      explain: "Poslucháč na `ul` použije `event.target.closest('li')` na určenie položky. Potom overí, či položka patrí priamo do tohto zoznamu." },
-    { id: "nova", title: "Pridaj novú položku", code: `function pridajPolozku() {
-  const li = document.createElement("li");
-  const button =
-    document.createElement("button");
-  button.type = "button";
-  button.textContent =
-    "Položka " + (ul.children.length + 1);
-  li.append(button);
-  ul.append(li);
-  return button;
-}
-const nova = pridajPolozku();`,
-      after: `const pridaj = document.querySelector("#pridat");
-pridaj.hidden = false;
-pridaj.onclick = pridajPolozku;
-nova.click();`,
-      inspect: { ul: "ul", "Vybavená položka": "vybavena", "Poslucháči na ul": "domLab.listeners(ul)" },
-      focus: "ul", result: ["Vybavená položka", "Poslucháči na ul"],
-      explain: "Kliknutie z novej položky prebublá k existujúcemu poslucháčovi na `ul`. Počet jeho registrácií zostane jeden." },
+tlacidlo.addEventListener(
+  "click", zapis
+);`,
+      explain: "Klik prejde cez oba boxy až k tlačidlu, ktoré je jeho cieľom. Boxy zatiaľ poslucháča nemajú, preto sa zavolá iba ten na tlačidle." },
+    { ...poradieKroku, id: "bublanie", title: "Bublanie hore", code: `const vnutorny = document
+  .querySelector("#vnutorny");
+const vonkajsi = document
+  .querySelector("#vonkajsi");
+vnutorny.addEventListener(
+  "click", zapis
+);
+vonkajsi.addEventListener(
+  "click", zapis
+);`,
+      explain: "Klikol si iba na tlačidlo, no zavolali sa aj poslucháči na boxoch okolo neho. Udalosť totiž po cieli pokračuje hore k rodičom: najprv `vnutorny`, potom `vonkajsi`. Tomu sa hovorí bublanie." },
+    { ...poradieKroku, id: "target", title: "target a currentTarget", code: `vonkajsi.removeEventListener(
+  "click", zapis
+);
+vonkajsi.addEventListener(
+  "click", (udalost) => {
+    console.log(
+      udalost.target.id,
+      udalost.currentTarget.id
+    );
+  }
+);`,
+      inspect: { tlacidlo: "tlacidlo", Poradie: poradieVolani, target: "domLab.event()?.target", currentTarget: "domLab.event()?.visits.at(-1).currentTarget" },
+      result: ["target", "currentTarget"],
+      explain: "Vonkajší box dostal namiesto `zapis` poslucháča, ktorý vypíše obe hodnoty. `target` je prvok, na ktorý si klikol. `currentTarget` je prvok, ktorého poslucháč práve beží, tu `vonkajsi`. Klikni v náhľade na oranžovú plochu: `target` sa zmení, `currentTarget` ostane." },
+    { ...poradieKroku, id: "zachytavanie", title: "Zachytávanie dole", code: `vonkajsi.addEventListener(
+  "click", zapis, true
+);`,
+      explain: "Tretí argument `true` zavolá poslucháča už cestou dole, teda skôr ako cieľ. Preto je `vonkajsi` v poradí prvý a potom znova na konci. V praxi sa používa zriedka." },
+    { ...poradieKroku, id: "stop", title: "Zastav udalosť", code: `tlacidlo.addEventListener(
+  "click", (udalost) => {
+    udalost.stopPropagation();
+  }
+);`,
+      explain: "`stopPropagation()` udalosť na tlačidle zastaví a k boxom hore sa už nedostane. Zachytávanie na boxe `vonkajsi` prebehlo ešte predtým. Tlačidlo je v poradí dvakrát, lebo má dvoch poslucháčov." },
   ],
 })
 
@@ -138,22 +151,49 @@ export const poradie = orderQuestion({
     { id: "ciel", label: "Poslucháč na cieli" },
   ],
   answer: ["zachytavanie", "ciel", "bublanie"],
-  explain: "Pri udalosti s bublaním prehliadač najprv prejde k cieľu, vykoná cieľových poslucháčov a potom pokračuje naspäť k predkom.",
+  explain: "Udalosť ide najprv dole k cieľu, zavolá jeho poslucháčov a potom pokračuje späť hore k predkom.",
 })
 
 export const kviz = [
-  { question: "Čo nájdeš v `event.currentTarget` v delegovanom poslucháčovi?", options: ["Prvok s poslucháčom", "Prvok, kde udalosť vznikla"], answer: 0,
-    explain: "`currentTarget` je počas volania poslucháča uzol, na ktorom je registrovaný." },
-  { question: "Kedy `abort()` odstráni poslucháča?", options: ["Ak bol registrovaný s týmto signálom", "Pri každom `click`"], answer: 0,
-    explain: "`abort()` zruší registrácie priradené k signálu konkrétneho `AbortController`." },
-  { question: "Kde je hodnota odovzdaná v `new CustomEvent('hotovo', { detail: 3 })`?", options: ["V `event.type`", "V `event.detail`"], answer: 1,
-    explain: "Typ je `hotovo`. Hodnota 3 je dostupná cez `event.detail`." },
+  { question: "Ktorý zápis je správny?", options: ["`tlacidlo.addEventListener(\"click\", uloz())`", "`tlacidlo.addEventListener(\"click\", uloz)`", "`tlacidlo.addEventListener(uloz, \"click\")`"], answer: 1,
+    explain: "Odovzdáva sa samotná funkcia bez zátvoriek. So zátvorkami by sa `uloz` zavolala hneď, nie až po kliknutí." },
+  { question: "Čo urobí `event.preventDefault()` pri odoslaní formulára?", options: ["Stránka sa neobnoví", "Udalosť nedostanú rodičia formulára", "Odoberie poslucháča"], answer: 0,
+    explain: "`preventDefault` zruší bežné správanie prehliadača. Cestu udalosti k rodičom zastavuje `stopPropagation`." },
+  { question: "Poslucháč je na `<ul>` a klikneš na `<li>` v ňom. Čo je `event.target`?", options: ["`<ul>`", "`document`", "`<li>`"], answer: 2,
+    explain: "`target` je prvok, na ktorom udalosť vznikla. Prvok s poslucháčom, teda `<ul>`, je v `currentTarget`." },
+  { question: "Prečo pri delegovaní fungujú aj neskôr pridané položky?", options: ["Prehliadač im poslucháča skopíruje", "Klik z nich vybuble k rodičovi, ktorý poslucháča má", "`addEventListener` sa zavolá znova"], answer: 1,
+    explain: "Položka vlastného poslucháča nepotrebuje. Klik z nej príde bublaním k rodičovi." },
 ]
 
-export const tahak = `const controller = new AbortController();
-uzol.addEventListener("click", obsluha, { signal: controller.signal });
-uzol.removeEventListener("click", obsluha);
-controller.abort();
-uzol.dispatchEvent(new CustomEvent("hotovo", { detail: 3 }));
-// V poslucháčovi: event.target, event.currentTarget,
-// event.eventPhase, event.composedPath(), event.stopPropagation()`
+export const tahak = `// pridanie a odobratie, tá istá funkcia
+prvok.addEventListener("click", uloz);
+prvok.removeEventListener("click", uloz);
+
+// objekt udalosti v poslucháčovi
+event.type // názov udalosti
+event.target // kde vznikla
+event.currentTarget // čí poslucháč beží
+event.key // klávesa pri keydown
+event.preventDefault(); // bez bežného správania
+event.stopPropagation(); // ďalej nepôjde
+
+// formulár bez obnovenia stránky
+formular.addEventListener("submit", (event) => {
+  event.preventDefault();
+});
+
+// delegovanie: jeden poslucháč na rodičovi
+zoznam.addEventListener("click", (event) => {
+  const uloha = event.target.closest("li");
+});
+
+// odobratie viacerých poslucháčov naraz
+const ovladac = new AbortController();
+const { signal } = ovladac;
+prvok.addEventListener("click", uloz, { signal });
+ovladac.abort();
+
+// vlastná udalosť s údajmi v event.detail
+prvok.dispatchEvent(
+  new CustomEvent("hotovo", { detail: 3 })
+);`

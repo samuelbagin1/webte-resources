@@ -1,49 +1,53 @@
 import { domScenario } from "@/lib/scenario/dom"
 
 export const hladanie = domScenario({
-  html: `<!doctype html><html lang="sk"><head><title>Vyhľadávanie prvkov</title></head><body>
-<div id="mContainer">
-  <button id="pridat" type="button" disabled>Pridaj položku</button>
-  <ul id="zoznam">
-    <li class="polozka">Položka 1</li>
-    <li class="polozka">Položka 2</li>
-    <li class="polozka">Položka 3</li>
-    <li class="polozka">Položka 4</li>
-  </ul>
-</div>
-</body></html>`,
+  html: `<body>
+<button id="pridat" disabled>
+  Pridaj položku
+</button>
+<ul id="zoznam">
+  <li class="polozka">Prvá</li>
+  <li class="polozka">Druhá</li>
+  <li>Bez triedy</li>
+  <li class="polozka">Tretia</li>
+</ul>
+</body>`,
+  css: "li { margin: .5rem 0; }",
+  keep: "#zoznam",
   steps: [
-    { id: "podla-id", title: "getElementById", code: 'const kontajner = document.getElementById("mContainer");',
-      inspect: { kontajner: "kontajner" }, focus: "kontajner",
-      explain: "`getElementById` hľadá presnú hodnotu atribútu `id`. V tejto ukážke je výsledkom jeden `HTMLDivElement`." },
-    { id: "podla-triedy", title: "getElementsByClassName", code: 'const zive = document.getElementsByClassName("polozka");',
-      inspect: { zive: "zive" }, focus: "zive",
-      explain: "Metóda vyberie prvky s triedou `polozka` a vráti ich ako živú `HTMLCollection`. Argument je meno triedy bez bodky." },
-    { id: "podla-znacky", title: "getElementsByTagName", code: 'const riadky = document.getElementsByTagName("li");',
+    { id: "podla-id", title: "getElementById", code: `const zoznam = document
+  .getElementById("zoznam");`,
+      inspect: { zoznam: "zoznam" }, focus: "zoznam",
+      explain: "Nájde prvok podľa atribútu `id`. Hodnotu napíš bez `#`. Každé `id` má byť na stránke iba raz, preto vráti jeden prvok, tu `<ul>`." },
+    { id: "podla-triedy", title: "getElementsByClassName", code: `const zive = document
+  .getElementsByClassName("polozka");`,
+      bindings: ["zive"], focus: "zive",
+      explain: "Nájde všetky prvky s danou triedou. Jej názov napíš bez bodky. Položka „Bez triedy“ ju nemá, preto v kolekcii chýba. `HTMLCollection` je živá: keď na stránke pribudne ďalší taký prvok, objaví sa v nej sám." },
+    { id: "podla-znacky", title: "getElementsByTagName", code: `const riadky = document
+  .getElementsByTagName("li");`,
       inspect: { riadky: "riadky" }, focus: "riadky",
-      explain: "Metóda vyberie všetky prvky so značkou `li`. Výsledkom je živá `HTMLCollection` v poradí dokumentu." },
-    { id: "prva-zhoda", title: "querySelector", code: 'const prva = document.querySelector(".polozka");',
+      explain: "Nájde všetky prvky s danou značkou, na triede nezáleží. Preto je v kolekcii aj položka „Bez triedy“. Aj táto `HTMLCollection` je živá." },
+    { id: "prva-zhoda", title: "querySelector", code: `const prva = document
+  .querySelector(".polozka");`,
       inspect: { prva: "prva" }, focus: "prva",
-      explain: "`querySelector` používa CSS selektor, preto je pred menom triedy bodka. Vráti prvú zhodu v poradí dokumentu." },
-    { id: "vsetky-zhody", title: "querySelectorAll", code: 'const staticke = document.querySelectorAll(".polozka");',
-      inspect: { staticke: "staticke" }, focus: "staticke",
-      explain: "`querySelectorAll` vráti statický `NodeList` všetkých zhôd v okamihu volania. Ďalšie vkladanie prvkov tento zoznam neaktualizuje." },
+      explain: "Hľadá podľa CSS selektora, preto má trieda bodku ako v CSS. Selektoru vyhovuje viac prvkov, ale `querySelector` vráti iba prvý z nich." },
+    { id: "vsetky-zhody", title: "querySelectorAll", code: `const staticke = document
+  .querySelectorAll(".polozka");`,
+      bindings: ["staticke"], focus: "staticke",
+      explain: "Použije ten istý selektor, ale vráti všetky prvky, ktoré mu vyhovujú. `NodeList` z tejto metódy je statický: ostane taký, aký bol pri volaní, aj keď sa stránka zmení." },
     { id: "zive-a-staticke", title: "Živá a statická kolekcia",
-      code: `const tlacidlo = document.getElementById("pridat");
+      code: `const tlacidlo = document
+  .getElementById("pridat");
 tlacidlo.disabled = false;
 tlacidlo.onclick = () => {
-  const nova = document.createElement("li");
+  const nova =
+    document.createElement("li");
   nova.className = "polozka";
-  nova.textContent = "Položka " + (zive.length + 1);
-  document.getElementById("zoznam").append(nova);
+  nova.textContent = "Nová položka";
+  zoznam.append(nova);
 };`,
-      inspect: { HTMLCollection: "zive", NodeList: "staticke" }, focus: "HTMLCollection",
-      explain: "Po kliknutí živá kolekcia zahŕňa aj nový prvok. Starší statický zoznam má naďalej len pôvodné zhody." },
-    { id: "null", title: "Chýbajúci prvok", code: `const chyba = document.getElementById("neexistuje");
-console.log(chyba);
-chyba.textContent;`,
-      inspect: { chyba: "chyba" },
-      explain: "Nepoužité `id` dá výsledok `null`. Čítanie `textContent` z hodnoty `null` vyvolá `TypeError`." },
+      focus: "zive",
+      explain: "Kód zapne tlačidlo a určí, čo sa stane po kliknutí: vytvorí položku s triedou `polozka` a vloží ju do zoznamu. Klikni v náhľade na „Pridaj položku“. Živá kolekcia `zive` narastie, statická `staticke` ostane na 3. Pridané položky uvidíš aj v predošlých krokoch." },
   ],
 })
 
@@ -54,14 +58,18 @@ export const kviz = [
     explain: "`querySelector` vráti prvý zhodný prvok v poradí dokumentu." },
   { question: "Čo vráti `getElementById` pre identifikátor, ktorý v dokumente chýba?", options: ["Prázdnu kolekciu", "`undefined`", "`null`"], answer: 2,
     explain: "Pri chýbajúcom identifikátore je výsledok `null`. Pred čítaním vlastnosti treba túto hodnotu ošetriť." },
-  { question: "Aký je rozdiel medzi `childNodes` a výsledkom `querySelectorAll`?", options: ["Oba zoznamy sú živé", "`childNodes` je živý a výsledok `querySelectorAll` je statický"], answer: 1,
-    explain: "`childNodes` sleduje aktuálne deti uzla. `querySelectorAll` zachová zhody z okamihu volania." },
+  { question: "Na stránke sú 3 prvky `.polozka`. Uložíš výsledok `querySelectorAll(\".polozka\")` a potom pridáš štvrtý. Akú dĺžku má uložený zoznam?", options: ["3", "4", "0"], answer: 0,
+    explain: "`NodeList` z `querySelectorAll` je statický, preto v ňom ostanú 3 zhody z okamihu volania." },
 ]
 
-export const tahak = `document.getElementById("mContainer")       // prvok alebo null
-document.getElementsByClassName("polozka") // živá HTMLCollection
-document.getElementsByTagName("li")        // živá HTMLCollection
-document.querySelector(".polozka")        // prvá zhoda alebo null
-document.querySelectorAll(".polozka")     // statický NodeList
-document.body.childNodes                  // živý NodeList
-document.getElementById("neexistuje")?.textContent`
+export const tahak = `// jeden prvok, inak null
+document.getElementById("zoznam")
+document.querySelector(".polozka") // prvá zhoda
+
+// viac prvkov, inak dĺžka 0
+document.getElementsByClassName("polozka") // živá
+document.getElementsByTagName("li") // živá
+document.querySelectorAll(".polozka") // statická
+
+// prvok, ktorý nemusí existovať
+document.getElementById("chyba")?.textContent`

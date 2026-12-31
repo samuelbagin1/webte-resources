@@ -28,6 +28,7 @@ const premenne = { a: ref(4), b: ref(5) }
 const zrusene = { a: null, b: null }
 const odpojene = { 0: win, 1: appBez, ...data, ...cyklus }
 
+/** Krokovaná ukážka zo zrušenej lekcie Memory leaks. Drží `ReachDiagram` v `TraceScene` otestovaný. */
 export const dosiahnutelnost = traceScenario({
   view: reachView,
   verify: verifyReach,
@@ -69,29 +70,3 @@ b = null;
       explain: "Sweep uvoľní neoznačené objekty. Čo je dosiahnuteľné, ostane, aj keď to aplikácia už nepotrebuje." },
   ],
 })
-
-export const kviz = [
-  { question: "Kedy smie GC uvoľniť objekt?", options: ["Keď ho aplikácia prestane používať", "Keď k nemu nevedie cesta odkazov od koreňov", "Keď na neho neodkazuje žiadny iný objekt"], answer: 1,
-    explain: "Rozhoduje dosiahnuteľnosť od koreňov, nie to, či objekt ešte potrebuješ, ani počet odkazov." },
-  { question: "Dva objekty odkazujú iba na seba. Čo platí?", options: ["Ostanú v pamäti navždy", "GC ich môže uvoľniť"], answer: 1,
-    explain: "Od koreňa k cyklu nevedie cesta, preto ho mark neoznačí." },
-  { question: "Prvok odstránil `li.remove()` a je uložený v poli `zoznam`. Uvoľní sa?", options: ["Áno, už nie je na stránke", "Nie, kým ho drží `zoznam`"], answer: 1,
-    explain: "Odstránenie zo stránky neruší odkazy z JavaScriptu." },
-  { question: "Ktorý poslucháč drží svoju closure aj po zmiznutí prvku zo stránky?", options: ["Poslucháč na `window`", "Poslucháč na samotnom prvku, na ktorý už nič neodkazuje"], answer: 0,
-    explain: "`window` ostáva dosiahnuteľné. Prvok aj s jeho poslucháčom sa stane nedosiahnuteľným." },
-  { question: "Kedy je `WeakMap` oprava úniku v cache?", options: ["Keď je kľúčom samotný objekt, ktorého údaje cache drží", "Vždy, aj s reťazcovým kľúčom"], answer: 0,
-    explain: "Kľúč `WeakMap` musí byť objekt alebo neregistrovaný `symbol`; reťazec ním byť nemôže." },
-]
-
-export const tahak = `const ac = new AbortController();
-window.addEventListener("resize",
-  obsluha, { signal: ac.signal });
-ac.abort();            // zruší ho
-
-const id = setInterval(krok, 1000);
-clearInterval(id);
-
-let data = [];         // nie: data = []
-
-const udaje = new WeakMap();
-udaje.set(prvok, info); // slabý kľúč`

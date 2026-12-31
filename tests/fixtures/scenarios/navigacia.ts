@@ -1,3 +1,5 @@
+/** Krokované ukážky vyradené z lekcie Navigácia v strome. Držia navigátor, odsadené HTML a vrstvy rozhraní v `DomScene` otestované. */
+
 import { domScenario } from "@/lib/scenario/dom"
 
 const html = '<html lang="sk"><head><title>Odseky</title></head><body><p>Prvý odsek so <b>zvýrazneným slovom</b></p><p>Druhý odsek</p></body></html>'
@@ -75,26 +77,3 @@ popis instanceof Element;
       explain: "Text má po `Node` vrstvy `CharacterData` a `Text`. `Element` v reťazi chýba, preto druhý test `instanceof` aj `in` vrátia `false`." },
   ],
 })
-
-export const kviz = [
-  { question: "Čo vráti `document.firstChild`, keď dokument začína doctype?", options: ["`DocumentType`", "`HTMLHtmlElement`", "`Document`"], answer: 0,
-    explain: "Deklarácia doctype vytvorí prvý uzol dokumentu. Prvok `html` vráti `document.documentElement`." },
-  { question: "Čo môže `firstChild` vrátiť po pridaní nového riadka za otváraciu značku?", options: ["Prvý textový uzol", "Vždy prvý prvok"], answer: 0,
-    explain: "Parser zachová nový riadok a odsadenie v tele dokumentu ako textový uzol." },
-  { question: "Ktorá vlastnosť preskočí komentáre a text medzi súrodencami?", options: ["`nextSibling`", "`nextElementSibling`", "`parentNode`"], answer: 1,
-    explain: "`nextElementSibling` prechádza iba súrodenecké prvky." },
-  { question: "Aktualizuje sa už získaný `childNodes` po vložení dieťaťa?", options: ["Áno, je to živý `NodeList`", "Nie, každý `NodeList` je statický"], answer: 0,
-    explain: "Zoznam z `childNodes` sleduje aktuálne deti uzla, takže sa aktualizuje aj jeho dĺžka." },
-  { question: "Čo vráti `document.createTextNode('a') instanceof Element`?", options: ["`true`", "`false`"], answer: 1,
-    explain: "Textový uzol má rozhrania `Node`, `CharacterData` a `Text`. `Element` medzi nimi nie je." },
-]
-
-export const tahak = `document.documentElement // <html>
-uzol.parentNode
-uzol.firstChild, uzol.lastChild
-uzol.previousSibling, uzol.nextSibling
-uzol.childNodes[0] // živý NodeList
-prvok.children[0] // živá HTMLCollection
-prvok.firstElementChild, prvok.nextElementSibling
-uzol.nodeName, uzol.nodeType, uzol.nodeValue
-uzol instanceof Element // false pre text a komentár`

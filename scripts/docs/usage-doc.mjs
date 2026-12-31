@@ -52,6 +52,7 @@ export const VISUALIZERS = [
   "WebLayers",
   "NetworkWire",
   "WaterfallView",
+  "DomWalk",
   "DomScene",
   "DomOverview",
   "DomTree",
@@ -62,7 +63,7 @@ export const VISUALIZERS = [
   "DomConsole",
   "OrderQuiz",
   "RenderingScene",
-  "ThreeTreesScene",
+  "HideCard",
   "PipelineView",
   "ThreeTreesView",
   "ReaderPreview",
@@ -121,7 +122,6 @@ const PARTS = {
   NetworkScene: [...SCENE_PARTS, "NetworkWire", "WaterfallView"],
   WebLayers: ["CodePanel", "ChangeLog"],
   RenderingScene: [...SCENE_PARTS, "PipelineView"],
-  ThreeTreesScene: ["CodePanel", "ChangeLog", "Explain", "ThreeTreesView"],
   TraceScene: SCENE_PARTS,
   TraceSnippets: SCENE_PARTS,
   FreezeDemo: ["Explain"],
@@ -159,7 +159,8 @@ const OVERLAYS = {
 
 const DOM_LABS = {
   prototype: ["LayerStack"],
-  events: ["EventPath", "EventObject"],
+  events: ["EventPath"],
+  "event-object": ["EventObject"],
   console: ["DomConsole"],
 }
 

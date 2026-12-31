@@ -32,36 +32,15 @@ export function pipelineRows(stage: PipelineStage, s: RenderingInspection): Chan
     case "cssom":
       return [row("Pravidlá CSSOM", String(s.rules.length))]
     case "render":
-      return [row("Box prvku span", yesNo(s.nodes.some((node) => node.label === "<span>" && node.box))), row("span v DOM", yesNo(s.nodes.some((node) => node.label === "<span>")))]
+      return [
+        row("span v DOM", yesNo(s.nodes.some((node) => node.label === "<span>"))),
+        row("span v render tree", yesNo(s.nodes.some((node) => node.label === "<span>" && node.box))),
+      ]
     case "layout":
       return [row("Rozmer boxu", size(s.rect))]
     case "paint":
       return [row("Pozadie", s.background), row("Text", s.color)]
   }
-}
-
-function presence(value: boolean) {
-  return value ? "je v strome" : "chýba v strome"
-}
-
-/** Uprednostní zmeny členstva pri porovnaní dvoch stavov. */
-export function treeRows(current: RenderingInspection, previous?: RenderingInspection): ChangeRow[] {
-  if (!previous) return [{ ...row("Stav", absent), summary: "Zatiaľ bez zmien. Vyskúšaj niektorý prepínač." }]
-  const trees = treeMembership(current)
-  const before = treeMembership(previous)
-  const rows = (Object.keys(trees) as (keyof typeof trees)[]).flatMap((key) => {
-    if (before[key] === trees[key]) return []
-    return [row(key, presence(trees[key]), presence(before[key]))]
-  })
-  if (rows.length) return rows
-  const facts = [
-    ["Priehľadnosť", current.opacity, previous.opacity],
-    ["Fokus cez Tab", yesNo(current.tabStop), yesNo(previous.tabStop)],
-    ["display", current.display, previous.display],
-    ["visibility", current.visibility, previous.visibility],
-  ] as const
-  const changed = facts.find(([, after, from]) => after !== from)
-  return [changed ? row(changed[0], changed[1], changed[2]) : row("Prítomnosť v stromoch", "bez zmeny", "rovnaká")]
 }
 
 /** Odvodí rolu a názov pre dve konkrétne značky ukážky. */

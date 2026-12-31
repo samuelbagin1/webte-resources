@@ -188,11 +188,15 @@ function useRovingLines(targets: readonly (number | null)[]) {
   return { root, rovingLine, setRoving, onKeyDown }
 }
 
-/** Riadky, ktoré má krok ukázať: zvýraznené od prvého po posledný, inak prvý nový, zmenený alebo odstránený. */
+const isChanged = ({ mark }: LineState) => mark === "new" || mark === "changed" || mark === "removed"
+
+/** Riadky, ktoré má krok ukázať: zvýraznené od prvého po posledný, inak prvý súvislý úsek nových, zmenených alebo odstránených. */
 function followedLines(focus: readonly number[] | undefined, states: readonly LineState[]) {
   if (focus?.length) return [Math.min(...focus), Math.max(...focus)]
-  const changed = states.findIndex(({ mark }) => mark === "new" || mark === "changed" || mark === "removed")
-  return changed < 0 ? [] : [changed]
+  const first = states.findIndex(isChanged)
+  if (first < 0) return []
+  const after = states.findIndex((state, i) => i > first && !isChanged(state))
+  return [first, (after < 0 ? states.length : after) - 1]
 }
 
 /** Riadky jednej záložky, prípadne s políčkami a ťahateľnými číslami. */

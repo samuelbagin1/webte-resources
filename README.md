@@ -68,13 +68,13 @@ Príkaz `npm run format` (Prettier) nespúšťaj na celý repozitár, preformát
 
 ## Ako pridať lekciu
 
-Lekcia je súbor `.mdx` v priečinku kapitoly v `content/` (napr. `content/02-css/07-tabulka.mdx`). Poradie určuje číselná predpona, kapitola má `_meta.json`. V dev režime sa nový súbor objaví po obnovení stránky. Podrobný postup, frontmatter a zápis scény sú v [docs/obsah.md](docs/obsah.md), postup pre AI agenta v [skills/webte-author](skills/webte-author/SKILL.md).
+Lekcia je súbor `.mdx` v priečinku kapitoly v `content/` (napr. `content/02-css/07-tabulka.mdx`). Poradie určuje číselná predpona, kapitola má `_meta.json`. V dev režime sa nový súbor objaví po obnovení stránky. Podrobný postup, frontmatter a zápis scény sú v [docs/obsah.md](docs/obsah.md), postup pre AI agenta a katalóg hotových komponentov v [skills/webte-author](skills/webte-author/SKILL.md).
 
-## Prepínače lekcie
+## Prepínač Vysvetlenie
 
 „Vysvetlenie“ v hornej lište lekcie skryje text, zhrnutie, ťahák a vysvetlenia krokov; ostane popis lekcie a ukážky ([ADR 0029](docs/rozhodnutia/0029-prepinac-vysvetleni.md)). Rovnako sa pamätá zbalenie bočného panela.
 
-Na konci lekcie je kvíz „Over sa“. Prepínač „Testovanie“ v hornej lište lekcie kvízy skryje alebo ukáže vo všetkých lekciách; voľba sa pamätá v tomto prehliadači ([ADR 0026](docs/rozhodnutia/0026-prepinac-testovania.md)).
+Kvízy sú v súboroch lekcií, ale web ich nezobrazuje ([ADR 0051](docs/rozhodnutia/0051-kvizy-sa-nezobrazuju.md)).
 
 ## AI asistenti
 

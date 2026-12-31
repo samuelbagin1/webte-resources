@@ -14,5 +14,5 @@ Lekcia je odstránená celá a jej obsah sa nepresúva do iných lekcií. Ostatn
 
 - Web má 27 lekcií. Adresa `/javascript/scope/` prestala existovať a staré odkazy skončia na stránke 404.
 - Porovnanie `var`, `let` a `const`, temporal dead zone a cyklus so `setTimeout` web nevysvetľuje.
-- Z glosára vypadli pojmy scope a temporal dead zone. Pojem closure ostal, lebo ho používa lekcia [Memory leaks](../../content/03-dom/08-memory-leaks.mdx), a odkazuje na ňu.
+- Z glosára vypadli pojmy scope a temporal dead zone. Pojem closure ostal, lebo ho používala lekcia Memory leaks; s ňou neskôr vypadol aj on ([ADR 0049](0049-vyradenie-memory-leaks.md)).
 - `ScopeDiagram` a `scopeView` už žiadna lekcia nepoužíva, ostávajú iba v katalógu a v testoch.

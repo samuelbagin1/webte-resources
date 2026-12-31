@@ -18,6 +18,9 @@ for (const { path, title } of lessons) {
       const response = await page.goto(path)
       expect(response?.status()).toBe(200)
       await expect(page.locator("h1").first()).toBeVisible()
+      // Kvízy ostávajú v súboroch lekcií, na stránke nie sú (ADR 0051).
+      await expect(page.locator('[data-slot="quiz"], [data-slot="radio"]')).toHaveCount(0)
+      await expect(page.getByRole("switch", { name: "Testovanie" })).toHaveCount(0)
 
       const scenes = page.locator('[data-slot="step-player"]')
       const sceneCount = await scenes.count()

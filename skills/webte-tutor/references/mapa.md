@@ -49,18 +49,14 @@ Ako prehliadač vytvorí dokument a ako JavaScript číta a mení jeho uzly.
 
 - **Od HTML k pixelom** `/dom/od-html-k-pixelom/`: Ako prehliadač vykreslí HTML a CSS a čo sa stane, keď prvok skryješ
   Tagy: dom, cssom, layout, paint, aria, pristupnost · prednáška 3
-- **Čo je DOM** `/dom/co-je-dom/`: Ako HTML parser zostaví strom uzlov a ktoré prvky doplní sám
+- **Čo je DOM** `/dom/co-je-dom/`: Ako zo zdroja HTML vznikne strom uzlov a čo v ňom je uzlom
   Tagy: dom, html, parser · prednáška 6, 4
-- **Navigácia v strome: Node vs Element** `/dom/navigacia/`: Ktoré navigačné vlastnosti vracajú všetky typy uzlov a ktoré vyberajú iba prvky
-  Tagy: dom, node, element, navigacia, prototyp, rozhrania · prednáška 6
 - **Hľadanie prvkov** `/dom/hladanie/`: Ako vybrať prvok podľa identifikátora, triedy, značky alebo CSS selektora a čo vráti každá metóda
   Tagy: dom, selektory, kolekcie, nodelist · prednáška 6
-- **Tvorba, vkladanie, odstraňovanie** `/dom/tvorba/`: Ako DOM metódy vytvoria, pripoja, presunú alebo odpoja uzly a kedy sa vstup spracuje ako HTML
-  Tagy: dom, innerhtml, textcontent, xss · prednáška 6
-- **Udalosti** `/dom/udalosti/`: Ktoré poslucháče sa spustia, v akom poradí a aké hodnoty nesie objekt udalosti
-  Tagy: dom, event, capture, bubble, delegovanie · prednáška 6, 7, 4
-- **Memory leaks** `/dom/memory-leaks/`: Prečo objekt s cestou odkazov od koreňa ostáva v pamäti a ako takú cestu nechajú štyri časté chyby
-  Tagy: dom, javascript, pamat, garbage-collection, devtools · prednáška 4
+- **Tvorba, vkladanie, odstraňovanie** `/dom/tvorba/`: Ako JavaScript vytvorí prvok, vloží ho na stránku, presunie ho a odstráni
+  Tagy: dom, createelement, append, remove · prednáška 6
+- **Udalosti** `/dom/udalosti/`: Ako stránka reaguje na klikanie a písanie, kadiaľ udalosť prechádza a prečo stačí jeden poslucháč na celý zoznam
+  Tagy: dom, event, preventdefault, bubble, delegovanie · prednáška 6, 7, 4
 
 ## 4. JavaScript ([javascript.md](javascript.md))
 
