@@ -1,6 +1,7 @@
 import { createChange, createReorder, definePrimitive, type ReorderDraft, type ReorderMessage } from "@ui-sdk/core"
 
-type Options = { order?: string[]; labels?: Record<string, string> }
+/** `order` by bola riadená hodnota: bez potvrdenia od rodiča sa po sekunde vráti. */
+type Options = { defaultOrder?: string[]; labels?: Record<string, string> }
 type State = { order: string[]; draft: ReorderDraft | null }
 
 function message({ type, label, position, total }: ReorderMessage) {
@@ -11,8 +12,8 @@ function message({ type, label, position, total }: ReorderMessage) {
 /** UI SDK primitive pre klávesnicové a myšové zmeny poradia odpovedí. */
 export const orderQuiz = definePrimitive({
   name: "order-quiz",
-  options: { order: "value", labels: "value" },
-  state: (options: Options): State => ({ order: options.order ?? [], draft: null }),
+  options: { defaultOrder: "value", labels: "value" },
+  state: (options: Options): State => ({ order: options.defaultOrder ?? [], draft: null }),
   api: (context) => {
     const change = createChange(context)
     return { reorder: createReorder<State>(context, {
