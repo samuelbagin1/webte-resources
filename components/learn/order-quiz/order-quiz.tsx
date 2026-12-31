@@ -55,6 +55,6 @@ export function OrderQuiz(props: OrderQuizProps) {
   return <section data-slot="quiz" aria-label={label} className="my-4 space-y-2 rounded-lg border p-3">
     <h3 className="font-medium">{title}</h3>
     <p id={help} className="text-sm">{instructions}</p>
-    <Root labels={labels} order={initial} className="space-y-2">{render}</Root>
+    <Root labels={labels} defaultOrder={initial} className="space-y-2">{render}</Root>
   </section>
 }

@@ -39,4 +39,8 @@ it("zmení poradie klávesnicou a overí odpoveď", async () => {
   expect(within(list).getAllByRole("button").map((button) => button.textContent)).toEqual(["Zachytávanie", "Cieľ", "Bublanie"])
   await user.click(screen.getByRole("button", { name: "Skontroluj poradie" }))
   expect(screen.getByText("Správne.", { exact: true })).toBeVisible()
+  // UI SDK po sekunde vráti riadenú hodnotu, ktorú rodič nepotvrdil. Poradie musí ostať.
+  await new Promise((resolve) => setTimeout(resolve, 1200))
+  expect(within(list).getAllByRole("button").map((button) => button.textContent)).toEqual(["Zachytávanie", "Cieľ", "Bublanie"])
+  expect(screen.getByText("Správne.", { exact: true })).toBeVisible()
 })

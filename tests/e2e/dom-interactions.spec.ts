@@ -151,8 +151,12 @@ test("poradie v katalógu sa dá usporiadať klávesnicou", async ({ page }) => 
   await page.goto("/katalog/")
   const quiz = page.getByRole("region", { name: "Kvíz o poradí udalosti", exact: true })
   const bubble = quiz.getByRole("button", { name: "Bublanie", exact: true })
-  await bubble.focus()
-  await page.keyboard.press("Space")
+  // Kláves pred hydratáciou sa stratí, preto sa opakuje, kým položka nie je uchopená.
+  await expect(async () => {
+    await bubble.focus()
+    await page.keyboard.press("Space")
+    await expect(bubble).toHaveAttribute("aria-pressed", "true", { timeout: 500 })
+  }).toPass()
   await page.keyboard.press("End")
   await page.keyboard.press("Space")
   await quiz.getByRole("button", { name: "Skontroluj poradie", exact: true }).click()
